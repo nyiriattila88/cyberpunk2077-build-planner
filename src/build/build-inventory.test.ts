@@ -1,0 +1,427 @@
+import { describe, expect, it } from 'vitest';
+import type { Perk } from '../catalog/catalog';
+import { createGameCatalog } from '../catalog/game-catalog';
+import type { CyberwareId } from '../data/cyberware';
+import type { SlotId } from '../data/cyberware-slots';
+import type { QuickAccessType, WeaponSlotId } from '../data/inventory-slots';
+import type { QuickAccessItemId } from '../data/quick-access';
+import type { QuickhackId } from '../data/quickhacks';
+import { isAttribute } from '../data/trees';
+import type { WeaponModId } from '../data/weapon-mods';
+import type { WeaponId } from '../data/weapons';
+import { Build } from './build';
+
+const catalog = createGameCatalog();
+const { inventory } = catalog;
+const weaponSlot = (id: WeaponSlotId) => inventory.weaponSlot(id);
+const weapon = (id: WeaponId) => inventory.weapon(id);
+const mod = (id: WeaponModId) => inventory.mod(id);
+const quickhack = (id: QuickhackId) => inventory.quickhack(id);
+const quickSlot = (id: QuickAccessType) => inventory.quickAccessSlot(id);
+const quickItem = (slot: QuickAccessType, id: QuickAccessItemId) => {
+  const found = quickSlot(slot).items.find((item) => item.id === id);
+  if (found === undefined) throw new Error(`No ${id} for the ${slot} slot`);
+  return found;
+};
+const cyberwareSlot = (id: SlotId) => catalog.cyberware.slot(id);
+const OS = cyberwareSlot('operating-system-1');
+
+// A build with the given weapon in the first slot.
+const armed = (id: WeaponId): Build => {
+  const build = new Build(catalog);
+  build.equipWeapon(weaponSlot('weapon-1'), weapon(id));
+  return build;
+};
+
+// A build running the given operating system at its highest tier.
+const running = (id: CyberwareId): Build => {
+  const build = new Build(catalog);
+  build.install(OS, catalog.cyberware.item(id));
+  return build;
+};
+
+const modsOf = (build: Build, slot: WeaponSlotId) =>
+  Object.fromEntries(
+    Object.entries(build.weapon(weaponSlot(slot))?.mods ?? {}).map(([socket, fitted]) => [
+      socket,
+      fitted.id,
+    ]),
+  );
+
+const slottedIds = (build: Build): (string | null)[] =>
+  Array.from({ length: 8 }, (_, index) => build.quickhack(index)?.quickhack.id ?? null);
+
+describe('Build weapons', () => {
+  it('equips a weapon at its highest tier without mods', () => {
+    const build = armed('m251s-ajax');
+
+    expect(build.weapon(weaponSlot('weapon-1'))).toMatchObject({ tier: '5++', mods: {} });
+    expect(build.isEmpty()).toBe(false);
+    expect(build.isInventoryEmpty()).toBe(false);
+  });
+
+  it('replaces the weapon and its mods when another weapon goes into the slot', () => {
+    const build = armed('m251s-ajax');
+    build.fitMod(weaponSlot('weapon-1'), 'mod-1', mod('big-mag'));
+
+    build.equipWeapon(weaponSlot('weapon-1'), weapon('nowaki'));
+
+    expect(build.weapon(weaponSlot('weapon-1'))?.weapon.id).toBe('nowaki');
+    expect(modsOf(build, 'weapon-1')).toEqual({});
+  });
+
+  it('takes only a tier the weapon comes in, up to 5+ for an iconic weapon', () => {
+    const build = armed('guts');
+
+    build.setWeaponTier(weaponSlot('weapon-1'), '5++');
+
+    expect(build.canSetWeaponTier(weaponSlot('weapon-1'), '5++')).toBe(false);
+    expect(build.weapon(weaponSlot('weapon-1'))?.tier).toBe('5+');
+  });
+
+  it('opens a plain weapon mod slot at tier 2 and the second at tier 4', () => {
+    const build = armed('m251s-ajax');
+    const sockets = (tier: '1' | '2+' | '4') => {
+      build.setWeaponTier(weaponSlot('weapon-1'), tier);
+      return build.modSockets(weaponSlot('weapon-1')).map((socket) => socket.id);
+    };
+
+    expect([sockets('1'), sockets('2+'), sockets('4')]).toEqual([
+      ['scope', 'muzzle'],
+      ['scope', 'muzzle', 'mod-1'],
+      ['scope', 'muzzle', 'mod-1', 'mod-2'],
+    ]);
+  });
+
+  it('gives an iconic weapon its own mod slots at every tier', () => {
+    const sockets = (id: WeaponId) => {
+      const build = armed(id);
+      build.setWeaponTier(weaponSlot('weapon-1'), '1');
+      return build.modSockets(weaponSlot('weapon-1')).map((socket) => socket.id);
+    };
+
+    expect([sockets('guts'), sockets('kyubi-x-mod2'), sockets('coronation')]).toEqual([
+      [],
+      ['scope', 'muzzle', 'mod-1', 'mod-2'],
+      ['mod-1', 'mod-2', 'mod-3', 'mod-4'],
+    ]);
+  });
+
+  it('says why a mod does not fit the weapon', () => {
+    const build = armed('m251s-ajax');
+    build.setWeaponTier(weaponSlot('weapon-1'), '2');
+    const slot = weaponSlot('weapon-1');
+
+    expect([
+      build.modBlock(slot, 'muzzle', mod('mk-2x-grandstand')),
+      build.modBlock(slot, 'scope', mod('os-1-gimleteye')),
+      build.modBlock(slot, 'scope', mod('jue')),
+      build.modBlock(slot, 'mod-2', mod('big-mag')),
+      build.modBlock(slot, 'mod-1', mod('vivisector')),
+      build.modBlock(weaponSlot('weapon-2'), 'mod-1', mod('big-mag')),
+      build.modBlock(slot, 'mod-1', mod('big-mag')),
+    ]).toEqual([
+      { kind: 'wrong-socket' },
+      { kind: 'wrong-weapon' },
+      { kind: 'tier', minTier: '4' },
+      { kind: 'closed' },
+      { kind: 'wrong-weapon' },
+      { kind: 'no-weapon' },
+      null,
+    ]);
+  });
+
+  it('puts a sniper scope only on a sniper rifle of its kind', () => {
+    const build = armed('nekomata');
+    const slot = weaponSlot('weapon-1');
+
+    expect(build.modSockets(slot)[0]).toEqual({ id: 'scope', type: 'sniper-scope' });
+    expect(build.modBlock(slot, 'scope', mod('e305-prospecta'))).toBeNull();
+    expect(build.modBlock(slot, 'scope', mod('hpo-kanone-max-mk-77'))).toEqual({
+      kind: 'wrong-weapon',
+    });
+    expect(build.modBlock(slot, 'scope', mod('mk-2x-grandstand'))).toEqual({
+      kind: 'wrong-socket',
+    });
+  });
+
+  it('fits an iconic mod at any tier, the wiki exempts it from the tier rule', () => {
+    const build = armed('nekomata');
+    build.setWeaponTier(weaponSlot('weapon-1'), '2');
+
+    build.fitMod(weaponSlot('weapon-1'), 'mod-1', mod('disjunctor'));
+
+    expect(modsOf(build, 'weapon-1')).toEqual({ 'mod-1': 'disjunctor' });
+  });
+
+  it('takes out the mods a lower tier no longer holds and keeps the rest', () => {
+    const build = armed('m251s-ajax');
+    const slot = weaponSlot('weapon-1');
+    build.fitMod(slot, 'scope', mod('jue'));
+    build.fitMod(slot, 'muzzle', mod('cs-1-taipan'));
+    build.fitMod(slot, 'mod-1', mod('big-mag'));
+    build.fitMod(slot, 'mod-2', mod('better-half'));
+
+    build.setWeaponTier(slot, '3');
+
+    expect(modsOf(build, 'weapon-1')).toEqual({ muzzle: 'cs-1-taipan', 'mod-1': 'big-mag' });
+  });
+
+  it('refuses a mod that does not fit and takes one out on request', () => {
+    const build = armed('m251s-ajax');
+    const slot = weaponSlot('weapon-1');
+    build.fitMod(slot, 'mod-1', mod('vivisector'));
+    build.fitMod(slot, 'mod-2', mod('big-mag'));
+
+    build.removeMod(slot, 'mod-2');
+
+    expect(modsOf(build, 'weapon-1')).toEqual({});
+  });
+
+  it('gives the infobox damage per second of the weapon, not scaled by its tier', () => {
+    const build = armed('m251s-ajax');
+    build.setWeaponTier(weaponSlot('weapon-1'), '1');
+
+    expect(build.weaponDps(weaponSlot('weapon-1'))).toBeCloseTo(51 * 7.5);
+    expect(build.weaponDps(weaponSlot('weapon-2'))).toBeNull();
+  });
+
+  it('takes a weapon out of its slot and every weapon with Remove all', () => {
+    const build = armed('m251s-ajax');
+    build.equipWeapon(weaponSlot('alternative-1'), weapon('guts'));
+
+    build.unequipWeapon(weaponSlot('weapon-1'));
+    const afterOne = build.weapon(weaponSlot('alternative-1'))?.weapon.id;
+    build.removeAllInventory();
+
+    expect(afterOne).toBe('guts');
+    expect(build.isEmpty()).toBe(true);
+  });
+});
+
+describe('Build quickhacks', () => {
+  it('has no quickhack slot without a cyberdeck', () => {
+    const builds = [new Build(catalog), running('dynalar-sandevistan')];
+
+    expect(builds.map((build) => build.quickhackSlots())).toEqual([0, 0]);
+    expect(builds[1]?.quickhackBlock(0, quickhack('overheat'))).toEqual({ kind: 'no-deck' });
+  });
+
+  it('gives a cyberdeck its slots at its tier', () => {
+    const build = running('arasaka-shadow');
+    const slots = (tier: 'T1' | 'T3+' | 'T5++') => {
+      build.setTier(OS, tier);
+      return build.quickhackSlots();
+    };
+
+    expect([slots('T5++'), slots('T3+'), slots('T1')]).toEqual([8, 6, 4]);
+  });
+
+  it('slots a quickhack at its highest tier with that tier RAM cost', () => {
+    const build = running('arasaka-shadow');
+
+    build.slotQuickhack(0, quickhack('overheat'));
+    build.slotQuickhack(1, quickhack('cyberpsychosis'));
+
+    expect(build.quickhack(0)).toMatchObject({ tier: 'iconic', ram: 9 });
+    expect(build.quickhack(1)).toMatchObject({ tier: 'iconic', ram: 22 });
+  });
+
+  it('takes only a tier the quickhack comes in', () => {
+    const build = running('arasaka-shadow');
+    build.slotQuickhack(0, quickhack('contagion'));
+
+    build.setQuickhackTier(0, '1');
+    build.setQuickhackTier(0, '3');
+
+    expect(build.canSetQuickhackTier(0, '1')).toBe(false);
+    expect(build.quickhack(0)).toMatchObject({ tier: '3', ram: 6 });
+  });
+
+  it('keeps a quickhack out of a second slot and out of a slot the deck does not have', () => {
+    const build = running('arasaka-shadow');
+    build.setTier(OS, 'T1');
+    build.slotQuickhack(0, quickhack('ping'));
+
+    expect(build.quickhackBlock(2, quickhack('ping'))).toEqual({ kind: 'slotted', index: 0 });
+    expect(build.quickhackBlock(4, quickhack('overheat'))).toEqual({ kind: 'closed', slots: 4 });
+    expect(build.quickhackBlock(0, quickhack('ping'))).toBeNull();
+  });
+
+  it('slots Blackwall Gateway only with the Militech Canto', () => {
+    const shadow = running('arasaka-shadow');
+    const canto = running('militech-canto');
+
+    shadow.slotQuickhack(0, quickhack('blackwall-gateway'));
+    canto.slotQuickhack(0, quickhack('blackwall-gateway'));
+
+    expect(shadow.quickhackBlock(0, quickhack('blackwall-gateway'))).toEqual({
+      kind: 'needs-deck',
+      deck: catalog.cyberware.item('militech-canto'),
+    });
+    expect([slottedIds(shadow)[0], slottedIds(canto)[0]]).toEqual([null, 'blackwall-gateway']);
+  });
+
+  it('takes back the quickhacks past the last slot when the deck tier goes down', () => {
+    const build = running('arasaka-shadow');
+    build.slotQuickhack(0, quickhack('ping'));
+    build.slotQuickhack(5, quickhack('overheat'));
+    build.slotQuickhack(7, quickhack('short-circuit'));
+
+    build.setTier(OS, 'T3');
+
+    expect(slottedIds(build)).toEqual(['ping', null, null, null, null, 'overheat', null, null]);
+  });
+
+  it('keeps the quickhacks that fit when another cyberdeck replaces the deck', () => {
+    const build = running('militech-canto');
+    build.slotQuickhack(0, quickhack('blackwall-gateway'));
+    build.slotQuickhack(1, quickhack('ping'));
+    build.slotQuickhack(3, quickhack('overheat'));
+
+    build.install(OS, catalog.cyberware.item('arasaka-shadow'));
+
+    expect(slottedIds(build)).toEqual([null, 'ping', null, 'overheat', null, null, null, null]);
+  });
+
+  it('takes back every quickhack when the operating system is no cyberdeck or goes', () => {
+    const replaced = running('arasaka-shadow');
+    const removed = running('arasaka-shadow');
+    for (const build of [replaced, removed]) build.slotQuickhack(0, quickhack('ping'));
+
+    replaced.install(OS, catalog.cyberware.item('dynalar-sandevistan'));
+    removed.remove(OS);
+
+    expect([slottedIds(replaced)[0], slottedIds(removed)[0]]).toEqual([null, null]);
+  });
+});
+
+describe('Build quick access', () => {
+  it('equips a health item and a grenade at their highest tier in their own slots', () => {
+    const build = new Build(catalog);
+
+    build.equipQuickItem(quickSlot('health'), quickItem('health', 'bounce-back'));
+    build.equipQuickItem(quickSlot('grenade'), quickItem('grenade', 'emp-grenade'));
+    build.setQuickItemTier(quickSlot('grenade'), '2');
+
+    expect(build.quickItem(quickSlot('health'))).toMatchObject({ tier: '5++' });
+    expect(build.quickItem(quickSlot('grenade'))).toMatchObject({ tier: '2' });
+    expect(build.quickItemBlock(quickSlot('health'), quickItem('grenade', 'emp-grenade'))).toEqual({
+      kind: 'wrong-slot',
+    });
+  });
+
+  it('takes only a tier the item comes in', () => {
+    const build = new Build(catalog);
+    build.equipQuickItem(quickSlot('health'), quickItem('health', 'maxdoc'));
+
+    build.setQuickItemTier(quickSlot('health'), '5++');
+
+    expect(build.quickItem(quickSlot('health'))?.tier).toBe('5+');
+  });
+
+  it('gives the combat gadget slot to Optical Camo and takes the grenade out', () => {
+    const build = new Build(catalog);
+    build.equipQuickItem(quickSlot('grenade'), quickItem('grenade', 'f-gx-frag-grenade'));
+    const camo = catalog.cyberware.item('optical-camo');
+
+    build.install(cyberwareSlot('integumentary-system-1'), camo);
+
+    expect(build.quickItem(quickSlot('grenade'))).toBeNull();
+    expect(build.quickSlotTaken(quickSlot('grenade'))).toBe(camo);
+    expect(
+      build.quickItemBlock(quickSlot('grenade'), quickItem('grenade', 'f-gx-frag-grenade')),
+    ).toEqual({ kind: 'gadget', cyberware: camo });
+  });
+
+  it('gives the slot back when the Projectile Launch System comes out', () => {
+    const build = new Build(catalog);
+    const arms = cyberwareSlot('arms-1');
+    build.install(arms, catalog.cyberware.item('toxic-projectile-launch-system'));
+    const frag = quickItem('grenade', 'f-gx-frag-grenade');
+    build.equipQuickItem(quickSlot('grenade'), frag);
+    const whileInstalled = build.quickItem(quickSlot('grenade'));
+
+    build.remove(arms);
+    build.equipQuickItem(quickSlot('grenade'), frag);
+
+    expect(whileInstalled).toBeNull();
+    expect(build.quickItem(quickSlot('grenade'))?.item).toBe(frag);
+  });
+});
+
+describe('Build perk weapon limits', () => {
+  // A build with the perk at level 1, its attribute raised and every perk it hangs from maxed.
+  const withPerk = (perk: Perk): Build => {
+    const build = new Build(catalog);
+    const maxWithParents = (each: Perk): void => {
+      for (const parent of each.requires) maxWithParents(parent);
+      while (build.canAddLevel(each)) build.addLevel(each);
+    };
+    if (isAttribute(perk.tree)) {
+      while (build.attribute(perk.tree) < perk.attributeLevel) build.raise(perk.tree);
+    }
+    for (const parent of perk.requires) maxWithParents(parent);
+    build.addLevel(perk);
+    return build;
+  };
+  // Rip and Tear, a perk for shotguns.
+  const shotgunner = (): Build => withPerk(catalog.perk('rip-and-tear'));
+
+  it('names the weapons a perk the build has needs while no weapon of them is carried', () => {
+    const build = shotgunner();
+
+    expect(build.level(catalog.perk('rip-and-tear'))).toBe(1);
+    expect(build.weaponGap(catalog.perk('rip-and-tear'))).toEqual({
+      classes: ['shotgun'],
+      kinds: [],
+    });
+  });
+
+  it('counts an equipped or an alternative weapon of the class', () => {
+    const equipped = shotgunner();
+    const alternative = shotgunner();
+
+    equipped.equipWeapon(weaponSlot('weapon-2'), weapon('carnage'));
+    alternative.equipWeapon(weaponSlot('alternative-3'), weapon('carnage'));
+
+    expect(equipped.weaponGap(catalog.perk('rip-and-tear'))).toBeNull();
+    expect(alternative.weaponGap(catalog.perk('rip-and-tear'))).toBeNull();
+  });
+
+  it('matches a limit by the weapon kind, so a katana serves a perk for blades', () => {
+    const perk = catalog.perks.find((each) => each.weaponLimit?.kinds.includes('blade'));
+    if (perk === undefined) throw new Error('No perk for blades');
+    const build = withPerk(perk);
+    const before = build.weaponGap(perk);
+
+    build.equipWeapon(weaponSlot('weapon-1'), weapon('katana'));
+
+    expect(before).toEqual({ classes: [], kinds: ['blade'] });
+    expect(build.weaponGap(perk)).toBeNull();
+  });
+
+  it('warns for no perk the build does not have and no perk without a limit', () => {
+    const build = new Build(catalog);
+
+    expect(build.weaponGap(catalog.perk('rip-and-tear'))).toBeNull();
+    expect(build.weaponGap(catalog.perk('feline-footwork'))).toBeNull();
+  });
+});
+
+describe('Build clone with a loadout', () => {
+  it('copies the weapons, quickhacks and quick access items', () => {
+    const build = running('arasaka-shadow');
+    build.equipWeapon(weaponSlot('weapon-1'), weapon('m251s-ajax'));
+    build.fitMod(weaponSlot('weapon-1'), 'mod-1', mod('big-mag'));
+    build.slotQuickhack(0, quickhack('ping'));
+    build.equipQuickItem(quickSlot('health'), quickItem('health', 'maxdoc'));
+
+    const copy = build.clone();
+    build.removeAllInventory();
+
+    expect(modsOf(copy, 'weapon-1')).toEqual({ 'mod-1': 'big-mag' });
+    expect(slottedIds(copy)[0]).toBe('ping');
+    expect(copy.quickItem(quickSlot('health'))?.item.id).toBe('maxdoc');
+  });
+});
