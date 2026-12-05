@@ -3,7 +3,7 @@ import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { QuickAccessSlot, Weapon, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
-import { GUN_KINDS, type GunKind, type WeaponClass } from '../data/weapons';
+import { GUN_KINDS, type GunKind } from '../data/weapons';
 import { modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import {
   modBlockReason,
@@ -20,8 +20,11 @@ import {
 import { ListPicker, type PickerEntry } from './list-picker';
 import { ModDetails } from './mod-details';
 import { TierChips } from './tier-chips';
+import { weaponGroupOf, weaponGroups, type WeaponGroup } from './weapon-groups';
 
 type Change = (change: (draft: Build) => void) => void;
+
+type IconicFilter = 'all' | 'iconic' | 'regular';
 
 const matches = (name: string, query: string): boolean =>
   name.toLowerCase().includes(query.trim().toLowerCase());
@@ -65,9 +68,10 @@ function WeaponDetails({ weapon }: { readonly weapon: Weapon }): JSX.Element {
   );
 }
 
-// Every weapon, filtered by class, gun type and name. The type filter offers the kinds the chosen
-// class has and hides when that leaves no choice, as for a melee class. One click equips a weapon at
-// its highest tier and goes back to the weapon, one click on the equipped weapon takes it out.
+// Every weapon, filtered by group, gun type, Iconic and name. The groups are the wiki's: the ranged
+// classes, then Blade, Blunt and Throwable. The type filter offers the kinds the chosen group has and
+// hides when that leaves no choice, as for a melee group. One click equips a weapon at its highest
+// tier and goes back to the weapon, one click on the equipped weapon takes it out.
 export function WeaponPicker({
   catalog,
   build,
@@ -82,16 +86,18 @@ export function WeaponPicker({
   readonly onClose: () => void;
 }): JSX.Element {
   const { weapons } = catalog.inventory;
-  const [weaponClass, setWeaponClass] = useState<WeaponClass | 'all'>('all');
+  const [group, setGroup] = useState<WeaponGroup | 'all'>('all');
   const [chosenKind, setChosenKind] = useState<GunKind | 'all'>('all');
+  const [iconic, setIconic] = useState<IconicFilter>('all');
   const [query, setQuery] = useState('');
-  const classes = [...new Set(weapons.map((weapon) => weapon.class))];
-  const inClass = weapons.filter((weapon) => weaponClass === 'all' || weapon.class === weaponClass);
-  const kinds = GUN_KINDS.filter((kind) => inClass.some((weapon) => weapon.kind === kind));
+  const groups = weaponGroups(weapons);
+  const inGroup = weapons.filter((weapon) => group === 'all' || weaponGroupOf(weapon) === group);
+  const kinds = GUN_KINDS.filter((kind) => inGroup.some((weapon) => weapon.kind === kind));
   const kind = chosenKind !== 'all' && kinds.includes(chosenKind) ? chosenKind : 'all';
   const equipped = build.weapon(slot)?.weapon ?? null;
-  const entries = inClass
+  const entries = inGroup
     .filter((weapon) => kind === 'all' || weapon.kind === kind)
+    .filter((weapon) => iconic === 'all' || weapon.iconic === (iconic === 'iconic'))
     .filter((weapon) => matches(weapon.name, query))
     .map((weapon): PickerEntry => ({
       key: weapon.id,
@@ -123,17 +129,26 @@ export function WeaponPicker({
         <select
           className="inv-class"
           aria-label="Weapon class"
-          value={weaponClass}
+          value={group}
           onChange={(event) => {
-            setWeaponClass(event.target.value as WeaponClass | 'all');
+            setGroup(event.target.value as WeaponGroup | 'all');
           }}
         >
           <option value="all">All classes</option>
-          {classes.map((id) => (
-            <option key={id} value={id}>
-              {weaponClassLabel(id)}
-            </option>
-          ))}
+          <optgroup label="Ranged">
+            {groups.ranged.map((id) => (
+              <option key={id} value={id}>
+                {weaponClassLabel(id)}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Melee">
+            {groups.melee.map((id) => (
+              <option key={id} value={id}>
+                {weaponKindLabel(id)}
+              </option>
+            ))}
+          </optgroup>
         </select>
         {kinds.length > 1 && (
           <select
@@ -152,6 +167,18 @@ export function WeaponPicker({
             ))}
           </select>
         )}
+        <select
+          className="inv-class"
+          aria-label="Iconic"
+          value={iconic}
+          onChange={(event) => {
+            setIconic(event.target.value as IconicFilter);
+          }}
+        >
+          <option value="all">Iconic or not</option>
+          <option value="iconic">Iconic only</option>
+          <option value="regular">Not iconic</option>
+        </select>
         <SearchField label="Search weapons" value={query} onChange={setQuery} />
       </div>
     </ListPicker>

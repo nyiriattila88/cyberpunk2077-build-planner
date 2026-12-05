@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The weapon list groups the melee weapons as the wiki does, Blade, Blunt and Throwable, under a Melee
+  heading, with the nine ranged classes under Ranged.
+- The weapon list filters by Iconic too: iconic only, or the regular weapons only.
+
 ## 0.2.0 - 2026-12-05
 
 - The weapon list filters by gun type too, Power, Smart or Tech, beside the class and the search.

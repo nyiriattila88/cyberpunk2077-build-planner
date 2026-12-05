@@ -41,7 +41,8 @@ so the card shows none.
 **Picking, inline and with one click.** A tile opens a list in the place of the detail, never a modal:
 `ListPicker`, built beside the Cyberware tab's picker for the new tabs (`src/planner/list-picker.tsx@9aeab5f`).
 One click puts an item in at its highest tier, one click on the item the slot holds takes it out, and
-hovering or focusing an item shows its effect under the list. The weapon list filters by class and
+hovering or focusing an item shows its effect under the list. The weapon list filters by the wiki's groups
+(the nine ranged classes, then Blade, Blunt and Throwable), by Power, Smart or Tech, by Iconic and by
 name, the mod list shows the mods of the socket's kind that the weapon accepts, the quickhack list
 shows each quickhack's RAM at the tier it has or would go in at. A weapon or a mod closes the list and
 shows the weapon again, a quickhack or a quick access item keeps it open for its tier chips. Escape and

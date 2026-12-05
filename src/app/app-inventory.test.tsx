@@ -127,25 +127,67 @@ describe('App inventory', () => {
     const revolverTypes = typeOptions();
     await user.selectOptions(classSelect, 'hmg');
     const hmgFilter = screen.queryByRole('combobox', { name: 'Weapon type' });
-    await user.selectOptions(classSelect, 'katana');
+    await user.selectOptions(classSelect, 'blade');
 
     expect(revolverTypes).toEqual(['All types', 'Power', 'Tech']);
     expect(hmgFilter).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Weapon type' })).toBeNull();
   });
 
-  it('drops the gun type when a melee class is chosen', async () => {
+  it('drops the gun type when a melee group is chosen', async () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
     const classSelect = screen.getByRole('combobox', { name: 'Weapon class' });
     await user.selectOptions(classSelect, 'pistol');
     await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon type' }), 'tech');
 
-    await user.selectOptions(classSelect, 'katana');
+    await user.selectOptions(classSelect, 'blade');
 
     expect(
       within(picker(/^Weapons for Weapon 1/)).getByRole('button', { name: /^Byakko/ }),
     ).toBeInTheDocument();
+  });
+
+  it('groups the melee weapons as Blade, Blunt and Throwable, as the wiki does', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const classSelect = screen.getByRole('combobox', { name: 'Weapon class' });
+    const group = (label: string): (string | null)[] =>
+      within(within(classSelect).getByRole('group', { name: label }))
+        .getAllByRole('option')
+        .map((option) => option.textContent);
+
+    await user.selectOptions(classSelect, 'throwable');
+    const list = picker(/^Weapons for Weapon 1/);
+    const thrown = [/^Fang/, /^Tomahawk/, /^Katana/].map(
+      (name) => within(list).queryByRole('button', { name }) !== null,
+    );
+
+    expect(group('Melee')).toEqual(['Blade', 'Blunt', 'Throwable']);
+    expect(group('Ranged')).toHaveLength(9);
+    expect(thrown).toEqual([true, true, false]);
+  });
+
+  it('filters the weapon list to the iconic or the regular weapons', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const list = picker(/^Weapons for Weapon 1/);
+    const iconic = screen.getByRole('combobox', { name: 'Iconic' });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon class' }), 'pistol');
+    const shown = (): boolean[] =>
+      [/^A-22B Chao/, /^Crimestopper/].map(
+        (name) => within(list).queryByRole('button', { name }) !== null,
+      );
+
+    const both = shown();
+    await user.selectOptions(iconic, 'iconic');
+    const iconicOnly = shown();
+    await user.selectOptions(iconic, 'regular');
+    const regularOnly = shown();
+
+    expect(both).toEqual([true, true]);
+    expect(iconicOnly).toEqual([false, true]);
+    expect(regularOnly).toEqual([true, false]);
   });
 
   it('shows a mod slot a higher tier opens as locked with that tier', async () => {
