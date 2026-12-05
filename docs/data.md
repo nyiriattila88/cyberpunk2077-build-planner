@@ -146,6 +146,30 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
 - **Combat gadget slot.** Optical Camo and all four Projectile Launch Systems take it, so a build with
   one of them has no grenade.
 - **Blackwall Gateway** needs the Militech Canto.
+- **Pictures** are gamestegy's, converted on 2026-12-05 from `assets/gamestegy/` by matching each item
+  to a file named after its id, then after its name in gamestegy's spelling (lower case, every run of
+  other characters a hyphen), then by hand. They replace the wiki's pictures.
+  - **Weapons:** 185 of 189 have one: 159 by id, 6 by name (Caretaker's Spade, Chef's Knife, Comrade's
+    Hammer, Murphy's Law, O'Five, Sasquatch's Hammer) and 20 by hand: 3516 (`malorian-arms-3516`),
+    A-22B Chao (`chao`), Bunker Crowbar (`crowbar-bunker`), Butcher's Cleaver
+    (`butcher-s-cleaver-iconic`), DB-4 Igla (`igla`), DB-4 Palica (`palica`), DR-5 Nova (`dr5-nova`),
+    DS1 Pulsar (`pulsar`), HA-7 Warden (`warden`), Hercules 3AX (`hercules-3ax-prototype`), HJSH-18
+    Masamune (`masamune`), JKE-X2 Kenshin (`kenshin`), M-10AF Lexington (`lexington`), M-76e Omaha
+    (`omaha`), M251s Ajax (`ajax`), Neurotoxin Knife (`neurotoxin-knife-v2`), Osprey
+    (`ndi-osprey-prototype`), Rasetsu (`rasetsu-prototype`), Ticon (`militech-ticon`) and Tinker Bell
+    (`tinker-bell-v2`). gamestegy's files are at most 320 x 160, so each is centred as it is on a
+    transparent 320 x 160 canvas, none needed scaling. Four weapons have no gamestegy picture and keep
+    the wiki's 256 x 128 one: Mk. 31 HMG, Nowaki, Shigure and Slaught-O-Matic. gamestegy's Krausser and
+    Arasaka 2077 variants and its Knuckles have no weapon in the data and are left out.
+  - **Scopes, muzzles and mods:** all 72, 71 by id and Pyro by hand (`pyrotechnics`), the one file and
+    the one mod left over. They had no pictures before and are saved under `public/images/mods/`.
+  - **Quickhacks:** all 18 by id. gamestegy's four vehicle hacks (Emergency Brake, Floor It, Self
+    Destruct, Take Control) are not in the data.
+  - **Health items and grenades:** all 11, ten by id and Ozob's Nose by name (`ozob-s-nose`).
+
+  Mods, quickhacks and items are scaled with Lanczos to 104 pixels on the longer side and centred in a
+  transparent 128 pixel square, as the cyberware pictures are. All are lossy WebP with full alpha
+  (quality 90).
 
 ## Stats
 

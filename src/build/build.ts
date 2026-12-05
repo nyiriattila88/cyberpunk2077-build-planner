@@ -21,6 +21,7 @@ import type { WeaponLimitData } from '../data/weapon-limits';
 import type { WeaponTier } from '../data/weapons';
 import {
   Loadout,
+  type Cyberdeck,
   type EquippedItem,
   type EquippedWeapon,
   type ModBlock,
@@ -406,6 +407,10 @@ export class Build {
     return this.#loadout.modSockets(slot);
   }
 
+  modSocketOpensAt(slot: WeaponSlot, socket: ModSocketId): WeaponTier | null {
+    return this.#loadout.modSocketOpensAt(slot, socket);
+  }
+
   modBlock(slot: WeaponSlot, socket: ModSocketId, mod: WeaponMod): ModBlock | null {
     return this.#loadout.modBlock(slot, socket, mod);
   }
@@ -427,6 +432,10 @@ export class Build {
   }
 
   // --- Quickhacks
+
+  cyberdeck(): Cyberdeck {
+    return this.#loadout.cyberdeck();
+  }
 
   quickhackSlots(): number {
     return this.#loadout.quickhackSlots();
@@ -492,6 +501,15 @@ export class Build {
 
   removeAllInventory(): void {
     this.#loadout.clear();
+  }
+
+  // The Inventory tab's Remove all, which leaves the quickhacks in the cyberdeck.
+  removeAllWeaponsAndItems(): void {
+    this.#loadout.clearWeaponsAndItems();
+  }
+
+  removeAllQuickhacks(): void {
+    this.#loadout.clearQuickhacks();
   }
 
   // --- Points

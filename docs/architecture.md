@@ -59,6 +59,8 @@ the mods that no longer fit. The quickhack slots are the cyberdeck's at its tier
 `quickhackBlock` refuses a quickhack without a deck, past its last slot, needing another deck or
 slotted already. The health item and grenade slots take their own items, and Optical Camo or a
 Projectile Launch System takes the grenade slot. Every cyberware change ends in `Loadout.normalize`.
+`cyberdeck()` tells a missing operating system, one without quickhack slots and a cyberdeck with its
+slots apart, and `modSocketOpensAt` names the tier that opens a closed mod slot, both for the pages.
 `weaponGap(perk)` names the weapon classes a bought perk works with when no weapon of them is carried
 ([ADR 0017](adr/0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)), which the
 perk tile and the info panel word.
@@ -132,12 +134,24 @@ the name.
   of the body, or under the system on a narrow screen, where one click installs or removes an item, and
   the installed item's tier chips sit above the list. Summary lists the installed cyberware with a way
   into the tab.
+- **Cyberdeck:** the operating system of the build's cyberware with its effect and quickhack slots,
+  then the deck's slots as tiles. A slot opens the quickhacks beside it with their RAM cost and the
+  slotted one's tier chips. Without a cyberdeck the tab says why, from `Loadout.cyberdeck()`, and
+  points to the Cyberware tab.
+- **Inventory:** the weapon slots as wide tiles and the quick access tiles on the left, the selected
+  weapon beside them with its tier chips and its mod sockets as tiles, a socket a higher tier opens
+  locked with that tier. A tile opens a list in place of the weapon, one click picks, and the reasons
+  are the model's `*Block` results worded in `src/planner/inventory-wording.ts` and
+  `src/planner/cyberdeck-wording.ts`
+  ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)). Summary
+  lists the quickhacks and the inventory with a way into each tab.
 - **Stats**, the last tab: the stats grouped as damage, survival and quickhacks, a row per stat with
   its total that opens to its sources, a subtotal before the percentages, the total and what counts
   only in some situations. A likely or guessed number and the total it feeds are marked estimated, and
   Expand all opens every stat. The words are in `src/planner/stats-wording.ts`.
 
-Which tab, which tree and which stats are open is not part of the address.
+Which tab, which tree, which stats, which weapon slot and which list are open is not part of the
+address.
 
 The tree pane draws the official planner's canvas in its own pixels and scales it down as a whole, and
 `FitToWidth` scales it further on a narrow screen. A tile is the official face image for its kind and

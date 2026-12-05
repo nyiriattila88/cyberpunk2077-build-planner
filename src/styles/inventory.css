@@ -1,0 +1,556 @@
+/* The Inventory and Cyberdeck tabs: slot tiles on the left, the detail or the list picker beside them. */
+.inventory,
+.cyberdeck {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inv-board {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px 28px;
+}
+
+.inv-left,
+.cd-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.inv-head {
+  margin: 0 0 8px;
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.inv-weapons,
+.inv-quicks,
+.inv-sockets,
+.cd-slots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inv-weapons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* A weapon slot is a wide tile with the weapon's name beside it. */
+.inv-weapon {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.inv-weapon .slot-tile {
+  --tile-cut: 14px;
+  width: 168px;
+  height: 84px;
+}
+
+.inv-weapon-caption,
+.inv-quick-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.inv-weapon-slot {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.inv-weapon-name {
+  color: var(--bright);
+}
+
+.inv-weapon-caption small {
+  color: var(--yellow);
+}
+
+.inv-quicks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.inv-quick {
+  display: flex;
+  width: 140px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inv-quick-caption {
+  font-size: 13px;
+}
+
+.inv-middle,
+.cd-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* The selected weapon: picture, name, tier chips, the mod sockets and the infobox numbers. */
+.inv-detail,
+.cd-os {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--red-dim);
+  background: rgba(20, 6, 10, 0.75);
+}
+
+.inv-detail > *,
+.cd-os > * {
+  margin: 0;
+}
+
+.inv-detail-slot {
+  color: var(--red);
+  font-size: 14px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.inv-detail > button {
+  align-self: flex-start;
+}
+
+.inv-detail-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+}
+
+.inv-detail-hero img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 70, 80, 0.16), transparent);
+  object-fit: contain;
+}
+
+.inv-detail-name {
+  margin: 0;
+  color: var(--bright);
+  font-family: Rajdhani, sans-serif;
+  font-size: 28px;
+  line-height: 1.1;
+}
+
+.inv-detail-class {
+  margin: 4px 0 10px;
+  color: var(--muted);
+}
+
+.inv-detail-actions {
+  margin-top: 12px;
+}
+
+.inv-detail-head {
+  color: #29ffff;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.inv-sockets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.inv-socket {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.inv-socket-name {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.inv-detail-effect {
+  margin: 12px 0 0;
+}
+
+.inv-detail-stats {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 14px;
+  margin: 12px 0 0;
+}
+
+.inv-detail-stats div {
+  display: contents;
+}
+
+.inv-detail-stats dt {
+  color: var(--muted);
+}
+
+.inv-detail-stats dd {
+  margin: 0;
+  color: var(--bright);
+}
+
+/* The rarity of the weapon's tier on its name, in the tiles' colours. */
+.inv-detail-name.uncommon {
+  color: #3fd46a;
+}
+
+.inv-detail-name.rare {
+  color: #3d9bff;
+}
+
+.inv-detail-name.epic {
+  color: #b35cff;
+}
+
+.inv-detail-name.legendary {
+  color: #ff9c1a;
+}
+
+/* The list picker: it scrolls inside its own height. */
+.inv-picker {
+  display: flex;
+  max-height: 760px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--red-dim);
+  background: rgba(20, 6, 10, 0.92);
+}
+
+.inv-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.inv-picker-head h3 {
+  margin: 0;
+  color: var(--red);
+  font-size: 16px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.inv-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.inv-filters .cw-search {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.inv-class {
+  padding: 6px 8px;
+  border: 1px solid var(--field-border);
+  background: var(--field);
+  color: var(--bright);
+  font: inherit;
+}
+
+.inv-items {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.inv-item {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon name note'
+    'icon reason reason';
+  align-items: center;
+  column-gap: 10px;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.inv-picker.wide .inv-item {
+  grid-template-columns: 80px minmax(0, 1fr) auto;
+}
+
+.inv-item img {
+  width: 48px;
+  height: 48px;
+  grid-area: icon;
+  object-fit: contain;
+}
+
+.inv-picker.wide .inv-item img {
+  width: 80px;
+  height: 40px;
+}
+
+.inv-item-name {
+  grid-area: name;
+}
+
+.inv-item-note {
+  grid-area: note;
+  color: var(--yellow);
+  font-size: 13px;
+}
+
+.inv-item-reason {
+  grid-area: reason;
+  color: var(--red);
+  font-size: 13px;
+}
+
+.inv-item.current {
+  border-color: var(--yellow);
+  background: linear-gradient(#2a2a10, #15160a);
+}
+
+.inv-item.blocked {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.inv-details {
+  flex: none;
+  padding-top: 6px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.inv-details h4 {
+  margin: 0 0 4px;
+  color: var(--bright);
+}
+
+.inv-details p {
+  margin: 0 0 4px;
+}
+
+/* The Cyberdeck tab: the operating system over the quickhack slots. */
+.cd-board {
+  display: grid;
+  grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px 28px;
+}
+
+.cd-os {
+  gap: 10px;
+}
+
+.cd-os .inv-head {
+  margin: 0;
+}
+
+.cd-os-body {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.cd-os-body p {
+  margin: 0 0 6px;
+}
+
+.cd-os-picture {
+  width: 96px;
+  height: 96px;
+  border-left: 4px solid #ff9c1a;
+  background: linear-gradient(160deg, #4c1320, #2a0a12 70%);
+  object-fit: contain;
+}
+
+.cd-os-picture.empty {
+  border: 1px dashed var(--red-dim);
+  background: none;
+}
+
+.cd-os-picture.common {
+  border-left-color: #b8bec7;
+}
+
+.cd-os-picture.uncommon {
+  border-left-color: #3fd46a;
+}
+
+.cd-os-picture.rare {
+  border-left-color: #3d9bff;
+}
+
+.cd-os-picture.epic {
+  border-left-color: #b35cff;
+}
+
+.cd-os-name {
+  margin: 0 0 4px;
+  color: var(--bright);
+  font-size: 20px;
+}
+
+.cd-os-tier {
+  color: var(--yellow);
+  font-size: 15px;
+}
+
+.cd-os-slots {
+  color: #29ffff;
+}
+
+.cd-os-none {
+  color: #ff8f88;
+}
+
+.cd-os > button {
+  align-self: flex-start;
+}
+
+.cd-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--tile, 88px));
+  gap: 14px 12px;
+}
+
+.cd-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cd-slot-caption {
+  color: var(--bright);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.cd-slot-caption small {
+  display: block;
+  color: var(--yellow);
+}
+
+.cd-hint {
+  margin: 0;
+  padding-top: 40px;
+  text-align: center;
+}
+
+/* One column: the slots, then the detail or the picker under them. */
+@media (max-width: 900px) {
+  .inv-board,
+  .cd-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inv-picker {
+    max-height: 560px;
+  }
+
+  .cd-hint {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .inv-weapon {
+    grid-template-columns: 140px minmax(0, 1fr);
+  }
+
+  .inv-weapon .slot-tile {
+    width: 140px;
+    height: 70px;
+  }
+
+  .inv-detail-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cd-slots {
+    --tile: 72px;
+  }
+}
+
+/* The quickhacks and the inventory on the Summary tab. */
+.summary-loadout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.summary-loadout p {
+  margin: 0;
+}
+
+.summary-loadout ul {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-loadout li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-areas:
+    'icon name'
+    'icon slot';
+  align-items: center;
+  column-gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.summary-loadout li.summary-weapon {
+  grid-template-columns: 80px minmax(0, 1fr);
+}
+
+.summary-loadout li img {
+  grid-area: icon;
+  object-fit: contain;
+}
+
+.summary-loadout li small {
+  grid-area: slot;
+  color: var(--muted);
+}

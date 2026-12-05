@@ -4,7 +4,9 @@ import type { Catalog, Tree } from '../catalog/catalog';
 import { GAME_VERSION } from '../data/game-version';
 import { plannerArtUrl } from '../planner/asset-urls';
 import { BuildNameField } from '../planner/build-name-field';
+import { CyberdeckTab } from '../planner/cyberdeck-tab';
 import { CyberwareTab } from '../planner/cyberware-tab';
+import { InventoryTab } from '../planner/inventory-tab';
 import { PerksTab } from '../planner/perks-tab';
 import { ExpansionNote } from '../planner/points-summary';
 import { ShareButton } from '../planner/share-button';
@@ -27,14 +29,15 @@ type AppProps = {
 const REPOSITORY_URL = 'https://github.com/nyiriattila88/cyberpunk2077-build-planner';
 const TITLE = 'Cyberpunk 2077 Build Planner';
 
-type Tab = 'summary' | 'perks' | 'skills' | 'cyberware' | 'stats';
+type Tab = 'summary' | 'perks' | 'skills' | 'cyberware' | 'cyberdeck' | 'inventory' | 'stats';
 
-// Only the tabs that work. Inventory joins before Stats as it is built.
 const TABS: readonly TabItem<Tab>[] = [
   { key: 'summary', label: 'Summary' },
   { key: 'perks', label: 'Attributes and Perks' },
   { key: 'skills', label: 'Skills' },
   { key: 'cyberware', label: 'Cyberware' },
+  { key: 'cyberdeck', label: 'Cyberdeck' },
+  { key: 'inventory', label: 'Inventory' },
   { key: 'stats', label: 'Stats' },
 ];
 
@@ -105,6 +108,12 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
                 onEditCyberware={() => {
                   setTab('cyberware');
                 }}
+                onEditCyberdeck={() => {
+                  setTab('cyberdeck');
+                }}
+                onEditInventory={() => {
+                  setTab('inventory');
+                }}
               />
             )}
             {tab === 'perks' && (
@@ -119,6 +128,19 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
             {tab === 'skills' && <SkillsPanel catalog={catalog} build={build} onChange={apply} />}
             {tab === 'cyberware' && (
               <CyberwareTab catalog={catalog} build={build} onChange={apply} />
+            )}
+            {tab === 'cyberdeck' && (
+              <CyberdeckTab
+                catalog={catalog}
+                build={build}
+                onChange={apply}
+                onEditCyberware={() => {
+                  setTab('cyberware');
+                }}
+              />
+            )}
+            {tab === 'inventory' && (
+              <InventoryTab catalog={catalog} build={build} onChange={apply} />
             )}
             {tab === 'stats' && <StatsTab catalog={catalog} build={build} />}
           </TabPanel>

@@ -10,6 +10,7 @@ export type TileContent =
       readonly kind: 'filled';
       readonly picture: string;
       readonly rarity: TileRarity;
+      // The tier in the corner, or empty for an item without one.
       readonly badge: string;
     };
 
@@ -84,7 +85,7 @@ export function SlotTile({
             <>
               <img src={content.picture} alt="" width="128" height="128" />
               <span className={`slot-tile-rarity ${content.rarity}`} />
-              <span className="slot-tile-badge">{content.badge}</span>
+              {content.badge !== '' && <span className="slot-tile-badge">{content.badge}</span>}
             </>
           )}
         </span>

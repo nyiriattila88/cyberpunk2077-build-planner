@@ -1,0 +1,226 @@
+import { render, screen, within } from '@testing-library/react';
+import { userEvent, type UserEvent } from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { Build } from '../build/build';
+import { createBuildCodec } from '../build/build-code';
+import { createGameCatalog } from '../catalog/game-catalog';
+import { App } from './app';
+import type { BuildAddress } from './build-address';
+
+const catalog = createGameCatalog();
+const codec = createBuildCodec(catalog);
+const { inventory } = catalog;
+
+type Planner = {
+  readonly user: UserEvent;
+  readonly shown: readonly (string | null)[];
+};
+
+// Opens the planner on a tab, with the address bar kept in memory.
+const openTab = async (tab: string, code = ''): Promise<Planner> => {
+  const user = userEvent.setup();
+  const shown: (string | null)[] = [];
+  const address: BuildAddress = {
+    code: () => code,
+    linkTo: (shared) => `https://planner.test/${shared === null ? '' : `?build=${shared}`}`,
+    show: (shared) => {
+      shown.push(shared);
+    },
+  };
+  render(<App catalog={catalog} codec={codec} address={address} />);
+  await user.click(screen.getByRole('tab', { name: tab }));
+  return { user, shown };
+};
+
+const tile = (name: RegExp): HTMLElement => screen.getByRole('button', { name });
+
+const picker = (name: RegExp): HTMLElement => screen.getByRole('region', { name });
+
+const decoded = (code: string | null | undefined): Build | null =>
+  code ? codec.decode(code) : null;
+
+const deckBuild = (): Build => {
+  const build = new Build(catalog);
+  build.install(
+    catalog.cyberware.slot('operating-system-1'),
+    catalog.cyberware.item('arasaka-shadow'),
+  );
+  return build;
+};
+
+describe('App inventory', () => {
+  it('lists the tabs in the game order with Cyberdeck and Inventory before Stats', async () => {
+    await openTab('Summary');
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Summary',
+      'Attributes and Perks',
+      'Skills',
+      'Cyberware',
+      'Cyberdeck',
+      'Inventory',
+      'Stats',
+    ]);
+  });
+
+  it('equips a weapon from an empty slot with one click, sets its tier and fits mods into the link', async () => {
+    const { user, shown } = await openTab('Inventory');
+
+    await user.click(tile(/^Weapon 1: empty/));
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Weapon class' }),
+      'assault-rifle',
+    );
+    await user.click(
+      within(picker(/^Weapons for Weapon 1/)).getByRole('button', { name: /^M251s Ajax/ }),
+    );
+    await user.click(
+      within(screen.getByRole('group', { name: 'M251s Ajax tier' })).getByRole('button', {
+        name: 'T4+',
+      }),
+    );
+    await user.click(tile(/^Scope: empty/));
+    await user.click(within(picker(/^Mods for /)).getByRole('button', { name: /^Jue/ }));
+    await user.click(tile(/^Mod 1: empty/));
+    await user.click(within(picker(/^Mods for /)).getByRole('button', { name: /^Big Mag/ }));
+
+    const restored = decoded(shown.at(-1))?.weapon(inventory.weaponSlot('weapon-1'));
+    expect(tile(/^Weapon 1: M251s Ajax T4\+/)).toBeInTheDocument();
+    expect(restored?.weapon.id).toBe('m251s-ajax');
+    expect(restored?.tier).toBe('4+');
+    expect(restored?.mods.scope?.id).toBe('jue');
+    expect(restored?.mods['mod-1']?.id).toBe('big-mag');
+  });
+
+  it('shows a mod slot a higher tier opens as locked with that tier', async () => {
+    const build = new Build(catalog);
+    const slot = inventory.weaponSlot('weapon-1');
+    build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
+    build.setWeaponTier(slot, '2');
+    await openTab('Inventory', codec.encode(build));
+
+    const mod2 = tile(/^Mod 2:/);
+
+    expect(mod2).toHaveAccessibleName('Mod 2: Opens at T4');
+    expect(mod2).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('marks a mod the weapon tier is too low for with the tier it needs', async () => {
+    const build = new Build(catalog);
+    const slot = inventory.weaponSlot('weapon-1');
+    build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
+    build.setWeaponTier(slot, '1');
+    const { user } = await openTab('Inventory', codec.encode(build));
+
+    await user.click(tile(/^Scope: empty/));
+    const clearVue = within(picker(/^Mods for /)).getByRole('button', { name: /^ClearVue/ });
+
+    expect(clearVue).toHaveAttribute('aria-disabled', 'true');
+    expect(clearVue).toHaveTextContent('Needs a T3 weapon');
+  });
+
+  it('equips both quick access items, and a reload of the link restores them', async () => {
+    const { user, shown } = await openTab('Inventory');
+
+    await user.click(tile(/^Health item: empty/));
+    await user.click(
+      within(picker(/^Items for Health item/)).getByRole('button', { name: /^MaxDoc/ }),
+    );
+    await user.click(tile(/^Grenade: empty/));
+    await user.click(
+      within(picker(/^Items for Grenade/)).getByRole('button', { name: /^F-GX Frag Grenade/ }),
+    );
+    await user.click(
+      within(screen.getByRole('group', { name: 'F-GX Frag Grenade tier' })).getByRole('button', {
+        name: 'T3',
+      }),
+    );
+
+    const restored = decoded(shown.at(-1));
+    expect(restored?.quickItem(inventory.quickAccessSlot('health'))?.item.id).toBe('maxdoc');
+    expect(restored?.quickItem(inventory.quickAccessSlot('grenade'))).toMatchObject({
+      item: { id: 'f-gx-frag-grenade' },
+      tier: '3',
+    });
+  });
+
+  it('shows the grenade slot taken while Optical Camo is installed', async () => {
+    const build = new Build(catalog);
+    build.install(
+      catalog.cyberware.slot('integumentary-system-1'),
+      catalog.cyberware.item('optical-camo'),
+    );
+    await openTab('Inventory', codec.encode(build));
+
+    expect(tile(/^Grenade:/)).toHaveAccessibleName('Grenade: Optical Camo takes the slot');
+  });
+});
+
+describe('App cyberdeck', () => {
+  it('says there are no quickhack slots without a cyberdeck and goes to the Cyberware tab', async () => {
+    const build = new Build(catalog);
+    build.install(
+      catalog.cyberware.slot('operating-system-1'),
+      catalog.cyberware.item('dynalar-sandevistan'),
+    );
+    const { user } = await openTab('Cyberdeck', codec.encode(build));
+
+    expect(screen.getByRole('region', { name: 'Operating System' })).toHaveTextContent(
+      'Dynalar Sandevistan is no cyberdeck, so there are no quickhack slots.',
+    );
+    expect(screen.queryByRole('region', { name: 'Quickhacks' })).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'Install a cyberdeck on the Cyberware tab' }),
+    );
+    expect(screen.getByRole('tab', { name: 'Cyberware' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('slots a quickhack with one click, shows its RAM and sets its tier into the link', async () => {
+    const { user, shown } = await openTab('Cyberdeck', codec.encode(deckBuild()));
+
+    expect(screen.getAllByRole('button', { name: /^Quickhack slot \d: empty/ })).toHaveLength(8);
+    await user.click(tile(/^Quickhack slot 2: empty/));
+    const overheat = within(picker(/^Quickhacks for Quickhack slot 2/)).getByRole('button', {
+      name: /^Overheat/,
+    });
+    await user.click(overheat);
+    await user.click(
+      within(screen.getByRole('group', { name: 'Overheat tier' })).getByRole('button', {
+        name: 'T3',
+      }),
+    );
+
+    expect(overheat).toHaveTextContent('6 RAM');
+    expect(tile(/^Quickhack slot 2: Overheat T3/)).toBeInTheDocument();
+    expect(decoded(shown.at(-1))?.quickhack(1)).toMatchObject({
+      quickhack: { id: 'overheat' },
+      tier: '3',
+    });
+  });
+
+  it('marks a quickhack slotted already with the slot it is in', async () => {
+    const build = deckBuild();
+    build.slotQuickhack(0, inventory.quickhack('overheat'));
+    const { user } = await openTab('Cyberdeck', codec.encode(build));
+
+    await user.click(tile(/^Quickhack slot 3: empty/));
+    const overheat = within(picker(/^Quickhacks for /)).getByRole('button', { name: /^Overheat/ });
+
+    expect(overheat).toHaveAttribute('aria-disabled', 'true');
+    expect(overheat).toHaveTextContent('In slot 1');
+  });
+
+  it('lists the quickhacks and the inventory on the Summary tab', async () => {
+    const build = deckBuild();
+    build.slotQuickhack(0, inventory.quickhack('overheat'));
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('m251s-ajax'));
+    build.fitMod(inventory.weaponSlot('weapon-1'), 'mod-1', inventory.mod('big-mag'));
+    const { user } = await openTab('Summary', codec.encode(build));
+
+    expect(screen.getByText('Overheat Iconic')).toBeInTheDocument();
+    expect(screen.getByText('M251s Ajax T5++')).toBeInTheDocument();
+    expect(screen.getByText('Weapon 1 · Mod 1: Big Mag')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Edit inventory' }));
+    expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
+  });
+});

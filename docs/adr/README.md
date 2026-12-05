@@ -26,6 +26,7 @@ file names read as a list of them.
 | [0019](0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)   | Percentages apply in turn and situational effects stay out of the total   |
 | [0020](0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md)    | Weapon DPS starts from gamestegy's base and applies percentages in turn   |
 | [0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md)           | The cyberware screen is slot tiles around the game's body render          |
+| [0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)           | The Inventory and Cyberdeck screens pick inline from slot tiles           |
 
 ## How to write one
 

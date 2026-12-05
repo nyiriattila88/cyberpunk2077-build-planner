@@ -7,6 +7,7 @@ import { isAttribute } from '../data/trees';
 import { cyberwareIconUrl, treeIconUrl } from './asset-urls';
 import { slotName } from './cyberware-wording';
 import { CANVAS, toCanvas } from './geometry';
+import { InventorySummary, QuickhackSummary } from './loadout-summary';
 import { tileState } from './tile-state';
 
 type SummaryPanelProps = {
@@ -14,6 +15,8 @@ type SummaryPanelProps = {
   readonly build: BuildView;
   readonly onEdit: (tree: Tree) => void;
   readonly onEditCyberware: () => void;
+  readonly onEditCyberdeck: () => void;
+  readonly onEditInventory: () => void;
 };
 
 // A tile's side on the mini map, in the official planner's canvas pixels.
@@ -111,13 +114,15 @@ function CyberwareSummary({
   );
 }
 
-// The whole build at a glance: the attributes, the skills, every tree in small and the cyberware, each
-// with a way into it.
+// The whole build at a glance: the attributes, the skills, every tree in small, the cyberware, the
+// quickhacks and the inventory, each with a way into it.
 export function SummaryPanel({
   catalog,
   build,
   onEdit,
   onEditCyberware,
+  onEditCyberdeck,
+  onEditInventory,
 }: SummaryPanelProps): JSX.Element {
   const { trees } = catalog;
   return (
@@ -174,6 +179,10 @@ export function SummaryPanel({
       </ul>
       <h3 className="summary-title">Cyberware</h3>
       <CyberwareSummary catalog={catalog} build={build} onEdit={onEditCyberware} />
+      <h3 className="summary-title">Quickhacks</h3>
+      <QuickhackSummary build={build} onEdit={onEditCyberdeck} />
+      <h3 className="summary-title">Inventory</h3>
+      <InventorySummary catalog={catalog} build={build} onEdit={onEditInventory} />
     </section>
   );
 }
