@@ -1,0 +1,221 @@
+import { useState, type JSX } from 'react';
+import type { BuildView } from '../build/build';
+import {
+  statBreakdowns,
+  type SituationalRow,
+  type StatBreakdown,
+  type StatRow,
+} from '../build/stat-breakdown';
+import type { Catalog } from '../catalog/catalog';
+import type { Confidence, StatGroup, StatId } from '../data/stats';
+import {
+  GROUP_NAMES,
+  signedValue,
+  sourceName,
+  sourceRule,
+  STAT_WORDS,
+  statValue,
+} from './stats-wording';
+
+type StatsTabProps = {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+};
+
+const GROUPS: readonly StatGroup[] = ['damage', 'survival', 'quickhacks'];
+
+const breakdownId = (id: StatId): string => `stat-${id}`;
+
+// A number that is likely or guessed rather than verified.
+function Estimated({ when }: { readonly when: boolean | Confidence }): JSX.Element | null {
+  if (when === false || when === 'verified') return null;
+  return (
+    <span className="st-estimated" title="Likely or guessed, not yet checked in the game">
+      estimated
+    </span>
+  );
+}
+
+function SourceRow({
+  catalog,
+  row,
+  unit,
+}: {
+  readonly catalog: Catalog;
+  readonly row: StatRow;
+  readonly unit: '' | '%';
+}): JSX.Element {
+  return (
+    <li className="st-row">
+      <span className="st-source">
+        {sourceName(catalog, row.source)}
+        <small>{sourceRule(catalog, row.source, unit)}</small>
+      </span>
+      <span className="st-amount">
+        {signedValue(row.amount, unit)}
+        <Estimated when={row.confidence} />
+      </span>
+    </li>
+  );
+}
+
+function SituationRow({
+  catalog,
+  row,
+  unit,
+}: {
+  readonly catalog: Catalog;
+  readonly row: SituationalRow;
+  readonly unit: '' | '%';
+}): JSX.Element {
+  const shownIn = row.percent ? '%' : unit;
+  return (
+    <li className="st-row">
+      <span className="st-source">
+        {sourceName(catalog, row.source)}
+        <small>{row.when}</small>
+      </span>
+      <span className="st-amount">
+        {row.amount === null ? 'no number given' : signedValue(row.amount, shownIn)}
+        <Estimated when={row.confidence} />
+      </span>
+    </li>
+  );
+}
+
+function Breakdown({
+  catalog,
+  breakdown,
+}: {
+  readonly catalog: Catalog;
+  readonly breakdown: StatBreakdown;
+}): JSX.Element {
+  const { stat, rows, percentages, situational } = breakdown;
+  return (
+    <div
+      id={breakdownId(stat.id)}
+      className="st-breakdown"
+      role="region"
+      aria-label={`Where ${STAT_WORDS[stat.id].name} comes from`}
+    >
+      <p className="st-measures">{STAT_WORDS[stat.id].measures}</p>
+      <ol className="st-rows">
+        {rows.map((row, index) => (
+          <SourceRow key={index} catalog={catalog} row={row} unit={stat.unit} />
+        ))}
+        {percentages.length > 0 && (
+          <li className="st-row st-subtotal">
+            <span className="st-source">Before the percentages</span>
+            <span className="st-amount">{statValue(breakdown.subtotal, stat.unit)}</span>
+          </li>
+        )}
+        {percentages.map((row, index) => (
+          <SourceRow key={index} catalog={catalog} row={row} unit="%" />
+        ))}
+        <li className="st-row st-total">
+          <span className="st-source">
+            Total
+            {breakdown.capped && <small>Capped at {statValue(breakdown.total, stat.unit)}</small>}
+          </span>
+          <span className="st-amount">
+            {statValue(breakdown.total, stat.unit)}
+            <Estimated when={breakdown.estimated} />
+          </span>
+        </li>
+      </ol>
+      {percentages.length > 0 && (
+        <p className="st-note">
+          Each percentage applies in turn to the result before it. The game may add them up instead,
+          which is not yet checked.
+        </p>
+      )}
+      {stat.weaponPart === true && (
+        <p className="st-note">
+          The weapon in hand brings its own headshot multiplier on top, it comes with the weapon.
+        </p>
+      )}
+      {situational.length > 0 && (
+        <>
+          <h4 className="st-situational">Only in some situations</h4>
+          <p className="st-note">Never added to the total.</p>
+          <ul className="st-rows">
+            {situational.map((row, index) => (
+              <SituationRow key={index} catalog={catalog} row={row} unit={stat.unit} />
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+// Every stat with its total, each opening to the sources that make it up. What is open is component
+// state and not part of the address.
+export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
+  const [open, setOpen] = useState<ReadonlySet<StatId>>(new Set());
+  const breakdowns = statBreakdowns(build, catalog);
+  const allOpen = breakdowns.every((breakdown) => open.has(breakdown.stat.id));
+  const toggle = (id: StatId): void => {
+    const next = new Set(open);
+    if (!next.delete(id)) next.add(id);
+    setOpen(next);
+  };
+  return (
+    <div className="st-tab">
+      <div className="st-tab-head">
+        <p className="st-note">
+          Every stat at level 60 without weapons or clothes, open one to see where it comes from.
+          Numbers marked estimated are not yet checked in the game.
+        </p>
+        <button
+          type="button"
+          className="st-tab-toggle"
+          onClick={() => {
+            setOpen(new Set(allOpen ? [] : breakdowns.map((breakdown) => breakdown.stat.id)));
+          }}
+        >
+          {allOpen ? 'Collapse all' : 'Expand all'}
+        </button>
+      </div>
+      {GROUPS.map((group) => (
+        <section key={group} className="st-group" aria-labelledby={`stat-group-${group}`}>
+          <h3 id={`stat-group-${group}`}>{GROUP_NAMES[group]}</h3>
+          <ul className="st-list">
+            {breakdowns
+              .filter((breakdown) => breakdown.stat.group === group)
+              .map((breakdown) => {
+                const { stat } = breakdown;
+                const expanded = open.has(stat.id);
+                const name = STAT_WORDS[stat.id].name;
+                const value = statValue(breakdown.total, stat.unit);
+                return (
+                  <li key={stat.id} className={`st-item${expanded ? ' expanded' : ''}`}>
+                    <button
+                      type="button"
+                      className="st-head"
+                      aria-label={`${name} ${value}${breakdown.estimated ? ', estimated' : ''}`}
+                      aria-expanded={expanded}
+                      aria-controls={expanded ? breakdownId(stat.id) : undefined}
+                      onClick={() => {
+                        toggle(stat.id);
+                      }}
+                    >
+                      <span className="st-caret" aria-hidden="true">
+                        {expanded ? '▾' : '▸'}
+                      </span>
+                      <span className="st-name">{name}</span>
+                      <span className="st-value">
+                        {value}
+                        <Estimated when={breakdown.estimated} />
+                      </span>
+                    </button>
+                    {expanded && <Breakdown catalog={catalog} breakdown={breakdown} />}
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

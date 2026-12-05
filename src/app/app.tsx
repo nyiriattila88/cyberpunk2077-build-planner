@@ -11,6 +11,7 @@ import { ShareButton } from '../planner/share-button';
 import { SharePanel } from '../planner/share-panel';
 import { SkillsPanel } from '../planner/skills-panel';
 import { StatBar } from '../planner/stat-bar';
+import { StatsTab } from '../planner/stats-tab';
 import { SummaryPanel } from '../planner/summary-panel';
 import { TabBar, TabPanel, type TabItem } from '../planner/tab-bar';
 import type { BuildAddress } from './build-address';
@@ -26,14 +27,15 @@ type AppProps = {
 const REPOSITORY_URL = 'https://github.com/nyiriattila88/cyberpunk2077-build-planner';
 const TITLE = 'Cyberpunk 2077 Build Planner';
 
-type Tab = 'summary' | 'perks' | 'skills' | 'cyberware';
+type Tab = 'summary' | 'perks' | 'skills' | 'cyberware' | 'stats';
 
-// Only the tabs that work. Inventory and Stats join as they are built.
+// Only the tabs that work. Inventory joins before Stats as it is built.
 const TABS: readonly TabItem<Tab>[] = [
   { key: 'summary', label: 'Summary' },
   { key: 'perks', label: 'Attributes and Perks' },
   { key: 'skills', label: 'Skills' },
   { key: 'cyberware', label: 'Cyberware' },
+  { key: 'stats', label: 'Stats' },
 ];
 
 // The official planner's backdrop: its top and bottom shades over the dark red background.
@@ -118,6 +120,7 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
             {tab === 'cyberware' && (
               <CyberwareTab catalog={catalog} build={build} onChange={apply} />
             )}
+            {tab === 'stats' && <StatsTab catalog={catalog} build={build} />}
           </TabPanel>
         </main>
         <ExpansionNote build={build} />
