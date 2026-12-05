@@ -8,8 +8,8 @@ export function BodyRender(): JSX.Element {
       className="cw-body"
       src={cyberwareBodyUrl()}
       alt=""
-      width="438"
-      height="704"
+      width="751"
+      height="1280"
       decoding="async"
     />
   );
