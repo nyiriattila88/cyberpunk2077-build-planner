@@ -130,13 +130,12 @@ describe('App cyberware', () => {
     await user.click(slotButton(/^Integumentary System slot 1: empty/));
 
     await user.hover(within(picker()).getByRole('button', { name: /^ProxiShield/ }));
-    const details = within(picker()).getByRole('heading', { name: 'What it does at T5++' })
-      .parentElement as HTMLElement;
+    const heading = within(picker()).getByRole('heading', { name: 'What it does at T5++' });
 
-    expect(details).toHaveTextContent(
+    expect(heading.nextElementSibling).toHaveTextContent(
       'An enemy attacking from 3 m deals 20% less damage, fading to none at 6 m.',
     );
-    expect(within(details).getByText('Armor').nextElementSibling).toHaveTextContent(
+    expect(within(picker()).getByText('Armor').nextElementSibling).toHaveTextContent(
       String(catalog.cyberware.item('proxishield').armor?.at(-1)),
     );
   });
