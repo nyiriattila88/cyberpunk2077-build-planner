@@ -42,12 +42,6 @@ const CATEGORY_LABELS: Readonly<Record<Quickhack['category'], string>> = {
 
 const slotTileId = (index: number): string => `cd-slot-${index}`;
 
-// The RAM an upload costs at each tier: "T1 3 · T2 4 · Iconic 9".
-const ramTable = (quickhack: Quickhack): string =>
-  quickhack.tierList
-    .map((tier) => `${quickhackTierLabel(tier)} ${quickhack.ramCost[tier] ?? '?'}`)
-    .join(' · ');
-
 const ramAt = (quickhack: Quickhack, tier: QuickhackTier): string =>
   `${quickhack.ramCost[tier] ?? '?'} RAM`;
 
@@ -106,10 +100,6 @@ function QuickhackDetails({
         <div>
           <dt>Traceability</dt>
           <dd>{quickhack.traceability}</dd>
-        </div>
-        <div>
-          <dt>RAM by tier</dt>
-          <dd>{ramTable(quickhack)}</dd>
         </div>
       </dl>
     </>

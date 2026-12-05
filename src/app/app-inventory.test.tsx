@@ -247,9 +247,7 @@ describe('App cyberdeck', () => {
 
     expect(heading.nextElementSibling).toHaveTextContent('Every hit on the target adds 0.5 s');
     expect(heading.nextElementSibling).not.toHaveTextContent('Melts');
-    expect(figures).toHaveTextContent(
-      'CategoryCombatRAM6Upload time2 sDuration5 sTraceability30RAM by tier',
-    );
+    expect(figures?.textContent).toBe('CategoryCombatRAM6Upload time2 sDuration5 sTraceability30');
   });
 
   it('marks the line the iconic variant raises when the quickhack is iconic', async () => {

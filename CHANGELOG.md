@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A quickhack shows the RAM of the selected tier only, without the list of every tier's RAM.
+
 ## 0.1.1 - 2026-12-05
 
 - A plain weapon's second mod slot opens at tier 2 with the first, the most the game can roll, not at
