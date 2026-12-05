@@ -1,6 +1,7 @@
 # ADR 0021: The cyberware screen is slot tiles around the game's body render
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended on 2026-12-05, see the amendment below: the body render is
+  gamestegy's original, 751 x 1280
 - Date: 2026-12-05
 - Amends: [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md),
   the page: the figure drawn for the planner and the slots as list rows
@@ -87,6 +88,21 @@ Not verified: the in-game order of the tiles in a row and whether the game draws
 how the render looks on a high-density screen (it is shown at about its own size), and the exact rarity
 colours, which are taken by eye from the game's usual palette.
 
+## Amendment (2026-12-05): the body render comes from gamestegy
+
+The owner chose gamestegy's planner pictures as the planner's art (`assets/gamestegy/README.md`), and
+with them gamestegy's original of the body render,
+`assets/gamestegy/build-planner/cyberware/cyberware_body.png` as its CDN
+(`https://cdn.gamestegy.com/cp2077/`) serves it. It replaces the owner's 438 x 704 screenshot. The file
+is 1093 x 1864 RGBA, 72% of its pixels fully transparent and every corner clear, so no backdrop has to
+be taken out. The tab shows the body about 633 pixels high on a 1600 x 1000 screen, so the render is
+scaled with Lanczos to 751 x 1280, about twice that height to stay sharp on a high-density screen, and
+saved over `public/images/cyberware-body.webp` as lossy WebP with alpha (quality 85, 94,570 bytes, not
+animated). The image's size attributes follow it (`src/planner/body-render.tsx:11@702895f`). The rest
+of the decision holds: the render shows over the card with no box and no blend mode, behind the red
+glow. The question of a high-density screen under Consequences is answered by the larger file, and the
+214 KB there is now 95 KB.
+
 ## Sources
 
 - `src/planner/body-render.tsx:5@33d8d4f`
@@ -97,3 +113,5 @@ colours, which are taken by eye from the game's usual palette.
 - `src/planner/cyberware-picker.tsx:20@33d8d4f`
 - `src/styles/cyberware.css:185@33d8d4f`
 - The owner's render of the game's cyberware screen body, supplied on 2026-12-05
+- `src/planner/body-render.tsx:11@702895f`
+- `assets/gamestegy/build-planner/cyberware/cyberware_body.png`, from gamestegy's CDN

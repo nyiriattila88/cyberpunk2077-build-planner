@@ -22,11 +22,11 @@ The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Upd
 | Cyberware systems, slots and what opens a slot      | [Cyberpunk Wiki: cyberware](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware) and the perks' pages        |
 | Cyberware items: tiers, capacity, attunement        | Each item's wiki page (its infobox), effect lines in our own words                                                  |
 | Cyberware armor per tier, Chrome Compressor's bonus | gamestegy's item picker, checked against the wiki's lowest and highest values                                       |
-| Cyberware pictures                                  | The wiki's image server, scaled to 128 pixels                                                                       |
+| Cyberware pictures                                  | gamestegy's CDN, chosen by the owner, matched to our items by name and fit into 128 pixels                          |
 | Weapons, mods, quickhacks, quick access items       | The wiki's pages, see [inventory-data.md](inventory-data.md) for each field and its source                          |
 | Cyberdeck quickhack slots per tier                  | The deck pages' lowest and highest, the steps between read from the tier number                                     |
 | Perk weapon limits                                  | The official build planner's "Only affects" lines, mapped to classes in `src/data/weapon-limits.ts`                 |
-| The body on the Cyberware tab                       | Supplied by the owner: the game's cyberware screen body, the render gamestegy shows too, backdrop made transparent  |
+| The body on the Cyberware tab                       | gamestegy's CDN, chosen by the owner: the body of the game's cyberware screen, transparent around it                |
 | Cross-check of the totals                           | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its totals and item figures only         |
 | Stats: base values, value per attribute point       | [Cyberpunk Wiki: stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats) and its attributes page             |
 | Stats: cyberware effects, lowest and highest tier   | Each item's wiki page, in our own words                                                                             |
@@ -117,10 +117,19 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   Bones. Cellular Adapter has none, its whole effect is attunement.
 - **Not stored:** the operating systems' RAM per tier, which no source gives per tier, and the stat
   modifiers a ripperdoc rolls.
-- **The body render** in the middle of the tab was supplied by the owner. It is the body of the game's
-  cyberware screen, the same render gamestegy shows, with its dark backdrop made transparent
-  (`public/images/cyberware-body.webp`). It is the game's art, used on the same terms as the official
-  planner art in ADR 0010, see ADR 0021.
+- **Pictures** are gamestegy's, as its CDN serves them, chosen by the owner on 2026-12-05
+  (`assets/gamestegy/README.md`). Each of the 121 items has one: 113 files carry the item's id or its
+  name in gamestegy's spelling, and eight are matched by hand, Arasaka Shadow (`arasaka`), Militech
+  Apogee, Militech Falcon and QianT Warp Dancer (with `-sandevistan`), Militech Canto
+  (`canto-mk-6`), Kiroshi Stalker Optics (`stalker`), Kiroshi The Oracle Optics (`the-oracle`) and
+  Tattoo: Johnny's Special (`tattoo-johnny-s-special`). Each is fit into 104 pixels in the middle of a
+  transparent 128 pixel square, the margin the wiki pictures had, and saved as
+  `public/images/cyberware/<id>.webp`, see the amendment of ADR 0015.
+- **The body render** in the middle of the tab is gamestegy's render of the body on the game's
+  cyberware screen (`assets/gamestegy/build-planner/cyberware/cyberware_body.png`, 1093 x 1864, clear
+  around the body), chosen by the owner. It is scaled to 751 x 1280, about twice the height the tab
+  shows it at, and saved as `public/images/cyberware-body.webp`. Both are the game's art, used on the
+  same terms as the official planner art in ADR 0010, see ADR 0021.
 
 ## Inventory
 

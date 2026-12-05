@@ -13,8 +13,8 @@ export const treeIconUrl = (id: string): string => assetUrl(`images/attributes/$
 // The official planner's tile, cable, hub and background art, by its path under images/planner/.
 export const plannerArtUrl = (path: string): string => assetUrl(`images/planner/${path}`);
 
-// The wiki's item pictures, scaled to 128 pixels by its image server, one per cyberware id.
+// gamestegy's item pictures, fit into 128 pixels, one per cyberware id.
 export const cyberwareIconUrl = (id: string): string => assetUrl(`images/cyberware/${id}.webp`);
 
-// The body of the game's cyberware screen, its dark backdrop made transparent.
+// The body of the game's cyberware screen, gamestegy's render at 751 x 1280.
 export const cyberwareBodyUrl = (): string => assetUrl('images/cyberware-body.webp');
