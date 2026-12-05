@@ -2,6 +2,7 @@ import { useState, type JSX } from 'react';
 import type { BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
+import type { Tier } from '../data/cyberware';
 import { cyberwareIconUrl } from './asset-urls';
 import { attunementText, blockReason, slotName, tierRange } from './cyberware-wording';
 
@@ -11,8 +12,41 @@ type CyberwarePickerProps = {
   readonly slot: CyberwareSlot;
   // Installs the item, or takes it out when the slot holds it already.
   readonly onPick: (item: Cyberware) => void;
+  readonly onSetTier: (tier: Tier) => void;
   readonly onClose: () => void;
 };
+
+// The installed item's tiers, the current one pressed and those the capacity cannot take disabled.
+function TierChips({
+  build,
+  slot,
+  onSetTier,
+}: {
+  readonly build: BuildView;
+  readonly slot: CyberwareSlot;
+  readonly onSetTier: (tier: Tier) => void;
+}): JSX.Element | null {
+  const installed = build.installed(slot);
+  if (installed === null || installed.item.tierList.length < 2) return null;
+  return (
+    <div className="cw-tiers" role="group" aria-label={`${installed.item.name} tier`}>
+      {installed.item.tierList.map((tier) => (
+        <button
+          key={tier}
+          type="button"
+          className="cw-tier"
+          aria-pressed={tier === installed.tier}
+          disabled={tier !== installed.tier && !build.canSetTier(slot, tier)}
+          onClick={() => {
+            onSetTier(tier);
+          }}
+        >
+          {tier}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 function ItemDetails({
   catalog,
@@ -55,13 +89,14 @@ function ItemDetails({
   );
 }
 
-// The items a slot can take, beside the slot or under it on a narrow screen. One click installs an
-// item at its highest tier, one click on the installed item takes it out.
+// The items a slot can take, in place of the body or under the slot's system on a narrow screen. One
+// click installs an item at its highest tier, one click on the installed item takes it out.
 export function CyberwarePicker({
   catalog,
   build,
   slot,
   onPick,
+  onSetTier,
   onClose,
 }: CyberwarePickerProps): JSX.Element {
   const [query, setQuery] = useState('');
@@ -91,6 +126,7 @@ export function CyberwarePicker({
           ×
         </button>
       </div>
+      <TierChips build={build} slot={slot} onSetTier={onSetTier} />
       <input
         type="search"
         className="cw-search"

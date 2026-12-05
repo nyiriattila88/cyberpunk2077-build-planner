@@ -1,119 +1,345 @@
-/* The Cyberware tab: the capacity on top, the systems in two columns around the figure or the items. */
+/* The slot tile of the game's equipment screens: a square with a cut corner, empty, filled or locked. */
+.slot-tile {
+  --tile-cut: 16px;
+  --tile-edge: #86262f;
+  --tile-fill: linear-gradient(160deg, #4c1320, #2a0a12 70%);
+  position: relative;
+  width: var(--tile, 88px);
+  height: var(--tile, 88px);
+}
+
+.slot-tile-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.slot-tile-frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--tile-edge);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--tile-cut)),
+    calc(100% - var(--tile-cut)) 100%,
+    0 100%
+  );
+}
+
+.slot-tile-frame::before {
+  position: absolute;
+  inset: 1px;
+  background: var(--tile-fill);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--tile-cut) + 1.4px),
+    calc(100% - var(--tile-cut) + 1.4px) 100%,
+    0 100%
+  );
+  content: '';
+}
+
+.slot-tile-frame > * {
+  position: relative;
+}
+
+.slot-tile-button:hover .slot-tile-frame {
+  --tile-edge: var(--red);
+}
+
+.slot-tile.selected .slot-tile-frame {
+  --tile-edge: var(--yellow);
+}
+
+.slot-tile-plus {
+  color: #29ffff;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1;
+  text-shadow: 0 0 10px rgba(41, 255, 255, 0.45);
+}
+
+.slot-tile-frame img {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+
+/* The tier's rarity, in the game's colours. */
+.slot-tile-rarity {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 1px;
+  width: 4px;
+}
+
+.slot-tile-rarity.common {
+  background: #b8bec7;
+}
+
+.slot-tile-rarity.uncommon {
+  background: #3fd46a;
+}
+
+.slot-tile-rarity.rare {
+  background: #3d9bff;
+}
+
+.slot-tile-rarity.epic {
+  background: #b35cff;
+}
+
+.slot-tile-rarity.legendary {
+  background: #ff9c1a;
+}
+
+.slot-tile-badge {
+  position: absolute;
+  bottom: 4px;
+  left: 9px;
+  color: var(--bright);
+  font-family: Rajdhani, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  text-shadow: 0 0 3px #000;
+}
+
+/* The game's small cyan mark in the cut corner of a filled slot. */
+.slot-tile-mark {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: #29ffff;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.slot-tile.locked {
+  --tile-edge: #3b1d22;
+  --tile-fill: linear-gradient(160deg, #1d0d11, #100609 70%);
+}
+
+.slot-tile.locked .slot-tile-button {
+  cursor: default;
+}
+
+.slot-tile.locked .slot-tile-button:hover .slot-tile-frame {
+  --tile-edge: #3b1d22;
+}
+
+.slot-tile-silhouette {
+  width: 62%;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.09);
+  stroke-width: 2;
+}
+
+.slot-tile .slot-tile-padlock {
+  position: absolute;
+  width: 34%;
+}
+
+.slot-tile-padlock {
+  fill: none;
+  stroke: var(--red);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.slot-tile-remove {
+  position: absolute;
+  z-index: 1;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  place-items: center;
+  border-color: var(--tile-edge);
+  background: #12060a;
+  color: var(--red);
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* The Cyberware tab: capacity, the systems around the body and armor, as on the game's screen. */
 .cyberware {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.cw-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 12px;
+.cw-board {
+  display: grid;
+  /* The systems hug the body, the free width goes between them and the bars. */
+  grid-template-columns: 170px minmax(0, 1fr) auto minmax(300px, 520px) auto minmax(0, 1fr) 120px;
+  grid-template-rows: repeat(5, auto);
+  gap: 16px 24px;
 }
 
-.cw-capacity,
-.cw-armor {
-  padding: 8px 14px;
-  border: 1px solid var(--panel-border);
-  border-left: 2px solid var(--yellow);
-  background: var(--panel);
+.cw-column {
+  grid-row: 1 / span 5;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
 }
 
 .cw-capacity {
+  grid-column: 1;
+}
+
+.cw-armor {
+  grid-column: 7;
+}
+
+.cw-col-head {
   display: flex;
-  flex: 3 1 360px;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #29ffff;
+  font-size: 15px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.cw-col-icon {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+}
+
+.cw-col-total {
+  margin: 0;
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.cw-col-total small {
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.cw-armor .cw-col-total {
+  color: #29ffff;
+}
+
+/* Two columns of short dashes, filled from the bottom: used, then the overrun, then the empty track. */
+.cw-bar {
+  position: relative;
+  flex: 1 1 auto;
+  width: 46px;
+  min-height: 240px;
+}
+
+.cw-bar-track {
+  --bar: var(--yellow);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--bar) 0 var(--fill),
+    var(--red) var(--fill) var(--over),
+    rgba(252, 238, 10, 0.12) var(--over)
+  );
+  mask-composite: intersect;
+  mask-image:
+    repeating-linear-gradient(to top, #000 0 3px, transparent 3px 7px),
+    linear-gradient(to right, #000 0 44%, transparent 44% 56%, #000 56%);
+}
+
+.cw-armor .cw-bar-track {
+  --bar: #29ffff;
+  background: linear-gradient(
+    to top,
+    var(--bar) 0 var(--fill),
+    rgba(41, 255, 255, 0.12) var(--fill)
+  );
+}
+
+.cw-bar-tag {
+  position: absolute;
+  bottom: var(--at);
+  left: calc(100% + 6px);
+  padding: 0 5px;
+  background: var(--yellow);
+  color: #000;
+  font-family: Rajdhani, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  transform: translateY(50%);
+  white-space: nowrap;
+}
+
+.cw-bar-tag.over {
+  background: var(--red);
+}
+
+.cw-bar-tag.armor {
+  background: #29ffff;
+}
+
+.cw-col-notes {
+  display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.cw-capacity.over {
-  border-left-color: var(--red);
-}
-
-.cw-armor {
-  display: flex;
-  flex: 1 1 160px;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.cw-capacity-line {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
-.cw-label {
-  color: #29ffff;
-  text-transform: uppercase;
-}
-
-.cw-value {
-  color: var(--yellow);
-  font-family: Rajdhani, sans-serif;
-  font-size: 30px;
-}
-
-.cw-value small {
-  color: var(--muted);
-  font-size: 18px;
+.cw-col-notes p {
+  margin: 0;
+  font-size: 14px;
 }
 
 .cw-left {
-  margin-left: auto;
-  color: var(--muted);
-}
-
-.cw-meter {
-  position: relative;
-  height: 10px;
-  border: 1px solid var(--field-border);
-  background: var(--field);
-}
-
-.cw-meter-fill {
-  max-width: 100%;
-  height: 100%;
-  background: var(--yellow);
-}
-
-.over .cw-meter-fill {
-  background: var(--red);
-}
-
-/* Where Edgerunner's overrun starts. */
-.cw-meter-overrun {
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  width: 2px;
-  background: var(--red);
+  color: var(--yellow);
 }
 
 .cw-overrun {
-  margin: 0;
   color: var(--red);
-  font-size: 14px;
+}
+
+.cw-help {
+  color: var(--muted);
+}
+
+.cw-help a {
+  color: #29ffff;
 }
 
 .cw-shards {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 
 .cw-shards label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
   color: #29ffff;
+  font-size: 14px;
   text-transform: uppercase;
 }
 
 .cw-shards input {
-  width: 72px;
-  padding: 6px 8px;
+  width: 58px;
+  padding: 4px 6px;
   border: 1px solid var(--field-border);
   background: var(--field);
   color: var(--bright);
@@ -121,106 +347,137 @@
 }
 
 .cw-shards button {
-  padding: 6px 14px;
-}
-
-.cw-board {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-
-.cw-system {
-  grid-column: var(--cw-column);
-  grid-row: var(--cw-row);
-  padding: 8px 10px;
-  border: 1px solid var(--panel-border);
-  background: var(--panel);
-}
-
-.cw-system h3 {
-  margin: 0 0 6px;
-  color: #29ffff;
-  font-size: 16px;
+  padding: 4px 10px;
+  font-size: 14px;
   text-transform: uppercase;
 }
 
-.cw-system ul,
-.cw-items {
+/* A system: its name in red capitals over its row of tiles, both aligned toward the body. */
+.cw-system {
+  grid-row: var(--cw-row);
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.cw-system.left {
+  grid-column: 3;
+  align-items: flex-end;
+}
+
+.cw-system.right {
+  grid-column: 5;
+  align-items: flex-start;
+}
+
+.cw-system-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  max-width: calc(3 * var(--tile, 88px) + 16px);
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cw-system.left .cw-system-head {
+  flex-direction: row-reverse;
+}
+
+.cw-system-name {
+  color: var(--red);
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+}
+
+.cw-system-note,
+.cw-system-lock {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.cw-system-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #ff8f88;
+}
+
+.cw-system-lock .slot-tile-padlock {
+  width: 12px;
+  height: 12px;
+}
+
+.cw-tiles {
+  display: flex;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.cw-slot-row {
+.cw-middle {
+  position: relative;
+  grid-row: 1 / span 5;
+  grid-column: 4;
+  min-height: 0;
+}
+
+/* A faint red glow behind the body, as the game's screen has. */
+.cw-middle::before {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 45% 50% at 50% 40%, rgba(255, 70, 80, 0.12), transparent);
+  content: '';
+}
+
+.cw-body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cw-middle .hint {
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  margin: 0;
+  text-align: center;
+}
+
+/* The items take the body's place and its height, scrolling inside it. */
+.cw-picker {
   display: flex;
-  gap: 4px;
-}
-
-.cw-slot-button {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 4px 8px;
-  text-align: left;
-}
-
-.cw-slot.selected .cw-slot-button {
-  border-color: var(--yellow);
-}
-
-.cw-slot.locked .cw-slot-button {
-  border-style: dashed;
-  color: var(--muted);
-  cursor: default;
-}
-
-.cw-slot-button img,
-.cw-item img {
-  flex: none;
-  width: 48px;
-  height: 48px;
-}
-
-.cw-slot-empty {
-  display: grid;
-  flex: none;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border: 1px dashed var(--field-border);
-  color: var(--muted);
-  font-size: 22px;
-}
-
-.cw-slot-text {
-  display: flex;
+  grid-row: 1 / span 5;
+  grid-column: 4;
   flex-direction: column;
-  min-width: 0;
+  gap: 8px;
+  height: 0;
+  min-height: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--red-dim);
+  background: rgba(20, 6, 10, 0.92);
 }
 
-.cw-slot-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.cw-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-.cw-slot-text small {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.cw-slot.locked small {
+.cw-picker-head h3 {
+  margin: 0;
   color: var(--red);
+  font-size: 16px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
 }
 
-.cw-remove,
 .cw-close {
   flex: none;
   padding: 0 12px;
@@ -232,7 +489,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 6px;
 }
 
 .cw-tier {
@@ -245,51 +501,6 @@
   color: var(--yellow);
 }
 
-.cw-middle {
-  display: flex;
-  grid-column: 2;
-  grid-row: 1 / span 5;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding-top: 20px;
-}
-
-.cw-figure {
-  width: min(220px, 100%);
-  fill: rgba(111, 227, 245, 0.08);
-  stroke: var(--cyan-dim);
-  stroke-width: 2;
-}
-
-.cw-figure-line {
-  fill: none;
-}
-
-.cw-picker {
-  display: flex;
-  grid-column: 2;
-  grid-row: 1 / span 5;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--yellow);
-  background: var(--panel);
-}
-
-.cw-picker-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.cw-picker-head h3 {
-  margin: 0;
-  color: #29ffff;
-  font-size: 18px;
-  text-transform: uppercase;
-}
-
 .cw-search {
   padding: 6px 8px;
   border: 1px solid var(--field-border);
@@ -298,15 +509,23 @@
   font: inherit;
 }
 
-/* Short enough that the details of the item under the pointer stay on screen below the list. */
 .cw-items {
-  max-height: 340px;
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 0 0;
   overflow-y: auto;
+  list-style: none;
 }
 
 .cw-item {
   display: grid;
   width: 100%;
+  height: 100%;
   grid-template-columns: 48px minmax(0, 1fr) auto;
   grid-template-areas:
     'icon name cost'
@@ -319,6 +538,8 @@
 
 .cw-item img {
   grid-area: icon;
+  width: 48px;
+  height: 48px;
 }
 
 .cw-item-name {
@@ -347,6 +568,7 @@
 }
 
 .cw-details {
+  flex: none;
   padding-top: 6px;
   border-top: 1px solid var(--panel-border);
 }
@@ -384,24 +606,152 @@
   justify-content: flex-end;
 }
 
-/* One column: the figure goes, the systems stack and the items open under their system. */
+/* A bar lying down, filled from the left, its tags under it. */
+@media (max-width: 1279px) {
+  .cw-column {
+    flex-flow: row wrap;
+    align-content: flex-start;
+    align-items: center;
+    gap: 6px 14px;
+  }
+
+  .cw-bar {
+    flex: 1 0 100%;
+    width: 100%;
+    height: 22px;
+    min-height: 0;
+    margin-bottom: 22px;
+  }
+
+  .cw-bar-track {
+    background: linear-gradient(
+      to right,
+      var(--bar) 0 var(--fill),
+      var(--red) var(--fill) var(--over),
+      rgba(252, 238, 10, 0.12) var(--over)
+    );
+    mask-image:
+      repeating-linear-gradient(to right, #000 0 3px, transparent 3px 7px),
+      linear-gradient(to bottom, #000 0 42%, transparent 42% 58%, #000 58%);
+  }
+
+  .cw-armor .cw-bar-track {
+    background: linear-gradient(
+      to right,
+      var(--bar) 0 var(--fill),
+      rgba(41, 255, 255, 0.12) var(--fill)
+    );
+  }
+
+  .cw-bar-tag {
+    top: calc(100% + 3px);
+    bottom: auto;
+    left: clamp(0%, calc(var(--at) - 18px), calc(100% - 40px));
+    transform: none;
+  }
+
+  .cw-col-notes {
+    flex: 1 0 100%;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: 6px 16px;
+  }
+}
+
+/* The bars go on top, the systems and the body below them. */
+@media (min-width: 821px) and (max-width: 1279px) {
+  .cw-board {
+    --tile: 76px;
+    grid-template-columns: auto minmax(220px, 1fr) auto;
+    grid-template-rows: auto repeat(5, auto);
+  }
+
+  .cw-capacity {
+    grid-row: 1;
+    grid-column: 1 / span 2;
+  }
+
+  .cw-armor {
+    grid-row: 1;
+    grid-column: 3;
+  }
+
+  .cw-system {
+    grid-row: calc(var(--cw-row) + 1);
+  }
+
+  .cw-system.left {
+    grid-column: 1;
+  }
+
+  .cw-system.right {
+    grid-column: 3;
+  }
+
+  .cw-middle,
+  .cw-picker {
+    grid-row: 2 / span 5;
+    grid-column: 2;
+  }
+}
+
+/* One column: the bars, a smaller body, then the systems, each with its items under it. */
 @media (max-width: 820px) {
   .cw-board {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 14px;
+  }
+
+  .cw-column,
+  .cw-system.left,
+  .cw-system.right,
+  .cw-middle,
+  .cw-picker {
+    grid-row: auto;
+    grid-column: 1;
+  }
+
+  .cw-capacity {
+    order: 1;
+  }
+
+  .cw-armor {
+    order: 2;
+  }
+
+  .cw-middle {
+    order: 3;
+    height: 240px;
+  }
+
+  .cw-body {
+    height: calc(100% - 26px);
   }
 
   .cw-system,
   .cw-picker {
-    grid-column: auto;
-    grid-row: auto;
+    order: 4;
   }
 
-  .cw-middle {
-    display: none;
+  .cw-system.left,
+  .cw-system.right {
+    align-items: flex-start;
+  }
+
+  .cw-system.left .cw-system-head {
+    flex-direction: row;
+  }
+
+  .cw-picker {
+    height: auto;
+    min-height: 0;
   }
 
   .cw-items {
+    flex: none;
     max-height: 360px;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

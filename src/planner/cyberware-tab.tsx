@@ -2,13 +2,14 @@ import { Fragment, useState, type CSSProperties, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot, CyberwareSystem } from '../catalog/cyberware-catalog';
-import type { SystemId } from '../data/cyberware';
+import type { SystemId, Tier } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import { cyberwareIconUrl } from './asset-urls';
-import { BodyFigure } from './body-figure';
-import { CapacityMeter } from './capacity-meter';
+import { BodyRender } from './body-render';
+import { ArmorColumn, CapacityColumn } from './capacity-meter';
 import { CyberwarePicker } from './cyberware-picker';
 import { perkNeeded, slotName } from './cyberware-wording';
+import { Padlock, SlotTile, type TileContent, type TileRarity } from './slot-tile';
 
 type CyberwareTabProps = {
   readonly catalog: Catalog;
@@ -18,57 +19,47 @@ type CyberwareTabProps = {
 
 type Change = CyberwareTabProps['onChange'];
 
-// The column and row of each system around the figure on a wide screen. On a narrow screen they
-// stack in data order.
-const PLACES: Readonly<Record<SystemId, readonly [number, number]>> = {
-  'frontal-cortex': [1, 1],
-  arms: [1, 2],
-  skeleton: [1, 3],
-  'nervous-system': [1, 4],
-  'integumentary-system': [1, 5],
-  'operating-system': [3, 1],
-  face: [3, 2],
-  hands: [3, 3],
-  'circulatory-system': [3, 4],
-  legs: [3, 5],
+type Side = 'left' | 'right';
+
+// The side of the body and the row of each system, as on the game's cyberware screen. On a narrow
+// screen they stack in data order.
+const PLACES: Readonly<Record<SystemId, readonly [Side, number]>> = {
+  'frontal-cortex': ['left', 1],
+  arms: ['left', 2],
+  skeleton: ['left', 3],
+  'nervous-system': ['left', 4],
+  'integumentary-system': ['left', 5],
+  'operating-system': ['right', 1],
+  face: ['right', 2],
+  hands: ['right', 3],
+  'circulatory-system': ['right', 4],
+  legs: ['right', 5],
 };
+
+// The game's rarity by the tier's number: T5 and its plus tiers are legendary.
+const RARITY: Readonly<Record<string, TileRarity>> = {
+  T1: 'common',
+  T2: 'uncommon',
+  T3: 'rare',
+  T4: 'epic',
+  T5: 'legendary',
+};
+
+const rarityOf = (tier: Tier): TileRarity => RARITY[tier.slice(0, 2)] ?? 'legendary';
+
+// The last word of an item's name, such as Faceplate, for a note beside a system's name.
+const shortName = (item: Cyberware): string => item.name.split(' ').at(-1) ?? item.name;
 
 const slotButtonId = (id: SlotId): string => `cw-slot-${id}`;
 
-function TierChips({
-  build,
-  slot,
-  onChange,
-}: {
-  readonly build: BuildView;
-  readonly slot: CyberwareSlot;
-  readonly onChange: Change;
-}): JSX.Element | null {
-  const installed = build.installed(slot);
-  if (installed === null || installed.item.tierList.length < 2) return null;
-  return (
-    <div className="cw-tiers" role="group" aria-label={`${installed.item.name} tier`}>
-      {installed.item.tierList.map((tier) => (
-        <button
-          key={tier}
-          type="button"
-          className="cw-tier"
-          aria-pressed={tier === installed.tier}
-          disabled={tier !== installed.tier && !build.canSetTier(slot, tier)}
-          onClick={() => {
-            onChange((draft) => {
-              draft.setTier(slot, tier);
-            });
-          }}
-        >
-          {tier}
-        </button>
-      ))}
-    </div>
-  );
-}
+// A slot that a perk opens sits at the outer end of its row, away from the body.
+const inRowOrder = (slots: readonly CyberwareSlot[], side: Side): readonly CyberwareSlot[] => {
+  const opened = slots.filter((slot) => slot.unlock !== null);
+  const plain = slots.filter((slot) => slot.unlock === null);
+  return side === 'left' ? [...opened, ...plain] : [...plain, ...opened];
+};
 
-function SlotTile({
+function CyberwareSlotTile({
   catalog,
   build,
   slot,
@@ -86,84 +77,87 @@ function SlotTile({
   const installed = build.installed(slot);
   const lock = build.slotLock(slot);
   const name = slotName(catalog, slot);
-  const remove = (): void => {
-    onChange((draft) => {
-      draft.remove(slot);
-    });
-  };
+  let content: TileContent;
+  let label: string;
+  if (lock !== null) {
+    content = { kind: 'locked' };
+    label = `${name}: locked, needs ${perkNeeded(lock.perk, lock.level)}`;
+  } else if (installed === null) {
+    content = { kind: 'empty' };
+    label = `${name}: empty${slot.only === null ? '' : `, ${slot.only.name} only`}`;
+  } else {
+    content = {
+      kind: 'filled',
+      picture: cyberwareIconUrl(installed.item.id),
+      rarity: rarityOf(installed.tier),
+      badge: installed.tier,
+    };
+    label = `${name}: ${installed.item.name} ${installed.tier}`;
+  }
   return (
-    <li className={`cw-slot${selected ? ' selected' : ''}${lock === null ? '' : ' locked'}`}>
-      <div className="cw-slot-row">
-        <button
-          id={slotButtonId(slot.id)}
-          type="button"
-          className="cw-slot-button"
-          aria-label={
-            installed === null
-              ? `${name}: empty`
-              : `${name}: ${installed.item.name} ${installed.tier}`
-          }
-          aria-disabled={lock !== null}
-          aria-expanded={lock === null ? selected : undefined}
-          aria-controls={selected ? 'cw-picker' : undefined}
-          title={installed?.item.effect}
-          onClick={() => {
-            if (lock === null) onSelect();
-          }}
-        >
-          {installed === null ? (
-            <span className="cw-slot-empty" aria-hidden="true">
-              {lock === null ? '+' : '×'}
-            </span>
-          ) : (
-            <img src={cyberwareIconUrl(installed.item.id)} alt="" width="48" height="48" />
-          )}
-          <span className="cw-slot-text">
-            <span className="cw-slot-name">
-              {installed === null ? (lock === null ? 'Empty' : 'Locked') : installed.item.name}
-            </span>
-            {installed !== null && <small>{installed.tier}</small>}
-            {lock !== null && <small>Needs {perkNeeded(lock.perk, lock.level)}</small>}
-            {slot.only !== null && installed === null && lock === null && (
-              <small>{slot.only.name} only</small>
-            )}
-          </span>
-        </button>
-        {installed !== null && (
-          <button
-            type="button"
-            className="cw-remove"
-            aria-label={`Remove ${installed.item.name} from ${name}`}
-            onClick={remove}
-          >
-            ×
-          </button>
-        )}
-      </div>
-      {selected && <TierChips build={build} slot={slot} onChange={onChange} />}
+    <li>
+      <SlotTile
+        id={slotButtonId(slot.id)}
+        label={label}
+        content={content}
+        selected={selected}
+        controls={selected ? 'cw-picker' : undefined}
+        title={installed === null ? undefined : `${installed.item.name}: ${installed.item.effect}`}
+        onOpen={onSelect}
+        remove={
+          installed === null
+            ? undefined
+            : {
+                label: `Remove ${installed.item.name} from ${name}`,
+                run: () => {
+                  onChange((draft) => {
+                    draft.remove(slot);
+                  });
+                },
+              }
+        }
+      />
     </li>
   );
 }
 
 function SystemBlock({
+  build,
   system,
   children,
 }: {
+  readonly build: BuildView;
   readonly system: CyberwareSystem;
-  readonly children: JSX.Element[];
+  readonly children: (side: Side) => JSX.Element[];
 }): JSX.Element {
-  const [column, row] = PLACES[system.id];
-  const style = { '--cw-column': column, '--cw-row': row } as CSSProperties;
+  const [side, row] = PLACES[system.id];
+  const style = { '--cw-row': row } as CSSProperties;
+  const lock = system.slots.map((slot) => build.slotLock(slot)).find((found) => found !== null);
+  const only = system.slots.find((slot) => slot.only !== null)?.only ?? null;
   return (
-    <section className="cw-system" style={style} aria-label={system.name}>
-      <h3>{system.name}</h3>
-      <ul>{children}</ul>
+    <section className={`cw-system ${side}`} style={style} aria-label={system.name}>
+      <h3 className="cw-system-head">
+        <span className="cw-system-name">{system.name}</span>
+        {only !== null && (
+          <small className="cw-system-note" title={`${only.name} only`}>
+            {shortName(only)} only
+          </small>
+        )}
+        {lock !== undefined && (
+          <small className="cw-system-lock">
+            <Padlock />
+            Needs {perkNeeded(lock.perk, lock.level)}
+          </small>
+        )}
+      </h3>
+      <ul className="cw-tiles">{children(side)}</ul>
     </section>
   );
 }
 
-// The cyberware screen: the capacity on top, the systems around a figure, and the items of the
-// selected slot in the middle, or under its system on a narrow screen.
+// The game's cyberware screen: the capacity on the far left, the systems on both sides of the body
+// and the armor on the far right. A slot's items open in place of the body, or under its system on a
+// narrow screen.
 export function CyberwareTab({ catalog, build, onChange }: CyberwareTabProps): JSX.Element {
   const [selected, setSelected] = useState<CyberwareSlot | null>(null);
   const close = (): void => {
@@ -185,24 +179,26 @@ export function CyberwareTab({ catalog, build, onChange }: CyberwareTabProps): J
         if (event.key === 'Escape') close();
       }}
     >
-      <CapacityMeter build={build} onChange={onChange} />
       <div className={`cw-board${selected === null ? '' : ' picking'}`}>
+        <CapacityColumn build={build} onChange={onChange} />
         {catalog.cyberware.systems.map((system) => (
           <Fragment key={system.id}>
-            <SystemBlock system={system}>
-              {system.slots.map((slot) => (
-                <SlotTile
-                  key={slot.id}
-                  catalog={catalog}
-                  build={build}
-                  slot={slot}
-                  selected={slot === selected}
-                  onSelect={() => {
-                    setSelected(slot === selected ? null : slot);
-                  }}
-                  onChange={onChange}
-                />
-              ))}
+            <SystemBlock build={build} system={system}>
+              {(side) =>
+                inRowOrder(system.slots, side).map((slot) => (
+                  <CyberwareSlotTile
+                    key={slot.id}
+                    catalog={catalog}
+                    build={build}
+                    slot={slot}
+                    selected={slot === selected}
+                    onSelect={() => {
+                      setSelected(slot === selected ? null : slot);
+                    }}
+                    onChange={onChange}
+                  />
+                ))
+              }
             </SystemBlock>
             {selected?.system === system.id && (
               <CyberwarePicker
@@ -213,6 +209,11 @@ export function CyberwareTab({ catalog, build, onChange }: CyberwareTabProps): J
                 onPick={(item) => {
                   pick(selected, item);
                 }}
+                onSetTier={(tier) => {
+                  onChange((draft) => {
+                    draft.setTier(selected, tier);
+                  });
+                }}
                 onClose={close}
               />
             )}
@@ -220,10 +221,11 @@ export function CyberwareTab({ catalog, build, onChange }: CyberwareTabProps): J
         ))}
         {selected === null && (
           <div className="cw-middle">
-            <BodyFigure />
+            <BodyRender />
             <p className="hint">Pick a slot to see what it takes.</p>
           </div>
         )}
+        <ArmorColumn catalog={catalog} build={build} />
       </div>
       <div className="cw-foot">
         <button
