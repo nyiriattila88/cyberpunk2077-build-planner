@@ -116,8 +116,14 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   it empty, gamestegy's figure fills it: Bioconductor, Defenzikov, Ex-Disk, Kerenzikov Boost System,
   Mechatronic Core, Memory Boost, Newton Module, Quantum Tuner, RAM Upgrade, Self-ICE and Titanium
   Bones. Cellular Adapter has none, its whole effect is attunement.
-- **Not stored:** the operating systems' RAM per tier, which no source gives per tier (the effect lines
-  show the wiki's lowest and highest), and the stat modifiers a ripperdoc rolls.
+- **Cyberdeck RAM** per tier is in `ram`, from each deck's infobox, which gives the RAM at the lowest
+  and the highest tier only. A tier between the two holds the pair of both ends, the way an effect line
+  reads a range, and after the last tier the infobox names the value holds. The Militech Canto (10) and
+  the NetWatch Netdriver (13) have one figure, kept at every tier as their quickhack slots are. The
+  Tetratronic Rippler's 20 at T5 already counts its own T4 bonus to max RAM, as a note on its page
+  says. The page itself is unsure whether the top is at T5 or T5++, see the contradictions below.
+  Biotech Σ holds 6 at T2 and 9 at T5++ ([Biotech Σ](https://cyberpunk.fandom.com/wiki/Biotech_%CE%A3), rev 313398).
+- **Not stored:** the stat modifiers a ripperdoc rolls.
 - **Pictures** are gamestegy's, as its CDN serves them, chosen by the owner on 2026-12-05
   (`assets/gamestegy/README.md`). Each of the 121 items has one: 113 files carry the item's id or its
   name in gamestegy's spelling, and eight are matched by hand, Arasaka Shadow (`arasaka`), Militech
@@ -147,6 +153,19 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
 - **Combat gadget slot.** Optical Camo and all four Projectile Launch Systems take it, so a build with
   one of them has no grenade.
 - **Blackwall Gateway** needs the Militech Canto.
+- **Vehicle quickhacks take no deck slot.** [Carhacker](https://cyberpunk.fandom.com/wiki/Carhacker) (rev 280453) opens them, and
+  each of their pages says it comes pre-installed on every cyberdeck: [Floor It](https://cyberpunk.fandom.com/wiki/Floor_It) (rev
+  313600), [Take Control](https://cyberpunk.fandom.com/wiki/Take_Control) (rev 313602), [Self-destruct](https://cyberpunk.fandom.com/wiki/Self-destruct) (rev 313601) and [Emergency Brake](https://cyberpunk.fandom.com/wiki/Emergency_Brake) (rev 313603). They are the four quickhacks
+  gamestegy lists beyond our 18, and they stay out of `QUICKHACKS`, like the device hacks.
+- **Figures per quickhack:** RAM cost, upload time and duration per tier, and one traceability figure
+  (30 for Combat, 15 for Control, 0 for Covert and 50 for Ultimate quickhacks), all from the infobox.
+  The wiki gives **no cooldown and no damage figure** for any of them. The rendered tables of
+  [Cyberpunk 2077 Quickhacks](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Quickhacks) (rev 310840, read through
+  `action=parse&prop=text`) have the columns RAM cost, duration, upload time and effects only, and the
+  page names cooldowns once, in general. The quickhack infobox has no cooldown field, and the rendered
+  Overheat (rev 312735), Short Circuit (rev 312736) and System Collapse (rev 312752) pages do not name
+  one. An iconic variant has no page of its own: its extra effect is the last line of the item's page,
+  and the Cyberdeck picker marks the line it raises.
 - **Pictures** are gamestegy's, converted on 2026-12-05 from `assets/gamestegy/` by matching each item
   to a file named after its id, then after its name in gamestegy's spelling (lower case, every run of
   other characters a hyphen), then by hand. They replace the wiki's pictures.
@@ -550,17 +569,23 @@ Cyberware, settled by an in-game check:
 
 5. Is the first Skeleton slot locked in a new game? gamestegy shows it locked in an empty build (every
    attribute at 3, level 1). No source names what opens it, so the planner leaves it open.
-6. The lowest tier of Chitin, Deep-field Visual Interface, Para Bellum, Rara Avis, Spring Joints,
-   Synaptic Accelerator and Universal Booster: the wiki's infobox, its base ids and gamestegy do not
-   agree. The planner follows the infobox (Rara Avis T3, while its base id says T4).
-7. The armor figures in the table above, and the rounding of All Things Cyber's cut.
+6. The lowest tier of Chitin, Deep-field Visual Interface, Para Bellum, Rara Avis, Spring Joints and
+   Universal Booster: the wiki's infobox, its base ids and gamestegy do not agree. The planner follows
+   the infobox (Rara Avis T3, while its base id says T4). The wiki does not settle it, its two sources
+   disagree on each page (infobox / first base id, revisions of 2026-12-05): Chitin T3 / T5 (313455),
+   Deep-field Visual Interface T3 / T5++ only (313443), Para Bellum T3 / T1 (313427), Rara Avis T3 / T4
+   (313428), Spring Joints T2 / T1 (313426), Universal Booster T3 / T1 (313429). Synaptic Accelerator
+   is settled: its infobox and its first base id both say T2, as the data has (312503).
+7. The armor figures in the table above, and the rounding of All Things Cyber's cut. The item pages
+   give armor at the lowest and the highest tier only, so they cannot settle a figure between.
 8. Can one item sit in two slots of a system? gamestegy refuses it and so does the planner.
 
 Inventory, settled by an in-game check:
 
 9. At which tier does a plain weapon's second mod slot open? The planner says tier 4.
 10. How many quickhack slots does a cyberdeck have at its plus tiers, and the Militech Canto at its
-    lower tiers?
+    lower tiers? The wiki does not say: each deck's infobox gives the slots at its lowest and highest
+    tier, the Canto's only at T5 (4), while its base ids start at Rare, which is T3 (rev 313401).
 11. Can one quickhack sit in two cyberdeck slots? The planner refuses it. Can one weapon carry two of
     the same mod? The planner allows it.
 12. Does the Projectile Launch System take the grenade's slot, as Optical Camo does?
@@ -574,13 +599,17 @@ Stats, each marked estimated in the tab until an in-game check settles it:
     381.2 one way and 396 the other.
 16. How much does License to Chrome level 3 raise skeleton cyberware, and does it raise their armor?
 17. Do Para Bellum's and Rara Avis's armor percentages apply to the item's own armor or to all of it?
+    The wiki does not say: both pages only say the implant increases Armor by a share (revs 313427,
+    313428).
 18. Is Intelligence's RAM floor(Intelligence / 4)? gamestegy's numbers fit it from 4 to 20.
 19. The base Crit Chance (5%), Crit Damage (50%), Carrying Capacity (200), RAM Recovery Rate (15%) and
     Health Item Effectiveness (100%): gamestegy's and older guides' figures, not the game's.
 20. Do Engineer 50, All Things Cyber and License to Chrome level 1 raise attunement, or only the rolled
     stat modifiers? gamestegy shows Engineer 60 leaving Subdermal Armor's attunement alone.
-21. The RAM of Biotech Σ, the decks' RAM at the tiers between their lowest and highest, and whether a
-    straight line between an item's lowest and highest tier holds at all. The Militech Apogee's 17 at
+21. The decks' RAM at the tiers between their lowest and highest, and whether a straight line between
+    an item's lowest and highest tier holds at all. The wiki gives a deck's RAM at its two ends only, and
+    its [Cyberdeck](https://cyberpunk.fandom.com/wiki/Cyberdeck) page (rev 301139) has no table per
+    tier. Biotech Σ's RAM is settled, see [Cyberware](#cyberware). The Militech Apogee's 17 at
     T5+, where a line gives 17.5, says it does not always, see [Effects per tier](#effects-per-tier).
 22. Shinobi 40's mitigation chance: no source gives a number.
 
