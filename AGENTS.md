@@ -83,8 +83,8 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 - **`GAME_VERSION`** in `src/data/game-version.ts` names the update the data follows. Raise it only
   when the data has been checked against that update's patch notes.
 - **The address is the only state.** The build lives in the `build` parameter of the page address
-  (`src/app/build-address.ts`), nothing is stored in the browser. The selected tab and the open tree
-  are component state and not part of the address.
+  (`src/app/build-address.ts`), nothing is stored in the browser. The selected tab, the open tree
+  and the open stats are component state and not part of the address.
 - **Every rule lives in `Build`.** Components call its commands and never decide what is allowed. Every
   command leaves the build valid (`#normalize`), so a new rule goes into the model with a test, not
   into a component. Components get a `BuildView`, which leaves the commands out.
@@ -97,6 +97,11 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   `Build` owns and passes through, with a test in `src/build/build-inventory.test.ts`. A cyberware
   change ends in `Loadout.normalize`, which takes out the quickhacks and the grenade the new cyberware
   leaves no place for.
+- **A stat number goes into `src/data/stats.ts` with its confidence**, never into a component or
+  `stats-wording.ts`. `src/build/stat-breakdown.ts` turns the data into rows, and its tests pin the
+  owner's gamestegy build (Health 430.5 before the percentages, 381.20775 after) and the measurements
+  in docs/data.md. Raise a confidence to `verified` only after an in-game check, and list every open
+  value in docs/data.md. The breakdown keeps its total unrounded: only the display rounds.
 - **Assets are served under the base path.** `public/images/` is referenced through
   `import.meta.env.BASE_URL` in `src/planner/asset-urls.ts`, because GitHub Pages serves the site under
   `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id

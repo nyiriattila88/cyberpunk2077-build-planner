@@ -64,6 +64,17 @@ Projectile Launch System takes the grenade slot. Every cyberware change ends in 
 perk tile and the info panel word. `weaponDps` gives a weapon's infobox damage per second for the Stats
 tab.
 
+The stats are read from a build, not kept in it
+([ADR 0018](adr/0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)).
+`statBreakdowns(build, catalog)` in `src/build/stat-breakdown.ts` is a pure function over a
+`BuildView` and the data in `src/data/stats.ts`. For each stat it returns the flat rows in a fixed
+order (level or base, attribute, skills, perks, cyberware attunement, cyberware effects, gear), each
+with a typed source, its amount and how sure it is, then the subtotal, the percentage rows, the
+unrounded total and the situational rows, which are never added. The percentages apply in turn, the
+overrun penalty last
+([ADR 0019](adr/0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)).
+Only the display rounds.
+
 React only ever sees a new build: `useBuild` runs a change on a clone (`apply(draft => ...)`), and
 components get a `BuildView`, which leaves the commands out.
 
@@ -118,8 +129,12 @@ the name.
   of the body, or under the system on a narrow screen, where one click installs or removes an item, and
   the installed item's tier chips sit above the list. Summary lists the installed cyberware with a way
   into the tab.
+- **Stats**, the last tab: the stats grouped as damage, survival and quickhacks, a row per stat with
+  its total that opens to its sources, a subtotal before the percentages, the total and what counts
+  only in some situations. A likely or guessed number and the total it feeds are marked estimated, and
+  Expand all opens every stat. The words are in `src/planner/stats-wording.ts`.
 
-Which tab and which tree are open is not part of the address.
+Which tab, which tree and which stats are open is not part of the address.
 
 The tree pane draws the official planner's canvas in its own pixels and scales it down as a whole, and
 `FitToWidth` scales it further on a narrow screen. A tile is the official face image for its kind and
