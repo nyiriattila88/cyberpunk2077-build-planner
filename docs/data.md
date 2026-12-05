@@ -480,7 +480,19 @@ source, **guessed** when inferred. The page marks anything below verified as est
 - **Matched by name:** 182 of our weapons have a gamestegy row of the same name. Five are paired by hand:
   `3516` with "Malorian Arms 3516", `ticon` with "Militech Ticon", `ha-7-warden` with "Warden",
   `osprey` with "NDI Osprey" and `bunker-crowbar` with "Crowbar (Bunker)".
-- **No gamestegy row:** Slaught-o-matic and the Mk. 31 HMG. They show no base and no total.
+- **No gamestegy row:** Slaught-O-Matic and the Mk. 31 HMG. Each takes an estimated base, guessed: the
+  wiki's damage per hit times attacks per second, times the median ratio of gamestegy's base to that
+  product among the weapons of one class
+  ([ADR 0024](adr/0024-a-weapon-gamestegy-does-not-list-gets-a-base-calibrated-from-the-wiki.md)).
+
+  | Weapon          | Wiki: damage x attacks per second | Calibrated on               | Median ratio | Tier 1 base | Spread of the class |
+  | --------------- | --------------------------------- | --------------------------- | ------------ | ----------- | ------------------- |
+  | Slaught-O-Matic | 11 x 6.0 = 66 (rev 303704)        | 37 pistols                  | 0.157        | 10.36       | 7.0 to 13.5         |
+  | Mk. 31 HMG      | 95 x 6.7 = 636.5 (rev 311564)     | 4 LMGs, no HMG has a figure | 0.165        | 105.23      | 93.6 to 121.8       |
+
+  The spread is the class's lowest and highest ratio applied to the weapon. The LMGs are the nearest
+  class to the HMG: Body, Power and automatic fire.
+
 - **gamestegy rows we do not use:** the Barghest variants (Crusher, D5 Copperhead, HA-4 Grit, Kyubi,
   M-10AF Lexington, M2038 Tactician, M221 Saratoga, M251s Ajax, M-76e Omaha, Nekomata, Warden) and
   Knuckles (Fists), none of which is a weapon of `src/data/weapons.ts`.

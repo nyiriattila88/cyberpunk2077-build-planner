@@ -28,6 +28,7 @@ file names read as a list of them.
 | [0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md)           | The cyberware screen is slot tiles around the game's body render          |
 | [0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)           | The Inventory and Cyberdeck screens pick inline from slot tiles           |
 | [0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md)                      | Effects are lines in our words with a value per tier                      |
+| [0024](0024-a-weapon-gamestegy-does-not-list-gets-a-base-calibrated-from-the-wiki.md)     | A weapon gamestegy does not list gets a base calibrated from the wiki     |
 
 ## How to write one
 
