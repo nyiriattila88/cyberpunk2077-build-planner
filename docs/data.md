@@ -752,12 +752,9 @@ Kept as the official planner has them, after a check against the wiki:
 
 An in-game screenshot settles each of these. Each keeps the number it had when the list was made, a
 missing number is a question the wiki settled, see
-[Questions the wiki settled](#questions-the-wiki-settled). Questions 1 and 2 are settled.
+[Questions the wiki settled](#questions-the-wiki-settled). Questions 1 and 2 are settled there, and
+question 3 by the owner.
 
-3. Does Acquisition Specialist open at Intelligence 9 or 15? The wiki's perk page says 15 (rev
-   278769), the official planner puts it at 9 and draws its tile in the row of 9. Moving it is a change
-   of its row, which would turn away every shared build that has it below Intelligence 15, so it is not
-   applied: the planner keeps 9 until the owner decides.
 4. Is the line from Die! Die! Die! to Spontaneous Obliteration a real requirement in Update 2.5? The
    wiki's page names none (rev 286083), and an empty field does not show that there is none, so the
    planner keeps it. The other vertical lines this question listed are settled.
@@ -842,6 +839,9 @@ Read on 2026-12-05 from the wiki's pages, each fact in our own words. A value th
 - **2. Does Scorpion Sting require Killer Instinct?** Yes ([Scorpion
   Sting](https://cyberpunk.fandom.com/wiki/Scorpion_Sting), rev 285651). The requirement and its cable
   are added, see the table above.
+- **3. Does Acquisition Specialist open at Intelligence 9 or 15?** At 9, as the official planner draws
+  it: the owner confirmed it on 2026-12-05. The wiki's perk page says 15 (rev 278769), which the planner
+  does not follow.
 - **4. Which vertical lines are real?** Every line the question listed but Die! Die! Die! to Spontaneous
   Obliteration, which stays open: the child's page names the parent in its requirement field or its
   overview. Revisions: Adrenaline Rush 278791, Quake 285030, Dash 281170, Lead And Steel 283245,
