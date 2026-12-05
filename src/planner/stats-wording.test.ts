@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
-import { signedValue, sourceName, sourceRule, statValue } from './stats-wording';
+import {
+  dpsBaseRule,
+  dpsPercentWords,
+  dpsSituationWords,
+  signedValue,
+  situationText,
+  sourceName,
+  sourceRule,
+  statValue,
+} from './stats-wording';
 
 const catalog = createGameCatalog();
 
@@ -98,6 +107,73 @@ describe('sourceRule', () => {
     expect([attunement, effect]).toEqual([
       'Cyberware, T5++, attunement +0.5 per Body point',
       'Cyberware, T5++, raised by License to Chrome',
+    ]);
+  });
+});
+
+describe('situationText', () => {
+  it('names the weapons after the situation, each in the plural', () => {
+    const throwable = { classes: [], kinds: ['throwable'] } as const;
+
+    expect(situationText('for 6 s', throwable)).toBe('for 6 s, throwable weapons only');
+  });
+
+  it('lists several weapons with the last joined by and', () => {
+    const shotguns = { classes: ['shotgun', 'lmg', 'hmg'], kinds: [] } as const;
+
+    expect(situationText(null, shotguns)).toBe('shotguns, LMGs and HMGs only');
+  });
+
+  it('keeps a situation without a weapon limit as it is', () => {
+    expect(situationText('crouched', null)).toBe('crouched');
+  });
+});
+
+describe('weapon DPS wording', () => {
+  it('says a plus tier gamestegy lacks is placed between its neighbours', () => {
+    expect([dpsBaseRule('5', 'likely'), dpsBaseRule('3+', 'guessed')]).toEqual([
+      "Tier 5, gamestegy's DPS before any bonus or crit",
+      'Tier 3+, which gamestegy lacks, halfway between the tiers around it',
+    ]);
+  });
+
+  it('words the crit row with both stats and the extra only this weapon gets', () => {
+    const stabber = catalog.cyberware.item('stabber');
+    const source = {
+      kind: 'cyberware',
+      item: stabber,
+      tier: 'T5',
+      rule: { kind: 'effect', boostedBy: null },
+    } as const;
+    const row = {
+      kind: 'crit',
+      chance: 26.8,
+      damage: 53.75,
+      extras: [{ source, stat: 'crit-chance', amount: 20 }],
+      amount: 14.405,
+      confidence: 'likely',
+    } as const;
+
+    expect(dpsPercentWords(catalog, row)).toEqual([
+      'Crits',
+      'Crit Chance 26.8% x Crit Damage 53.8%, with Stabber +20% Crit Chance',
+    ]);
+  });
+
+  it('words a bonus that waits for its situation with its stat and the situation', () => {
+    const perk = catalog.perk('juggernaut');
+    const row = {
+      kind: 'bonus',
+      source: { kind: 'perk', perk, level: 1, rule: { kind: 'level', needs: 1, amount: 10 } },
+      stat: 'damage',
+      amount: 10,
+      when: 'while Adrenaline Rush is active',
+      confidence: 'verified',
+    } as const;
+
+    expect(dpsSituationWords(catalog, row)).toEqual([
+      'Juggernaut',
+      'Damage, while Adrenaline Rush is active',
     ]);
   });
 });

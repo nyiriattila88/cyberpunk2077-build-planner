@@ -210,15 +210,6 @@ export class Loadout {
     this.#weapons.set(slot.id, { ...equipped, mods });
   }
 
-  // The infobox damage times attacks per second. The data has one figure of unknown tier per weapon,
-  // so the tier does not scale it until a per-tier source is found.
-  weaponDps(slot: WeaponSlot): number | null {
-    const equipped = this.weapon(slot);
-    return equipped === null
-      ? null
-      : equipped.weapon.damagePerHit * equipped.weapon.attacksPerSecond;
-  }
-
   // True when an equipped or alternative weapon is of a class or kind the limit names.
   carries(limit: WeaponLimitData): boolean {
     return [...this.#weapons.values()].some(

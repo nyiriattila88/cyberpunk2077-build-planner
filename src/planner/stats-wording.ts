@@ -1,7 +1,11 @@
 import type { StatSource } from '../build/stat-breakdown';
+import type { DpsPercentRow, DpsSituation, DpsStat } from '../build/weapon-dps';
 import type { Catalog } from '../catalog/catalog';
 import { SKILLS } from '../data/skills';
-import type { StatGroup, StatId } from '../data/stats';
+import type { Confidence, StatGroup, StatId } from '../data/stats';
+import type { WeaponLimitData } from '../data/weapon-limits';
+import type { WeaponTier } from '../data/weapons';
+import { weaponNames } from './weapon-limit-wording';
 
 type Unit = '' | '%';
 
@@ -138,5 +142,62 @@ export function sourceRule(catalog: Catalog, source: StatSource, unit: Unit): st
       return cyberwareRule(catalog, source, unit);
     case 'gear':
       return 'Gear';
+  }
+}
+
+const plural = (name: string): string =>
+  name.endsWith('knife') ? `${name.slice(0, -2)}ves` : `${name}s`;
+
+// When a situational source counts, such as "for 6 s, throwable weapons only".
+export function situationText(when: string | null, weapons: WeaponLimitData | null): string {
+  const names = weapons === null ? [] : weaponNames(weapons).map(plural);
+  const last = names.pop();
+  const only =
+    last === undefined ? null : `${[names.join(', '), last].filter(Boolean).join(' and ')} only`;
+  return [when, only].filter((part) => part !== null).join(', ');
+}
+
+const DPS_STAT_NAMES: Readonly<Record<DpsStat, string>> = {
+  damage: 'Damage',
+  'attack-speed': 'Attack speed',
+  'crit-chance': STAT_WORDS['crit-chance'].name,
+  'crit-damage': STAT_WORDS['crit-damage'].name,
+  'headshot-damage': STAT_WORDS['headshot-damage'].name,
+};
+
+// The second line of a weapon's base DPS row.
+export const dpsBaseRule = (tier: WeaponTier, confidence: Confidence): string =>
+  confidence === 'guessed'
+    ? `Tier ${tier}, which gamestegy lacks, halfway between the tiers around it`
+    : `Tier ${tier}, gamestegy's DPS before any bonus or crit`;
+
+// The first and second line of a row that multiplies a weapon's DPS.
+export function dpsPercentWords(catalog: Catalog, row: DpsPercentRow): readonly [string, string] {
+  if (row.kind === 'bonus') {
+    return [
+      sourceName(catalog, row.source),
+      `${DPS_STAT_NAMES[row.stat]}, ${sourceRule(catalog, row.source, '%')}`,
+    ];
+  }
+  const extras = row.extras.map(
+    (extra) =>
+      `${sourceName(catalog, extra.source)} ${signedValue(extra.amount, '%')} ${DPS_STAT_NAMES[extra.stat]}`,
+  );
+  const both = `${DPS_STAT_NAMES['crit-chance']} ${statValue(row.chance, '%')} x ${DPS_STAT_NAMES['crit-damage']} ${statValue(row.damage, '%')}`;
+  return ['Crits', [both, ...extras.map((extra) => `with ${extra}`)].join(', ')];
+}
+
+// The first and second line of a row that never counts in a weapon's DPS.
+export function dpsSituationWords(catalog: Catalog, row: DpsSituation): readonly [string, string] {
+  switch (row.kind) {
+    case 'weapon-headshot':
+      return ['The weapon itself', 'Headshot and weak spot multiplier, it comes with the weapon'];
+    case 'headshot-stat':
+      return [STAT_WORDS['headshot-damage'].name, "V's own, on headshots and weak spots"];
+    case 'bonus':
+      return [
+        sourceName(catalog, row.source),
+        [DPS_STAT_NAMES[row.stat], row.when].filter((part) => part !== null).join(', '),
+      ];
   }
 }

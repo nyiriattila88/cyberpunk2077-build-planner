@@ -275,6 +275,22 @@ describe('statBreakdown rules', () => {
     ]);
   });
 
+  it('keeps a source limited to some weapons out of V total and names the weapons', () => {
+    const build = new Build(catalog);
+    install(build, 'nervous-system-1', 'stabber');
+
+    const crit = of(build, 'crit-chance');
+
+    expect(crit.total).toBeCloseTo(6.8, 10);
+    expect(crit.situational).toContainEqual(
+      expect.objectContaining({
+        amount: 20,
+        when: null,
+        weapons: { classes: [], kinds: ['blade', 'throwable'] },
+      }),
+    );
+  });
+
   it('shows only V own headshot part and leaves the weapon part to the weapon', () => {
     const build = new Build(catalog);
     raiseTo(build, 'cool', 20);

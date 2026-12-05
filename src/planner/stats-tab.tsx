@@ -6,16 +6,20 @@ import {
   type StatBreakdown,
   type StatRow,
 } from '../build/stat-breakdown';
+import { weaponDpsBreakdowns } from '../build/weapon-dps';
 import type { Catalog } from '../catalog/catalog';
-import type { Confidence, StatGroup, StatId } from '../data/stats';
+import type { StatGroup, StatId } from '../data/stats';
+import { Estimated } from './estimated-mark';
 import {
   GROUP_NAMES,
   signedValue,
+  situationText,
   sourceName,
   sourceRule,
   STAT_WORDS,
   statValue,
 } from './stats-wording';
+import { WeaponDpsBreakdown } from './weapon-dps-breakdown';
 
 type StatsTabProps = {
   readonly catalog: Catalog;
@@ -25,16 +29,7 @@ type StatsTabProps = {
 const GROUPS: readonly StatGroup[] = ['damage', 'survival', 'quickhacks'];
 
 const breakdownId = (id: StatId): string => `stat-${id}`;
-
-// A number that is likely or guessed rather than verified.
-function Estimated({ when }: { readonly when: boolean | Confidence }): JSX.Element | null {
-  if (when === false || when === 'verified') return null;
-  return (
-    <span className="st-estimated" title="Likely or guessed, not yet checked in the game">
-      estimated
-    </span>
-  );
-}
+const dpsId = (slot: string): string => `dps-${slot}`;
 
 function SourceRow({
   catalog,
@@ -73,7 +68,7 @@ function SituationRow({
     <li className="st-row">
       <span className="st-source">
         {sourceName(catalog, row.source)}
-        <small>{row.when}</small>
+        <small>{situationText(row.when, row.weapons)}</small>
       </span>
       <span className="st-amount">
         {row.amount === null ? 'no number given' : signedValue(row.amount, shownIn)}
@@ -149,13 +144,18 @@ function Breakdown({
   );
 }
 
-// Every stat with its total, each opening to the sources that make it up. What is open is component
-// state and not part of the address.
+// Every stat with its total, then the DPS of every equipped weapon, each opening to the sources that
+// make it up. What is open is component state and not part of the address.
 export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
-  const [open, setOpen] = useState<ReadonlySet<StatId>>(new Set());
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const breakdowns = statBreakdowns(build, catalog);
-  const allOpen = breakdowns.every((breakdown) => open.has(breakdown.stat.id));
-  const toggle = (id: StatId): void => {
+  const weapons = weaponDpsBreakdowns(build, catalog);
+  const ids = [
+    ...breakdowns.map((breakdown) => breakdownId(breakdown.stat.id)),
+    ...weapons.map((weapon) => dpsId(weapon.slot.id)),
+  ];
+  const allOpen = ids.every((id) => open.has(id));
+  const toggle = (id: string): void => {
     const next = new Set(open);
     if (!next.delete(id)) next.add(id);
     setOpen(next);
@@ -164,14 +164,14 @@ export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
     <div className="st-tab">
       <div className="st-tab-head">
         <p className="st-note">
-          Every stat at level 60 without weapons or clothes, open one to see where it comes from.
-          Numbers marked estimated are not yet checked in the game.
+          Every stat at level 60 without clothes, and the DPS of each equipped weapon, open one to
+          see where it comes from. Numbers marked estimated are not yet checked in the game.
         </p>
         <button
           type="button"
           className="st-tab-toggle"
           onClick={() => {
-            setOpen(new Set(allOpen ? [] : breakdowns.map((breakdown) => breakdown.stat.id)));
+            setOpen(new Set(allOpen ? [] : ids));
           }}
         >
           {allOpen ? 'Collapse all' : 'Expand all'}
@@ -185,7 +185,7 @@ export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
               .filter((breakdown) => breakdown.stat.group === group)
               .map((breakdown) => {
                 const { stat } = breakdown;
-                const expanded = open.has(stat.id);
+                const expanded = open.has(breakdownId(stat.id));
                 const name = STAT_WORDS[stat.id].name;
                 const value = statValue(breakdown.total, stat.unit);
                 return (
@@ -197,7 +197,7 @@ export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
                       aria-expanded={expanded}
                       aria-controls={expanded ? breakdownId(stat.id) : undefined}
                       onClick={() => {
-                        toggle(stat.id);
+                        toggle(breakdownId(stat.id));
                       }}
                     >
                       <span className="st-caret" aria-hidden="true">
@@ -216,6 +216,47 @@ export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
           </ul>
         </section>
       ))}
+      <section className="st-group" aria-labelledby="stat-group-weapons">
+        <h3 id="stat-group-weapons">Weapon DPS</h3>
+        {weapons.length === 0 ? (
+          <p className="st-note">No weapon in the three equipped slots.</p>
+        ) : (
+          <ul className="st-list">
+            {weapons.map((breakdown) => {
+              const id = dpsId(breakdown.slot.id);
+              const expanded = open.has(id);
+              const name = `${breakdown.weapon.name} ${breakdown.tier}`;
+              const value = breakdown.total === null ? 'no figure' : statValue(breakdown.total, '');
+              return (
+                <li key={id} className={`st-item${expanded ? ' expanded' : ''}`}>
+                  <button
+                    type="button"
+                    className="st-head"
+                    aria-label={`${name} DPS ${value}${breakdown.estimated ? ', estimated' : ''}`}
+                    aria-expanded={expanded}
+                    aria-controls={expanded ? id : undefined}
+                    onClick={() => {
+                      toggle(id);
+                    }}
+                  >
+                    <span className="st-caret" aria-hidden="true">
+                      {expanded ? '▾' : '▸'}
+                    </span>
+                    <span className="st-name">{name}</span>
+                    <span className="st-value">
+                      {value}
+                      <Estimated when={breakdown.total !== null && breakdown.estimated} />
+                    </span>
+                  </button>
+                  {expanded && (
+                    <WeaponDpsBreakdown catalog={catalog} breakdown={breakdown} id={id} />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

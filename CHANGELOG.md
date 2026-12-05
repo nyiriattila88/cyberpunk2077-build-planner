@@ -40,6 +40,9 @@
   perks, cyberware attunement, cyberware effects), a subtotal before the percentages, the percentages,
   the total and what counts only in some situations, which is never added. Numbers not yet checked in
   the game are marked estimated, and Expand all opens every stat.
+- The Stats tab shows the damage per second of each equipped weapon at its tier: gamestegy's base DPS,
+  then the perk, skill reward and cyberware percentages and the crit expectation in turn, each on its
+  own row with how sure it is, and the bonuses that hold only in some situations listed apart.
 - An Inventory tab after a new Cyberdeck tab. Inventory: the three weapons and three alternatives as
   wide tiles, the selected weapon with its tier chips and its scope, muzzle and mod slots as tiles, a
   mod slot a higher tier opens shown locked with that tier, and the health item and grenade. Cyberdeck:
