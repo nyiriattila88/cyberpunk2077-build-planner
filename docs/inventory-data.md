@@ -1,0 +1,204 @@
+# Inventory data: weapons, mods, quickhacks and quick access items
+
+The data for the Inventory stage, as it stands after Update 2.5 with Phantom Liberty. It sits in
+`src/data/weapons.ts`, `src/data/weapon-mods.ts`, `src/data/quickhacks.ts` and
+`src/data/quick-access.ts`, the images in `public/images/weapons/`, `public/images/quickhacks/` and
+`public/images/items/`. `src/data/inventory-data.test.ts` checks unique ids, valid tiers, that every mod
+fits a weapon that has its slot and that every id has exactly one image.
+
+Nothing here is wired into the catalog, the build model or the UI yet. `knip` reports the new exports as
+unused until the integrator imports them, which is expected.
+
+## What is in it
+
+| Data                                                   | Count    |
+| ------------------------------------------------------ | -------- |
+| Weapons (114 iconic, 56 listed for Phantom Liberty)    | 189      |
+| Scopes, silencers and muzzle brakes (16 + 4 + 10)      | 30       |
+| Weapon mods (5 of them iconic, from Phantom Liberty)   | 42       |
+| Quickhacks (4 combat, 4 control, 5 covert, 5 ultimate) | 18       |
+| Health items and grenades                              | 2 and 9  |
+| Images: 189 weapons, 18 quickhacks, 11 items           | 218 webp |
+
+Weapons per class: pistol 39, revolver 18, SMG 18, shotgun 20, assault rifle 18, LMG 4, HMG 1, precision
+rifle 6, sniper rifle 12, katana 9, sword 2, machete 4, chainsword 2, knife 1, one-handed club 12,
+two-handed club 5, hammer 3, throwing knife 11, throwing axe 4.
+
+The images are 1.20 MB in all: weapons 1,107,810 bytes at 256 px wide, quickhacks 47,458 and items 40,812
+at 96 px. Every file is a WebP (the CDN serves WebP, whatever the name on the wiki says), checked by its
+magic bytes. `src/planner/asset-urls.ts` knows only `.png`, so the integrator adds URL functions with
+`.webp` for the three folders. `.gitattributes` lists `*.png` and `*.jpg` as binary, git detects WebP as
+binary by itself.
+
+## Sources and how each value was read
+
+All from the [Cyberpunk Wiki](https://cyberpunk.fandom.com), CC BY-SA, so facts only, every effect line is
+our own wording. The wiki answers WebFetch with HTTP 402, so the pages were read through the MediaWiki
+API from a browser tab on the wiki (`api.php?action=parse`), which returns the wikitext with the infobox.
+
+| Data                        | Source                                                                                                                                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List of weapons and classes | [Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons), its twelve class tables (the weapon list is the tables, 198 rows, 9 of them grenades)                                                                      |
+| Weapon fields               | The `Infobox Weapon2077` of each weapon's own page, for example [Ambition](https://cyberpunk.fandom.com/wiki/Ambition)                                                                                                          |
+| Weapon qualities, mod slots | The Quality section of the Weapons page and [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications)                                                                     |
+| Scopes, muzzles and mods    | The tables of [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications), the pages of the attachments, and the weapon pages for what they accept                          |
+| Quickhacks                  | [Quickhacks](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Quickhacks) and the `Infobox Quickhack` of each, for example [Overheat](https://cyberpunk.fandom.com/wiki/Overheat)                                               |
+| Cyberdecks                  | The `cd_slots`, `cd_ram` and `cd_buffer` fields of the seven deck pages, for example [Arasaka Shadow](https://cyberpunk.fandom.com/wiki/Arasaka_Shadow)                                                                         |
+| Health items and grenades   | The infobox of [MaxDoc](https://cyberpunk.fandom.com/wiki/MaxDoc), [Bounce Back](https://cyberpunk.fandom.com/wiki/Bounce_Back) and the nine pages of the [grenades](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Grenades) |
+| Combat gadget slot          | The notes on [Optical Camo](https://cyberpunk.fandom.com/wiki/Optical_Camo) and [Emergency Cloaking](https://cyberpunk.fandom.com/wiki/Emergency_Cloaking)                                                                      |
+| Images                      | The infobox image of each page, from the wiki's image CDN (`static.wikia.nocookie.net`) with `/revision/latest/scale-to-width-down/256` for weapons and `/96` for icons                                                         |
+
+The images are CD PROJEKT RED game art, which the wiki hosts. They are not covered by the wiki's CC BY-SA.
+The planner is a fan project, the same standing as the official planner's images in `public/images/perks/`.
+
+### How the weapon fields map
+
+- `class` from the infobox `type` (the double-barrel shotguns are `shotgun`). A knife in the Thrown table
+  is a `throwing-knife`, a thrown axe a `throwing-axe`, the one knife in the Blades table a `knife`.
+- `kind` from the infobox `technology`: Power, Smart, Tech, Blade, Blunt, and Thrown as `throwable`.
+- `iconic` from the infobox quality, which the wiki marks Iconic.
+- `phantomLiberty` is true when the weapon page's `appears_games` names Phantom Liberty and not the base
+  game. 56 weapons.
+- `attacksPerSecond`, `damagePerHit`, `armorPenetration`, `projectiles`, `chargeSeconds`, `magazineSize`
+  and `reloadSeconds` are the infobox's `attack_speed`, `damage_per_hit`, `armor_penetration`,
+  `no_of_projectiles`, `charge_time`, `ammo_capacity` and `reload_speed`.
+- `headshotMultiplier` is `headshot_damage_multiplier` divided by 100, so the wiki's 150 is 1.5.
+- `attachments` from `type_of_mod_slots`, `modSlots` from the tier rule below and `no_of_mod_slots`.
+- `effect` is the infobox's iconic text rewritten in our words, for iconic weapons only.
+- The id is the slug of the wiki title with apostrophes dropped. The iconic crowbar shares the title
+  Crowbar with the plain one, so it is `bunker-crowbar` after the wiki's navbox.
+
+### Tiers
+
+The wiki says a weapon comes in eleven qualities: tiers 1 to 5, each with a plus, and the tier 5 with two.
+`WEAPON_TIERS` lists them. The tier ranges in the data follow the wiki's text and are not per weapon:
+
+- A plain weapon runs from 1 to 5++. Tier 5++ unlocks at level 51 and needs Phantom Liberty.
+- An iconic weapon runs from 1 to 5+, since the wiki says a reward iconic scales up to 5+ at level 41
+  and a vendor's up to 5 at level 33.
+- Four weapons carry `T5+ / Iconic` as their quality (Amstaff, Chinook, MA70 HB x-MOD2, Achilles x-MOD2).
+  Their range is 5+ to 5+.
+- A mod or attachment goes onto a weapon of its own tier or higher, the Phantom Liberty iconic mods are the
+  exception. A tier 1 to 5 mod has its tier from the wiki's mod table, `minTier`.
+
+### Mod slots
+
+An iconic weapon has none (`count: 0`), except the x-MOD2 series, which has 2 guaranteed slots, and
+Coronation, whose infobox says 4. A plain weapon is `{ count: 2, scalesWithTier: true }`: the wiki says
+slots unlock at tier 2 and that higher qualities have a better chance of one more, so the data reads it as
+none at tier 1, one from tier 2 and at most two. The maximum of two is our reading, the wiki gives no
+number.
+
+An attachment slot is a `scope`, `sniper-scope` or `muzzle`. A weapon with a fixed scope or silencer
+(Ambition, Her Majesty, Rook) lists no slot for it.
+
+### What accepts what
+
+`accepts` on a mod holds classes and kinds, a weapon fits when its class and its kind are both listed (an
+empty list means any).
+
+| Mod group                                                      | Fits                                           | Basis                                                                            |
+| -------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| Short scopes                                                   | pistol, revolver, SMG, shotgun                 | The weapon pages of those classes say "Short Scope"                              |
+| Long scopes                                                    | assault rifle, precision rifle                 | Assumed, no weapon page says it                                                  |
+| Sniper scopes                                                  | sniper rifle, by kind: Power or Tech           | The scope pages say "Can only be installed on Power (or Tech) Sniper Rifles"     |
+| Silencers                                                      | pistol, SMG, assault rifle, Power kind         | The classes with a muzzle slot, only Power weapons have one                      |
+| Handgun muzzle brakes                                          | pistol                                         | By the name                                                                      |
+| Assault rifle and SMG muzzle brakes                            | assault rifle, SMG                             | By the name                                                                      |
+| General (Pax)                                                  | any weapon                                     | The wiki calls it a generic weapon mod                                           |
+| Ranged, Melee                                                  | the nine ranged classes, kinds blade and blunt | Melee mods on throwing knives and axes are not stated, those have their own mods |
+| Power, Smart, Tech, Blade, Blunt, Throwable                    | the kind                                       | The wiki's section titles                                                        |
+| AR / SMG / LMG, Pistol / Revolver, Shotgun, Sniper / Precision | the classes in the title                       | The wiki's section titles                                                        |
+
+## Quickhacks
+
+18 quickhacks that go into a cyberdeck slot: the four Combat, four Control, five Covert and five Ultimate
+ones of the Quickhacks page. Device and vehicle quickhacks are left out, they come with the scene and take
+no slot.
+
+- `ramCost` has one entry per tier from `minTier` to 5, and `iconic` when the quickhack has the iconic
+  variant (all but Blackwall Gateway, which Phantom Liberty added). The wiki writes a cost where it
+  changes, so the cost between two steps repeats the one before it.
+- Where the wiki states no iconic cost the tier 5 cost is used. It states one for Ping (4), Bait (3),
+  Request Backup (3) and Sonic Shock (2), and the iconic variant is bought in Dogtown.
+- Memory Wipe costs 32 at tier 5. The wiki lists it as a known bug that the cost makes the tier 5 variant
+  useless, so 32 is the game's own number.
+- Blackwall Gateway needs the Militech Canto cyberdeck.
+- The wiki lists the ultimates with one RAM cost, which is used for tiers 4 and 5 and the iconic variant.
+
+## Notes for the integrator
+
+### Cyberdecks, RAM and quickhack slots
+
+The cyberdeck is the cyberware that decides how many quickhacks a build holds and its RAM. The stage 2
+agent owns the cyberware data, these are the numbers the wiki gives on the deck pages, as the lowest tier
+and the highest (the steps in between are not listed):
+
+| Cyberdeck                       | Tiers    | Quickhack slots | RAM     | Buffer | Capacity |
+| ------------------------------- | -------- | --------------- | ------- | ------ | -------- |
+| Arasaka Shadow (Mk.1 to 5)      | 1 to 5++ | 4 to 8          | 5 to 9  | 0 to 4 | 14       |
+| Biotech Sigma (Mk.1 to 4)       | 2 to 5++ | 5 to 8          | 6 to 9  | 1 to 4 | 16       |
+| Militech Paraline (Mk.1 to 5)   | 1 to 5   | 4 to 8          | 5 to 9  | 0 to 4 | 14       |
+| Raven Microcyber (Mk.1 to 3)    | 3 to 5+  | 6 to 8          | 7 to 9  | 2 to 4 | 20       |
+| Tetratronic Rippler (Mk.1 to 4) | 1 to 5   | 4 to 8          | 5 to 20 | 1 to 4 | 16       |
+| Militech Canto (iconic)         | 5        | 4               | 10      | 4      | 33       |
+| NetWatch Netdriver (iconic)     | 5        | 8               | 13      | 4      | 25       |
+
+The Rippler's RAM of 20 at tier 5 is as the wiki has it and looks high next to the others. The RAM a
+build has also comes from perks and the Stats tab, see the stage 5 notes. The wiki gives quickhack slots and
+RAM only for the cyberdecks, the Berserk and Sandevistan operating systems have none. A quickhack costs
+RAM when it is uploaded, so the planner can compare the costs in `ramCost` with the deck's RAM.
+
+### Quick slots
+
+The planner's quick access has a health item slot and a combat gadget slot. The combat gadget slot holds
+one of a grenade, Optical Camo or the Projectile Launch System, the wiki says Optical Camo and the
+grenades cannot be installed together. `COMBAT_GADGET_CYBERWARE` in `src/data/quick-access.ts` names the
+two cyberware items for the integrator to link to the cyberware data. The perk Emergency Cloaking needs
+Optical Camo in that slot.
+
+### Tier of the infobox numbers
+
+The weapon infobox gives one figure per stat and names no tier, and no wiki page gives damage per tier.
+Overture's 128 damage is an example. The stage 5 research could not tell either. Stage 5 should treat
+`damagePerHit` as one tier's value of unknown tier, and not scale it by the tier until a per-tier source
+is found.
+
+## What is missing or uncertain
+
+- **The tier of the stat numbers** (above). Per-tier damage, weapon crit chance and crit damage, and damage
+  types are not in the weapon infobox and are not in the data. The mods' crit, damage and armor
+  penetration numbers are, as `stats` ranges in percent over the mod's tiers (a penalty is negative).
+- **Attack speed of charge weapons.** The infobox gives `attack_speed` and a separate `charge_time` for Tech
+  weapons. `chargeSeconds` carries the second, whether the cycle time adds it is not stated.
+- **A shotgun's `damagePerHit`.** It looks like the whole shot with `projectiles` pellets, for example
+  Guts at 471 with 20 projectiles. Not confirmed.
+- **Fields filled in by hand.** Three weapons (Fenrir, Problem Solver, Tsunami Kyubi) have their scope and
+  muzzle written in the infobox field for the number of mod slots, which is how they are read here.
+- **Blank fields.** `headshotMultiplier` is `null` for 39 weapons: the Comrade's Hammer, the Mk.31 HMG,
+  O'Five, and 36 melee weapons that have no headshot. `armorPenetration` is `null` for 52 weapons, mostly melee, and
+  `magazineSize` and `reloadSeconds` for the 53 melee and thrown weapons. Melee weapons carry a stamina
+  cost on the wiki which the data leaves out.
+- **Joke and odd entries.** AR Raygun Supreme 9000 has 0 damage on the wiki and stays in. Skippy and the
+  Caretaker's Spade have no effect text on the wiki.
+- **Iconic weapons with no attachment slot** can still carry a fixed scope. Lexington x-MOD2 has a fixed
+  long scope and a muzzle slot.
+- **Which weapon is Phantom Liberty only** comes from one infobox field and can miss one.
+- **Weapons outside the tables.** The wiki lists two Miscellaneous weapons (CRISP-er, T40 Uragan) that are
+  not on the Weapons page tables, they are left out. The wiki's iconic category has 115 entries, 114 are
+  weapons and the 115th is the Ozob's Nose grenade.
+- **XC-10 Strix** has a 20 to 10 percent damage modifier of which the wiki does not say the sign.
+- **Coronation's four mod slots** is a single infobox field and may be a typing error.
+- **Quick access.** MaxDoc and Bounce Back are the health items. Black Lace is an inhaler too but a
+  damage booster, so it is left out, and the long-lasting boosters are not quick items. The
+  tier range of an item comes from the labels of the wiki's value range (MaxDoc up to 5+, Bounce Back up
+  to 5++, grenades up to 5+) and its lowest tier from the infobox quality.
+- **Not captured at all:** the damage types, weapon weight, prices, sources, crafting and the weapons'
+  durations and ranges.
+
+## Order of the data
+
+Build codes will walk these arrays like the perks, so the order is part of the contract once a build code
+carries a weapon, a mod or a quickhack. `WEAPONS` is grouped by class and sorted by id within it, the
+other arrays are grouped by slot, category or type in the order of the wiki's tables. A new entry goes at
+the very end and an entry is never moved or removed, as for `src/data/perks.ts`.
