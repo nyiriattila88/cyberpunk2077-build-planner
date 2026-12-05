@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
+import type { Weapon } from '../catalog/inventory-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import type { WeaponSlotId } from '../data/inventory-slots';
 import { isAttribute } from '../data/trees';
+import { ESTIMATED_BASE_DPS, WEAPON_BASE_DPS } from '../data/weapon-base-dps';
 import type { WeaponId, WeaponTier } from '../data/weapons';
 import { Build } from './build';
 import { weaponBaseDps, weaponDpsBreakdowns, type WeaponDpsBreakdown } from './weapon-dps';
@@ -58,12 +60,50 @@ describe('weaponBaseDps', () => {
   it('puts a plus tier gamestegy lacks halfway by ratio between its neighbours, as a guess', () => {
     const dps = weaponBaseDps(inventory.weapon('overture'), '3+');
 
-    expect(dps).toEqual({ amount: 40 * Math.sqrt(1.85 * 2.57), confidence: 'guessed' });
+    expect(dps).toEqual({
+      amount: 40 * Math.sqrt(1.85 * 2.57),
+      confidence: 'guessed',
+      origin: { kind: 'gamestegy' },
+      betweenTiers: true,
+    });
   });
 
-  it('gives no base DPS for a weapon gamestegy does not list', () => {
-    expect(weaponBaseDps(inventory.weapon('slaught-o-matic'), '5')).toBeNull();
+  it('estimates a weapon gamestegy does not list from the wiki, as a guess', () => {
+    const dps = weaponBaseDps(inventory.weapon('mk-31-hmg'), '5');
+
+    expect(dps).toEqual({
+      amount: 105.23 * 3.4,
+      confidence: 'guessed',
+      origin: { kind: 'calibrated', against: 'lmg' },
+      betweenTiers: false,
+    });
   });
+
+  // The estimate is the wiki's damage times attack speed, times the median ratio of gamestegy's base
+  // to that product among the weapons of the calibration class.
+  it.each(Object.keys(ESTIMATED_BASE_DPS) as WeaponId[])(
+    'keeps the %s estimate at its calibration class median',
+    (id) => {
+      const estimate = ESTIMATED_BASE_DPS[id];
+      const wikiDps = (weapon: Weapon) => weapon.damagePerHit * weapon.attacksPerSecond;
+      const ratios = inventory.weapons
+        .filter((weapon) => weapon.class === estimate?.calibration)
+        .flatMap((weapon) => {
+          const listed = WEAPON_BASE_DPS[weapon.id];
+          return listed === undefined || listed === 0 ? [] : [listed / wikiDps(weapon)];
+        })
+        .sort((a, b) => a - b);
+      const middle = ratios.length / 2;
+      const median =
+        ratios.length % 2 === 1
+          ? (ratios[Math.floor(middle)] ?? 0)
+          : ((ratios[middle - 1] ?? 0) + (ratios[middle] ?? 0)) / 2;
+
+      const expected = wikiDps(inventory.weapon(id)) * median;
+
+      expect(estimate?.amount).toBeCloseTo(expected, 2);
+    },
+  );
 });
 
 describe('weaponDpsBreakdowns', () => {
@@ -186,9 +226,10 @@ describe('weaponDpsBreakdowns', () => {
     ]);
   });
 
-  it('gives no total for a weapon without a base DPS', () => {
+  it('gives an estimated total, marked estimated, for a weapon gamestegy does not list', () => {
     const breakdown = first(armed('slaught-o-matic', '5+'));
 
-    expect([breakdown.base, breakdown.total]).toEqual([null, null]);
+    expect(breakdown.total).toBeCloseTo(10.36 * 3.8488 * EMPTY_CRIT, 10);
+    expect(breakdown.estimated).toBe(true);
   });
 });

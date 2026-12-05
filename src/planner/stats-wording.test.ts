@@ -131,9 +131,30 @@ describe('situationText', () => {
 
 describe('weapon DPS wording', () => {
   it('says a plus tier gamestegy lacks is placed between its neighbours', () => {
-    expect([dpsBaseRule('5', 'likely'), dpsBaseRule('3+', 'guessed')]).toEqual([
+    const gamestegy = { kind: 'gamestegy' } as const;
+
+    const rules = [
+      dpsBaseRule('5', { origin: gamestegy, betweenTiers: false }),
+      dpsBaseRule('3+', { origin: gamestegy, betweenTiers: true }),
+    ];
+
+    expect(rules).toEqual([
       "Tier 5, gamestegy's DPS before any bonus or crit",
       'Tier 3+, which gamestegy lacks, halfway between the tiers around it',
+    ]);
+  });
+
+  it('says an estimated base comes from the wiki, calibrated on the class it names', () => {
+    const origin = { kind: 'calibrated', against: 'lmg' } as const;
+
+    const rules = [
+      dpsBaseRule('5', { origin, betweenTiers: false }),
+      dpsBaseRule('4+', { origin, betweenTiers: true }),
+    ];
+
+    expect(rules).toEqual([
+      "Tier 5, estimated from the wiki's damage and attack speed, calibrated on gamestegy's LMGs",
+      "Tier 4+, estimated from the wiki's damage and attack speed, calibrated on gamestegy's LMGs, halfway between the tiers gamestegy has",
     ]);
   });
 
