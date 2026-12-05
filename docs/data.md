@@ -9,6 +9,8 @@ The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Upd
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Perk names, texts, levels, rows and tree layout    | The official [build planner](https://www.cyberpunk.net/en/build-planner) at cyberpunk.net      |
 | Perk icons and attribute emblems                   | The official build planner's images, recoloured to a white glyph that the page tints per state |
+| Tile faces, cables, attribute screen and backdrop  | The official build planner's images, kept as they are                                          |
+| Cable pieces and their positions                   | The official build planner's tree data, one cable per requirement                              |
 | Attribute range, points per level cap, tier levels | The official build planner's rules (attribute 3 to 20, rows at 4, 9, 15 and 20)                |
 | Requirements between perks                         | The official build planner, checked against the wiki's perk pages and their changelogs         |
 | Patch history                                      | [Cyberpunk Wiki: patches](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Patches)            |
@@ -44,6 +46,9 @@ Where the sources disagree about a line between two perks, they count in this or
 | -------------- | --------------------------- | -------------- | -------------------------------------------------------------------------------------- |
 | Ninjutsu       | requires Feline Footwork    | no requirement | The wiki's changelog: Update 2.5 dropped the requirement. An in-game screenshot agrees |
 | Double Trouble | a line from Feline Footwork | no requirement | The same screenshot. The official planner draws the line, its data has no requirement  |
+
+A requirement the planner drops takes its cable with it, so Ninjutsu has no cable. The official
+planner's long cable from Feline Footwork to Ninjutsu is the line it draws under Double Trouble.
 
 Kept as the official planner has them, after a check against the wiki:
 

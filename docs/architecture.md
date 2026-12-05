@@ -55,11 +55,18 @@ let in. The layout of such a link is in [data.md](data.md).
 
 ## The page
 
-`App` lays out the attribute bar, the points left, the tree pane with the info panel beside it, the
-reset buttons and the share panel. The tree pane draws the official planner's canvas at a fixed scale
-and `FitToWidth` scales it down on a narrow screen. Tiles are drawn as SVG frames with the game's
-glyph as a CSS mask, so one white icon takes the colour of its state: closed, open, bought, maxed or
-not connected.
+The page opens on the attribute screen, as the game does: the five attributes around the character
+level and the Relic below, each card with its buttons, built from the official planner's cards and
+centre decoration. A card opens its tree. The tree view has the attribute strip beside the tree, the
+info panel on the other side, and the points left with the reset buttons below it. The header shows
+the planner's and the game's version and a Share build button that copies the link of the whole build.
+Which screen is open is not part of the address.
+
+The tree pane draws the official planner's canvas in its own pixels and scales it down as a whole, and
+`FitToWidth` scales it further on a narrow screen. A tile is the official face image for its kind and
+state, the glyph a CSS mask of one white icon tinted per state. A cable is a piece of the official
+sprite sheet, one per requirement, placed where the official planner places it and painted by the state
+of the perk it runs into ([ADR 0010](adr/0010-the-tree-is-drawn-with-the-official-planners-tile-and-cable-art.md)).
 
 ## Deploying
 

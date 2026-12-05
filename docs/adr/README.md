@@ -14,6 +14,7 @@ file names read as a list of them.
 | [0007](0007-double-trouble-and-ninjutsu-open-without-another-perk.md)                   | Double Trouble and Ninjutsu open without another perk                   |
 | [0008](0008-game-images-are-kept-in-the-repository-and-served-under-the-base-path.md)   | Game images are kept in the repository and served under the base path   |
 | [0009](0009-game-texts-come-from-the-official-planner-and-the-wiki-gives-facts-only.md) | Game texts come from the official planner, the wiki gives facts only    |
+| [0010](0010-the-tree-is-drawn-with-the-official-planners-tile-and-cable-art.md)         | The tree is drawn with the official planner's tile and cable art        |
 
 ## How to write one
 

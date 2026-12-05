@@ -9,3 +9,5 @@
 - Attribute, perk and Relic points left, and whether the build fits the base game at level 50.
 - The build lives in a short code in the page address. A link of the official planner can be pasted in
   too.
+- The official planner's look: its tiles and circuit cables, the game's attribute screen to start
+  from, both versions in the header and a Share build button that copies the link.
