@@ -23,3 +23,11 @@
   Adapter's perk are checked, and so is the capacity, with All Things Cyber, Chrome Compressor and
   Edgerunner's overrun at a cost in max health. The capacity shards can be set here, the armor from
   cyberware is shown, and Summary lists the cyberware. Older codes read with every slot empty.
+- The build and its link hold the loadout: three weapons and three alternatives with their tiers and
+  mods, the quickhacks in the cyberdeck's slots with their RAM cost, a health item and a grenade. 189
+  weapons, 72 scopes, muzzles and mods, 18 quickhacks and 11 quick access items of Update 2.5 and
+  Phantom Liberty. The mod slots follow the weapon's tier, the quickhack slots the
+  cyberdeck's, Blackwall Gateway needs the Militech Canto and Optical Camo or a Projectile Launch System
+  takes the grenade's slot. Older codes read with an empty loadout. The Inventory tab comes next.
+- A perk limited to some weapons carries a red mark, and the info panel a line, when the build has the
+  perk and no weapon it works with.

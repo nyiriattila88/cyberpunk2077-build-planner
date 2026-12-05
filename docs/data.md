@@ -23,6 +23,9 @@ The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Upd
 | Cyberware items: tiers, capacity, attunement        | Each item's wiki page (its infobox), effect lines in our own words                                                  |
 | Cyberware armor per tier, Chrome Compressor's bonus | gamestegy's item picker, checked against the wiki's lowest and highest values                                       |
 | Cyberware pictures                                  | The wiki's image server, scaled to 128 pixels                                                                       |
+| Weapons, mods, quickhacks, quick access items       | The wiki's pages, see [inventory-data.md](inventory-data.md) for each field and its source                          |
+| Cyberdeck quickhack slots per tier                  | The deck pages' lowest and highest, the steps between read from the tier number                                     |
+| Perk weapon limits                                  | The official build planner's "Only affects" lines, mapped to classes in `src/data/weapon-limits.ts`                 |
 | Cross-check of the totals                           | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its totals and item figures only         |
 
 The wiki's text is under CC BY-SA, so the planner takes facts from it and none of its sentences.
@@ -111,6 +114,22 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
 - **Not stored:** the operating systems' RAM per tier, which no source gives per tier, and the stat
   modifiers a ripperdoc rolls.
 
+## Inventory
+
+The weapons, mods, quickhacks and quick access items, their sources and gaps are described in
+[inventory-data.md](inventory-data.md), and the perks of each weapon limit in
+[inventory-perk-classes.md](inventory-perk-classes.md). What the build model adds to them:
+
+- **Quickhack slots per cyberdeck tier.** The wiki gives a deck's slots at its lowest and highest tier
+  only. The planner reads the steps between from the tier number: 4 at T1 and T1+, 5 at T2, 6 at T3, 7
+  at T4 and 8 from T5. That fits every deck's two ends. The Militech Canto has 4 at every tier and the
+  NetWatch Netdriver 8, the one value the wiki gives each.
+- **Mod slots of a plain weapon.** None at tier 1, one from tier 2 and two from tier 4. The wiki says
+  the first opens at tier 2 and higher tiers can carry one more, the tier 4 is our reading.
+- **Combat gadget slot.** Optical Camo and all four Projectile Launch Systems take it, so a build with
+  one of them has no grenade.
+- **Blackwall Gateway** needs the Militech Canto.
+
 ## A perk opens when
 
 - its attribute has reached the perk's row, and
@@ -172,6 +191,17 @@ Cyberware, settled by an in-game check:
    agree. The planner follows the infobox (Rara Avis T3, while its base id says T4).
 7. The armor figures in the table above, and the rounding of All Things Cyber's cut.
 8. Can one item sit in two slots of a system? gamestegy refuses it and so does the planner.
+
+Inventory, settled by an in-game check:
+
+9. At which tier does a plain weapon's second mod slot open? The planner says tier 4.
+10. How many quickhack slots does a cyberdeck have at its plus tiers, and the Militech Canto at its
+    lower tiers?
+11. Can one quickhack sit in two cyberdeck slots? The planner refuses it. Can one weapon carry two of
+    the same mod? The planner allows it.
+12. Does the Projectile Launch System take the grenade's slot, as Optical Camo does?
+13. Does a perk for Blades reach a thrown knife, and a perk for throwable weapons a grenade? The
+    planner says no to both.
 
 ## Links of the official planner
 

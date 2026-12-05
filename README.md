@@ -38,11 +38,14 @@ fits in a short code in the page address, so a link opens exactly the build it w
   (56 attribute and 70 perk points, no Relic) or needs the expansion.
 - **The info panel.** What a perk does, in the official planner's words, which weapons it is limited
   to, and what it waits for.
+- **Perks without a weapon.** A perk limited to some weapons, such as shotguns or blades, carries a red
+  mark when the build has it and no weapon it works with, equipped or alternative.
 - **Links of the official planner.** Paste a link of the
   [build planner at cyberpunk.net](https://www.cyberpunk.net/en/build-planner) into the code field and
   it opens here. Levels the game's rules do not let in are left out and counted.
 
-Weapons with their mods and the character's stats are planned next.
+The build and its link already hold weapons with their tiers and mods, the quickhacks in the cyberdeck
+and the quick access items. The Inventory tab to pick them and the character's stats are planned next.
 
 ## How sure the data is
 
