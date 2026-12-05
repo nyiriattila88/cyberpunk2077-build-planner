@@ -18,7 +18,13 @@ const renderPanel = (
   const user = userEvent.setup();
   const onLoad = vi.fn<(text: string) => PasteOutcome>(() => outcome);
   render(
-    <SharePanel code={CODE} link={LINK} onLoad={onLoad} unreadableAddress={unreadableAddress} />,
+    <SharePanel
+      name=""
+      code={CODE}
+      link={LINK}
+      onLoad={onLoad}
+      unreadableAddress={unreadableAddress}
+    />,
   );
   return { user, onLoad };
 };

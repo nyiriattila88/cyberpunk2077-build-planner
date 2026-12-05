@@ -1,7 +1,7 @@
 @media (max-width: 1250px) {
   /* The info panel moves under the tree instead of narrowing it. */
   .character {
-    grid-template-columns: 150px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .info {
@@ -27,27 +27,68 @@
     margin-top: 10px;
   }
 
-  /* On a phone the attribute strip runs across above the tree. */
-  .character {
-    grid-template-columns: minmax(0, 1fr);
+  .planner {
+    padding: 10px;
   }
 
+  .build-name {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .tab-bar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .tab {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+
+  .reset-all {
+    align-self: flex-end;
+    margin: 0;
+  }
+
+  .stat {
+    flex-basis: 30%;
+    padding: 4px 8px;
+  }
+
+  .stat-value {
+    font-size: 20px;
+  }
+
+  /* The strip scrolls sideways instead of pushing the page wider. */
   .attribute-bar {
-    flex-direction: row;
-    flex-wrap: wrap;
+    width: 100%;
+    overflow-x: auto;
   }
 
   .attribute {
-    flex: 1 1 30%;
-    border-left: none;
-    border-bottom: 2px solid transparent;
+    flex: 1 0 auto;
+    min-width: 40px;
   }
 
-  .attribute.active {
-    border-bottom-color: #29ffff;
+  .skill-row {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .attribute-label {
-    display: none;
+  .skill-track {
+    grid-column: 1 / -1;
+  }
+
+  .skill-segment {
+    height: 22px;
+  }
+
+  .skill-rewards {
+    padding-left: 14px;
+  }
+
+  .summary-trees {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

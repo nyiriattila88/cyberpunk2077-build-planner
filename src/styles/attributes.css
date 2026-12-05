@@ -1,44 +1,77 @@
-/* The attribute strip beside an open tree. */
+/* The strip of trees above an open tree, and the open tree's attribute with its buttons. */
 .attribute-bar {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
 }
 
 .attribute {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 6px 8px;
-  border-left: 2px solid transparent;
-}
-
-.attribute.active {
-  border-left-color: #29ffff;
-  background: linear-gradient(90deg, rgba(41, 255, 255, 0.16), transparent);
-}
-
-.attribute-name {
-  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0;
+  gap: 2px;
+  min-width: 58px;
+  padding: 4px 6px;
   border: none;
+  border-bottom: 2px solid transparent;
   background: none;
   color: #29ffff;
-  font-size: 15px;
-  letter-spacing: 0.5px;
-  text-align: left;
-  text-transform: uppercase;
 }
 
-.attribute-name img {
+.attribute img {
   width: 30px;
   height: 30px;
 }
 
-.attribute.tree-relic .attribute-name {
+.attribute-level {
+  font-family: Rajdhani, sans-serif;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.attribute.active {
+  border-bottom-color: #29ffff;
+  background: linear-gradient(0deg, rgba(41, 255, 255, 0.16), transparent);
+}
+
+.attribute.tree-relic {
   color: #86b7ff;
+}
+
+.strip-arrow {
+  padding: 4px 10px;
+  border-color: #ff5c53;
+  background: #31181e;
+  color: #29ffff;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.attribute-control {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.attribute-control h2 {
+  margin: 0;
+  color: #29ffff;
+  font-size: 24px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.attribute-control-points {
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+  font-size: 22px;
+}
+
+.attribute-control-points small {
+  color: #29ffff;
+  font-family: 'Barlow Semi Condensed', sans-serif;
+  font-size: 14px;
+  text-transform: uppercase;
 }
 
 .stepper {

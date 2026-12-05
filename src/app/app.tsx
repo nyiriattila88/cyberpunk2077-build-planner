@@ -1,18 +1,17 @@
-import { useState, type JSX } from 'react';
+import { useEffect, useState, type JSX } from 'react';
 import type { BuildCodec } from '../build/build-code';
 import type { Catalog, Tree } from '../catalog/catalog';
 import { GAME_VERSION } from '../data/game-version';
 import { plannerArtUrl } from '../planner/asset-urls';
-import { AttributeBar } from '../planner/attribute-bar';
-import { AttributeHub } from '../planner/attribute-hub';
-import { FitToWidth } from '../planner/fit-to-width';
-import { HUB_SIZE, TREE_VIEW } from '../planner/geometry';
-import { InfoPanel } from '../planner/info-panel';
-import type { InfoTarget } from '../planner/info-target';
-import { ExpansionNote, PointsLeft } from '../planner/points-summary';
+import { BuildNameField } from '../planner/build-name-field';
+import { PerksTab } from '../planner/perks-tab';
+import { ExpansionNote } from '../planner/points-summary';
 import { ShareButton } from '../planner/share-button';
 import { SharePanel } from '../planner/share-panel';
-import { TreePane } from '../planner/tree-pane';
+import { SkillsPanel } from '../planner/skills-panel';
+import { StatBar } from '../planner/stat-bar';
+import { SummaryPanel } from '../planner/summary-panel';
+import { TabBar, TabPanel, type TabItem } from '../planner/tab-bar';
 import type { BuildAddress } from './build-address';
 import { RELEASE } from './release';
 import { useBuild } from './use-build';
@@ -24,6 +23,16 @@ type AppProps = {
 };
 
 const REPOSITORY_URL = 'https://github.com/nyiriattila88/cyberpunk2077-build-planner';
+const TITLE = 'Cyberpunk 2077 Build Planner';
+
+type Tab = 'summary' | 'perks' | 'skills';
+
+// Only the tabs that work. Cyberware, Inventory and Stats join as they are built.
+const TABS: readonly TabItem<Tab>[] = [
+  { key: 'summary', label: 'Summary' },
+  { key: 'perks', label: 'Attributes and Perks' },
+  { key: 'skills', label: 'Skills' },
+];
 
 // The official planner's backdrop: its top and bottom shades over the dark red background.
 const BACKDROP = ['gradient-top.png', 'gradient-bottom.png', 'background.webp']
@@ -36,20 +45,20 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
     codec,
     address,
   );
-  // The open tree, or null on the attribute screen the page opens with, as the game does.
+  // The page opens on the attribute screen, as the game does. Neither the tab nor the open tree is
+  // part of the address, which holds the build only.
+  const [tab, setTab] = useState<Tab>('perks');
   const [tree, setTree] = useState<Tree | null>(null);
-  const [target, setTarget] = useState<InfoTarget | null>(null);
+  const name = build.name();
 
-  const openTree = (next: Tree | null): void => {
+  useEffect(() => {
+    document.title = name === '' ? TITLE : `${name} · ${TITLE}`;
+  }, [name]);
+
+  const editTree = (next: Tree): void => {
     setTree(next);
-    setTarget(next === null ? null : { kind: 'tree', tree: next });
+    setTab('perks');
   };
-
-  const resetAll = (
-    <button type="button" onClick={reset}>
-      Reset All
-    </button>
-  );
 
   return (
     <div className="backdrop" style={{ backgroundImage: BACKDROP }}>
@@ -70,84 +79,44 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
           </div>
         </header>
 
-        {tree === null ? (
-          <main className="hub-view">
-            <FitToWidth width={HUB_SIZE.width} height={HUB_SIZE.height}>
-              <AttributeHub
-                trees={catalog.trees}
-                build={build}
-                onOpen={openTree}
-                onChange={apply}
-              />
-            </FitToWidth>
-            <div className="points-bar">
-              <PointsLeft build={build} kind="attribute" />
-              <span className="points-bar-end">
-                <PointsLeft build={build} kind="perk" />
-                <PointsLeft build={build} kind="relic" />
-                {resetAll}
-              </span>
-            </div>
-          </main>
-        ) : (
-          <main className="tree-view">
-            <div className="tree-view-head">
-              <button
-                type="button"
-                className="back"
-                onClick={() => {
-                  openTree(null);
-                }}
-              >
-                ← All attributes
+        <main className="planner">
+          <BuildNameField name={name} onChange={apply} />
+          <TabBar
+            tabs={TABS}
+            current={tab}
+            onSelect={setTab}
+            end={
+              <button type="button" className="reset-all" onClick={reset}>
+                Reset All
               </button>
-              <h2>{tree.name}</h2>
-            </div>
-            <div className="character">
-              <AttributeBar
-                trees={catalog.trees}
-                current={tree}
+            }
+          />
+          <StatBar trees={catalog.trees} build={build} />
+          <TabPanel tab={tab}>
+            {tab === 'summary' && (
+              <SummaryPanel trees={catalog.trees} build={build} onEdit={editTree} />
+            )}
+            {tab === 'perks' && (
+              <PerksTab
+                catalog={catalog}
                 build={build}
-                onSelect={openTree}
+                tree={tree}
+                onOpen={setTree}
                 onChange={apply}
               />
-              <FitToWidth width={TREE_VIEW.width} height={TREE_VIEW.height}>
-                <TreePane
-                  tree={tree}
-                  build={build}
-                  target={target ?? { kind: 'tree', tree }}
-                  onChange={apply}
-                  onShow={setTarget}
-                />
-              </FitToWidth>
-              <InfoPanel
-                target={target ?? { kind: 'tree', tree }}
-                build={build}
-                catalog={catalog}
-              />
-            </div>
-            <div className="points-bar">
-              <PointsLeft build={build} kind="attribute" />
-              <span className="points-bar-end">
-                <PointsLeft build={build} kind={tree.id === 'relic' ? 'relic' : 'perk'} />
-                <button
-                  type="button"
-                  onClick={() => {
-                    apply((draft) => {
-                      draft.resetTree(tree.id);
-                    });
-                  }}
-                >
-                  Reset {tree.name}
-                </button>
-                {resetAll}
-              </span>
-            </div>
-          </main>
-        )}
+            )}
+            {tab === 'skills' && <SkillsPanel catalog={catalog} build={build} onChange={apply} />}
+          </TabPanel>
+        </main>
         <ExpansionNote build={build} />
 
-        <SharePanel code={code} link={link} onLoad={load} unreadableAddress={unreadableAddress} />
+        <SharePanel
+          name={name}
+          code={code}
+          link={link}
+          onLoad={load}
+          unreadableAddress={unreadableAddress}
+        />
 
         <footer className="footer">
           A fan-made planner for Cyberpunk 2077, not affiliated with CD PROJEKT RED. The game&apos;s

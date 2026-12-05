@@ -2,6 +2,7 @@
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/page.css';
+@import './styles/planner.css';
 @import './styles/attributes.css';
 @import './styles/hub.css';
 @import './styles/fit-to-width.css';
@@ -9,4 +10,6 @@
 @import './styles/tiles.css';
 @import './styles/info-panel.css';
 @import './styles/share-panel.css';
+@import './styles/skills.css';
+@import './styles/summary.css';
 @import './styles/responsive.css';

@@ -7,6 +7,8 @@ export type PasteOutcome =
   | { readonly kind: 'official'; readonly skipped: number };
 
 type SharePanelProps = {
+  // The build's name, or an empty string.
+  readonly name: string;
   readonly code: string;
   readonly link: string;
   // Takes a build code, a shared link or a link of the official build planner.
@@ -16,7 +18,7 @@ type SharePanelProps = {
 };
 
 const INTRO =
-  'The code holds the whole build: attributes, perks and the Relic. The page address carries it too, so a copied link opens the same build. A link of the official build planner at cyberpunk.net can be pasted as well.';
+  'The code holds the whole build: its name, attributes, perks, the Relic, skills and shards. The page address carries it too, so a copied link opens the same build. A link of the official build planner at cyberpunk.net can be pasted as well.';
 
 const UNREADABLE =
   'The build code in the page address could not be read, so an empty build opened instead.';
@@ -35,6 +37,7 @@ const outcomeText = (outcome: PasteOutcome): string => {
 };
 
 export function SharePanel({
+  name,
   code,
   link,
   onLoad,
@@ -61,6 +64,7 @@ export function SharePanel({
   return (
     <section className="share">
       <label htmlFor="build-code">Build code</label>
+      {name !== '' && <p className="share-name">{name}</p>}
       <div className="share-row">
         <input
           id="build-code"

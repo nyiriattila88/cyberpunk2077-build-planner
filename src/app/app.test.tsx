@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { userEvent, type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
@@ -55,6 +55,14 @@ const openTree = (user: UserEvent, name: string): Promise<void> =>
 
 const attributeLevel = (name: string): string | null =>
   screen.getByRole('status', { name: `${name} level` }).textContent;
+
+const total = (label: string): string | null =>
+  within(screen.getByRole('group', { name: 'Build totals' })).getByRole('button', {
+    name: new RegExp(`^${label}`),
+  }).textContent;
+
+const openTab = (user: UserEvent, name: string): Promise<void> =>
+  user.click(screen.getByRole('tab', { name }));
 
 describe('App', () => {
   it('opens on the attribute screen and opens a tree from its card, then goes back', async () => {
@@ -145,6 +153,94 @@ describe('App', () => {
 
     expect(attributeLevel('Body')).toBe('3');
     expect(shown.at(-1)).toBeNull();
+  });
+
+  it('shows the totals above the tabs and where the perk points come from', async () => {
+    const { user } = openPlanner(PAINKILLER);
+
+    await user.click(screen.getByRole('button', { name: /^Perk points/ }));
+
+    expect([total('Attributes'), total('Perk points'), total('Relic')]).toEqual([
+      'Attributes16/81',
+      'Perk points1/83',
+      'Relic0/15',
+    ]);
+    expect(total('Capacity')).toBe('Capacity290 max');
+    expect(screen.getByLabelText('Perk points sources')).toHaveTextContent(
+      'Levels 2 to 6059Skills, at levels 15 and 3510Perk shards14Perk points83',
+    );
+  });
+
+  it('lowers a skill from its reward bar and takes its perk points off the total', async () => {
+    const { user, shown } = openPlanner();
+    await openTab(user, 'Skills');
+
+    await user.click(screen.getByRole('button', { name: 'Solo 10: +10 health' }));
+
+    expect(screen.getByRole('status', { name: 'Solo level' })).toHaveTextContent('10');
+    expect(total('Perk points')).toBe('Perk points0/81');
+    expect(shown.at(-1)).toBe(
+      codeOf((build) => {
+        build.setSkill('solo', 10);
+      }),
+    );
+  });
+
+  it('sets every skill back to 60 on Max all', async () => {
+    const { user } = openPlanner();
+    await openTab(user, 'Skills');
+    await user.click(screen.getByRole('button', { name: 'Lower Engineer level' }));
+
+    await user.click(screen.getByRole('button', { name: 'Max all' }));
+
+    expect(screen.getByRole('status', { name: 'Engineer level' })).toHaveTextContent('60');
+  });
+
+  it('lists every reward of a skill once its row is opened', async () => {
+    const { user } = openPlanner();
+    await openTab(user, 'Skills');
+
+    await user.click(screen.getByRole('button', { name: /^Engineer/, expanded: false }));
+
+    expect(screen.getByText('+10 cyberware capacity')).toBeInTheDocument();
+  });
+
+  it('opens a tree from the summary', async () => {
+    const { user } = openPlanner();
+    await openTab(user, 'Summary');
+
+    await user.click(screen.getByRole('button', { name: 'Edit perks in Cool' }));
+
+    expect(screen.getByRole('tab', { name: 'Attributes and Perks', selected: true })).toBeVisible();
+    expect(perkTile('Ninjutsu', 0, 3)).toBeInTheDocument();
+  });
+
+  it('lowers the perk shards under a tree', async () => {
+    const { user, shown } = openPlanner();
+    await openTree(user, 'Body');
+
+    await user.click(screen.getByRole('button', { name: 'Lower Perk shards' }));
+
+    expect(total('Perk points')).toBe('Perk points0/82');
+    expect(shown.at(-1)).toBe(
+      codeOf((build) => {
+        build.setPerkShards(13);
+      }),
+    );
+  });
+
+  it('names the build in the address, the page title and the share panel', async () => {
+    const { user, shown } = openPlanner();
+
+    await user.type(screen.getByRole('textbox', { name: 'Build name' }), 'Chrome  ninja ');
+
+    expect(shown.at(-1)).toBe(
+      codeOf((build) => {
+        build.rename('Chrome ninja');
+      }),
+    );
+    expect(document.title).toBe('Chrome ninja · Cyberpunk 2077 Build Planner');
+    expect(screen.getByText('Chrome ninja', { selector: '.share-name' })).toBeInTheDocument();
   });
 
   it('opens an empty build when the address holds a code it cannot read', () => {
