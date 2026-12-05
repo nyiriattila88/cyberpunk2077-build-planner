@@ -1,6 +1,9 @@
 import type { Catalog, Perk } from '../catalog/catalog';
+import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
 import { ATTRIBUTE_RANGE, BUDGETS, PERK_SHARDS } from '../data/character';
-import { CAPACITY_PERKS, CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
+import type { Tier } from '../data/cyberware';
+import { CAPACITY_COST_PERK, CAPACITY_PERKS, CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
+import type { SlotId } from '../data/cyberware-slots';
 import type { PerkId } from '../data/perks';
 import { SKILL_LEVELS, SKILLS, type SkillId, type SkillReward } from '../data/skills';
 import { isAttribute, type AttributeId, type TreeId } from '../data/trees';
@@ -20,14 +23,28 @@ export type PerkPointSources = {
   readonly shards: number;
 };
 
-// Where the cyberware capacity comes from, before the cyberware that raises it.
+// Where the cyberware capacity comes from. Edgerunner's 50 is an overrun that costs max health.
 export type CapacitySources = {
   readonly levels: number;
   readonly engineer: number;
   readonly renaissancePunk: number;
   readonly shards: number;
+  readonly chromeCompressor: number;
   readonly edgerunner: number;
 };
+
+export type InstalledCyberware = { readonly item: Cyberware; readonly tier: Tier };
+
+// The perk level a slot waits for.
+export type SlotLock = { readonly perk: Perk; readonly level: number };
+
+// Why an item cannot go into a slot.
+export type InstallBlock =
+  | ({ readonly kind: 'slot-locked' } & SlotLock)
+  | { readonly kind: 'wrong-slot' }
+  | { readonly kind: 'item-locked'; readonly perk: Perk }
+  | { readonly kind: 'installed'; readonly slot: CyberwareSlot }
+  | { readonly kind: 'capacity'; readonly short: number };
 
 const LIMIT = BUDGETS.phantomLiberty;
 
@@ -54,6 +71,12 @@ export const normalizeBuildName = (name: string): string =>
     .join('')
     .trimEnd();
 
+const highestTier = (item: Cyberware): Tier => item.tierList.at(-1) ?? item.tiers.highest;
+
+// A per-tier value of the installed item at its tier, 0 for an item without it.
+const valueAtTier = (installed: InstalledCyberware, key: 'armor' | 'capacityBonus'): number =>
+  installed.item[key]?.[installed.item.tierList.indexOf(installed.tier)] ?? 0;
+
 const clamp = (value: number, range: { readonly min: number; readonly max: number }): number =>
   Math.min(range.max, Math.max(range.min, Math.trunc(value)));
 
@@ -65,6 +88,7 @@ export class Build {
   readonly #levels = new Map<PerkId, number>();
   // Only the skills below their top level, as only the attributes above their start are kept.
   readonly #skills = new Map<SkillId, number>();
+  readonly #cyberware = new Map<SlotId, InstalledCyberware>();
   #perkShards: number = PERK_SHARDS.max;
   #shardCapacity: number = CYBERWARE_CAPACITY.shards.max;
   #name = '';
@@ -78,6 +102,7 @@ export class Build {
     for (const [id, level] of this.#attributes) copy.#attributes.set(id, level);
     for (const [id, level] of this.#levels) copy.#levels.set(id, level);
     for (const [id, level] of this.#skills) copy.#skills.set(id, level);
+    for (const [id, installed] of this.#cyberware) copy.#cyberware.set(id, installed);
     copy.#perkShards = this.#perkShards;
     copy.#shardCapacity = this.#shardCapacity;
     copy.#name = this.#name;
@@ -217,8 +242,107 @@ export class Build {
     return this.#shardCapacity;
   }
 
+  // Less capacity can take installed cyberware back.
   setShardCapacity(points: number): void {
     this.#shardCapacity = clamp(points, CYBERWARE_CAPACITY.shards);
+    this.#normalize();
+  }
+
+  // --- Cyberware
+
+  installed(slot: CyberwareSlot): InstalledCyberware | null {
+    return this.#cyberware.get(slot.id) ?? null;
+  }
+
+  // The perk level the slot waits for, or null when it is open.
+  slotLock(slot: CyberwareSlot): SlotLock | null {
+    const { unlock } = slot;
+    return unlock === null || this.level(unlock.perk) >= unlock.level ? null : unlock;
+  }
+
+  // What keeps the item out of the slot, or null when it can go in at its highest tier. The item the
+  // slot holds now makes room for it.
+  installBlock(slot: CyberwareSlot, item: Cyberware): InstallBlock | null {
+    const lock = this.slotLock(slot);
+    if (lock !== null) return { kind: 'slot-locked', ...lock };
+    const otherSlot = item.onlySlot !== null && item.onlySlot !== slot.id;
+    if (item.system !== slot.system || otherSlot || (slot.only !== null && slot.only !== item)) {
+      return { kind: 'wrong-slot' };
+    }
+    if (item.needs !== null && !this.isMaxed(item.needs)) {
+      return { kind: 'item-locked', perk: item.needs };
+    }
+    const elsewhere = this.#slotHolding(item);
+    if (elsewhere !== null && elsewhere !== slot) return { kind: 'installed', slot: elsewhere };
+    const short = this.#shortfall(slot, { item, tier: highestTier(item) });
+    return short > 0 ? { kind: 'capacity', short } : null;
+  }
+
+  canInstall(slot: CyberwareSlot, item: Cyberware): boolean {
+    return this.installBlock(slot, item) === null;
+  }
+
+  // A new item goes in at its highest tier and takes the place of what the slot held.
+  install(slot: CyberwareSlot, item: Cyberware): void {
+    if (!this.canInstall(slot, item)) return;
+    this.#cyberware.set(slot.id, { item, tier: highestTier(item) });
+  }
+
+  // Taking out Chrome Compressor lowers the capacity, which can take other cyberware back.
+  remove(slot: CyberwareSlot): void {
+    if (!this.#cyberware.delete(slot.id)) return;
+    this.#normalize();
+  }
+
+  removeAllCyberware(): void {
+    this.#cyberware.clear();
+  }
+
+  // A tier the item has, unless it lowers Chrome Compressor below what the cyberware already uses.
+  canSetTier(slot: CyberwareSlot, tier: Tier): boolean {
+    const installed = this.installed(slot);
+    return (
+      installed !== null &&
+      installed.item.tierList.includes(tier) &&
+      this.#shortfall(slot, { item: installed.item, tier }) <= 0
+    );
+  }
+
+  setTier(slot: CyberwareSlot, tier: Tier): void {
+    const installed = this.installed(slot);
+    if (installed === null || !this.canSetTier(slot, tier)) return;
+    this.#cyberware.set(slot.id, { item: installed.item, tier });
+  }
+
+  // The capacity the item takes in this build, after All Things Cyber.
+  cyberwareCost(item: Cyberware): number {
+    const { perk, level, systems, factor } = CAPACITY_COST_PERK;
+    const cheaper = systems.includes(item.system) && this.level(this.#catalog.perk(perk)) >= level;
+    return cheaper ? Math.round(item.capacity * factor) : item.capacity;
+  }
+
+  capacityUsed(): number {
+    let used = 0;
+    for (const { item } of this.#cyberware.values()) used += this.cyberwareCost(item);
+    return used;
+  }
+
+  // The points used beyond the capacity without Edgerunner's overrun.
+  capacityOverrun(): number {
+    const withoutOverrun = this.capacity() - this.capacitySources().edgerunner;
+    return Math.max(0, this.capacityUsed() - withoutOverrun);
+  }
+
+  // The max health the overrun costs, in percent.
+  maxHealthPenalty(): number {
+    return this.capacityOverrun() * CAPACITY_PERKS.edgerunner.healthPenaltyPerPoint;
+  }
+
+  // The armor the installed cyberware gives at its tiers.
+  cyberwareArmor(): number {
+    let armor = 0;
+    for (const installed of this.#cyberware.values()) armor += valueAtTier(installed, 'armor');
+    return armor;
   }
 
   // --- Points
@@ -275,6 +399,10 @@ export class Build {
         ? renaissancePunk.perAttribute * attributesAtLevel
         : 0,
       shards: this.#shardCapacity,
+      chromeCompressor: [...this.#cyberware.values()].reduce(
+        (total, installed) => total + valueAtTier(installed, 'capacityBonus'),
+        0,
+      ),
       edgerunner: this.#hasMaxed(edgerunner.perk) ? edgerunner.bonus : 0,
     };
   }
@@ -296,8 +424,8 @@ export class Build {
     );
   }
 
-  // Nothing planned: no name, every attribute at its start, no perk, every skill at its top and every
-  // shard.
+  // Nothing planned: no name, every attribute at its start, no perk, every skill at its top, every
+  // shard and no cyberware.
   isEmpty(): boolean {
     return (
       this.#name === '' &&
@@ -305,7 +433,8 @@ export class Build {
       this.#levels.size === 0 &&
       this.#skills.size === 0 &&
       this.#perkShards === PERK_SHARDS.max &&
-      this.#shardCapacity === CYBERWARE_CAPACITY.shards.max
+      this.#shardCapacity === CYBERWARE_CAPACITY.shards.max &&
+      this.#cyberware.size === 0
     );
   }
 
@@ -313,6 +442,27 @@ export class Build {
   resetTree(tree: TreeId): void {
     for (const perk of this.#catalog.tree(tree).perks) this.#levels.delete(perk.id);
     this.#normalize();
+  }
+
+  #slotHolding(item: Cyberware): CyberwareSlot | null {
+    for (const [id, installed] of this.#cyberware) {
+      if (installed.item === item) return this.#catalog.cyberware.slot(id);
+    }
+    return null;
+  }
+
+  // How far the capacity would fall short with the slot holding the given cyberware instead.
+  #shortfall(slot: CyberwareSlot, next: InstalledCyberware): number {
+    const current = this.installed(slot);
+    const used =
+      this.capacityUsed() -
+      (current === null ? 0 : this.cyberwareCost(current.item)) +
+      this.cyberwareCost(next.item);
+    const capacity =
+      this.capacity() -
+      (current === null ? 0 : valueAtTier(current, 'capacityBonus')) +
+      valueAtTier(next, 'capacityBonus');
+    return used - capacity;
   }
 
   #hasMaxed(id: PerkId): boolean {
@@ -331,7 +481,8 @@ export class Build {
   }
 
   // Takes back every perk a change has left closed, and the last perk levels in data order while more
-  // perk points are spent than there are, until nothing changes.
+  // perk points are spent than there are, until nothing changes. Then the cyberware the perks no
+  // longer open, and the last installed in slot order while more capacity is used than there is.
   #normalize(): void {
     for (let changed = true; changed;) {
       changed = false;
@@ -346,6 +497,17 @@ export class Build {
         this.#takeBackPerkPoints(overspent);
         changed = true;
       }
+    }
+    for (const slot of this.#catalog.cyberware.slots) {
+      const needs = this.installed(slot)?.item.needs ?? null;
+      if (this.slotLock(slot) !== null || (needs !== null && !this.isMaxed(needs))) {
+        this.#cyberware.delete(slot.id);
+      }
+    }
+    // Chrome Compressor sits in the first slot, so it is the last to go.
+    for (const slot of this.#catalog.cyberware.slots.toReversed()) {
+      if (this.capacityUsed() <= this.capacity()) return;
+      this.#cyberware.delete(slot.id);
     }
   }
 

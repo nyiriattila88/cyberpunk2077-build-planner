@@ -314,6 +314,7 @@ describe('Build capacity', () => {
       engineer: 15,
       renaissancePunk: 0,
       shards: 74,
+      chromeCompressor: 0,
       edgerunner: 0,
     });
     expect(build.capacity()).toBe(290);
@@ -342,6 +343,7 @@ describe('Build capacity', () => {
       engineer: 15,
       renaissancePunk: 16,
       shards: 74,
+      chromeCompressor: 0,
       edgerunner: 50,
     });
     expect(build.capacity()).toBe(356);

@@ -1,0 +1,288 @@
+import { describe, expect, it } from 'vitest';
+import type { Perk } from '../catalog/catalog';
+import { createGameCatalog } from '../catalog/game-catalog';
+import type { CyberwareId } from '../data/cyberware';
+import type { SlotId } from '../data/cyberware-slots';
+import type { PerkId } from '../data/perks';
+import type { AttributeId } from '../data/trees';
+import { Build } from './build';
+
+const catalog = createGameCatalog();
+const slot = (id: SlotId) => catalog.cyberware.slot(id);
+const item = (id: CyberwareId) => catalog.cyberware.item(id);
+
+const raiseTo = (build: Build, id: AttributeId, level: number): void => {
+  while (build.attribute(id) < level && build.canRaise(id)) build.raise(id);
+};
+
+const maxWithParents = (build: Build, perk: Perk): void => {
+  for (const parent of perk.requires) maxWithParents(build, parent);
+  while (build.canAddLevel(perk)) build.addLevel(perk);
+};
+
+// Technical Ability at 20 with the given perks maxed, and every perk they hang from.
+const technician = (...perks: readonly PerkId[]): Build => {
+  const build = new Build(catalog);
+  raiseTo(build, 'technical-ability', 20);
+  for (const id of perks) maxWithParents(build, catalog.perk(id));
+  return build;
+};
+
+const installed = (build: Build, id: SlotId) => {
+  const found = build.installed(slot(id));
+  return found === null ? null : [found.item.id, found.tier];
+};
+
+describe('Build cyberware slots', () => {
+  it('installs an item at its highest tier in a slot of its own system', () => {
+    const build = new Build(catalog);
+
+    build.install(slot('nervous-system-1'), item('kerenzikov'));
+
+    expect(installed(build, 'nervous-system-1')).toEqual(['kerenzikov', 'T5++']);
+    expect(build.isEmpty()).toBe(false);
+  });
+
+  it('keeps an item out of a slot of another system', () => {
+    const build = new Build(catalog);
+
+    build.install(slot('legs-1'), item('kerenzikov'));
+
+    expect(build.installBlock(slot('legs-1'), item('kerenzikov'))).toEqual({ kind: 'wrong-slot' });
+    expect(installed(build, 'legs-1')).toBeNull();
+  });
+
+  it('keeps an item out of a second slot while another slot holds it', () => {
+    const build = new Build(catalog);
+    build.install(slot('frontal-cortex-1'), item('ram-upgrade'));
+
+    build.install(slot('frontal-cortex-2'), item('ram-upgrade'));
+
+    expect(build.installBlock(slot('frontal-cortex-2'), item('ram-upgrade'))).toEqual({
+      kind: 'installed',
+      slot: slot('frontal-cortex-1'),
+    });
+    expect(installed(build, 'frontal-cortex-2')).toBeNull();
+  });
+
+  it('replaces the item a slot holds with another one', () => {
+    const build = new Build(catalog);
+    build.install(slot('arms-1'), item('mantis-blades'));
+
+    build.install(slot('arms-1'), item('gorilla-arms'));
+
+    expect(installed(build, 'arms-1')).toEqual(['gorilla-arms', 'T5++']);
+  });
+
+  it('removes the item from a slot', () => {
+    const build = new Build(catalog);
+    build.install(slot('arms-1'), item('mantis-blades'));
+
+    build.remove(slot('arms-1'));
+
+    expect(installed(build, 'arms-1')).toBeNull();
+    expect(build.isEmpty()).toBe(true);
+  });
+
+  it('opens the second Hands slot with Ambidextrous and empties it when the perk goes', () => {
+    const build = technician('license-to-chrome');
+    const locked = build.installBlock(slot('hands-2'), item('smart-link'));
+    maxWithParents(build, catalog.perk('ambidextrous'));
+    build.install(slot('hands-2'), item('smart-link'));
+    const before = installed(build, 'hands-2');
+
+    build.removeLevel(catalog.perk('ambidextrous'));
+
+    expect(locked).toEqual({ kind: 'slot-locked', perk: catalog.perk('ambidextrous'), level: 1 });
+    expect(before).toEqual(['smart-link', 'T5++']);
+    expect(installed(build, 'hands-2')).toBeNull();
+  });
+
+  it('opens the third Skeleton slot only at the third level of License to Chrome', () => {
+    const build = technician('all-things-cyber');
+    const licence = catalog.perk('license-to-chrome');
+    build.addLevel(licence);
+    build.addLevel(licence);
+    const atTwo = build.slotLock(slot('skeleton-3'));
+
+    build.addLevel(licence);
+
+    expect(atTwo).toEqual({ perk: licence, level: 3 });
+    expect(build.slotLock(slot('skeleton-3'))).toBeNull();
+  });
+
+  it('takes the faceplate in the second Face slot only, and nothing else there', () => {
+    const build = new Build(catalog);
+    const faceplate = item('behavioral-imprint-synced-faceplate');
+
+    build.install(slot('face-1'), faceplate);
+    build.install(slot('face-2'), item('kiroshi-sentry-optics'));
+    build.install(slot('face-2'), faceplate);
+
+    expect(installed(build, 'face-1')).toBeNull();
+    expect(installed(build, 'face-2')).toEqual(['behavioral-imprint-synced-faceplate', 'T5++']);
+  });
+
+  it('installs Cellular Adapter only with Built Different and takes it back when the perk goes', () => {
+    const build = technician('all-things-cyber');
+    const adapter = item('cellular-adapter');
+    const without = build.installBlock(slot('integumentary-system-1'), adapter);
+    maxWithParents(build, catalog.perk('built-different'));
+    build.install(slot('integumentary-system-1'), adapter);
+    const before = installed(build, 'integumentary-system-1');
+
+    build.removeLevel(catalog.perk('built-different'));
+
+    expect(without).toEqual({ kind: 'item-locked', perk: catalog.perk('built-different') });
+    expect(before).toEqual(['cellular-adapter', 'T5++']);
+    expect(installed(build, 'integumentary-system-1')).toBeNull();
+  });
+});
+
+describe('Build cyberware tiers', () => {
+  it('sets a tier the item has and refuses one it does not', () => {
+    const build = new Build(catalog);
+    build.install(slot('nervous-system-1'), item('kerenzikov'));
+
+    build.setTier(slot('nervous-system-1'), 'T1');
+    const afterT1 = installed(build, 'nervous-system-1');
+    build.setTier(slot('nervous-system-1'), 'T3+');
+
+    expect(afterT1).toEqual(['kerenzikov', 'T5++']);
+    expect(installed(build, 'nervous-system-1')).toEqual(['kerenzikov', 'T3+']);
+  });
+
+  it('adds the armor of every installed item at its tier', () => {
+    const build = new Build(catalog);
+    build.install(slot('skeleton-1'), item('bionic-joints'));
+    build.install(slot('integumentary-system-1'), item('subdermal-armor'));
+
+    build.setTier(slot('skeleton-1'), 'T1');
+
+    expect(build.cyberwareArmor()).toBe(25 + 55);
+  });
+});
+
+describe('Build cyberware capacity', () => {
+  it('uses the capacity of every installed item', () => {
+    const build = new Build(catalog);
+    build.install(slot('frontal-cortex-1'), item('axolotl'));
+    build.install(slot('skeleton-1'), item('bionic-joints'));
+
+    expect(build.capacityUsed()).toBe(48 + 8);
+  });
+
+  it('cuts the cost in the Integumentary System and Skeleton by a fifth with All Things Cyber', () => {
+    const build = technician();
+    build.install(slot('skeleton-1'), item('bionic-joints'));
+    build.install(slot('integumentary-system-1'), item('optical-camo'));
+    build.install(slot('frontal-cortex-1'), item('axolotl'));
+    const allThingsCyber = catalog.perk('all-things-cyber');
+    build.addLevel(allThingsCyber);
+    const atOne = build.capacityUsed();
+
+    build.addLevel(allThingsCyber);
+
+    expect(atOne).toBe(8 + 20 + 48);
+    expect(build.capacityUsed()).toBe(6 + 16 + 48);
+  });
+
+  it('refuses an item the capacity left cannot take', () => {
+    const build = new Build(catalog);
+    build.setShardCapacity(0);
+    for (const [id, cyberware] of [
+      ['frontal-cortex-1', 'axolotl'],
+      ['frontal-cortex-2', 'cox-2-cybersomatic-optimizer'],
+      ['frontal-cortex-3', 'quantum-tuner'],
+      ['skeleton-1', 'epimorphic-skeleton'],
+    ] as const) {
+      build.install(slot(id), item(cyberware));
+    }
+    const left = build.capacity() - build.capacityUsed();
+
+    build.install(slot('skeleton-2'), item('rara-avis'));
+
+    expect([build.capacity(), build.capacityUsed(), left]).toEqual([216, 183, 33]);
+    expect(build.installBlock(slot('skeleton-2'), item('rara-avis'))).toEqual({
+      kind: 'capacity',
+      short: 12,
+    });
+    expect(installed(build, 'skeleton-2')).toBeNull();
+  });
+
+  it('lets Edgerunner go 50 over the capacity at half a percent of max health a point', () => {
+    const build = technician('edgerunner');
+    build.setShardCapacity(0);
+    const withoutOverrun = build.capacity() - 50;
+    for (const [id, cyberware] of [
+      ['operating-system-1', 'militech-apogee'],
+      ['frontal-cortex-1', 'axolotl'],
+      ['frontal-cortex-2', 'cox-2-cybersomatic-optimizer'],
+      ['frontal-cortex-3', 'quantum-tuner'],
+      ['skeleton-1', 'epimorphic-skeleton'],
+      ['skeleton-2', 'rara-avis'],
+    ] as const) {
+      build.install(slot(id), item(cyberware));
+    }
+
+    // All Things Cyber, on the way to Edgerunner, makes the two Skeleton items 32 and 36.
+    expect([build.capacityUsed(), withoutOverrun]).toEqual([255, 216]);
+    expect(build.capacityOverrun()).toBe(39);
+    expect(build.maxHealthPenalty()).toBe(19.5);
+  });
+
+  it('adds Chrome Compressor at its tier and takes back what no longer fits when it goes', () => {
+    const build = new Build(catalog);
+    build.setShardCapacity(0);
+    build.install(slot('operating-system-1'), item('chrome-compressor'));
+    const withCompressor = build.capacity();
+    for (const [id, cyberware] of [
+      ['frontal-cortex-1', 'axolotl'],
+      ['frontal-cortex-2', 'cox-2-cybersomatic-optimizer'],
+      ['frontal-cortex-3', 'quantum-tuner'],
+      ['skeleton-1', 'epimorphic-skeleton'],
+      ['skeleton-2', 'rara-avis'],
+      ['nervous-system-1', 'revulsor'],
+    ] as const) {
+      build.install(slot(id), item(cyberware));
+    }
+    const lowerTierFits = build.canSetTier(slot('operating-system-1'), 'T2');
+
+    build.remove(slot('operating-system-1'));
+
+    expect([withCompressor, build.capacitySources().chromeCompressor]).toEqual([286, 0]);
+    expect(lowerTierFits).toBe(false);
+    expect([installed(build, 'nervous-system-1'), installed(build, 'skeleton-2')]).toEqual([
+      null,
+      null,
+    ]);
+    expect(installed(build, 'skeleton-1')).toEqual(['epimorphic-skeleton', 'T5++']);
+  });
+
+  it('takes back the last installed cyberware in slot order when the shards go', () => {
+    const build = new Build(catalog);
+    build.install(slot('frontal-cortex-1'), item('axolotl'));
+    build.install(slot('frontal-cortex-2'), item('cox-2-cybersomatic-optimizer'));
+    build.install(slot('frontal-cortex-3'), item('quantum-tuner'));
+    build.install(slot('skeleton-1'), item('epimorphic-skeleton'));
+    build.install(slot('skeleton-2'), item('rara-avis'));
+    build.install(slot('legs-1'), item('lynx-paws'));
+
+    build.setShardCapacity(0);
+
+    expect(build.capacityUsed()).toBeLessThanOrEqual(build.capacity());
+    expect([installed(build, 'legs-1'), installed(build, 'skeleton-2')]).toEqual([null, null]);
+    expect(installed(build, 'skeleton-1')).toEqual(['epimorphic-skeleton', 'T5++']);
+  });
+
+  it('copies the cyberware with the build and leaves the original alone', () => {
+    const build = new Build(catalog);
+    build.install(slot('arms-1'), item('monowire'));
+    const copy = build.clone();
+
+    copy.remove(slot('arms-1'));
+
+    expect(installed(build, 'arms-1')).toEqual(['monowire', 'T5++']);
+    expect(installed(copy, 'arms-1')).toBeNull();
+  });
+});
