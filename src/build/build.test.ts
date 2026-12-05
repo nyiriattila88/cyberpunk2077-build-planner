@@ -3,7 +3,7 @@ import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import { BUDGETS } from '../data/character';
 import type { AttributeId } from '../data/trees';
-import { Build } from './build';
+import { Build, normalizeBuildName } from './build';
 
 const catalog = createGameCatalog();
 
@@ -382,6 +382,32 @@ describe('Build name', () => {
 
     expect(Array.from(build.name())).toHaveLength(60);
     expect(build.name().endsWith('\u{1F916}')).toBe(true);
+  });
+
+  it('writes a name in NFC', () => {
+    const build = new Build(catalog);
+
+    build.rename('Cafe\u0301');
+
+    expect(build.name()).toBe('Caf\u00E9');
+  });
+
+  it('gives the same name when a name is normalized twice', () => {
+    const tricky = [
+      'e\u0301\u0302 combining marks',
+      '\u1100\u1161\u11A8 \uD55C\uAE00 Hangul',
+      '\u{1F469}\u200D\u{1F4BB} ZWJ emoji',
+      ' \t\u00A0mixed\u2028\u2029 \r\n whitespace\u3000 ',
+      'a \u0000 b \u007F c',
+      `${'x'.repeat(59)} \u{1F916}\u{1F916}`,
+      `${'y'.repeat(59)}e\u0301\u0302`,
+      '\u{1F916}'.repeat(61),
+    ];
+
+    const once = tricky.map(normalizeBuildName);
+
+    expect(once.map(normalizeBuildName)).toEqual(once);
+    expect(once.every((name) => Array.from(name).length <= 60)).toBe(true);
   });
 
   it('treats a name of only whitespace as no name', () => {

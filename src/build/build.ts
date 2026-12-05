@@ -37,10 +37,13 @@ const sum = (values: Readonly<Record<string, number>>): number =>
 // The longest build name, in code points, so a name is never cut inside a character.
 export const NAME_LENGTH = 60;
 
-// A name in its one spelling: whitespace runs as one space, no control characters, trimmed, capped.
-export const normalizeName = (name: string): string =>
+// A name in its one spelling: NFC, whitespace runs as one space, no control characters (Cc only, a
+// ZWJ emoji needs its Cf joiner), trimmed and capped at 60 code points. Taking a control character out
+// can leave two spaces side by side, so they run together again, or a second pass would change it.
+export const normalizeBuildName = (name: string): string =>
   Array.from(
     name
+      .normalize('NFC')
       .replace(/\s+/gu, ' ')
       .replace(/\p{Cc}/gu, '')
       .replace(/ {2,}/gu, ' ')
@@ -88,7 +91,7 @@ export class Build {
   }
 
   rename(name: string): void {
-    this.#name = normalizeName(name);
+    this.#name = normalizeBuildName(name);
   }
 
   // --- Attributes

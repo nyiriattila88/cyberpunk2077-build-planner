@@ -3,7 +3,7 @@ import { ATTRIBUTE_RANGE, PERK_SHARDS } from '../data/character';
 import { CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
 import { SKILL_LEVELS, SKILLS } from '../data/skills';
 import { isAttribute, type AttributeId } from '../data/trees';
-import { Build, NAME_LENGTH, normalizeName, type BuildView } from './build';
+import { Build, NAME_LENGTH, normalizeBuildName, type BuildView } from './build';
 
 export type BuildCodec = {
   readonly encode: (build: BuildView) => string;
@@ -155,7 +155,9 @@ const nameFromText = (text: string): string | null => {
   } catch {
     return null;
   }
-  return name !== '' && normalizeName(name) === name && nameToText(name) === text ? name : null;
+  return name !== '' && normalizeBuildName(name) === name && nameToText(name) === text
+    ? name
+    : null;
 };
 
 // Writes a build as a mark and one mixed-radix number in base64url, and a named build adds a second
