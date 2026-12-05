@@ -60,6 +60,12 @@ export function createCatalog(sources: CatalogSources): Catalog {
       throw new Error(`The perk "${id}" requires itself through ${path.join(', ')}`);
     }
     checkLevel(data);
+    // The tree draws one cable per requirement, so a requirement without one would be invisible.
+    if (data.cables.length !== data.requires.length) {
+      throw new Error(
+        `The perk "${id}" has ${data.cables.length} cables for ${data.requires.length} requirements`,
+      );
+    }
     const requires = data.requires.map((parent) =>
       resolve(perkData(parent as PerkId), [...path, id]),
     );

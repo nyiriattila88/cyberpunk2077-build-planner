@@ -4,6 +4,43 @@ import type { TreeId } from './trees';
 // them, and the master perks at the top that need 20 in the attribute.
 export type PerkKind = 'milestone' | 'perk' | 'master';
 
+// The official planner's cable pieces: the attribute trees share the first 19, the Relic tree has
+// its own six.
+export type CableName =
+  | 'c_xxl_3'
+  | 'c_xl_3'
+  | 'c_xl_4'
+  | 'c_l_2'
+  | 'c_l_4'
+  | 'c_m_3'
+  | 'c_m_4'
+  | 'c_m_flat_3'
+  | 'c_m_flat_4'
+  | 'c_s_1'
+  | 'c_s_2'
+  | 'c_s_3'
+  | 'c_s_4'
+  | 'l_l_3'
+  | 'l_m_3'
+  | 'l_s_2'
+  | 'l_s_3'
+  | 'l_s_4'
+  | 'l_xs_1'
+  | 'bottom_left'
+  | 'bottom_right'
+  | 'middle_left'
+  | 'middle_right'
+  | 'top_left'
+  | 'top_right';
+
+// A cable drawn into a perk from one it requires: the piece and its top left corner on the official
+// planner's canvas, in its own pixels.
+export type CableData = {
+  readonly name: CableName;
+  readonly x: number;
+  readonly y: number;
+};
+
 export type PerkData = {
   readonly id: string;
   readonly name: string;
@@ -18,6 +55,8 @@ export type PerkData = {
   readonly affects: string | null;
   // Every one of them has to be at its last level before this perk opens.
   readonly requires: readonly string[];
+  // One cable per requirement, in the same order.
+  readonly cables: readonly CableData[];
   // The centre of the tile on the official planner's tree, in its own pixels.
   readonly position: readonly [number, number];
 };
@@ -35,6 +74,7 @@ export const PERKS = [
     description: 'Unlocks slow Health Regen in combat.',
     affects: null,
     requires: [],
+    cables: [],
     position: [1920, 1610],
   },
   {
@@ -47,6 +87,7 @@ export const PERKS = [
     description: '+60% Health Regen Rate while sprinting.',
     affects: null,
     requires: ['painkiller'],
+    cables: [{ name: 'l_s_2', x: 2034, y: 1589 }],
     position: [2180, 1598],
   },
   {
@@ -59,6 +100,7 @@ export const PERKS = [
     description: '+1% Health Regen Rate for each percent of missing Health.',
     affects: null,
     requires: ['painkiller'],
+    cables: [{ name: 'l_s_4', x: 1693, y: 1589 }],
     position: [1660, 1598],
   },
   {
@@ -71,6 +113,7 @@ export const PERKS = [
     description: '+10% Health Regen Rate for each nearby enemy.',
     affects: null,
     requires: ['painkiller'],
+    cables: [{ name: 'c_m_flat_4', x: 1997, y: 1648 }],
     position: [2368, 1598],
   },
   {
@@ -84,6 +127,7 @@ export const PERKS = [
       'When using Blood Pump Cyberware or a Health Item:\n+100% mitigation chance for 2 sec.\n\nMitigation - grants a chance to reduce incoming damage by current Mitigation Strength (default 50%)',
     affects: null,
     requires: ['painkiller'],
+    cables: [{ name: 'c_m_flat_3', x: 1515, y: 1648 }],
     position: [1472, 1598],
   },
   {
@@ -97,6 +141,7 @@ export const PERKS = [
       'In vehicle collisions:\n+50% damage to enemy vehicles and their occupants\n-50% damage to your vehicles.\n\nYou take no damage as a vehicle occupant in collisions.',
     affects: null,
     requires: [],
+    cables: [],
     position: [3056, 1610],
   },
   {
@@ -110,6 +155,7 @@ export const PERKS = [
       'Level 1: +12.5% Crit Chance at low Stamina.\nLevel 2: Increased fire rate and improved weapon handling as Stamina decreases.',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: [],
+    cables: [],
     position: [784, 1214],
   },
   {
@@ -122,6 +168,7 @@ export const PERKS = [
     description: '–25% bullet spread when moving.',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: ['die-die-die'],
+    cables: [{ name: 'c_s_4', x: 860, y: 1290 }],
     position: [1044, 1310],
   },
   {
@@ -134,6 +181,7 @@ export const PERKS = [
     description: 'When below 33% Stamina:\n+15% Mitigation Chance,\n+5% Mitigation Strength.',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: ['die-die-die'],
+    cables: [{ name: 'c_s_2', x: 860, y: 1076 }],
     position: [1044, 1118],
   },
   {
@@ -147,6 +195,7 @@ export const PERKS = [
       'No movement speed penalty with Shotguns, Light Machine Guns and Heavy Machine Guns.',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: ['die-die-die'],
+    cables: [{ name: 'c_s_1', x: 585, y: 1076 }],
     position: [524, 1118],
   },
   {
@@ -160,6 +209,7 @@ export const PERKS = [
       'Level 1: –15% stamina cost for attacks with blunt weapons.\nLevel 2: Allows you to barrel into enemies while sprinting and blocking with blunt weapons, causing damage and a chance to knock them down.',
     affects: 'Only affects Blunt Weapons',
     requires: [],
+    cables: [],
     position: [3056, 1214],
   },
   {
@@ -172,6 +222,7 @@ export const PERKS = [
     description: '–40% incoming ranged damage when blocking with blunt weapons.',
     affects: 'Only affects Blunt Weapons',
     requires: ['wrecking-ball'],
+    cables: [{ name: 'c_s_4', x: 3132, y: 1290 }],
     position: [3316, 1310],
   },
   {
@@ -185,6 +236,7 @@ export const PERKS = [
       'Blocking an attack gives +10% stamina and +30% damage with blunt weapons for 5 sec.',
     affects: 'Only affects Blunt Weapons',
     requires: ['wrecking-ball'],
+    cables: [{ name: 'c_s_3', x: 2859, y: 1290 }],
     position: [2796, 1310],
   },
   {
@@ -198,6 +250,7 @@ export const PERKS = [
       '+100% Knockdown chance with Defensive Attacks.\nCooldown: 10 sec.\n\n+100% Stun chance with Counterattacks.',
     affects: 'Only affects Blunt Weapons',
     requires: ['wrecking-ball'],
+    cables: [{ name: 'c_s_2', x: 3132, y: 1076 }],
     position: [3316, 1118],
   },
   {
@@ -210,6 +263,7 @@ export const PERKS = [
     description: '–40% enemy armor for 7 sec. after hitting them with a strong attack.',
     affects: 'Only affects Blunt Weapons',
     requires: ['wrecking-ball'],
+    cables: [{ name: 'c_s_1', x: 2859, y: 1076 }],
     position: [2796, 1118],
   },
   {
@@ -223,6 +277,7 @@ export const PERKS = [
       'Level 1: +12.5% Crit Chance at low Stamina.\nLevel 2: +10% damage against nearby enemies.\nLevel 3: unlocks Obliterate: the ability to sometimes instantly kill and dismember enemies at low Health.\n\nThe chance increases as enemy Health decreases (max. 20% Obliterate chance).',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: ['die-die-die'],
+    cables: [{ name: 'l_m_3', x: 766, y: 856 }],
     position: [784, 746],
   },
   {
@@ -235,6 +290,7 @@ export const PERKS = [
     description: '+20% reload speed for 8 sec. after dismembering an enemy.',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: ['spontaneous-obliteration'],
+    cables: [{ name: 'c_s_4', x: 860, y: 823 }],
     position: [1044, 842],
   },
   {
@@ -248,6 +304,7 @@ export const PERKS = [
       'Increases damage of Quick Melee Attacks as Stamina decreases (max. +200% at 0 Stamina)',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: ['spontaneous-obliteration'],
+    cables: [{ name: 'c_s_3', x: 585, y: 823 }],
     position: [524, 842],
   },
   {
@@ -261,6 +318,7 @@ export const PERKS = [
       '–15% enemy armor when using ranged attacks.\n\nDismemberment spreads the effect to nearby enemies.',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: ['spontaneous-obliteration'],
+    cables: [{ name: 'c_s_2', x: 860, y: 609 }],
     position: [1044, 650],
   },
   {
@@ -274,6 +332,7 @@ export const PERKS = [
       'Increased chance to Obliterate enemies with ranged attacks at close range (max. 10%).',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: ['spontaneous-obliteration'],
+    cables: [{ name: 'c_s_1', x: 585, y: 609 }],
     position: [524, 650],
   },
   {
@@ -287,6 +346,7 @@ export const PERKS = [
       'Level 1: +35 Max Health.\nLevel 2: +20% Health Regen bonus to all Health Regen effects from all sources.\nLevel 3: Unlocks Adrenaline Rush mode.\n\nIn addition to their base effects, Blood Pump cyberware and health items now also give Adrenaline equal to 30% Max Health. (up to a max of 50% Max Health).\n\nAdrenaline is indicated by a yellow bar and acts like extra health by absorbing damage. It also decays over time.\n\nAdrenaline Rush remains active as long as you have Adrenaline available.',
     affects: null,
     requires: ['painkiller'],
+    cables: [{ name: 'l_l_3', x: 1901, y: 856 }],
     position: [1920, 746],
   },
   {
@@ -299,6 +359,7 @@ export const PERKS = [
     description: 'When Adrenaline Rush is active: +3 sec. delay before Adrenaline begins to decay.',
     affects: null,
     requires: ['adrenaline-rush'],
+    cables: [{ name: 'c_s_4', x: 1997, y: 823 }],
     position: [2180, 842],
   },
   {
@@ -311,6 +372,7 @@ export const PERKS = [
     description: 'When Adrenaline Rush is active:\n+20% movement speed,\n+10% damage.',
     affects: null,
     requires: ['adrenaline-rush'],
+    cables: [{ name: 'c_s_3', x: 1723, y: 823 }],
     position: [1660, 842],
   },
   {
@@ -324,6 +386,10 @@ export const PERKS = [
       'When Adrenaline Rush is active: +50 Adrenaline on dismemberment of a nearby enemy.',
     affects: 'Only affects Shotguns, LMGs and HMGs',
     requires: ['rush-of-blood', 'juggernaut'],
+    cables: [
+      { name: 'c_m_3', x: 1112, y: 716 },
+      { name: 'c_m_4', x: 1354, y: 716 },
+    ],
     position: [1352, 650],
   },
   {
@@ -337,6 +403,7 @@ export const PERKS = [
       'When Adrenaline Rush is active : gain immunity to movement penalties and non-damaging status effects such as Knockdown, Blinding, etc.',
     affects: null,
     requires: ['adrenaline-rush'],
+    cables: [{ name: 'c_s_1', x: 1723, y: 609 }],
     position: [1660, 650],
   },
   {
@@ -350,6 +417,7 @@ export const PERKS = [
       'Level 1: –15% Stamina cost for attacks with Blunt Weapons.\nLevel 2: +20% attack speed with Blunt Weapons.\nLevel 3: Press [Q] to violently slam the ground, damaging and staggering nearby enemies with a chance of knockdown.\n\nQuake can also be performed from midair (a superhero landing).\n\nCooldown: 10 sec.',
     affects: 'Only affects Blunt Weapons',
     requires: ['wrecking-ball'],
+    cables: [{ name: 'l_m_3', x: 3038, y: 856 }],
     position: [3056, 746],
   },
   {
@@ -363,6 +431,7 @@ export const PERKS = [
       'When Quake is performed from the midair (a Superhero landing), its area of effect and damage scale with your fall speed and fall distance.',
     affects: 'Only affects Blunt Weapons',
     requires: ['quake'],
+    cables: [{ name: 'c_s_4', x: 3132, y: 823 }],
     position: [3316, 842],
   },
   {
@@ -375,6 +444,7 @@ export const PERKS = [
     description: '+30 stamina for each enemy hit with Quake.',
     affects: 'Only affects Blunt Weapons',
     requires: ['quake'],
+    cables: [{ name: 'c_s_3', x: 2859, y: 823 }],
     position: [2796, 842],
   },
   {
@@ -387,6 +457,10 @@ export const PERKS = [
     description: '+15% health for each enemy hit by Quake.',
     affects: 'Only affects Blunt Weapons',
     requires: ['calm-mind', 'aftershock'],
+    cables: [
+      { name: 'c_m_3', x: 2250, y: 716 },
+      { name: 'c_m_4', x: 2491, y: 716 },
+    ],
     position: [2488, 650],
   },
   {
@@ -400,6 +474,7 @@ export const PERKS = [
       '+100% damage for the next Quick Melee Attack after shooting an enemy with a Shotgun.\n\n+100% damage for the next Shotgun shot after hitting an enemy with a Quick Melee Attack.',
     affects: 'Only affects Shotguns',
     requires: ['spontaneous-obliteration'],
+    cables: [{ name: 'l_s_3', x: 766, y: 446 }],
     position: [784, 296],
   },
   {
@@ -412,6 +487,7 @@ export const PERKS = [
     description: '+20% ammo refill after neutralizing an enemy with a Light Machine Gun.',
     affects: 'Only affects LMGs',
     requires: ['spontaneous-obliteration'],
+    cables: [{ name: 'c_l_2', x: 806, y: 430 }],
     position: [1352, 296],
   },
   {
@@ -425,6 +501,7 @@ export const PERKS = [
       'When Adrenaline Rush is active: +20% Health Item recharge after neutralizing an enemy.',
     affects: null,
     requires: ['adrenaline-rush'],
+    cables: [{ name: 'l_s_3', x: 1901, y: 446 }],
     position: [1920, 296],
   },
   {
@@ -438,6 +515,7 @@ export const PERKS = [
       "Unlocks a Blunt Weapon Finisher.\n\nPress [F] when an enemy's Health is low. Enemies affected by Stun are more susceptible.\n\nRestores 20% Health.\n\nHold [F] to throw the enemy instead, killing them and damaging other enemies where they land.",
     affects: 'Only affects Blunt Weapons',
     requires: ['quake'],
+    cables: [{ name: 'l_s_3', x: 3038, y: 446 }],
     position: [3056, 296],
   },
   {
@@ -451,6 +529,7 @@ export const PERKS = [
       'Unlocks preem new ways to exit vehicles:\n\nJump out - double-tap [F]\n\nSlide out - hold [F] while at high speed\n\nYou can also draw and fire weapons during these stunts.\n\nWhile driving:\nNo bullet spread penalty from movement\n-50% bullet spread overall',
     affects: null,
     requires: [],
+    cables: [],
     position: [784, 1610],
   },
   {
@@ -464,6 +543,7 @@ export const PERKS = [
       'The faster you move, the more difficult for enemies to shoot you.\n\nEffect increases when Dashing, dodging, sliding, sprinting and vaulting.',
     affects: null,
     requires: [],
+    cables: [],
     position: [1920, 1610],
   },
   {
@@ -476,6 +556,7 @@ export const PERKS = [
     description: 'Increased slide distance.',
     affects: null,
     requires: ['slippery'],
+    cables: [{ name: 'l_s_2', x: 2034, y: 1589 }],
     position: [2180, 1598],
   },
   {
@@ -488,6 +569,7 @@ export const PERKS = [
     description: 'Allows you to reload weapons while sprinting, sliding and vaulting.',
     affects: null,
     requires: ['slippery'],
+    cables: [{ name: 'l_s_4', x: 1693, y: 1589 }],
     position: [1660, 1598],
   },
   {
@@ -500,6 +582,7 @@ export const PERKS = [
     description: 'Increased vaulting and climbing speed.',
     affects: null,
     requires: ['slippery'],
+    cables: [{ name: 'c_m_flat_4', x: 1997, y: 1648 }],
     position: [2368, 1598],
   },
   {
@@ -512,6 +595,7 @@ export const PERKS = [
     description: 'Allows you to shoot while sprinting, sliding and vaulting.',
     affects: null,
     requires: ['slippery'],
+    cables: [{ name: 'c_m_flat_3', x: 1515, y: 1648 }],
     position: [1472, 1598],
   },
   {
@@ -525,6 +609,7 @@ export const PERKS = [
       'Level 1: –10% stamina cost for shooting with AR and SMGs.\nLevel 2: +30% reload speed when above 50% stamina.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: [],
+    cables: [],
     position: [784, 1214],
   },
   {
@@ -537,6 +622,7 @@ export const PERKS = [
     description: '+15% weapon swap speed, –30% bullet spread briefly after swapping weapons.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: ['ready-rested-reloaded'],
+    cables: [{ name: 'c_s_3', x: 585, y: 1290 }],
     position: [524, 1310],
   },
   {
@@ -549,6 +635,7 @@ export const PERKS = [
     description: '–25% recoil when aiming.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: ['ready-rested-reloaded'],
+    cables: [{ name: 'c_s_2', x: 860, y: 1076 }],
     position: [1044, 1118],
   },
   {
@@ -561,6 +648,7 @@ export const PERKS = [
     description: '+20% effective range and accuracy.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: ['ready-rested-reloaded'],
+    cables: [{ name: 'c_s_1', x: 585, y: 1076 }],
     position: [524, 1118],
   },
   {
@@ -574,6 +662,7 @@ export const PERKS = [
       'Level 1: –20% stamina cost for dodging and dashing.\nLevel 2: Unlocks the ability to Dash.\n\nPress [LCTRL] to perform a Dash.\n\nDashing replaces dodging, allowing you to cover more ground and automatically vault over low obstacles.',
     affects: null,
     requires: ['slippery'],
+    cables: [{ name: 'l_s_3', x: 1901, y: 1319 }],
     position: [1920, 1214],
   },
   {
@@ -586,6 +675,7 @@ export const PERKS = [
     description: '+100% dash range toward enemies.',
     affects: null,
     requires: ['dash'],
+    cables: [{ name: 'c_s_4', x: 1997, y: 1290 }],
     position: [2180, 1310],
   },
   {
@@ -599,6 +689,7 @@ export const PERKS = [
       '+100% mitigation chance when performing a Dash.\n\nMitigation grants a chance to reduce incoming damage by current Mitigation Strength (default 50%)',
     affects: null,
     requires: ['dash'],
+    cables: [{ name: 'c_s_3', x: 1723, y: 1290 }],
     position: [1660, 1310],
   },
   {
@@ -611,6 +702,7 @@ export const PERKS = [
     description: '+40% stamina after neutralizing an enemy while dashing.',
     affects: null,
     requires: ['dash'],
+    cables: [{ name: 'c_s_2', x: 1997, y: 1076 }],
     position: [2180, 1118],
   },
   {
@@ -623,6 +715,7 @@ export const PERKS = [
     description: 'Allows you to shoot while Dashing.',
     affects: null,
     requires: ['dash'],
+    cables: [{ name: 'c_s_1', x: 1723, y: 1076 }],
     position: [1660, 1118],
   },
   {
@@ -636,6 +729,7 @@ export const PERKS = [
       'Level 1: –15% stamina cost for attacks with blades.\nLevel 2: Unlocks ability to block incoming projectiles with blades. This consumes stamina.',
     affects: 'Only affects Blades',
     requires: ['slippery'],
+    cables: [{ name: 'c_xxl_3', x: 1947, y: 1290 }],
     position: [3056, 1214],
   },
   {
@@ -649,6 +743,7 @@ export const PERKS = [
       'When your stamina is above 33% blocking projectiles will Deflect them to wherever your reticle is aimed. Well-timed blocking just before being hit increases the damage you deal with deflected bullets.',
     affects: 'Only affects Blades',
     requires: ['lead-and-steel'],
+    cables: [{ name: 'c_s_4', x: 3132, y: 1290 }],
     position: [3316, 1310],
   },
   {
@@ -661,6 +756,7 @@ export const PERKS = [
     description: 'Increased damage and Stun chance with Counterattacks.',
     affects: 'Only affects Blades',
     requires: ['lead-and-steel'],
+    cables: [{ name: 'c_s_3', x: 2859, y: 1290 }],
     position: [2796, 1310],
   },
   {
@@ -674,6 +770,10 @@ export const PERKS = [
       'When performing Strong Attacks, you now automatically leap to enemies within range. These Leap Attacks can be also performed from midair and deal additional damage that scales with the distance of the leap (max +50%).',
     affects: 'Only affects Blades',
     requires: ['mad-dash', 'seeing-double'],
+    cables: [
+      { name: 'c_m_3', x: 2250, y: 1183 },
+      { name: 'c_m_4', x: 2491, y: 1183 },
+    ],
     position: [2488, 1118],
   },
   {
@@ -687,6 +787,7 @@ export const PERKS = [
       'Whenever time is slowed, Bullet Deflect does not consume Stamina and deflections automatically hit enemies for Crit Damage.',
     affects: 'Only affects Blades',
     requires: ['bullet-deflect'],
+    cables: [{ name: 'l_xs_1', x: 3286, y: 1183 }],
     position: [3316, 1118],
   },
   {
@@ -700,6 +801,7 @@ export const PERKS = [
       'Level 1: +15% aim speed.\nLevel 2: improved weapon control.\nLevel 3: each successful shot grants a stack of Sharpshooter. 7% bonus to Stamina Regen Rate and Stamina cost for 2 sec. per stack. Stacks  7 times. New stacks reset duration. All stacks are removed when duration ends.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: ['ready-rested-reloaded'],
+    cables: [{ name: 'l_m_3', x: 766, y: 856 }],
     position: [784, 746],
   },
   {
@@ -712,6 +814,7 @@ export const PERKS = [
     description: 'Aiming no longer slows movement.\n\nAllows you to shoot while vaulting.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: ['sharpshooter'],
+    cables: [{ name: 'c_s_4', x: 860, y: 823 }],
     position: [1044, 842],
   },
   {
@@ -724,6 +827,7 @@ export const PERKS = [
     description: '–10% Stamina cost for hip-firing.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: ['sharpshooter'],
+    cables: [{ name: 'c_s_3', x: 585, y: 823 }],
     position: [524, 842],
   },
   {
@@ -736,6 +840,7 @@ export const PERKS = [
     description: '+7% Crit Chance and Crit Damage per stack of Sharpshooter.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: ['sharpshooter'],
+    cables: [{ name: 'c_s_2', x: 860, y: 609 }],
     position: [1044, 650],
   },
   {
@@ -748,6 +853,7 @@ export const PERKS = [
     description: '+4% Armor penetration for automatic weapons per stack of Sharpshooter.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: ['sharpshooter'],
+    cables: [{ name: 'c_s_1', x: 585, y: 609 }],
     position: [524, 650],
   },
   {
@@ -761,6 +867,7 @@ export const PERKS = [
       'Level 1: –20% dash stamina cost.\nLevel 2: +20% dash speed.\nLevel 3: Unlocks the ability to dash in midair.',
     affects: null,
     requires: ['dash'],
+    cables: [{ name: 'l_m_3', x: 1901, y: 856 }],
     position: [1920, 746],
   },
   {
@@ -773,6 +880,7 @@ export const PERKS = [
     description: 'Improves midair maneuverability.',
     affects: null,
     requires: ['air-dash'],
+    cables: [{ name: 'c_s_3', x: 1723, y: 823 }],
     position: [1660, 842],
   },
   {
@@ -786,6 +894,10 @@ export const PERKS = [
       'Activating Kerenzikov in midair keeps you suspended in the air and extends its duration.',
     affects: 'Only affects Assault Rifles and SMGs',
     requires: ['gundancer', 'aerial-acrobat'],
+    cables: [
+      { name: 'c_m_3', x: 1112, y: 716 },
+      { name: 'c_m_4', x: 1354, y: 716 },
+    ],
     position: [1352, 650],
   },
   {
@@ -798,6 +910,7 @@ export const PERKS = [
     description: '+30% Mitigation strength in midair.',
     affects: null,
     requires: ['air-dash'],
+    cables: [{ name: 'c_s_2', x: 1997, y: 609 }],
     position: [2180, 650],
   },
   {
@@ -811,6 +924,7 @@ export const PERKS = [
       "Level 1: -15% Stamina cost for attacks with Blades\nLevel 2: +20% attack speed with Blades\nLevel 3: Unlocks a Blade Finisher.\n\nPress [F] when an enemy's Health is low.\n\nRestores 25% Health.",
     affects: 'Only affects Blades',
     requires: ['lead-and-steel'],
+    cables: [{ name: 'l_m_3', x: 3038, y: 856 }],
     position: [3056, 746],
   },
   {
@@ -823,6 +937,7 @@ export const PERKS = [
     description: '+25% movement speed and attack speed for 6 sec. after performing a Finisher',
     affects: 'Only affects Blades',
     requires: ['finisher-bladerunner'],
+    cables: [{ name: 'c_s_4', x: 3132, y: 823 }],
     position: [3316, 842],
   },
   {
@@ -836,6 +951,7 @@ export const PERKS = [
       'Enemies affected by Stagger, Stun, Blinding and Bleeding are more susceptible to Finishers.',
     affects: 'Only affects Blades',
     requires: ['finisher-bladerunner'],
+    cables: [{ name: 'c_s_2', x: 3132, y: 609 }],
     position: [3316, 650],
   },
   {
@@ -848,6 +964,7 @@ export const PERKS = [
     description: '+100% Finisher range',
     affects: 'Only affects Blades',
     requires: ['finisher-bladerunner'],
+    cables: [{ name: 'c_s_1', x: 2859, y: 609 }],
     position: [2796, 650],
   },
   {
@@ -861,6 +978,7 @@ export const PERKS = [
       'Shooting the same target 7 consecutive times deals bonus damage equal to 100% of the total damage from those shots.',
     affects: 'Only affects Assault Rifles',
     requires: ['sharpshooter'],
+    cables: [{ name: 'l_s_3', x: 766, y: 446 }],
     position: [784, 296],
   },
   {
@@ -874,6 +992,7 @@ export const PERKS = [
       'Swapping Submachine Guns is faster and automatically reloads them, +22% fire rate after swapping to an SMG. Normal reloading ends the effect.',
     affects: 'Only affects SMGs',
     requires: ['sharpshooter'],
+    cables: [{ name: 'c_l_2', x: 806, y: 430 }],
     position: [1352, 296],
   },
   {
@@ -886,6 +1005,7 @@ export const PERKS = [
     description: '+25 stamina from performing Air Dashes and double jumps.',
     affects: null,
     requires: ['air-dash'],
+    cables: [{ name: 'l_s_3', x: 1901, y: 446 }],
     position: [1920, 296],
   },
   {
@@ -899,6 +1019,7 @@ export const PERKS = [
       'All attacks, counterattacks and deflected bullets apply Bleeding, which increases dismemberment chance. Bleeding cannot kill enemies, but does make them more susceptible to Finishers. +25 stamina from dismemberments.',
     affects: 'Only affects Blades',
     requires: ['finisher-bladerunner'],
+    cables: [{ name: 'l_s_3', x: 3038, y: 446 }],
     position: [3056, 296],
   },
   {
@@ -911,6 +1032,7 @@ export const PERKS = [
     description: '5% instant recharge of Health items and grenades after neutralizing an enemy.',
     affects: null,
     requires: [],
+    cables: [],
     position: [784, 1610],
   },
   {
@@ -923,6 +1045,7 @@ export const PERKS = [
     description: '+30% health from the final charge of your equipped health item.',
     affects: null,
     requires: ['glutton-for-war'],
+    cables: [{ name: 'l_s_2', x: 896, y: 1589 }],
     position: [1044, 1598],
   },
   {
@@ -935,6 +1058,7 @@ export const PERKS = [
     description: "+15% recharge speed of Health Items when you've only used 1 charge.",
     affects: null,
     requires: ['glutton-for-war'],
+    cables: [{ name: 'l_s_4', x: 560, y: 1589 }],
     position: [524, 1598],
   },
   {
@@ -948,6 +1072,7 @@ export const PERKS = [
       '+33% vehicle health\nVehicle-mounted weapons receive:\n+25% damage\n-0,7 sec. lock-on time',
     affects: null,
     requires: [],
+    cables: [],
     position: [3056, 1610],
   },
   {
@@ -961,6 +1086,7 @@ export const PERKS = [
       'Level 1: +8% recharge speed for Health Items and grenades.\nLevel 2: +1 health item charge,\n+150% recharge speed for health items outside combat.',
     affects: null,
     requires: ['glutton-for-war'],
+    cables: [{ name: 'l_s_3', x: 766, y: 1319 }],
     position: [784, 1214],
   },
   {
@@ -973,6 +1099,7 @@ export const PERKS = [
     description: '+1 max grenade charge, +250% recharge speed for grenades outside of combat.',
     affects: null,
     requires: ['health-freak'],
+    cables: [{ name: 'c_s_4', x: 860, y: 1290 }],
     position: [1044, 1310],
   },
   {
@@ -986,6 +1113,7 @@ export const PERKS = [
       '+100% instant recharge of a health item after neutralizing an enemy if you are below 25% health and have no charges remaining.',
     affects: null,
     requires: ['health-freak'],
+    cables: [{ name: 'c_s_3', x: 585, y: 1290 }],
     position: [524, 1310],
   },
   {
@@ -998,6 +1126,7 @@ export const PERKS = [
     description: '15% faster use of Health Items in combat.',
     affects: null,
     requires: ['health-freak'],
+    cables: [{ name: 'c_s_2', x: 860, y: 1076 }],
     position: [1044, 1118],
   },
   {
@@ -1010,6 +1139,7 @@ export const PERKS = [
     description: '+50% recharge speed for grenades when you have none available.',
     affects: null,
     requires: ['health-freak'],
+    cables: [{ name: 'c_s_1', x: 585, y: 1076 }],
     position: [524, 1118],
   },
   {
@@ -1023,6 +1153,7 @@ export const PERKS = [
       'Level 1: +10% to all cyberware stats modifiers\nLevel 2: -20% Cyberware Capacity cost for cyberware in the Integumentary System and Skeleton',
     affects: null,
     requires: [],
+    cables: [],
     position: [1920, 1214],
   },
   {
@@ -1035,6 +1166,7 @@ export const PERKS = [
     description: 'All cyberware gain an additional stat modifier.',
     affects: null,
     requires: ['all-things-cyber'],
+    cables: [{ name: 'c_s_4', x: 1997, y: 1290 }],
     position: [2180, 1310],
   },
   {
@@ -1047,6 +1179,7 @@ export const PERKS = [
     description: '+4 Cyberware Capacity for each Attribute at 9 or higher',
     affects: null,
     requires: ['all-things-cyber'],
+    cables: [{ name: 'c_s_3', x: 1723, y: 1290 }],
     position: [1660, 1310],
   },
   {
@@ -1059,6 +1192,7 @@ export const PERKS = [
     description: '+25% crafting components from looting.',
     affects: null,
     requires: ['all-things-cyber'],
+    cables: [{ name: 'c_s_2', x: 1997, y: 1076 }],
     position: [2180, 1118],
   },
   {
@@ -1072,6 +1206,7 @@ export const PERKS = [
       '-5% incoming damage if all Integumentary System and Skeleton cyberware slots are filled',
     affects: null,
     requires: ['all-things-cyber'],
+    cables: [{ name: 'c_s_1', x: 1723, y: 1076 }],
     position: [1660, 1118],
   },
   {
@@ -1085,6 +1220,7 @@ export const PERKS = [
       'When upgrading cyberware, you can choose from two stat modifier options.\n\nA third option is available at Tier 3 and higher.',
     affects: null,
     requires: ['driver-update'],
+    cables: [{ name: 'c_m_3', x: 2250, y: 1183 }],
     position: [2488, 1118],
   },
   {
@@ -1098,6 +1234,7 @@ export const PERKS = [
       'Level 1: +8% recharge speed for health items and grenades.\nLevel 2: +10% explosion radius for grenades and the Projectile Launch System.\nLevel 3: +5% movement speed and +10% explosion damage for 12 sec. after hitting an enemy in combat with an explosion from a grenade, explosive device or Projectile Launch System. If you take damage from the explosion, the effect adds 2 stacks instead of 1. Effect stacks 5 times.',
     affects: null,
     requires: ['health-freak'],
+    cables: [{ name: 'l_m_3', x: 766, y: 856 }],
     position: [784, 746],
   },
   {
@@ -1110,6 +1247,7 @@ export const PERKS = [
     description: '+50% resistance to damage and effects from explosions you cause.',
     affects: null,
     requires: ['pyromania'],
+    cables: [{ name: 'c_s_4', x: 860, y: 823 }],
     position: [1044, 842],
   },
   {
@@ -1123,6 +1261,7 @@ export const PERKS = [
       'When you accumulate 5 stacks of Pyromania, they will be consumed to instantly replenish a grenade charge, but all bonuses from those stacks will remain active for 6 sec.',
     affects: null,
     requires: ['pyromania'],
+    cables: [{ name: 'c_s_3', x: 585, y: 823 }],
     position: [524, 842],
   },
   {
@@ -1136,6 +1275,7 @@ export const PERKS = [
       'For Flash, Smoke and Recon grenades:\nDouble grenade charges\nDouble recharge rate',
     affects: null,
     requires: ['pyromania'],
+    cables: [{ name: 'c_s_2', x: 860, y: 609 }],
     position: [1044, 650],
   },
   {
@@ -1148,6 +1288,7 @@ export const PERKS = [
     description: '+10% Mitigation Chance per stack of Pyromania.',
     affects: null,
     requires: ['pyromania'],
+    cables: [{ name: 'c_s_1', x: 585, y: 609 }],
     position: [524, 650],
   },
   {
@@ -1161,6 +1302,7 @@ export const PERKS = [
       'Level 1: +10% to all cyberware stat modifiers.\nLevel 2: +40 armor.\nLevel 3: unlocks a new cyberware slot for the skeleton. All skeleton cyberware have boosted stats.',
     affects: null,
     requires: ['all-things-cyber'],
+    cables: [{ name: 'l_m_3', x: 1901, y: 856 }],
     position: [1920, 746],
   },
   {
@@ -1173,6 +1315,7 @@ export const PERKS = [
     description: '+15% duration for all cyberware effects.',
     affects: null,
     requires: ['license-to-chrome'],
+    cables: [{ name: 'c_s_4', x: 1997, y: 823 }],
     position: [2180, 842],
   },
   {
@@ -1185,6 +1328,7 @@ export const PERKS = [
     description: 'Unlocks a new cyberware slot for your Hands.',
     affects: null,
     requires: ['license-to-chrome'],
+    cables: [{ name: 'c_s_3', x: 1723, y: 823 }],
     position: [1660, 842],
   },
   {
@@ -1198,6 +1342,10 @@ export const PERKS = [
       'Projectile Launch System cyberware receives:\n+1 max charges,\n+20% recharge speed,\n+25% additional recharge speed when you have no charges available,\n+200% additional recharge speed outside of combat.\n+5% instant recharge after neutralizing an enemy.\n\nIt also receives the same bonus as grenades from Burn This City Perk.',
     affects: null,
     requires: ['friendlier-fire', 'ambidextrous'],
+    cables: [
+      { name: 'c_m_3', x: 1112, y: 716 },
+      { name: 'c_m_4', x: 1354, y: 716 },
+    ],
     position: [1352, 650],
   },
   {
@@ -1211,6 +1359,7 @@ export const PERKS = [
       'Unlocks Cellular Adapter cyberware for the Integumentary System. It can be purchased and installed at ripperdoc clinics. This Perk is required to use it properly.',
     affects: null,
     requires: ['license-to-chrome'],
+    cables: [{ name: 'c_s_2', x: 1997, y: 609 }],
     position: [2180, 650],
   },
   {
@@ -1223,6 +1372,7 @@ export const PERKS = [
     description: '15% reduced Cooldown for all cyberware if all available slots are filled.',
     affects: null,
     requires: ['license-to-chrome'],
+    cables: [{ name: 'c_s_1', x: 1723, y: 609 }],
     position: [1660, 650],
   },
   {
@@ -1236,6 +1386,7 @@ export const PERKS = [
       'Level 1: +20% charge speed for tech weapons.\nLevel 2: +15% damage for charged shots with tech weapons.\nLevel 3: Unlocks Bolt shots. To fire a Bolt, release the trigger for a charged shot right before it fully charges: counts as a fully charged shot, +30% damage, –50% penalty for penetrating cover.\n\nFull-auto Tech weapons fire Bolts in a short burst. To continue firing Bolts in full-auto, press and hold the trigger again after firing the initial burst.',
     affects: 'Only affects Tech weapons',
     requires: [],
+    cables: [],
     position: [3056, 746],
   },
   {
@@ -1248,6 +1399,7 @@ export const PERKS = [
     description: 'Tech weapons no longer fire automatically when reaching full charge.',
     affects: 'Only affects Tech weapons',
     requires: ['bolt'],
+    cables: [{ name: 'c_s_4', x: 3132, y: 823 }],
     position: [3316, 842],
   },
   {
@@ -1260,6 +1412,7 @@ export const PERKS = [
     description: 'Increased time window to fire a Bolt.',
     affects: 'Only affects Tech weapons',
     requires: ['bolt'],
+    cables: [{ name: 'c_s_3', x: 2859, y: 823 }],
     position: [2796, 842],
   },
   {
@@ -1272,6 +1425,7 @@ export const PERKS = [
     description: 'Bolt shots ignore enemy Armor.',
     affects: 'Only affects Tech weapons',
     requires: ['bolt'],
+    cables: [{ name: 'c_s_2', x: 3132, y: 609 }],
     position: [3316, 650],
   },
   {
@@ -1285,6 +1439,7 @@ export const PERKS = [
       '+10% charge speed after firing a Bolt. Stacks 3 times. Swapping weapons or firing a non-Bolt shot resets the stack.',
     affects: 'Only affects Tech weapons',
     requires: ['bolt'],
+    cables: [{ name: 'c_s_1', x: 2859, y: 609 }],
     position: [2796, 650],
   },
   {
@@ -1298,6 +1453,10 @@ export const PERKS = [
       'Charges powerful EMP that hits nearby enemies after 3 sec. Whenever you activate Operating System cyberware (Berserk, Sandevistan) or Overlock. Applies Stun and deal damage proportionate to the quantity and tier of cyberware implants you have installed, –50% incoming damage while charging EMP.',
     affects: null,
     requires: ['pyromania', 'license-to-chrome'],
+    cables: [
+      { name: 'c_xl_3', x: 766, y: 430 },
+      { name: 'c_l_4', x: 1393, y: 430 },
+    ],
     position: [1352, 296],
   },
   {
@@ -1311,6 +1470,7 @@ export const PERKS = [
       'Allows you to exceed your cyberware capacity by up to 50 points, but at the cost of -0.5% max health per point over capacity.\n\nWhen you neutralize an enemy during combat, there is a 0.1% chance for each point you are over capacity that you you will break into a Fury.\nIn this state, you gain:\n+10% damage,\n+30% critical chance,\n+50% critical damage.\n\nDuration: 12 sec.\n+3 sec. duration for each neutralization while Fury is active.',
     affects: null,
     requires: ['license-to-chrome'],
+    cables: [{ name: 'l_s_3', x: 1901, y: 446 }],
     position: [1920, 296],
   },
   {
@@ -1324,6 +1484,7 @@ export const PERKS = [
       'Bolt now deals Electrical damage and releases an electric arc that can electrocute up to 3 nearby enemies.',
     affects: 'Only affects Tech weapons',
     requires: ['bolt'],
+    cables: [{ name: 'l_s_3', x: 3038, y: 446 }],
     position: [3056, 296],
   },
   {
@@ -1337,6 +1498,7 @@ export const PERKS = [
       'Automatically highlights nearby Access Points and cameras.\n\nWhen uploaded through camera, Control quickhacks, Covert quickhacks and the Distract Enemies quickhack have: –1 RAM cost, +50% duration.',
     affects: null,
     requires: [],
+    cables: [],
     position: [784, 1610],
   },
   {
@@ -1350,6 +1512,7 @@ export const PERKS = [
       '+40% explosion damage from hacked devices, +80% additional explosion damage to enemies affected by quickhacks (including Distract Enemies)',
     affects: null,
     requires: ['eye-in-the-sky'],
+    cables: [{ name: 'l_s_2', x: 896, y: 1589 }],
     position: [1044, 1598],
   },
   {
@@ -1363,6 +1526,7 @@ export const PERKS = [
       'Reduces sequence length required to hack Access Points by 1.\n\nTotal sequence length cannot be reduced below 2 characters.',
     affects: null,
     requires: ['eye-in-the-sky'],
+    cables: [{ name: 'l_s_4', x: 560, y: 1589 }],
     position: [524, 1598],
   },
   {
@@ -1375,6 +1539,7 @@ export const PERKS = [
     description: '+35% RAM recovery rate.',
     affects: null,
     requires: [],
+    cables: [],
     position: [1920, 1610],
   },
   {
@@ -1387,6 +1552,7 @@ export const PERKS = [
     description: '-30% traceability for all quickhacks.',
     affects: null,
     requires: ['optimization'],
+    cables: [{ name: 'l_s_2', x: 2034, y: 1589 }],
     position: [2180, 1598],
   },
   {
@@ -1399,6 +1565,7 @@ export const PERKS = [
     description: 'Reduced RAM cost the closer you are to the target (max –35%).',
     affects: null,
     requires: ['optimization'],
+    cables: [{ name: 'l_s_4', x: 1693, y: 1589 }],
     position: [1660, 1598],
   },
   {
@@ -1411,6 +1578,7 @@ export const PERKS = [
     description: '+100% duration for Control quickhacks used on full-health enemies.',
     affects: null,
     requires: ['optimization'],
+    cables: [{ name: 'c_m_flat_4', x: 1997, y: 1648 }],
     position: [2368, 1598],
   },
   {
@@ -1424,6 +1592,7 @@ export const PERKS = [
       'Unlocks Vehicle quickhacks, allowing you to remotely take control, set off alarms or even blow them up.\n\nThe availability of a given quickhack depends on the Tier of your installed cyberdeck.',
     affects: null,
     requires: [],
+    cables: [],
     position: [3056, 1610],
   },
   {
@@ -1437,6 +1606,7 @@ export const PERKS = [
       'Level 1: +1 Max RAM.\nLevel 2: unlocks quickhacks queues, allowing 2 quickhacks on a single enemy. Queued quickhacks automatically upload in the order they are added, +30% upload speed for the second quickhack in a queue.',
     affects: null,
     requires: ['eye-in-the-sky'],
+    cables: [{ name: 'l_s_3', x: 766, y: 1319 }],
     position: [784, 1214],
   },
   {
@@ -1450,6 +1620,7 @@ export const PERKS = [
       "When you're the target of an enemy netrunner, you are now able to counter quickhack them through walls and obstacles.\n\n-1 RAM cost for such counter quickhacks.",
     affects: null,
     requires: ['hack-queue'],
+    cables: [{ name: 'c_s_4', x: 860, y: 1290 }],
     position: [1044, 1310],
   },
   {
@@ -1463,6 +1634,7 @@ export const PERKS = [
       'After neutralizing an enemy, recover 80% of the RAM cost from all quickhacks remaining in their queue.',
     affects: null,
     requires: ['hack-queue'],
+    cables: [{ name: 'c_s_3', x: 585, y: 1290 }],
     position: [524, 1310],
   },
   {
@@ -1476,6 +1648,7 @@ export const PERKS = [
       "When you're the target of an enemy netrunner, using a quickhack against them will also spread the quickhack's effect to their allies.",
     affects: null,
     requires: ['counter-a-hack'],
+    cables: [{ name: 'l_xs_1', x: 1004, y: 1183 }],
     position: [1044, 1118],
   },
   {
@@ -1488,6 +1661,7 @@ export const PERKS = [
     description: '+25% RAM recovery rate for each quickhack currently in a queue.',
     affects: null,
     requires: ['hack-queue'],
+    cables: [{ name: 'c_s_1', x: 585, y: 1076 }],
     position: [524, 1118],
   },
   {
@@ -1501,6 +1675,7 @@ export const PERKS = [
       'Level 1: +10% RAM recovery rate.\nLevel 2: +60% quickhack damage against enemies affected by Control quickhacks, Covert quickhacks or the Distract Enemies quickhack.',
     affects: null,
     requires: ['optimization'],
+    cables: [{ name: 'l_s_3', x: 1901, y: 1319 }],
     position: [1920, 1214],
   },
   {
@@ -1514,6 +1689,7 @@ export const PERKS = [
       'Neutralizing an enemy with a Combat quickhack recovers RAM equal to 25% of the total cost of all quickhacks affecting the target.',
     affects: null,
     requires: ['embedded-exploit'],
+    cables: [{ name: 'c_s_4', x: 1997, y: 1290 }],
     position: [2180, 1310],
   },
   {
@@ -1527,6 +1703,7 @@ export const PERKS = [
       '–1 RAM cost for Combat quickhacks used on enemies affected by or targeted  Control quickhacks, Covert quickhacks or the Distract Enemies quickhack.',
     affects: null,
     requires: ['embedded-exploit'],
+    cables: [{ name: 'c_s_3', x: 1723, y: 1290 }],
     position: [1660, 1310],
   },
   {
@@ -1540,6 +1717,7 @@ export const PERKS = [
       'Monowire attacks recover 0.5 RAM. Increases to 1 if the enemy is affected by or targeted by a quickhack.',
     affects: null,
     requires: ['icepick'],
+    cables: [{ name: 'c_m_4', x: 1354, y: 1183 }],
     position: [1352, 1118],
   },
   {
@@ -1553,6 +1731,7 @@ export const PERKS = [
       '+7% quickhack damage for each unique quickhack and DOT effect affecting the target.',
     affects: null,
     requires: ['embedded-exploit'],
+    cables: [{ name: 'c_s_2', x: 1997, y: 1076 }],
     position: [2180, 1118],
   },
   {
@@ -1565,6 +1744,7 @@ export const PERKS = [
     description: '–100% trace progress after performing a Takedown.',
     affects: null,
     requires: ['embedded-exploit'],
+    cables: [{ name: 'c_s_1', x: 1723, y: 1076 }],
     position: [1660, 1118],
   },
   {
@@ -1578,6 +1758,7 @@ export const PERKS = [
       'Level 1: 10% larger target reticle for smart weapons.\nLevel 2: reloading smart weapons no longer interrupts target lock,\n+15 lock-on speed when hip-firing,\n+20% lock-on speed when aiming.',
     affects: 'Only affects Smart weapons',
     requires: [],
+    cables: [],
     position: [3056, 1214],
   },
   {
@@ -1591,6 +1772,7 @@ export const PERKS = [
       'When using Smart weapons, if the target lock on an enemy is about to end, shooting them resets it.',
     affects: 'Only affects Smart weapons',
     requires: ['acquisition-specialist'],
+    cables: [{ name: 'c_s_4', x: 3132, y: 1290 }],
     position: [3316, 1310],
   },
   {
@@ -1603,6 +1785,7 @@ export const PERKS = [
     description: '+2% accuracy with smart weapons for each unit in your cyberdeck’s max RAM.',
     affects: 'Only affects Smart weapons',
     requires: ['acquisition-specialist'],
+    cables: [{ name: 'c_s_3', x: 2859, y: 1290 }],
     position: [2796, 1310],
   },
   {
@@ -1616,6 +1799,10 @@ export const PERKS = [
       '+2 RAM after neutralizing an enemy with a Smart weapon. If the enemy is affected by quickhacks, restores additional RAM equal to 50% of their total RAM cost.',
     affects: 'Only affects Smart weapons',
     requires: ['speculation', 'precision-subroutines'],
+    cables: [
+      { name: 'c_m_3', x: 2250, y: 1183 },
+      { name: 'c_m_4', x: 2491, y: 1183 },
+    ],
     position: [2488, 1118],
   },
   {
@@ -1629,6 +1816,7 @@ export const PERKS = [
       'Level 1: +1 max RAM.\nLevel 2: –1 RAM cost to quickhack devices and vehicles.\nLevel 3: +1 quickhack queue size, +60 upload speed for quickhack third or later in the queue.',
     affects: null,
     requires: ['hack-queue'],
+    cables: [{ name: 'l_m_3', x: 766, y: 856 }],
     position: [784, 746],
   },
   {
@@ -1642,6 +1830,7 @@ export const PERKS = [
       '–1 RAM cost for the first quickhack of each unique category (Covert, Combat, Control) second or later in the queue.',
     affects: null,
     requires: ['queue-acceleration'],
+    cables: [{ name: 'c_s_4', x: 860, y: 823 }],
     position: [1044, 842],
   },
   {
@@ -1655,6 +1844,7 @@ export const PERKS = [
       '+50% upload speed for the first quickhack when you have at least 2 quickhacks queued on an enemy.',
     affects: null,
     requires: ['queue-acceleration'],
+    cables: [{ name: 'c_s_3', x: 585, y: 823 }],
     position: [524, 842],
   },
   {
@@ -1668,6 +1858,7 @@ export const PERKS = [
       "Unlocks a Monowire Finisher.\n\nPress [F] when an enemy's Health is low.\n\nThe more quickhacks you have queued on an enemy, the more susceptible they are.\n\nRestores 15% Health and 5 RAM.",
     affects: null,
     requires: ['queue-acceleration'],
+    cables: [{ name: 'c_s_1', x: 585, y: 609 }],
     position: [524, 650],
   },
   {
@@ -1681,6 +1872,7 @@ export const PERKS = [
       'Level 1: +10% RAM recovery rate.\nLevel 2: +10% quickhack damage.\nLevel 3: Unlocks Overclock mode.\n\nIf you have a cyberdeck installed, press [E] to activate. In this mode, you can use quickhacks even with insufficient RAM, but each RAM unit over your max costs 10 Health instead.\n\nDuration: 14 sec.\nCooldown: 30 sec.',
     affects: null,
     requires: ['embedded-exploit'],
+    cables: [{ name: 'l_m_3', x: 1901, y: 856 }],
     position: [1920, 746],
   },
   {
@@ -1694,6 +1886,7 @@ export const PERKS = [
       'When Overlock is active: increased quickhack damage as health decreases (max +50%). Health is measured when you begin upload.',
     affects: null,
     requires: ['overclock'],
+    cables: [{ name: 'c_s_4', x: 1997, y: 823 }],
     position: [2180, 842],
   },
   {
@@ -1706,6 +1899,7 @@ export const PERKS = [
     description: 'When Overclock is active, all RAM recovery effects also regenerate Health.',
     affects: null,
     requires: ['overclock'],
+    cables: [{ name: 'c_s_3', x: 1723, y: 823 }],
     position: [1660, 842],
   },
   {
@@ -1719,6 +1913,10 @@ export const PERKS = [
       'When Overlock is active: +40 health for each quickhack queued on an enemy at the time you neutralize them.',
     affects: null,
     requires: ['queue-hack-root', 'sublimation'],
+    cables: [
+      { name: 'c_m_3', x: 1112, y: 716 },
+      { name: 'c_m_4', x: 1354, y: 716 },
+    ],
     position: [1352, 650],
   },
   {
@@ -1731,6 +1929,7 @@ export const PERKS = [
     description: 'Activating Overclock instantly restores Health equal to 5 times your max RAM.',
     affects: null,
     requires: ['overclock'],
+    cables: [{ name: 'c_s_2', x: 1997, y: 609 }],
     position: [2180, 650],
   },
   {
@@ -1744,6 +1943,7 @@ export const PERKS = [
       'Level 1: 10% larger targeting reticle for smart weapons.\nLevel 2: switching from aiming to hip-fire does not disengage target-lock on headshots and weakspots.\nLevel 3: switching from one smart weapon to another no longer interrupts target lock.',
     affects: 'Only affects Smart weapons',
     requires: ['acquisition-specialist'],
+    cables: [{ name: 'l_m_3', x: 3038, y: 856 }],
     position: [3056, 746],
   },
   {
@@ -1757,6 +1957,7 @@ export const PERKS = [
       'Enables multiple target locks when aiming and increases the number of simultaneous targets for all smart weapons by 1.',
     affects: 'Only affects Smart weapons',
     requires: ['target-lock-transfer'],
+    cables: [{ name: 'c_s_4', x: 3132, y: 823 }],
     position: [3316, 842],
   },
   {
@@ -1770,6 +1971,7 @@ export const PERKS = [
       'Increased projectile velocity and lock-on range for 10 sec. after neutralizing an enemy with smart weapon. Stacks 3 times. New stacks reset duration. All stacks are removed when duration ends.',
     affects: 'Only affects Smart weapons',
     requires: ['target-lock-transfer'],
+    cables: [{ name: 'c_s_3', x: 2859, y: 823 }],
     position: [2796, 842],
   },
   {
@@ -1783,6 +1985,7 @@ export const PERKS = [
       '+1 quickhack queue size. The last quickhack to fill a queue has –50% RAM cost and locks the queue until all quickhacks have uploaded., +15% damage against enemies with a locked queue.',
     affects: null,
     requires: ['queue-acceleration'],
+    cables: [{ name: 'l_s_3', x: 766, y: 446 }],
     position: [784, 296],
   },
   {
@@ -1796,6 +1999,7 @@ export const PERKS = [
       'When Overlock is active: +50% chance for quickhacks to spread to an additional target.',
     affects: null,
     requires: ['overclock'],
+    cables: [{ name: 'l_s_3', x: 1901, y: 446 }],
     position: [1920, 296],
   },
   {
@@ -1809,6 +2013,10 @@ export const PERKS = [
       'When Overlock is active, smart weapons gain instant target lock, and +25% damage if the enemy is affected by a quickhack.',
     affects: 'Only affects Smart weapons',
     requires: ['overclock', 'target-lock-transfer'],
+    cables: [
+      { name: 'c_l_2', x: 1947, y: 430 },
+      { name: 'c_xl_4', x: 2530, y: 430 },
+    ],
     position: [2488, 296],
   },
   {
@@ -1822,6 +2030,7 @@ export const PERKS = [
       'Allows you to use Sandevistan to slow time while driving.\n\nAllows Kerenzikov to be activated when aiming and handbraking simultaneously.\n\n+25% weapon damage when your vehicle is drifting or airborne.',
     affects: null,
     requires: [],
+    cables: [],
     position: [784, 1610],
   },
   {
@@ -1835,6 +2044,7 @@ export const PERKS = [
       'When crouched:\n+15% Movement Speed,\n+15 Mitigation Chance.\n\nMitigation grants a chance to reduce incoming damage by current Mitigation Strength (default 50%).',
     affects: null,
     requires: [],
+    cables: [],
     position: [1920, 1610],
   },
   {
@@ -1847,6 +2057,7 @@ export const PERKS = [
     description: '+20% Mitigation Chance when aiming from cover.',
     affects: null,
     requires: ['feline-footwork'],
+    cables: [{ name: 'l_s_2', x: 2034, y: 1589 }],
     position: [2180, 1598],
   },
   {
@@ -1859,6 +2070,7 @@ export const PERKS = [
     description: '+20% Mitigation Chance when crouched and not moving.',
     affects: null,
     requires: ['feline-footwork'],
+    cables: [{ name: 'l_s_4', x: 1693, y: 1589 }],
     position: [1660, 1598],
   },
   {
@@ -1872,6 +2084,7 @@ export const PERKS = [
       'When crouched, the higher your Mitigation Chance, the longer it takes for enemies to detect you.',
     affects: null,
     requires: ['feline-footwork'],
+    cables: [{ name: 'c_m_flat_3', x: 1515, y: 1648 }],
     position: [1472, 1598],
   },
   {
@@ -1885,6 +2098,7 @@ export const PERKS = [
       '+25% damage with knives, axes and silenced guns outside of combat. They also provide a preview of estimated damage.',
     affects: null,
     requires: [],
+    cables: [],
     position: [3056, 1610],
   },
   {
@@ -1898,6 +2112,7 @@ export const PERKS = [
       'Landing an attack on an enemy right after they detect you will delay detection from other nearby enemies.',
     affects: null,
     requires: ['killer-instinct'],
+    cables: [{ name: 'l_s_2', x: 3168, y: 1589 }],
     position: [3316, 1598],
   },
   {
@@ -1911,6 +2126,7 @@ export const PERKS = [
       '+10% movement speed after neutralizing an enemy while undetected. Duration: 30 sec or until detected. Stacks 2 times. New stacks reset duration. All stacks are removed when duration ends.',
     affects: null,
     requires: ['killer-instinct'],
+    cables: [{ name: 'l_s_4', x: 2832, y: 1589 }],
     position: [2796, 1598],
   },
   {
@@ -1924,6 +2140,7 @@ export const PERKS = [
       'Level 1: +10% headshot and weak spot damage.\nLevel 2: Unlocks Focus mode. This mode automatically activates when you aim while at full Stamina.\n\nWhen active:\nNo Stamina cost for shooting, allowing for more accurate shots.\n\nWhen it ends:\n-40 Stamina\n\nDuration: 2.5 sec.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: [],
+    cables: [],
     position: [784, 1214],
   },
   {
@@ -1937,6 +2154,7 @@ export const PERKS = [
       'When Focus is active, neutralizing an enemy with a ranged attack resets its duration.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['focus'],
+    cables: [{ name: 'c_s_4', x: 860, y: 1290 }],
     position: [1044, 1310],
   },
   {
@@ -1950,6 +2168,7 @@ export const PERKS = [
       '+10 reload speed for your next reload after neutralizing an enemy while aiming. Stacks 2 times. The stack resets to 0 whenever you start aiming.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['focus'],
+    cables: [{ name: 'c_s_3', x: 585, y: 1290 }],
     position: [524, 1310],
   },
   {
@@ -1963,6 +2182,7 @@ export const PERKS = [
       'When Focus is active, shooting grenades out of the air is easier and the blast is more powerful.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['focus'],
+    cables: [{ name: 'c_s_2', x: 860, y: 1076 }],
     position: [1044, 1118],
   },
   {
@@ -1975,6 +2195,7 @@ export const PERKS = [
     description: '–50% stamina cost from Focus for each enemy neutralized while it was active.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['focus'],
+    cables: [{ name: 'c_s_1', x: 585, y: 1076 }],
     position: [524, 1118],
   },
   {
@@ -1987,6 +2208,7 @@ export const PERKS = [
     description: 'Time slows by 25% for you and enemies when Focus is active.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['head-to-head'],
+    cables: [{ name: 'c_m_3', x: 1112, y: 1183 }],
     position: [1352, 1118],
   },
   {
@@ -2000,6 +2222,7 @@ export const PERKS = [
       'Level 1: Unlocks the ability to dual wield, but each weapon deals -37.5% damage.\nWhen aiming:\n-15% recoil\n-15% bullet spread\nSimultaneous shooting with both weapons.\nLevel 2: Press [Q] to perform a Heywood Hurricane, automatically firing both dual-wield weapons for 1 sec. but with +50% bullet spread.\nAmmo spent on successful shots is automatically refilled.\nReplaces Quick Melee Attack.',
     affects: null,
     requires: [],
+    cables: [],
     position: [1920, 1214],
   },
   {
@@ -2013,6 +2236,7 @@ export const PERKS = [
       'When hip-firing with dual wield:\n-25% Stamina cost\n\nWhen aiming with dual wield:\n-20% recoil\n-20% bullet spread',
     affects: null,
     requires: ['double-trouble'],
+    cables: [{ name: 'c_s_4', x: 1997, y: 1290 }],
     position: [2180, 1310],
   },
   {
@@ -2026,6 +2250,7 @@ export const PERKS = [
       '+10% Mitigation Chance after neutralizing an enemy when dual wielding.\nDuration: 15 sec.\nStacks 3 times.\n\nTriple Tequila stacks are consumed when performing a Heywood Hurricane, giving it +15% damage per stack.\nNote: Stacks cannot be earned during a Heywood Hurricane.',
     affects: null,
     requires: ['double-trouble'],
+    cables: [{ name: 'c_s_3', x: 1723, y: 1290 }],
     position: [1660, 1310],
   },
   {
@@ -2039,6 +2264,7 @@ export const PERKS = [
       '+50% fire rate for Heywood Hurricane.\n\nAt max stacks of Triple Tequila:\n+1 sec. duration for Heywood Hurricane.',
     affects: null,
     requires: ['double-trouble'],
+    cables: [{ name: 'c_s_2', x: 1997, y: 1076 }],
     position: [2180, 1118],
   },
   {
@@ -2052,6 +2278,7 @@ export const PERKS = [
       '+15 Stamina after neutralizing an enemy when dual wielding.\n\n+15 additional Stamina per stack of Triple Tequila.',
     affects: null,
     requires: ['double-trouble'],
+    cables: [{ name: 'c_s_1', x: 1723, y: 1076 }],
     position: [1660, 1118],
   },
   {
@@ -2065,6 +2292,7 @@ export const PERKS = [
       'Level 1: –15% recovery time for throwable weapons.\nLevel 2: Critical hits, headshots and hits to weak spots with throwable weapons apply poison for 5 sec.',
     affects: 'Only affects throwable weapons',
     requires: [],
+    cables: [],
     position: [3056, 1214],
   },
   {
@@ -2077,6 +2305,7 @@ export const PERKS = [
     description: 'Allows you to apply Poison to mechs, robots, drones and turrets.',
     affects: 'Only affects throwable weapons',
     requires: ['scorpion-sting'],
+    cables: [{ name: 'c_s_4', x: 3132, y: 1290 }],
     position: [3316, 1310],
   },
   {
@@ -2090,6 +2319,7 @@ export const PERKS = [
       'Applying poison to an enemy via Scorpion Sting now also applies bleeding and disables sprinting for 6 sec.',
     affects: 'Only affects throwable weapons',
     requires: ['scorpion-sting'],
+    cables: [{ name: 'c_s_3', x: 2859, y: 1290 }],
     position: [2796, 1310],
   },
   {
@@ -2103,6 +2333,7 @@ export const PERKS = [
       'Strong Attacks and thrown weapons used against Poisoned enemies instantly deal substantial Poison damage then remove all Poison effects.',
     affects: 'Only affects throwable weapons',
     requires: ['scorpion-sting'],
+    cables: [{ name: 'c_s_2', x: 3132, y: 1076 }],
     position: [3316, 1118],
   },
   {
@@ -2115,6 +2346,7 @@ export const PERKS = [
     description: '+15 Health on Crit Hits and headshots with thrown weapons.',
     affects: 'Only affects throwable weapons',
     requires: ['scorpion-sting'],
+    cables: [{ name: 'c_s_1', x: 2859, y: 1076 }],
     position: [2796, 1118],
   },
   {
@@ -2128,6 +2360,7 @@ export const PERKS = [
       'Level 1: +10% headshot and weak spot damage.\nLevel 2: –25% stamina cost for shooting.\nLevel 3: unlocks Deadeye mode, which is active above 85% stamina. When active: +25% headshot damage, +25% weak spot damage, no bullet spread.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['focus'],
+    cables: [{ name: 'l_m_3', x: 766, y: 856 }],
     position: [784, 746],
   },
   {
@@ -2141,6 +2374,7 @@ export const PERKS = [
       '+30% weapon swap speed when swapping to pistols, revolvers, sniper rifles and precision rifles, +30% Stamina when swapping during combat.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['deadeye'],
+    cables: [{ name: 'c_s_4', x: 860, y: 823 }],
     position: [1044, 842],
   },
   {
@@ -2154,6 +2388,7 @@ export const PERKS = [
       'When Deadeye is active:\n+35% reload speed for your next reload after neutralizing an enemy via headshot or weak spot. Effect available for 3 sec.\nSlows time by 50% during reload.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['deadeye'],
+    cables: [{ name: 'c_s_3', x: 585, y: 823 }],
     position: [524, 842],
   },
   {
@@ -2167,6 +2402,7 @@ export const PERKS = [
       'When Deadeye is active, your shots always deal full damage regardless of distance.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['deadeye'],
+    cables: [{ name: 'c_s_2', x: 860, y: 609 }],
     position: [1044, 650],
   },
   {
@@ -2180,6 +2416,7 @@ export const PERKS = [
       '+30% stamina after neutralizing an enemy with a ranged attack via headshot or weak spot.',
     affects: 'Only affects Pistols, Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['deadeye'],
+    cables: [{ name: 'c_s_1', x: 585, y: 609 }],
     position: [524, 650],
   },
   {
@@ -2193,6 +2430,7 @@ export const PERKS = [
       'Level 1: +15% crouch movement speed.\nLevel 2: +15% mitigation chance when crouched.\nLevel 3: Unlocks the ability to sprint while crouching.\n\nPress [LSHIFT] while crouching.\n\nCrouch-sprinting allows you to move more quickly while staying silent, but it consumes Stamina.',
     affects: null,
     requires: [],
+    cables: [],
     position: [1920, 746],
   },
   {
@@ -2205,6 +2443,7 @@ export const PERKS = [
     description: '+30% mitigation chance when crouch-sprinting.',
     affects: null,
     requires: ['ninjutsu'],
+    cables: [{ name: 'c_s_4', x: 1997, y: 823 }],
     position: [2180, 842],
   },
   {
@@ -2218,6 +2457,7 @@ export const PERKS = [
       'When optical camo is active or you are undetected, neutralizing an enemy grants: +15% health, +15% stamina, +10% movement speed for 6 sec.',
     affects: null,
     requires: ['ninjutsu'],
+    cables: [{ name: 'c_s_3', x: 1723, y: 823 }],
     position: [1660, 842],
   },
   {
@@ -2231,6 +2471,7 @@ export const PERKS = [
       'Optical Camo activates automatically and consumes its charge gradually while crouch-sprinting or sliding',
     affects: null,
     requires: ['creeping-death'],
+    cables: [{ name: 'c_m_4', x: 1354, y: 716 }],
     position: [1352, 650],
   },
   {
@@ -2243,6 +2484,7 @@ export const PERKS = [
     description: '–75% stamina cost for crouch-sprinting during combat.',
     affects: null,
     requires: ['ninjutsu'],
+    cables: [{ name: 'c_s_1', x: 1723, y: 609 }],
     position: [1660, 650],
   },
   {
@@ -2256,6 +2498,7 @@ export const PERKS = [
       'Level 1: –15% recovery time for throwable weapons.\nLevel 2: +20% headshot and weak spot damage with throwable weapons.\nLevel 3: Instant Cooldown reset for all throwable weapons after neutralizing an enemy with a throwable weapon via headshot, Crit Hit, or Poison.',
     affects: 'Only affects throwable weapons',
     requires: ['scorpion-sting'],
+    cables: [{ name: 'l_m_3', x: 3038, y: 856 }],
     position: [3056, 746],
   },
   {
@@ -2269,6 +2512,7 @@ export const PERKS = [
       'After retrieving a thrown knife or axe from an enemy, your first melee attack with a throwable weapons gains +200% damage.',
     affects: 'Only affects throwable weapons',
     requires: ['juggler'],
+    cables: [{ name: 'c_s_4', x: 3132, y: 823 }],
     position: [3316, 842],
   },
   {
@@ -2282,6 +2526,7 @@ export const PERKS = [
       "Unlocks a Throwable Weapon Finisher.\n\nPress [F] when an enemy's Health is low.\n\nAutomatically activates Juggler.\n\nRestores 25% Health.",
     affects: 'Only affects throwable weapons',
     requires: ['juggler'],
+    cables: [{ name: 'c_s_3', x: 2859, y: 823 }],
     position: [2796, 842],
   },
   {
@@ -2295,6 +2540,7 @@ export const PERKS = [
       "Allows you to perform Finishers from a greater distance if you've hit the enemy with a throwable weapon.\n\nEach successful throw also makes them more susceptible to Finishers.\n\nTo perform a Finisher, press [F] when an enemy's Health is low.",
     affects: 'Only affects throwable weapons',
     requires: ['finisher-act-of-mercy'],
+    cables: [{ name: 'c_m_4', x: 2491, y: 716 }],
     position: [2488, 650],
   },
   {
@@ -2308,6 +2554,7 @@ export const PERKS = [
       '+20% critical damage for 8 sec whenever Juggler is activated. Stack 5 times. New stacks reset duration. All stacks are removed when duration ends.',
     affects: 'Only affects throwable weapons',
     requires: ['juggler'],
+    cables: [{ name: 'c_s_1', x: 2859, y: 609 }],
     position: [2796, 650],
   },
   {
@@ -2321,6 +2568,7 @@ export const PERKS = [
       'When Deadeye is active: guaranteed critical hits for headshots and weak spots, increased damage as distance increases (max +25%).',
     affects: 'Only affects Revolvers, Precision Rifles and Sniper Rifles',
     requires: ['deadeye'],
+    cables: [{ name: 'l_s_3', x: 766, y: 446 }],
     position: [784, 296],
   },
   {
@@ -2333,6 +2581,7 @@ export const PERKS = [
     description: 'Hip-firing does not consume stamina. When Focus is active +25% movement speed.',
     affects: 'Only affects Pistols',
     requires: ['deadeye'],
+    cables: [{ name: 'c_l_2', x: 806, y: 430 }],
     position: [1352, 296],
   },
   {
@@ -2346,6 +2595,10 @@ export const PERKS = [
       'Guaranteed Crit Hits with thrown attacks when crouch-sprinting, sliding, dodging or Dashing; also from motorcycles when airborne, drifting or dismounting via jump. No movement speed penalty when aiming a throwable weapon.',
     affects: 'Only affects throwable weapons',
     requires: ['ninjutsu', 'juggler'],
+    cables: [
+      { name: 'c_xl_3', x: 1901, y: 430 },
+      { name: 'c_xl_4', x: 2530, y: 430 },
+    ],
     position: [2488, 296],
   },
   {
@@ -2359,6 +2612,7 @@ export const PERKS = [
       'Improves Optical Camo cyberware.\n\nActivating Optical Camo during combat by pressing [Middle mouse button] will cause enemies to lose track of you, giving you a chance to exit combat.\n\nNote: To use this ability, you must have Optical Camo equipped to your Combat Gadget quickslot.',
     affects: null,
     requires: [],
+    cables: [],
     position: [1468, 1302],
   },
   {
@@ -2372,6 +2626,7 @@ export const PERKS = [
       "When crouched, being detected by an enemy will temporarily slow down. Dodge or Dash out of the enemy's line of sight to immediately exit combat. Cooldown 120 sec.",
     affects: null,
     requires: ['emergency-cloaking'],
+    cables: [{ name: 'bottom_left', x: 839, y: 1260 }],
     position: [712, 1318],
   },
   {
@@ -2385,6 +2640,7 @@ export const PERKS = [
       'Unlocks new abilities for Arm cyberware: Mantis Blades, Gorilla Arms, Projectile Launch System and Monowire.\n\nYou can now overcharge the Projectile Launch System by holding Middle Mouse Button. This launches a burst of 5 projectiles that cover a larger area.\n\nAttacking with Gorilla Arms now charges them up. When fully charged, a Strong Attack deals massive damage and creates a shockwave, staggering nearby enemies.\n\nNeutralizing an enemy this way will send their body flying.\n\nDismembering an enemy or performing a Finisher with Mantis Blades will charge the next Leap Attack.\n\nHold Left Mouse Button and release to perform a long-range Leap Attack.\n\nA charged Leap Attack with Mantis Blades has +30 m. longer reach and deals massive damage with a wide slash that hits the target and other nearby enemies.\n\nKilling an enemy with this attack also dismembers them.\n\nThe Monowire now has a dedicated slot for Control quickhacks.\n\nTo use the installed quickhack, charge the Monowire by holding Left Mouse Button. When fully charged, release the attack to deal damage and upload the quickhack without paying its RAM cost.',
     affects: null,
     requires: [],
+    cables: [],
     position: [1848, 838],
   },
   {
@@ -2398,6 +2654,7 @@ export const PERKS = [
       'All Leap Attacks with Mantis Blades now cripple enemies and increase dismemberment chance against those same enemies for 10 sec.',
     affects: null,
     requires: ['jailbreak'],
+    cables: [{ name: 'middle_left', x: 1066, y: 663 }],
     position: [1060, 538],
   },
   {
@@ -2411,6 +2668,7 @@ export const PERKS = [
       'The shockwave from a charged Gorilla Arms attack now knocks down all enemies within range.',
     affects: null,
     requires: ['jailbreak'],
+    cables: [{ name: 'top_left', x: 1678, y: 292 }],
     position: [1564, 302],
   },
   {
@@ -2423,6 +2681,7 @@ export const PERKS = [
     description: 'Increases the number of Projectile Launch System charges by 1.',
     affects: null,
     requires: ['jailbreak'],
+    cables: [{ name: 'top_right', x: 1956, y: 292 }],
     position: [2180, 302],
   },
   {
@@ -2436,6 +2695,7 @@ export const PERKS = [
       'When an enemy is affected by a Monowire-uploaded quickhack, normal Monowire attacks which hit that enemy and other enemies simultaneously will spread the quickhack to them.',
     affects: null,
     requires: ['jailbreak'],
+    cables: [{ name: 'middle_right', x: 1916, y: 663 }],
     position: [2684, 538],
   },
   {
@@ -2449,6 +2709,7 @@ export const PERKS = [
       'During combat, you can now detect Vulnerabilities in enemy Armor and cyberware. Hitting Vulnerabilities gives:\n\n100% Crit Chance\n+25% Armor penetration\nWeakspot damage bonuses\n\nDealing enough damage to a Vulnerability will cause it to explode, generating an EMP blast that damages enemies within 3 m.',
     affects: null,
     requires: [],
+    cables: [],
     position: [2228, 1302],
   },
   {
@@ -2462,6 +2723,7 @@ export const PERKS = [
       "Destroying an enemy's Vulnerability grants:\n+10% frequency of new Vulnerabilities appearing\n+5% Crit Damage against Vulnerabilities\n\nDuration: 25 sec.\nEffect and duration can stack 5 times.\nReaching max stacks doubles these effects.",
     affects: null,
     requires: ['vulnerability-analytics'],
+    cables: [{ name: 'bottom_right', x: 2057, y: 1260 }],
     position: [3032, 1318],
   },
 ] as const satisfies readonly PerkData[];

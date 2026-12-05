@@ -7,6 +7,7 @@ import { createGameCatalog } from './game-catalog';
 const catalog = createGameCatalog();
 
 const perk = (id: string, overrides: Partial<PerkData> = {}): PerkData => ({
+  cables: (overrides.requires ?? []).map(() => ({ name: 'c_s_1', x: 0, y: 0 })),
   id,
   name: id,
   tree: 'body',
@@ -84,6 +85,12 @@ describe('createCatalog', () => {
     const perks = [perk('b', { requires: ['a'] }), perk('a')];
 
     expect(build(perks)).toThrow('The perk "b" comes before "a", which it requires');
+  });
+
+  it('turns away a perk whose cables do not match its requirements one to one', () => {
+    const perks = [perk('a'), perk('b', { requires: ['a'], cables: [] })];
+
+    expect(build(perks)).toThrow('The perk "b" has 0 cables for 1 requirements');
   });
 
   it('turns away a master perk below 20 and a Relic perk that waits for an attribute', () => {
