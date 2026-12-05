@@ -5,6 +5,7 @@ import { PERKS } from '../data/perks';
 import { COMBAT_GADGET_CYBERWARE, QUICK_ACCESS_ITEMS } from '../data/quick-access';
 import { QUICKHACKS } from '../data/quickhacks';
 import { TREES } from '../data/trees';
+import { WEAPON_DAMAGE_BONUSES } from '../data/weapon-damage-bonuses';
 import { WEAPON_LIMITS } from '../data/weapon-limits';
 import { WEAPON_MODS } from '../data/weapon-mods';
 import { WEAPONS } from '../data/weapons';
@@ -25,4 +26,5 @@ export const createGameCatalog = (): Catalog =>
       gadgetCyberware: COMBAT_GADGET_CYBERWARE,
     },
     weaponLimits: WEAPON_LIMITS,
+    weaponDamageBonuses: WEAPON_DAMAGE_BONUSES,
   });

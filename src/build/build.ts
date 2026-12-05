@@ -418,10 +418,6 @@ export class Build {
     this.#loadout.removeMod(slot, socket);
   }
 
-  weaponDps(slot: WeaponSlot): number | null {
-    return this.#loadout.weaponDps(slot);
-  }
-
   // The perk's weapon limit when the build has the perk and no weapon, equipped or alternative, it
   // works with. Null for a perk without a limit, one the build does not have, or one it can use.
   weaponGap(perk: Perk): WeaponLimitData | null {

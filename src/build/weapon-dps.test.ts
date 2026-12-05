@@ -1,162 +1,169 @@
 import { describe, expect, it } from 'vitest';
-import { WEAPON_TIER_DPS_SAMPLE } from '../data/weapon-tier-scaling';
-import { WEAPONS, type WeaponData, type WeaponTier } from '../data/weapons';
-import { weaponDps, type WeaponBonus, type WeaponDpsInput } from './weapon-dps';
-import { createWeaponTierScale } from './weapon-tier-scale';
+import type { Perk } from '../catalog/catalog';
+import { createGameCatalog } from '../catalog/game-catalog';
+import type { CyberwareId } from '../data/cyberware';
+import type { SlotId } from '../data/cyberware-slots';
+import type { WeaponSlotId } from '../data/inventory-slots';
+import { isAttribute } from '../data/trees';
+import type { WeaponId, WeaponTier } from '../data/weapons';
+import { Build } from './build';
+import { weaponBaseDps, weaponDpsBreakdowns, type WeaponDpsBreakdown } from './weapon-dps';
 
-const weapon = (id: string): WeaponData => {
-  const found = WEAPONS.find((candidate) => candidate.id === id);
-  if (found === undefined) throw new Error(`No weapon ${id}`);
-  return found;
+const catalog = createGameCatalog();
+const { inventory } = catalog;
+
+const maxWithParents = (build: Build, perk: Perk): void => {
+  const tree = perk.tree;
+  if (isAttribute(tree)) while (build.canRaise(tree)) build.raise(tree);
+  for (const parent of perk.requires) maxWithParents(build, parent);
+  while (build.canAddLevel(perk)) build.addLevel(perk);
 };
 
-const overture = weapon('overture');
-const tierScale = createWeaponTierScale(WEAPON_TIER_DPS_SAMPLE, overture);
-
-const input = (overrides: Partial<WeaponDpsInput> = {}): WeaponDpsInput => ({
-  weapon: overture,
-  tier: '5++',
-  tierScale,
-  critChance: { percent: 0, confidence: 'likely' },
-  critDamage: { percent: 50, confidence: 'likely' },
-  headshot: { percent: 0, confidence: 'verified' },
-  bonuses: [],
-  ...overrides,
-});
-
-const juggernaut: WeaponBonus = {
-  source: { kind: 'perk', perk: 'juggernaut', level: 1 },
-  stat: 'damage',
-  percent: 10,
-  weapons: 'all',
-  condition: 'while Adrenaline Rush is active',
-  confidence: 'verified',
+const install = (build: Build, slot: SlotId, item: CyberwareId): void => {
+  build.install(catalog.cyberware.slot(slot), catalog.cyberware.item(item));
 };
 
-const quake: WeaponBonus = {
-  source: { kind: 'perk', perk: 'quake', level: 2 },
-  stat: 'attack-speed',
-  percent: 20,
-  weapons: { classes: [], kinds: ['blunt'] },
-  condition: null,
-  confidence: 'verified',
+const armed = (id: WeaponId, tier: WeaponTier = '5++', slot: WeaponSlotId = 'weapon-1'): Build => {
+  const build = new Build(catalog);
+  build.equipWeapon(inventory.weaponSlot(slot), inventory.weapon(id));
+  build.setWeaponTier(inventory.weaponSlot(slot), tier);
+  return build;
 };
 
-const attunedDamage: WeaponBonus = {
-  source: { kind: 'attunement', cyberware: 'ram-recoup', attribute: 'intelligence', points: 20 },
-  stat: 'damage',
-  percent: 1,
-  weapons: 'all',
-  condition: null,
-  confidence: 'likely',
+const first = (build: Build): WeaponDpsBreakdown => {
+  const [breakdown] = weaponDpsBreakdowns(build, catalog);
+  if (breakdown === undefined) throw new Error('No weapon DPS');
+  return breakdown;
 };
 
-describe('weaponDps', () => {
-  it('gives Overture the DPS gamestegy shows at tiers 1, 3, 5 and 5++, crit left out', () => {
+// Every attribute at 3: crit chance 5 + 3 x 0.5, crit damage 50 + 3 x 1.25.
+const EMPTY_CRIT = 1 + (6.5 * 53.75) / 10000;
+
+describe('weaponBaseDps', () => {
+  it('gives Overture the base DPS gamestegy shows at tiers 1, 3, 5 and 5++', () => {
     const tiers: readonly WeaponTier[] = ['1', '3', '5', '5++'];
 
-    const dps = tiers.map((tier) => weaponDps(input({ tier })).base.dps);
+    const dps = tiers.map((tier) => weaponBaseDps(inventory.weapon('overture'), tier)?.amount);
 
-    expect(dps).toEqual([
-      expect.closeTo(40, 9),
-      expect.closeTo(74, 9),
-      expect.closeTo(136, 9),
-      expect.closeTo(171.9, 9),
-    ]);
+    expect(dps).toEqual([40, 74, 136, expect.closeTo(171.9, 1)]);
   });
 
-  it('scales another weapon by the same tier factor as Overture', () => {
-    const hammer = weapon('hammer');
+  it('gives the Ajax at tier 5+ the figure gamestegy shows, as likely', () => {
+    const dps = weaponBaseDps(inventory.weapon('m251s-ajax'), '5+');
 
-    const ratio =
-      weaponDps(input({ weapon: hammer, tier: '5' })).base.dps /
-      weaponDps(input({ tier: '5' })).base.dps;
+    expect(dps?.amount).toBeCloseTo(223.23, 2);
+    expect(dps?.confidence).toBe('likely');
+  });
 
-    expect(ratio).toBeCloseTo(
-      (hammer.damagePerHit * hammer.attacksPerSecond) /
-        (overture.damagePerHit * overture.attacksPerSecond),
-      9,
+  it('puts a plus tier gamestegy lacks halfway by ratio between its neighbours, as a guess', () => {
+    const dps = weaponBaseDps(inventory.weapon('overture'), '3+');
+
+    expect(dps).toEqual({ amount: 40 * Math.sqrt(1.85 * 2.57), confidence: 'guessed' });
+  });
+
+  it('gives no base DPS for a weapon gamestegy does not list', () => {
+    expect(weaponBaseDps(inventory.weapon('slaught-o-matic'), '5')).toBeNull();
+  });
+});
+
+describe('weaponDpsBreakdowns', () => {
+  it('lists only the equipped slots that hold a weapon', () => {
+    const build = armed('overture', '5++', 'alternative-1');
+    build.equipWeapon(inventory.weaponSlot('weapon-2'), inventory.weapon('m251s-ajax'));
+
+    const slots = weaponDpsBreakdowns(build, catalog).map((breakdown) => breakdown.slot.id);
+
+    expect(slots).toEqual(['weapon-2']);
+  });
+
+  it('multiplies the base by the crit expectation of V crit chance and crit damage', () => {
+    const breakdown = first(armed('overture'));
+
+    expect(breakdown.percentages).toEqual([
+      expect.objectContaining({ kind: 'crit', chance: 6.5, damage: 53.75, extras: [] }),
+    ]);
+    expect(breakdown.total).toBeCloseTo(40 * 4.2976 * EMPTY_CRIT, 10);
+    expect(breakdown.estimated).toBe(true);
+  });
+
+  it('applies an always-on percentage before the crit expectation', () => {
+    const build = armed('hammer', '5');
+    maxWithParents(build, catalog.perk('quake'));
+
+    const breakdown = first(build);
+
+    expect(breakdown.percentages.map((row) => [row.kind, row.amount])).toEqual([
+      ['bonus', 20],
+      ['crit', expect.any(Number)],
+    ]);
+    const base = weaponBaseDps(inventory.weapon('hammer'), '5')?.amount ?? 0;
+    expect(breakdown.total).toBeCloseTo(base * 1.2 * EMPTY_CRIT, 10);
+  });
+
+  it('applies two percentages one after the other, not added together', () => {
+    const build = armed('hammer', '5');
+    maxWithParents(build, catalog.perk('quake'));
+    install(build, 'circulatory-system-1', 'heal-on-kill');
+
+    const breakdown = first(build);
+
+    const base = weaponBaseDps(inventory.weapon('hammer'), '5')?.amount ?? 0;
+    expect(breakdown.total).toBeCloseTo(base * 1.0015 * 1.2 * EMPTY_CRIT, 10);
+  });
+
+  it('leaves a bonus that waits for its situation out of the total', () => {
+    const build = armed('overture');
+    maxWithParents(build, catalog.perk('juggernaut'));
+
+    const breakdown = first(build);
+
+    expect(breakdown.total).toBeCloseTo(40 * 4.2976 * EMPTY_CRIT, 10);
+    expect(breakdown.situational).toContainEqual(
+      expect.objectContaining({
+        kind: 'bonus',
+        stat: 'damage',
+        amount: 10,
+        when: 'while Adrenaline Rush is active',
+      }),
     );
   });
 
-  it('adds the expected crit damage when the build has crit chance', () => {
-    const crit = input({
-      critChance: { percent: 25, confidence: 'likely' },
-      critDamage: { percent: 75, confidence: 'likely' },
-    });
-
-    const result = weaponDps(crit);
-
-    expect(result.critMultiplier).toBeCloseTo(1 + 0.25 * 0.75, 12);
-    expect(result.total).toBeCloseTo(171.9 * 1.1875, 9);
-  });
-
-  it('holds crit chance at 100% when its sources add up to more', () => {
-    const crit = input({ critChance: { percent: 130, confidence: 'likely' } });
-
-    const result = weaponDps(crit);
-
-    expect(result.critChance.percent).toBe(130);
-    expect(result.critMultiplier).toBe(1.5);
-  });
-
-  it('multiplies the DPS by an always-on percentage bonus and lists it with its source', () => {
-    const hammer = input({ weapon: weapon('hammer'), bonuses: [quake] });
-
-    const result = weaponDps(hammer);
-
-    expect(result.attackSpeed.rows).toEqual([
-      { source: quake.source, stat: 'attack-speed', percent: 20, confidence: 'verified' },
-    ]);
-    expect(result.total).toBeCloseTo(result.base.dps * 1.2, 9);
-  });
-
-  it('leaves a conditional bonus out of the total and lists it as situational', () => {
-    const withJuggernaut = weaponDps(input({ bonuses: [juggernaut] }));
-
-    expect(withJuggernaut.total).toBeCloseTo(weaponDps(input()).total, 12);
-    expect(withJuggernaut.damage.rows).toEqual([]);
-    expect(withJuggernaut.situational).toContainEqual({
-      source: juggernaut.source,
-      stat: 'damage',
-      percent: 10,
-      condition: 'while Adrenaline Rush is active',
-      confidence: 'verified',
-    });
-  });
-
   it('drops a bonus for weapons of another class', () => {
-    const revolver = weaponDps(input({ bonuses: [quake] }));
+    const build = armed('overture');
+    maxWithParents(build, catalog.perk('quake'));
 
-    expect(revolver.attackSpeed.rows).toEqual([]);
-    expect(revolver.situational.some((row) => row.stat === 'attack-speed')).toBe(false);
+    const breakdown = first(build);
+
+    expect(breakdown.percentages.map((row) => row.kind)).toEqual(['crit']);
   });
 
-  it('lists the weapon and the character headshot bonuses apart without adding them', () => {
-    const headshot = input({ headshot: { percent: 25, confidence: 'verified' } });
+  it('adds a crit bonus limited to the weapon class into its crit chance', () => {
+    const build = armed('black-unicorn', '5');
+    install(build, 'nervous-system-1', 'stabber');
 
-    const result = weaponDps(headshot);
+    const crit = first(build).percentages.find((row) => row.kind === 'crit');
 
-    expect(result.situational.map((row) => [row.source.kind, row.percent])).toEqual([
-      ['weapon', 200],
-      ['character', 25],
+    expect(crit).toEqual(
+      expect.objectContaining({
+        // V's 6.5 and Stabber's own Reflexes attunement 0.3, then its +20 for blades.
+        chance: 26.8,
+        extras: [expect.objectContaining({ stat: 'crit-chance', amount: 20 })],
+      }),
+    );
+  });
+
+  it('lists the weapon headshot multiplier and V own headshot bonus apart', () => {
+    const breakdown = first(armed('overture'));
+
+    expect(breakdown.situational.slice(0, 2)).toEqual([
+      { kind: 'weapon-headshot', amount: 200, confidence: 'verified' },
+      expect.objectContaining({ kind: 'headshot-stat', amount: 25 }),
     ]);
-    expect(result.total).toBeCloseTo(171.9, 9);
   });
 
-  it('adds two damage bonuses into one percentage and marks the total a guess', () => {
-    const second: WeaponBonus = { ...attunedDamage, percent: 4 };
+  it('gives no total for a weapon without a base DPS', () => {
+    const breakdown = first(armed('slaught-o-matic', '5+'));
 
-    const result = weaponDps(input({ bonuses: [attunedDamage, second] }));
-
-    expect(result.damage.percent).toBe(5);
-    expect(result.total).toBeCloseTo(171.9 * 1.05, 9);
-    expect(result.confidence).toBe('guessed');
-  });
-
-  it('rates the total by its weakest row when nothing is combined', () => {
-    const result = weaponDps(input({ bonuses: [attunedDamage] }));
-
-    expect(result.confidence).toBe('likely');
+    expect([breakdown.base, breakdown.total]).toEqual([null, null]);
   });
 });

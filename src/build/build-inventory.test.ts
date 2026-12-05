@@ -178,14 +178,6 @@ describe('Build weapons', () => {
     expect(modsOf(build, 'weapon-1')).toEqual({});
   });
 
-  it('gives the infobox damage per second of the weapon, not scaled by its tier', () => {
-    const build = armed('m251s-ajax');
-    build.setWeaponTier(weaponSlot('weapon-1'), '1');
-
-    expect(build.weaponDps(weaponSlot('weapon-1'))).toBeCloseTo(51 * 7.5);
-    expect(build.weaponDps(weaponSlot('weapon-2'))).toBeNull();
-  });
-
   it('takes a weapon out of its slot and every weapon with Remove all', () => {
     const build = armed('m251s-ajax');
     build.equipWeapon(weaponSlot('alternative-1'), weapon('guts'));

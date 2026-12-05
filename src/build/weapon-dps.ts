@@ -1,178 +1,238 @@
-import type { CyberwareId, Tier } from '../data/cyberware';
-import type { PerkId } from '../data/perks';
-import type { SkillId } from '../data/skills';
-import type { AttributeId } from '../data/trees';
-import type { Confidence, WeaponBonusStat, WeaponScope } from '../data/weapon-damage-bonuses';
-import type { WeaponData, WeaponTier } from '../data/weapons';
-import type { WeaponTierScale } from './weapon-tier-scale';
+import type { Catalog } from '../catalog/catalog';
+import type { WeaponDamageBonus } from '../catalog/weapon-damage-bonus-catalog';
+import type { Weapon, WeaponSlot } from '../catalog/inventory-catalog';
+import type { Confidence, StatId } from '../data/stats';
+import { BASE_DPS_TIER_FACTORS, WEAPON_BASE_DPS } from '../data/weapon-base-dps';
+import { ATTUNEMENT_WEAPON_BONUSES, type WeaponBonusStat } from '../data/weapon-damage-bonuses';
+import type { WeaponLimitData } from '../data/weapon-limits';
+import { WEAPON_TIERS, type WeaponTier } from '../data/weapons';
+import type { BuildView, InstalledCyberware } from './build';
+import { statBreakdowns, type StatBreakdown, type StatSource } from './stat-breakdown';
 
-export type DpsWeapon = Pick<
-  WeaponData,
-  'id' | 'class' | 'kind' | 'attacksPerSecond' | 'damagePerHit' | 'headshotMultiplier'
->;
+type Measured = { readonly amount: number; readonly confidence: Confidence };
 
-// Where a row's amount comes from. The character's crit and headshot totals arrive from the Stats tab
-// as one row each, the bonuses with the source that gives them.
-export type DpsSource =
-  | { readonly kind: 'weapon'; readonly weapon: string; readonly tier: WeaponTier }
-  | { readonly kind: 'character' }
-  | { readonly kind: 'perk'; readonly perk: PerkId; readonly level: number }
-  | { readonly kind: 'skill'; readonly skill: SkillId; readonly level: number }
-  | { readonly kind: 'cyberware'; readonly cyberware: CyberwareId; readonly tier: Tier }
+export type DpsStat = WeaponBonusStat | 'crit-chance' | 'crit-damage' | 'headshot-damage';
+
+// A crit bonus only this weapon gets, folded into the crit row.
+export type DpsCritExtra = {
+  readonly source: StatSource;
+  readonly stat: 'crit-chance' | 'crit-damage';
+  readonly amount: number;
+};
+
+// A percentage that multiplies the DPS, each one in turn.
+export type DpsPercentRow =
+  | (Measured & {
+      readonly kind: 'bonus';
+      readonly source: StatSource;
+      readonly stat: WeaponBonusStat;
+    })
+  | (Measured & {
+      readonly kind: 'crit';
+      // The weapon's crit chance, held at 100%, and crit damage, both in percent.
+      readonly chance: number;
+      readonly damage: number;
+      readonly extras: readonly DpsCritExtra[];
+    });
+
+// Never added to the total: a headshot part, or a bonus that waits for its situation.
+export type DpsSituation =
+  | (Measured & { readonly kind: 'weapon-headshot' })
+  | (Measured & { readonly kind: 'headshot-stat' })
   | {
-      readonly kind: 'attunement';
-      readonly cyberware: CyberwareId;
-      readonly attribute: AttributeId;
-      readonly points: number;
+      readonly kind: 'bonus';
+      readonly source: StatSource;
+      readonly stat: DpsStat;
+      readonly amount: number | null;
+      readonly when: string | null;
+      readonly confidence: Confidence;
     };
 
-// A total of the always-on set, in percent: crit damage carries its default 50 in it.
-export type StatTotal = { readonly percent: number; readonly confidence: Confidence };
+export type WeaponDpsBreakdown = {
+  readonly slot: WeaponSlot;
+  readonly weapon: Weapon;
+  readonly tier: WeaponTier;
+  // gamestegy's base DPS at the tier, crit left out, or null for a weapon it does not list.
+  readonly base: Measured | null;
+  readonly percentages: readonly DpsPercentRow[];
+  // Unrounded, null without a base.
+  readonly total: number | null;
+  readonly situational: readonly DpsSituation[];
+  readonly estimated: boolean;
+};
 
-export type WeaponBonus = {
-  readonly source: DpsSource;
+// A damage or attack speed bonus the build has, with its source.
+type OwnedBonus = {
+  readonly source: StatSource;
   readonly stat: WeaponBonusStat;
-  // With every stack counted in.
-  readonly percent: number;
-  readonly weapons: WeaponScope;
+  readonly amount: number;
+  readonly weapons: WeaponLimitData | null;
   readonly condition: string | null;
   readonly confidence: Confidence;
 };
 
-export type WeaponDpsInput = {
-  readonly weapon: DpsWeapon;
-  readonly tier: WeaponTier;
-  readonly tierScale: WeaponTierScale;
-  readonly critChance: StatTotal;
-  readonly critDamage: StatTotal;
-  readonly headshot: StatTotal;
-  readonly bonuses: readonly WeaponBonus[];
-};
+const weakest = (...levels: readonly Confidence[]): Confidence =>
+  levels.includes('guessed') ? 'guessed' : levels.includes('likely') ? 'likely' : 'verified';
 
-export type PercentRow = {
-  readonly source: DpsSource;
-  readonly stat: WeaponBonusStat;
-  readonly percent: number;
-  readonly confidence: Confidence;
-};
+const reaches = (limit: WeaponLimitData | null, weapon: Weapon): boolean =>
+  limit === null || limit.classes.includes(weapon.class) || limit.kinds.includes(weapon.kind);
 
-// Never added to the total: a headshot row, or a bonus that waits for its condition.
-export type SituationalRow = PercentRow & { readonly condition: string | null };
+// How sure a stat's total is: its weakest row and the way its rows combine.
+const sureOf = (breakdown: StatBreakdown): Confidence =>
+  weakest(
+    breakdown.stat.formula,
+    ...[...breakdown.rows, ...breakdown.percentages].map((row) => row.confidence),
+  );
 
-export type PercentGroup = { readonly rows: readonly PercentRow[]; readonly percent: number };
+// gamestegy's base DPS of the weapon at a tier: its tier 1 figure times the tier's factor. gamestegy
+// has no 1+ to 4+, those sit halfway, by ratio, between the tiers around them and are a guess.
+export function weaponBaseDps(weapon: Pick<Weapon, 'id'>, tier: WeaponTier): Measured | null {
+  const first = WEAPON_BASE_DPS[weapon.id];
+  if (first === undefined) return null;
+  const factor = BASE_DPS_TIER_FACTORS[tier];
+  if (factor !== undefined) return { amount: first * factor, confidence: 'likely' };
+  const index = WEAPON_TIERS.indexOf(tier);
+  const below = BASE_DPS_TIER_FACTORS[WEAPON_TIERS[index - 1] ?? tier];
+  const above = BASE_DPS_TIER_FACTORS[WEAPON_TIERS[index + 1] ?? tier];
+  if (below === undefined || above === undefined) throw new Error(`No DPS factor for tier ${tier}`);
+  return { amount: first * Math.sqrt(below * above), confidence: 'guessed' };
+}
 
-export type WeaponDpsBreakdown = {
-  // The weapon's own DPS at its tier, crit left out, which is the figure before the percentages.
-  readonly base: {
-    readonly source: DpsSource;
-    readonly dps: number;
-    readonly confidence: Confidence;
+// The damage per second of every weapon in the three equipped slots, with its sources. The base is
+// gamestegy's, the damage and attack speed percentages apply in turn as on every stat (ADR 0019),
+// then the crit expectation: crit chance times crit damage. Situational bonuses and headshots are
+// listed apart and never added.
+export function weaponDpsBreakdowns(
+  build: BuildView,
+  catalog: Catalog,
+): readonly WeaponDpsBreakdown[] {
+  const stats = statBreakdowns(build, catalog);
+  const stat = (id: StatId): StatBreakdown => {
+    const found = stats.find((breakdown) => breakdown.stat.id === id);
+    if (found === undefined) throw new Error(`No stat "${id}"`);
+    return found;
   };
-  readonly damage: PercentGroup;
-  readonly attackSpeed: PercentGroup;
-  readonly critChance: PercentGroup;
-  readonly critDamage: PercentGroup;
-  // 1 + crit chance x crit damage, the chance held between 0 and 100%.
-  readonly critMultiplier: number;
-  // Unrounded, the page rounds it for display only.
-  readonly total: number;
-  readonly situational: readonly SituationalRow[];
-  // The weakest of the rows in the total, and a guess as soon as two percentages are combined.
-  readonly confidence: Confidence;
-};
+  const installed = catalog.cyberware.slots
+    .map((slot) => build.installed(slot))
+    .filter((item): item is InstalledCyberware => item !== null);
 
-const RANK: Readonly<Record<Confidence, number>> = { verified: 2, likely: 1, guessed: 0 };
-
-const weakest = (confidences: readonly Confidence[]): Confidence =>
-  confidences.reduce((low, next) => (RANK[next] < RANK[low] ? next : low), 'verified');
-
-const reaches = (scope: WeaponScope, weapon: DpsWeapon): boolean =>
-  scope === 'all' || scope.classes.includes(weapon.class) || scope.kinds.includes(weapon.kind);
-
-const group = (rows: readonly PercentRow[]): PercentGroup => ({
-  rows,
-  percent: rows.reduce((sum, row) => sum + row.percent, 0),
-});
-
-const rowOf = (bonus: WeaponBonus): PercentRow => ({
-  source: bonus.source,
-  stat: bonus.stat,
-  percent: bonus.percent,
-  confidence: bonus.confidence,
-});
-
-// The expected DPS of one weapon with its sources, in the shape of the Stats tab's breakdown. The
-// percentages of one stat add up, and the stats multiply: damage, attack speed and the crit
-// expectation. Adding within a stat follows the sources' own examples, the game's rule is not checked.
-// A headshot or a bonus with a condition is listed apart and never added.
-export function weaponDps(input: WeaponDpsInput): WeaponDpsBreakdown {
-  const { weapon, tier } = input;
-  const scale = input.tierScale.at(weapon.id, tier);
-  const weaponSource: DpsSource = { kind: 'weapon', weapon: weapon.id, tier };
-  const base = {
-    source: weaponSource,
-    dps: weapon.damagePerHit * weapon.attacksPerSecond * scale.factor,
-    confidence: scale.confidence,
+  // Every damage and attack speed bonus the build has, with the weapons it reaches.
+  const owned = (bonus: WeaponDamageBonus): OwnedBonus | null => {
+    const amount = bonus.amount * (bonus.stacks ?? 1);
+    const { stat, weapons, condition, confidence } = bonus;
+    const kept = { stat, amount, weapons, condition, confidence };
+    if (bonus.source === 'perk') {
+      const level = build.level(bonus.perk);
+      if (level < bonus.level) return null;
+      const rule = { kind: 'level', needs: bonus.level, amount } as const;
+      return { ...kept, source: { kind: 'perk', perk: bonus.perk, level, rule } };
+    }
+    const level = build.skill(bonus.skill);
+    if (level < bonus.level) return null;
+    const steps = [{ level: bonus.level, amount }];
+    return { ...kept, source: { kind: 'skill', skill: bonus.skill, level, steps } };
   };
+  const attuned = (item: InstalledCyberware): OwnedBonus | null => {
+    const attunement = item.item.attunement;
+    const feeds = attunement === undefined ? undefined : ATTUNEMENT_WEAPON_BONUSES[attunement.stat];
+    if (attunement === undefined || feeds === undefined) return null;
+    const points = build.attribute(attunement.attribute);
+    const rule = { kind: 'attunement', ...attunement, points } as const;
+    return {
+      ...feeds,
+      stat: 'damage',
+      amount: points * attunement.perPoint,
+      source: { kind: 'cyberware', item: item.item, tier: item.tier, rule },
+    };
+  };
+  const bonuses = [...catalog.weaponDamageBonuses.map(owned), ...installed.map(attuned)].filter(
+    (bonus): bonus is OwnedBonus => bonus !== null,
+  );
 
-  const reached = input.bonuses.filter((bonus) => reaches(bonus.weapons, weapon));
-  const alwaysOn = (stat: WeaponBonusStat): readonly PercentRow[] =>
-    reached
-      .filter((bonus) => bonus.stat === stat && bonus.condition === null)
-      .map((bonus) => rowOf(bonus));
-  const character = (stat: WeaponBonusStat, total: StatTotal): PercentRow => ({
-    source: { kind: 'character' },
-    stat,
-    percent: total.percent,
-    confidence: total.confidence,
+  return catalog.inventory.weaponSlots.flatMap((slot): readonly WeaponDpsBreakdown[] => {
+    const equipped = build.weapon(slot);
+    if (slot.group !== 'equipped' || equipped === null) return [];
+    const { weapon, tier } = equipped;
+    const reached = bonuses.filter((bonus) => reaches(bonus.weapons, weapon));
+    // The parts of a character stat this weapon gets beyond V's own total.
+    const weaponParts = (id: 'crit-chance' | 'crit-damage' | 'headshot-damage') =>
+      stat(id).situational.filter(
+        (row) => row.weapons !== null && reaches(row.weapons, weapon) && row.amount !== null,
+      );
+
+    const percentages: DpsPercentRow[] = (['damage', 'attack-speed'] as const).flatMap((id) =>
+      reached
+        .filter((bonus) => bonus.stat === id && bonus.condition === null)
+        .map((bonus) => ({ kind: 'bonus', ...bonus, stat: id }) as const),
+    );
+    const extras = (['crit-chance', 'crit-damage'] as const).flatMap((id) =>
+      weaponParts(id)
+        .filter((row) => row.when === null)
+        .map((row) => ({
+          source: row.source,
+          stat: id,
+          amount: row.amount ?? 0,
+          sure: row.confidence,
+        })),
+    );
+    const extra = (id: DpsCritExtra['stat']): number =>
+      extras.filter((row) => row.stat === id).reduce((sum, row) => sum + row.amount, 0);
+    const chance = Math.min(stat('crit-chance').total + extra('crit-chance'), 100);
+    const damage = stat('crit-damage').total + extra('crit-damage');
+    percentages.push({
+      kind: 'crit',
+      chance,
+      damage,
+      extras: extras.map(({ source, stat: id, amount }) => ({ source, stat: id, amount })),
+      amount: (chance * damage) / 100,
+      confidence: weakest(
+        sureOf(stat('crit-chance')),
+        sureOf(stat('crit-damage')),
+        ...extras.map((row) => row.sure),
+      ),
+    });
+
+    const situational: DpsSituation[] = [];
+    if (weapon.headshotMultiplier !== null) {
+      const headshot = stat('headshot-damage');
+      situational.push(
+        {
+          kind: 'weapon-headshot',
+          amount: weapon.headshotMultiplier * 100,
+          confidence: 'verified',
+        },
+        { kind: 'headshot-stat', amount: headshot.total, confidence: sureOf(headshot) },
+        ...weaponParts('headshot-damage').map(
+          (row) => ({ kind: 'bonus', ...row, stat: 'headshot-damage' }) as const,
+        ),
+      );
+    }
+    for (const id of ['crit-chance', 'crit-damage'] as const) {
+      for (const row of weaponParts(id).filter((part) => part.when !== null)) {
+        situational.push({ kind: 'bonus', ...row, stat: id });
+      }
+    }
+    for (const bonus of reached.filter((each) => each.condition !== null)) {
+      situational.push({ kind: 'bonus', ...bonus, when: bonus.condition });
+    }
+
+    const base = weaponBaseDps(weapon, tier);
+    const total =
+      base === null
+        ? null
+        : percentages.reduce((dps, row) => dps * (1 + row.amount / 100), base.amount);
+    const counted = [base?.confidence ?? 'guessed', ...percentages.map((row) => row.confidence)];
+    return [
+      {
+        slot,
+        weapon,
+        tier,
+        base,
+        percentages,
+        total,
+        situational,
+        estimated: weakest(...counted) !== 'verified',
+      },
+    ];
   });
-
-  const damage = group(alwaysOn('damage'));
-  const attackSpeed = group(alwaysOn('attack-speed'));
-  const critChance = group([
-    character('crit-chance', input.critChance),
-    ...alwaysOn('crit-chance'),
-  ]);
-  const critDamage = group([
-    character('crit-damage', input.critDamage),
-    ...alwaysOn('crit-damage'),
-  ]);
-  const chance = Math.min(Math.max(critChance.percent, 0), 100) / 100;
-  const critMultiplier = 1 + (chance * critDamage.percent) / 100;
-  const total =
-    base.dps * (1 + damage.percent / 100) * (1 + attackSpeed.percent / 100) * critMultiplier;
-
-  const headshots: readonly SituationalRow[] =
-    weapon.headshotMultiplier === null
-      ? []
-      : [
-          {
-            source: weaponSource,
-            stat: 'headshot-damage',
-            percent: weapon.headshotMultiplier * 100,
-            condition: null,
-            confidence: 'verified',
-          },
-          { ...character('headshot-damage', input.headshot), condition: null },
-          ...reached
-            .filter((bonus) => bonus.stat === 'headshot-damage')
-            .map((bonus) => ({ ...rowOf(bonus), condition: bonus.condition })),
-        ];
-  const conditional = reached
-    .filter((bonus) => bonus.stat !== 'headshot-damage' && bonus.condition !== null)
-    .map((bonus) => ({ ...rowOf(bonus), condition: bonus.condition }));
-
-  const added = [base, ...[damage, attackSpeed, critChance, critDamage].flatMap((g) => g.rows)];
-  const combined = damage.rows.length > 1 || attackSpeed.rows.length > 1;
-  return {
-    base,
-    damage,
-    attackSpeed,
-    critChance,
-    critDamage,
-    critMultiplier,
-    total,
-    situational: [...headshots, ...conditional],
-    confidence: weakest([...added.map((row) => row.confidence), combined ? 'guessed' : 'likely']),
-  };
 }
