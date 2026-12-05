@@ -1,0 +1,319 @@
+import { useEffect, useRef, useState, type JSX } from 'react';
+import type { Build, BuildView } from '../build/build';
+import type { Catalog } from '../catalog/catalog';
+import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
+import type { ModSocketId } from '../data/inventory-slots';
+import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
+import { ModPicker, QuickItemPicker, WeaponPicker } from './inventory-pickers';
+import { PICK_WEAPON_ID, quickTileId, socketTileId, weaponTileId } from './inventory-ids';
+import { quickItemBlockReason, weaponSlotName, weaponTierLabel } from './inventory-wording';
+import { SlotTile, type TileContent } from './slot-tile';
+import { tierRarity } from './tile-rarity';
+import { WeaponDetail } from './weapon-detail';
+
+type InventoryTabProps = {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly onChange: (change: (draft: Build) => void) => void;
+};
+
+type Change = InventoryTabProps['onChange'];
+
+// What the open list picks for: a weapon or a mod of the selected slot, or a quick access item.
+type Picking =
+  | { readonly kind: 'weapon' }
+  | { readonly kind: 'mod'; readonly socket: ModSocketId }
+  | { readonly kind: 'quick'; readonly slot: QuickAccessSlot };
+
+const pickerOpener = (picking: Picking, slot: WeaponSlot): string => {
+  switch (picking.kind) {
+    case 'weapon':
+      return weaponTileId(slot.id);
+    case 'mod':
+      return socketTileId(picking.socket);
+    case 'quick':
+      return quickTileId(picking.slot.id);
+  }
+};
+
+function WeaponSlotCard({
+  build,
+  slot,
+  selected,
+  onSelect,
+  onChange,
+}: {
+  readonly build: BuildView;
+  readonly slot: WeaponSlot;
+  readonly selected: boolean;
+  readonly onSelect: () => void;
+  readonly onChange: Change;
+}): JSX.Element {
+  const equipped = build.weapon(slot);
+  const name = weaponSlotName(slot);
+  const content: TileContent =
+    equipped === null
+      ? { kind: 'empty' }
+      : {
+          kind: 'filled',
+          picture: weaponIconUrl(equipped.weapon.id),
+          rarity: tierRarity(equipped.tier),
+          badge: weaponTierLabel(equipped.tier),
+        };
+  const mods = equipped === null ? 0 : Object.keys(equipped.mods).length;
+  return (
+    <li className="inv-weapon">
+      <SlotTile
+        id={weaponTileId(slot.id)}
+        label={
+          equipped === null
+            ? `${name}: empty`
+            : `${name}: ${equipped.weapon.name} ${weaponTierLabel(equipped.tier)}`
+        }
+        content={content}
+        selected={selected}
+        controls="inv-middle"
+        onOpen={onSelect}
+        remove={
+          equipped === null
+            ? undefined
+            : {
+                label: `Remove ${equipped.weapon.name} from ${name}`,
+                run: () => {
+                  onChange((draft) => {
+                    draft.unequipWeapon(slot);
+                  });
+                },
+              }
+        }
+      />
+      <span className="inv-weapon-caption" aria-hidden="true">
+        <span className="inv-weapon-slot">{name}</span>
+        <span className="inv-weapon-name">{equipped?.weapon.name ?? 'Empty'}</span>
+        {equipped !== null && (
+          <small>
+            {weaponTierLabel(equipped.tier)}
+            {mods > 0 && ` · ${mods} ${mods === 1 ? 'mod' : 'mods'}`}
+          </small>
+        )}
+      </span>
+    </li>
+  );
+}
+
+function QuickSlotTile({
+  build,
+  slot,
+  selected,
+  onOpen,
+  onChange,
+}: {
+  readonly build: BuildView;
+  readonly slot: QuickAccessSlot;
+  readonly selected: boolean;
+  readonly onOpen: () => void;
+  readonly onChange: Change;
+}): JSX.Element {
+  const equipped = build.quickItem(slot);
+  const taken = build.quickSlotTaken(slot);
+  let content: TileContent;
+  let label: string;
+  let caption: string;
+  if (taken !== null) {
+    caption = quickItemBlockReason({ kind: 'gadget', cyberware: taken });
+    content = { kind: 'locked' };
+    label = `${slot.name}: ${caption}`;
+  } else if (equipped === null) {
+    caption = 'Empty';
+    content = { kind: 'empty' };
+    label = `${slot.name}: empty`;
+  } else {
+    caption = equipped.item.name;
+    content = {
+      kind: 'filled',
+      picture: quickItemIconUrl(equipped.item.id),
+      rarity: tierRarity(equipped.tier),
+      badge: weaponTierLabel(equipped.tier),
+    };
+    label = `${slot.name}: ${equipped.item.name} ${weaponTierLabel(equipped.tier)}`;
+  }
+  return (
+    <li className="inv-quick">
+      <SlotTile
+        id={quickTileId(slot.id)}
+        label={label}
+        content={content}
+        selected={selected}
+        controls={selected ? 'inv-picker' : undefined}
+        title={equipped === null ? undefined : `${equipped.item.name}: ${equipped.item.effect}`}
+        onOpen={onOpen}
+        remove={
+          equipped === null
+            ? undefined
+            : {
+                label: `Remove ${equipped.item.name} from ${slot.name}`,
+                run: () => {
+                  onChange((draft) => {
+                    draft.removeQuickItem(slot);
+                  });
+                },
+              }
+        }
+      />
+      <span className="inv-quick-caption" aria-hidden="true">
+        <span className="inv-weapon-slot">{slot.name}</span>
+        <span>{caption}</span>
+      </span>
+    </li>
+  );
+}
+
+// The game's weapons screen: the weapon slots and quick access on the left, the selected weapon with
+// its tier and mod sockets beside them, and the list picker in its place while something is picked.
+export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): JSX.Element {
+  const { weaponSlots, quickAccessSlots } = catalog.inventory;
+  const [selected, setSelected] = useState<WeaponSlot>(() =>
+    catalog.inventory.weaponSlot('weapon-1'),
+  );
+  const [picking, setPicking] = useState<Picking | null>(null);
+  // The control to focus once the picker has closed and the detail is back.
+  const returnFocus = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (picking !== null || returnFocus.current === null) return;
+    document.getElementById(returnFocus.current)?.focus();
+    returnFocus.current = null;
+  }, [picking]);
+
+  const close = (): void => {
+    if (picking === null) return;
+    // The weapon picker of a filled slot opens from the detail's Change weapon button.
+    returnFocus.current =
+      picking.kind === 'weapon' && build.weapon(selected) !== null
+        ? PICK_WEAPON_ID
+        : pickerOpener(picking, selected);
+    setPicking(null);
+  };
+
+  const groups = [
+    { name: 'Equipped', slots: weaponSlots.filter((slot) => slot.group === 'equipped') },
+    { name: 'Alternatives', slots: weaponSlots.filter((slot) => slot.group === 'alternative') },
+  ];
+  const empty =
+    weaponSlots.every((slot) => build.weapon(slot) === null) &&
+    quickAccessSlots.every((slot) => build.quickItem(slot) === null);
+
+  return (
+    <div
+      className="inventory"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') close();
+      }}
+    >
+      <div className="inv-board">
+        <div className="inv-left">
+          {groups.map((group) => (
+            <section key={group.name} className="inv-group" aria-label={`${group.name} weapons`}>
+              <h3 className="inv-head">{group.name}</h3>
+              <ul className="inv-weapons">
+                {group.slots.map((slot) => (
+                  <WeaponSlotCard
+                    key={slot.id}
+                    build={build}
+                    slot={slot}
+                    selected={slot === selected && picking?.kind !== 'quick'}
+                    onSelect={() => {
+                      setSelected(slot);
+                      setPicking(build.weapon(slot) === null ? { kind: 'weapon' } : null);
+                    }}
+                    onChange={onChange}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+          <section className="inv-group" aria-label="Quick access">
+            <h3 className="inv-head">Quick access</h3>
+            <ul className="inv-quicks">
+              {quickAccessSlots.map((slot) => (
+                <QuickSlotTile
+                  key={slot.id}
+                  build={build}
+                  slot={slot}
+                  selected={picking?.kind === 'quick' && picking.slot === slot}
+                  onOpen={() => {
+                    setPicking(
+                      picking?.kind === 'quick' && picking.slot === slot
+                        ? null
+                        : { kind: 'quick', slot },
+                    );
+                  }}
+                  onChange={onChange}
+                />
+              ))}
+            </ul>
+          </section>
+        </div>
+        <div id="inv-middle" className="inv-middle">
+          {picking === null && (
+            <WeaponDetail
+              build={build}
+              slot={selected}
+              onChange={onChange}
+              onPickWeapon={() => {
+                setPicking({ kind: 'weapon' });
+              }}
+              onPickMod={(socket) => {
+                setPicking({ kind: 'mod', socket });
+              }}
+            />
+          )}
+          {picking?.kind === 'weapon' && (
+            <WeaponPicker
+              key={selected.id}
+              catalog={catalog}
+              build={build}
+              slot={selected}
+              onChange={onChange}
+              onClose={close}
+            />
+          )}
+          {picking?.kind === 'mod' && (
+            <ModPicker
+              key={`${selected.id}-${picking.socket}`}
+              catalog={catalog}
+              build={build}
+              slot={selected}
+              socket={picking.socket}
+              onChange={onChange}
+              onClose={close}
+            />
+          )}
+          {picking?.kind === 'quick' && (
+            <QuickItemPicker
+              key={picking.slot.id}
+              build={build}
+              slot={picking.slot}
+              onChange={onChange}
+              onClose={close}
+            />
+          )}
+        </div>
+      </div>
+      <div className="cw-foot">
+        <button
+          type="button"
+          disabled={empty}
+          onClick={() => {
+            setPicking(null);
+            onChange((draft) => {
+              draft.removeAllWeaponsAndItems();
+            });
+          }}
+        >
+          Remove all weapons and items
+        </button>
+      </div>
+    </div>
+  );
+}
