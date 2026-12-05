@@ -9,7 +9,8 @@ image.
 
 The catalog joins it (`src/catalog/inventory-catalog.ts`) and the build model holds a loadout of it
 ([ADR 0016](adr/0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md)). The
-Inventory tab is not built yet.
+Inventory and Cyberdeck tabs pick it
+([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)).
 
 ## What is in it
 

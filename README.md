@@ -16,7 +16,8 @@ fits in a short code in the page address, so a link opens exactly the build it w
 
 ## What it plans
 
-- **One card with tabs.** Summary, Attributes and Perks, Skills, Cyberware and Stats, with the totals above
+- **One card with tabs.** Summary, Attributes and Perks, Skills, Cyberware, Cyberdeck, Inventory and
+  Stats, with the totals above
   them: level, attributes, perk points, Relic points and cyberware capacity, each with where its maximum
   comes from.
 - **A name.** Name the build, and the name travels in the link and shows in the browser tab.
@@ -36,6 +37,14 @@ fits in a short code in the page address, so a link opens exactly the build it w
   click an item to install it at its highest tier or take it out, and pick a lower tier there. The
   slots that perks open and the capacity are checked, with Chrome Compressor, All Things Cyber and
   Edgerunner's overrun at a cost in max health.
+- **Cyberdeck.** The operating system from the cyberware and its quickhack slots at its tier. Click a
+  slot and then a quickhack to slot it at its highest tier, with its RAM cost and effect, and pick a
+  lower tier there. Blackwall Gateway needs the Militech Canto, and a Sandevistan or a Berserk leaves no
+  slots, which the tab says.
+- **Inventory.** Three weapons and three alternatives, each with its tier and its scope, muzzle and mod
+  slots, which open with the tier, and a health item and a grenade. All 189 weapons, 72 scopes,
+  muzzles and mods and 11 quick access items, with gamestegy's pictures. One click picks an item in a
+  list beside the slots, no dialog, and a mod the weapon's tier is too low for says the tier it needs.
 - **Stats.** Crit Chance, Crit Damage, Headshot and Quickhack Damage, Health, Armor, Mitigation,
   Health Item Effectiveness, Carrying Capacity and RAM at level 60, each opening to every source that
   makes it up: the level, the attributes, the skills, the perks and the cyberware, then the
@@ -51,9 +60,7 @@ fits in a short code in the page address, so a link opens exactly the build it w
   [build planner at cyberpunk.net](https://www.cyberpunk.net/en/build-planner) into the code field and
   it opens here. Levels the game's rules do not let in are left out and counted.
 
-The build and its link already hold weapons with their tiers and mods, the quickhacks in the cyberdeck
-and the quick access items. The Inventory tab to pick them, and the weapons' damage per second on the
-Stats tab, are planned next.
+The weapons' damage per second on the Stats tab is planned next.
 
 ## How sure the data is
 

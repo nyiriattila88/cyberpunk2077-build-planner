@@ -40,3 +40,11 @@
   perks, cyberware attunement, cyberware effects), a subtotal before the percentages, the percentages,
   the total and what counts only in some situations, which is never added. Numbers not yet checked in
   the game are marked estimated, and Expand all opens every stat.
+- An Inventory tab after a new Cyberdeck tab. Inventory: the three weapons and three alternatives as
+  wide tiles, the selected weapon with its tier chips and its scope, muzzle and mod slots as tiles, a
+  mod slot a higher tier opens shown locked with that tier, and the health item and grenade. Cyberdeck:
+  the operating system with its effect and quickhack slots, and the quickhacks with their tier and RAM,
+  or why there are no slots. Every item is picked with one click in a list beside the slots, with the
+  reason beside one that cannot go in. Summary lists the quickhacks and the inventory.
+- gamestegy's pictures for the weapons, the quickhacks and the quick access items, and new pictures
+  for the 72 scopes, muzzles and mods.

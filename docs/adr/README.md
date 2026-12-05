@@ -25,6 +25,7 @@ file names read as a list of them.
 | [0018](0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)  | Every stat is broken down in the model into typed rows with a confidence  |
 | [0019](0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)   | Percentages apply in turn and situational effects stay out of the total   |
 | [0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md)           | The cyberware screen is slot tiles around the game's body render          |
+| [0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)           | The Inventory and Cyberdeck screens pick inline from slot tiles           |
 
 ## How to write one
 
