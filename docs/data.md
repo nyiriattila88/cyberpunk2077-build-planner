@@ -33,8 +33,12 @@ says when a build needs more than the base game's budget or any Relic perk.
 
 ## Where the planner differs from the official planner
 
-Where the sources disagree, an in-game screenshot or the patch notes decide over the official
-planner's data.
+Where the sources disagree about a line between two perks, they count in this order:
+
+1. an in-game screenshot,
+2. a correction from a player who checked it in the game,
+3. the wiki's perk page and its changelog,
+4. the official planner's data.
 
 | Perk           | Official planner            | Planner        | Why                                                                                    |
 | -------------- | --------------------------- | -------------- | -------------------------------------------------------------------------------------- |
