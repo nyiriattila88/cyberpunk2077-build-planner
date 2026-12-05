@@ -1,3 +1,4 @@
+import type { SystemId } from './cyberware';
 import type { PerkId } from './perks';
 
 // How much cyberware a character can carry, before the cyberware that raises it.
@@ -16,10 +17,28 @@ export const CAPACITY_PERKS: {
     readonly perAttribute: number;
     readonly atLevel: number;
   };
-  readonly edgerunner: { readonly perk: PerkId; readonly bonus: number };
+  readonly edgerunner: {
+    readonly perk: PerkId;
+    readonly bonus: number;
+    readonly healthPenaltyPerPoint: number;
+  };
 } = {
   // +4 for each attribute at 9 or higher.
   renaissancePunk: { perk: 'renaissance-punk', perAttribute: 4, atLevel: 9 },
-  // Lets the cyberware go 50 over the capacity, which counts as 50 more.
-  edgerunner: { perk: 'edgerunner', bonus: 50 },
+  // Lets the cyberware go 50 over the capacity, at -0.5% max health for each point over it.
+  edgerunner: { perk: 'edgerunner', bonus: 50, healthPenaltyPerPoint: 0.5 },
+};
+
+// All Things Cyber at its second level: -20% capacity cost in two systems. gamestegy rounds the cost
+// to the nearest whole point, the game's rounding is not verified.
+export const CAPACITY_COST_PERK: {
+  readonly perk: PerkId;
+  readonly level: number;
+  readonly systems: readonly SystemId[];
+  readonly factor: number;
+} = {
+  perk: 'all-things-cyber',
+  level: 2,
+  systems: ['integumentary-system', 'skeleton'],
+  factor: 0.8,
 };
