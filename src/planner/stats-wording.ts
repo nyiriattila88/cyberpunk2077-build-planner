@@ -1,0 +1,142 @@
+import type { StatSource } from '../build/stat-breakdown';
+import type { Catalog } from '../catalog/catalog';
+import { SKILLS } from '../data/skills';
+import type { StatGroup, StatId } from '../data/stats';
+
+type Unit = '' | '%';
+
+export const STAT_WORDS: Readonly<
+  Record<StatId, { readonly name: string; readonly measures: string }>
+> = {
+  'crit-chance': { name: 'Crit Chance', measures: 'The chance that a hit is a critical hit.' },
+  'crit-damage': { name: 'Crit Damage', measures: 'How much more a critical hit deals.' },
+  'headshot-damage': {
+    name: 'Headshot Damage',
+    measures: "V's own bonus to headshot and weak spot damage.",
+  },
+  'quickhack-damage': {
+    name: 'Quickhack Damage',
+    measures: 'The bonus to the damage quickhacks deal.',
+  },
+  health: { name: 'Health', measures: 'Health when full.' },
+  armor: { name: 'Armor', measures: 'Takes the edge off enemy gun and melee hits.' },
+  'mitigation-chance': {
+    name: 'Mitigation Chance',
+    measures: 'The chance that an incoming hit is mitigated.',
+  },
+  'mitigation-strength': {
+    name: 'Mitigation Strength',
+    measures: 'How much a mitigated hit is lowered.',
+  },
+  'health-item-effectiveness': {
+    name: 'Health Item Effectiveness',
+    measures: 'How much of their listed health the health items give.',
+  },
+  'carrying-capacity': {
+    name: 'Carrying Capacity',
+    measures: 'How much V carries before being slowed down.',
+  },
+  ram: { name: 'RAM', measures: 'The most RAM for quickhacks, most of it from the cyberdeck.' },
+  'ram-recovery': { name: 'RAM Recovery Rate', measures: 'How fast RAM comes back in combat.' },
+};
+
+export const GROUP_NAMES: Readonly<Record<StatGroup, string>> = {
+  damage: 'Damage',
+  survival: 'Survival',
+  quickhacks: 'Quickhacks',
+};
+
+// At most one decimal, and never a negative zero.
+const rounded = (value: number): string => `${Math.round(value * 10) / 10 + 0}`;
+
+// A total as the tab shows it, rounded for display only.
+export const statValue = (value: number, unit: Unit): string => `${rounded(value)}${unit}`;
+
+// A row's amount with its sign, such as "+6" or "-23%".
+export const signedValue = (value: number, unit: Unit): string => {
+  const text = statValue(value, unit);
+  return text.startsWith('-') ? text : `+${text}`;
+};
+
+const skillName = (id: string): string => SKILLS.find((skill) => skill.id === id)?.name ?? id;
+
+// The source's name, the first line of its row.
+export function sourceName(catalog: Catalog, source: StatSource): string {
+  switch (source.kind) {
+    case 'level':
+      return source.perLevel === 0 ? 'Base' : `Level ${source.level}`;
+    case 'attribute':
+      return catalog.tree(source.attribute).name;
+    case 'skill':
+      return skillName(source.skill);
+    case 'perk':
+      return source.perk.name;
+    case 'cyberware':
+      return source.item.name;
+    case 'gear':
+      return source.name;
+  }
+}
+
+const perkLevel = (source: Extract<StatSource, { kind: 'perk' }>): string => {
+  if (source.level === 0) return 'Perk, not taken';
+  return source.perk.levels > 1 ? `Perk, level ${source.level} of ${source.perk.levels}` : 'Perk';
+};
+
+function cyberwareRule(
+  catalog: Catalog,
+  source: Extract<StatSource, { kind: 'cyberware' }>,
+  unit: Unit,
+): string {
+  const { rule } = source;
+  const kind = `Cyberware, ${source.tier}`;
+  switch (rule.kind) {
+    case 'attunement': {
+      const attribute = catalog.tree(rule.attribute).name;
+      return `${kind}, attunement ${signedValue(rule.perPoint, unit)} per ${attribute} point`;
+    }
+    case 'armor':
+      return `${kind}, its own armor`;
+    case 'effect':
+      return rule.boostedBy === null ? kind : `${kind}, raised by ${rule.boostedBy.name}`;
+  }
+}
+
+// The source's kind and the rule that gives its amount, the second line of its row.
+export function sourceRule(catalog: Catalog, source: StatSource, unit: Unit): string {
+  switch (source.kind) {
+    case 'level':
+      return source.perLevel === 0
+        ? 'What every character starts with'
+        : `${source.atLevelOne} at level 1, ${signedValue(source.perLevel, unit)} each level after`;
+    case 'attribute': {
+      const step = source.everyPoints === 1 ? 'point' : `${source.everyPoints} points`;
+      return `Attribute, level ${source.points}, ${signedValue(source.perPoint, unit)} per ${step}`;
+    }
+    case 'skill': {
+      const steps = source.steps
+        .map((step) => `${signedValue(step.amount, unit)} at level ${step.level}`)
+        .join(', ');
+      return steps === ''
+        ? `Skill, level ${source.level}`
+        : `Skill, level ${source.level}, ${steps}`;
+    }
+    case 'perk': {
+      const { rule } = source;
+      if (rule.kind === 'overrun') {
+        const each = signedValue(-rule.perPoint, '%');
+        return source.level === 0
+          ? `${perkLevel(source)}, ${each} for each point over capacity`
+          : `Perk, ${rule.points} over capacity, ${each} each`;
+      }
+      const amount = signedValue(rule.amount, unit);
+      return source.perk.levels > 1
+        ? `${perkLevel(source)}, ${amount} from level ${rule.needs}`
+        : `${perkLevel(source)}, ${amount}`;
+    }
+    case 'cyberware':
+      return cyberwareRule(catalog, source, unit);
+    case 'gear':
+      return 'Gear';
+  }
+}
