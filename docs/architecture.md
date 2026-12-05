@@ -28,6 +28,12 @@ order, and that every perk opens at a row its tree has: an attribute tree's rows
 with the master perks alone at 20, the Relic tree with no attribute at all. A broken reference stops
 the page from opening instead of showing a tree that cannot be built.
 
+The effect lines of every cyberware item and quickhack are resolved there too, at every tier the item
+has: a line of our own words with a value per tier for each number in it, or the two values the wiki
+gives around a tier it skips. A line that misses a tier or a number stops the page the same way, and
+`effectsAt(item, tier)` gives the lines at one tier to both tabs
+([ADR 0023](adr/0023-effects-are-lines-in-our-words-with-a-value-per-tier.md)).
+
 ## The rules live in `Build`
 
 `Build` holds the name, the attribute levels, the perk levels, the skill levels, the shards, the
@@ -132,11 +138,14 @@ the name.
   overrun and the capacity shards on the far left, the systems as rows of slot tiles on both sides of
   the game's body render, and the armor bar on the far right. A tile opens its system's items in place
   of the body, or under the system on a narrow screen, where one click installs or removes an item, and
-  the installed item's tier chips sit above the list. Summary lists the installed cyberware with a way
-  into the tab.
-- **Cyberdeck:** the operating system of the build's cyberware with its effect and quickhack slots,
-  then the deck's slots as tiles. A slot opens the quickhacks beside it with their RAM cost and the
-  slotted one's tier chips. Without a cyberdeck the tab says why, from `Loadout.cyberdeck()`, and
+  the installed item's tier chips sit above the list. Under the list the item shows what it does at the
+  tier it holds, or at the tier an install gives it, with that tier's armor and a deck's RAM. Summary
+  lists the installed
+  cyberware with a way into the tab.
+- **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and
+  RAM at its tier, then the deck's slots as tiles. A slot opens the quickhacks beside it with their RAM
+  cost and the slotted one's tier chips, and a quickhack shows what it does at its tier with its
+  category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab says why, from `Loadout.cyberdeck()`, and
   points to the Cyberware tab.
 - **Inventory:** the weapon slots as wide tiles and the quick access tiles on the left, the selected
   weapon beside them with its tier chips and its mod sockets as tiles, a socket a higher tier opens

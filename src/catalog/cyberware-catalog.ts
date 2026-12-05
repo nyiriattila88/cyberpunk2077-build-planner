@@ -6,8 +6,10 @@ import {
   type Tier,
 } from '../data/cyberware';
 import type { SlotData, SlotId, SystemData } from '../data/cyberware-slots';
+import type { EffectLineData } from '../data/effect-lines';
 import type { PerkId } from '../data/perks';
 import type { Perk } from './catalog';
+import { resolveEffects, type TierEffects } from './effect-lines';
 
 export type Cyberware = Omit<CyberwareData, 'id' | 'needs'> & {
   readonly id: CyberwareId;
@@ -16,6 +18,7 @@ export type Cyberware = Omit<CyberwareData, 'id' | 'needs'> & {
   readonly needs: Perk | null;
   // The one slot the item goes into, or null when any slot of its system takes it.
   readonly onlySlot: SlotId | null;
+  readonly effects: TierEffects<Tier>;
 };
 
 export type CyberwareSlot = {
@@ -46,7 +49,16 @@ export type CyberwareSources = {
   readonly systems: readonly SystemData[];
   readonly slots: readonly SlotData[];
   readonly items: readonly CyberwareData[];
+  // Every item's effect lines, by item id.
+  readonly effects: Readonly<Record<string, readonly EffectLineData<Tier>[]>>;
 };
+
+// The item's value at one tier from a list that runs from its lowest tier.
+export const atTier = <V>(
+  values: readonly V[] | undefined,
+  item: Cyberware,
+  tier: Tier,
+): V | undefined => values?.[item.tierList.indexOf(tier)];
 
 const find = <K, V>(map: ReadonlyMap<K, V>, id: K, what: string): V => {
   const found = map.get(id);
@@ -72,6 +84,7 @@ const tierListOf = (data: CyberwareData): readonly Tier[] => {
     ['armor', data.armor],
     ['capacity bonus', data.capacityBonus],
     ['quickhack slot', data.quickhackSlots],
+    ['RAM', data.ram],
   ] as const) {
     if (values !== undefined && values.length !== tiers.length) {
       throw new Error(
@@ -91,6 +104,9 @@ export function createCyberwareCatalog(
   unique(sources.systems, (system) => system.id, 'system');
   unique(sources.slots, (slot) => slot.id, 'slot');
   unique(sources.items, (item) => item.id, 'cyberware');
+  const itemIds = new Set(sources.items.map((item) => item.id));
+  const stray = Object.keys(sources.effects).find((id) => !itemIds.has(id));
+  if (stray !== undefined) throw new Error(`Effect lines for "${stray}", which is no cyberware`);
   const systemIds = new Set(sources.systems.map((system) => system.id));
   const onlySlots = new Map(
     sources.slots.flatMap((slot) =>
@@ -106,12 +122,16 @@ export function createCyberwareCatalog(
     if (onlySlot !== undefined && onlySlot.system !== data.system) {
       throw new Error(`The slot "${onlySlot.id}" takes "${data.id}" from another system`);
     }
+    const lines = sources.effects[data.id];
+    if (lines === undefined) throw new Error(`The cyberware "${data.id}" has no effect lines`);
+    const tierList = tierListOf(data);
     return {
       ...data,
       id: data.id as CyberwareId,
-      tierList: tierListOf(data),
+      tierList,
       needs: data.needs === undefined ? null : perk(data.needs as PerkId),
       onlySlot: onlySlot === undefined ? null : (onlySlot.id as SlotId),
+      effects: resolveEffects(tierList, lines, `the cyberware "${data.id}"`),
     };
   });
   const itemById = new Map(items.map((item) => [item.id, item]));

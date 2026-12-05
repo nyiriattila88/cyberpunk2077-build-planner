@@ -21,6 +21,7 @@ The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Upd
 | Capacity shards: 2 to 6 each, 74 in all             | [Cyberpunk Wiki: capacity shard](https://cyberpunk.fandom.com/wiki/Cyberware_Capacity_Shard)                        |
 | Cyberware systems, slots and what opens a slot      | [Cyberpunk Wiki: cyberware](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware) and the perks' pages        |
 | Cyberware items: tiers, capacity, attunement        | Each item's wiki page (its infobox), effect lines in our own words                                                  |
+| Cyberware and quickhack effects per tier            | The wiki's item and quickhack pages, in our own words, see [Effects per tier](#effects-per-tier)                    |
 | Cyberware armor per tier, Chrome Compressor's bonus | gamestegy's item picker, checked against the wiki's lowest and highest values                                       |
 | Cyberware pictures                                  | gamestegy's CDN, chosen by the owner, matched to our items by name and fit into 128 pixels                          |
 | Weapons, mods, quickhacks, quick access items       | The wiki's pages, see [inventory-data.md](inventory-data.md) for each field and its source                          |
@@ -115,8 +116,14 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   it empty, gamestegy's figure fills it: Bioconductor, Defenzikov, Ex-Disk, Kerenzikov Boost System,
   Mechatronic Core, Memory Boost, Newton Module, Quantum Tuner, RAM Upgrade, Self-ICE and Titanium
   Bones. Cellular Adapter has none, its whole effect is attunement.
-- **Not stored:** the operating systems' RAM per tier, which no source gives per tier, and the stat
-  modifiers a ripperdoc rolls.
+- **Cyberdeck RAM** per tier is in `ram`, from each deck's infobox, which gives the RAM at the lowest
+  and the highest tier only. A tier between the two holds the pair of both ends, the way an effect line
+  reads a range, and after the last tier the infobox names the value holds. The Militech Canto (10) and
+  the NetWatch Netdriver (13) have one figure, kept at every tier as their quickhack slots are. The
+  Tetratronic Rippler's 20 at T5 already counts its own T4 bonus to max RAM, as a note on its page
+  says. The page itself is unsure whether the top is at T5 or T5++, see the contradictions below.
+  Biotech Σ holds 6 at T2 and 9 at T5++ ([Biotech Σ](https://cyberpunk.fandom.com/wiki/Biotech_%CE%A3), rev 313398).
+- **Not stored:** the stat modifiers a ripperdoc rolls.
 - **Pictures** are gamestegy's, as its CDN serves them, chosen by the owner on 2026-12-05
   (`assets/gamestegy/README.md`). Each of the 121 items has one: 113 files carry the item's id or its
   name in gamestegy's spelling, and eight are matched by hand, Arasaka Shadow (`arasaka`), Militech
@@ -146,6 +153,19 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
 - **Combat gadget slot.** Optical Camo and all four Projectile Launch Systems take it, so a build with
   one of them has no grenade.
 - **Blackwall Gateway** needs the Militech Canto.
+- **Vehicle quickhacks take no deck slot.** [Carhacker](https://cyberpunk.fandom.com/wiki/Carhacker) (rev 280453) opens them, and
+  each of their pages says it comes pre-installed on every cyberdeck: [Floor It](https://cyberpunk.fandom.com/wiki/Floor_It) (rev
+  313600), [Take Control](https://cyberpunk.fandom.com/wiki/Take_Control) (rev 313602), [Self-destruct](https://cyberpunk.fandom.com/wiki/Self-destruct) (rev 313601) and [Emergency Brake](https://cyberpunk.fandom.com/wiki/Emergency_Brake) (rev 313603). They are the four quickhacks
+  gamestegy lists beyond our 18, and they stay out of `QUICKHACKS`, like the device hacks.
+- **Figures per quickhack:** RAM cost, upload time and duration per tier, and one traceability figure
+  (30 for Combat, 15 for Control, 0 for Covert and 50 for Ultimate quickhacks), all from the infobox.
+  The wiki gives **no cooldown and no damage figure** for any of them. The rendered tables of
+  [Cyberpunk 2077 Quickhacks](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Quickhacks) (rev 310840, read through
+  `action=parse&prop=text`) have the columns RAM cost, duration, upload time and effects only, and the
+  page names cooldowns once, in general. The quickhack infobox has no cooldown field, and the rendered
+  Overheat (rev 312735), Short Circuit (rev 312736) and System Collapse (rev 312752) pages do not name
+  one. An iconic variant has no page of its own: its extra effect is the last line of the item's page,
+  and the Cyberdeck picker marks the line it raises.
 - **Pictures** are gamestegy's, converted on 2026-12-05 from `assets/gamestegy/` by matching each item
   to a file named after its id, then after its name in gamestegy's spelling (lower case, every run of
   other characters a hyphen), then by hand. They replace the wiki's pictures.
@@ -170,6 +190,225 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
   Mods, quickhacks and items are scaled with Lanczos to 104 pixels on the longer side and centred in a
   transparent 128 pixel square, as the cyberware pictures are. All are lossy WebP with full alpha
   (quality 90).
+
+## Effects per tier
+
+`src/data/cyberware-effects.ts` and `src/data/quickhack-effects.ts` hold what every cyberware item and
+every quickhack does, as effect lines in our own words with a `{name}` where a number goes and one value
+per tier for each name ([ADR 0023](adr/0023-effects-are-lines-in-our-words-with-a-value-per-tier.md)).
+The numbers are the wiki's, read from each page's infobox (`effects`, `armor`, `cd_ram`, `cd_buffer`,
+`duration`, `upload_time`) and its Overview section. No sentence is the wiki's: the wiki's text is CC
+BY-SA, so only the facts are taken. The short `effect` of `src/data/cyberware.ts` and
+`src/data/quickhacks.ts` stays as the summary.
+
+How the wiki's notation becomes a value per tier:
+
+- **A range, `5 (T4) - 7.5 (T5++)`**, gives the two ends only. The tiers between them get both ends,
+  `[5, 7.5]`, and the page shows "5 to 7.5" with a dotted underline that says the wiki skips that tier.
+  The planner does not draw a straight line between the ends: the Militech Apogee's 15, 17 and 20 for T5,
+  T5+ and T5++ show that the middle is not always on it.
+- **A list where the value changes**, `4 (T1) / 6 (T2) / 8 (T4) / 10 (T5)`, an Overview sentence such
+  as "raised to 60% at T5+", and a quickhack's `1 -> 3 -> 5` notation, are steps: a tier the wiki does
+  not name keeps the value of the tier before it. The Kiroshi optics' zoom at T3 is 6 by this reading.
+- **After the last tier the wiki names, the value holds.** Many pages top a value at T5 for an item that
+  goes to T5++, while the same page tops other values at T5++, so the planner reads a T5 top as the
+  value of T5, T5+ and T5++. A quickhack's iconic variant keeps its tier 5 value unless the wiki names
+  one.
+- **A line that starts or ends at a tier** (a cyberdeck's bonuses at T2 to T5, a quickhack's upgrades)
+  has `from` and `to`. Bait, Reboot Optics and Weapon Glitch replace their first effect at tier 2, 4
+  and 4.
+
+What the data holds:
+
+- **Cyberware:** 107 of the 121 items have at least one number that changes with the tier. 12 have
+  lines whose numbers are the same at every tier or that have no number: Militech Canto, the four
+  Projectile Launch Systems, Cellular Adapter (its effect is all attunement), Chitin (the wiki gives no
+  figure for its Health regeneration), Tattoo: Johnny's Special, Tattoo: Together Forever, Fortified
+  Ankles, Jenkins' Tendons and Reinforced Tendons. Bionic Joints and Subdermal Armor have no line at
+  all: their whole effect is the armor, which `src/data/cyberware.ts` holds per tier.
+- **Quickhacks:** 16 of the 18 have a number that changes with the tier. Bait and Blackwall Gateway
+  have the same numbers at every tier. The wiki gives no cooldown for any quickhack, so the data has
+  none. It gives an upload time for 17 and a duration for 13: Suicide's only upload time, 12.5 s, is
+  for the iconic variant, so its upload time is left out.
+
+Where the wiki is unclear or contradicts itself, and what the planner took:
+
+| Item                | What the wiki says                                                                             | Taken                    |
+| ------------------- | ---------------------------------------------------------------------------------------------- | ------------------------ |
+| Arasaka Shadow      | Infobox: RAM 5 to 9 and buffer 0 to 4 up to T5++, the Overview says up to T5                   | The infobox              |
+| Biotech Σ           | The infobox's Combat duration bonus is garbled, the Overview gives 15%, 30% at T5+, 60% T5++   | The Overview             |
+| Camillo RAM Manager | Infobox: 20 to 23% back at 15 to 20% RAM, Overview: 20 to 30% back at 20%                      | The infobox              |
+| RAM Reallocator     | Infobox: 30 to 45% back from T3 (the planner's lowest is T4), Overview: 20 to 23% from T4      | The infobox's range      |
+| Moore-Tech Berserk  | Infobox: 30 to 50% reduction and cooldown 60 to 25 s, Overview: 35 to 50% from T3 and 60 to 35 | The infobox              |
+| Kinetic Frame       | Infobox: 8 to 18% up to T5++, Overview: 8 to 16 up to T5                                       | The infobox              |
+| Para Bellum         | Infobox: 8 to 12% armor, Overview: 8 to 13%                                                    | The infobox              |
+| QianT Warp Dancer   | Infobox: lasts 9 to 10 s, cooldown 70 to 40 s, Overview: 9 s and 70 s flat                     | The infobox              |
+| Raven Microcyber    | Infobox: buffer 2 to 4, Overview: 6 to 8. Spread bonus: Overview's 40, 65 at T5+, 100 at T5++  | Infobox buffer, Overview |
+| Tetratronic Rippler | Infobox: +5, +8 at T5+, +12 at T5++ max RAM, Overview: +4, +7 and +11                          | The infobox              |
+| NetWatch Netdriver  | +15 to 30% damage and +20 to 50% duration, with no tiers named                                 | Read as T5 to T5++       |
+| Quantum Tuner       | Three values each marked T5, for an item with the tiers T5, T5+ and T5++                       | Read as one each         |
+| Kiroshi The Oracle  | Infobox ranges start at T1 for an item that starts at T4, the Overview starts them at T4       | The Overview             |
+| Immovable Force     | Bullet spread 25% at T2 in the infobox, at T2+ in the Overview                                 | 25% at every tier        |
+| Militech Canto      | Blackwall Gateway from T5 (the wiki's quality), the planner's Canto starts at T3               | At every tier            |
+| Reinforced Tendons  | Armor 20 at T2 and 8 more a tier, the planner keeps gamestegy's 4 to 12 (see above)            | Not an effect line       |
+
+Not settled by these pages, and not part of this work:
+
+- **The Stats tab** still reads `CYBERWARE_STATS` in `src/data/stats.ts` with a straight line between
+  the lowest and highest tier. Feeding it the values per tier from the effect data, and dropping the
+  straight line where the wiki names the middle tier, is open.
+- The quickhacks' cooldowns, which no wiki page gives.
+
+The pages, all read through the API (`action=parse`, `prop=wikitext|revid`) on 2026-12-05:
+
+<details>
+<summary>141 pages with their revision</summary>
+
+| Page                                                                                                             | revid  |
+| ---------------------------------------------------------------------------------------------------------------- | ------ |
+| [Cyberpunk 2077 Cyberware](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware)                           | 312397 |
+| [Cyberpunk 2077 Quickhacks](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Quickhacks)                         | 310840 |
+| [Arasaka Shadow](https://cyberpunk.fandom.com/wiki/Arasaka_Shadow)                                               | 313381 |
+| [BioDyne Berserk](https://cyberpunk.fandom.com/wiki/BioDyne_Berserk)                                             | 313395 |
+| [Biotech Σ (cyberdeck)](<https://cyberpunk.fandom.com/wiki/Biotech_%CE%A3_(cyberdeck)>)                          | 313398 |
+| [Chrome Compressor](https://cyberpunk.fandom.com/wiki/Chrome_Compressor)                                         | 313466 |
+| [Dynalar Sandevistan](https://cyberpunk.fandom.com/wiki/Dynalar_Sandevistan)                                     | 313391 |
+| [Militech Apogee](https://cyberpunk.fandom.com/wiki/Militech_Apogee)                                             | 313389 |
+| [Militech Berserk](https://cyberpunk.fandom.com/wiki/Militech_Berserk)                                           | 313397 |
+| [Militech Canto](https://cyberpunk.fandom.com/wiki/Militech_Canto)                                               | 313401 |
+| [Militech Falcon](https://cyberpunk.fandom.com/wiki/Militech_Falcon)                                             | 313393 |
+| [Militech Paraline](https://cyberpunk.fandom.com/wiki/Militech_Paraline)                                         | 312411 |
+| [Moore Tech Berserk](https://cyberpunk.fandom.com/wiki/Moore_Tech_Berserk)                                       | 313394 |
+| [NetWatch Netdriver](https://cyberpunk.fandom.com/wiki/NetWatch_Netdriver)                                       | 313400 |
+| [QianT Warp Dancer](https://cyberpunk.fandom.com/wiki/QianT_Warp_Dancer)                                         | 313392 |
+| [Raven Microcyber](https://cyberpunk.fandom.com/wiki/Raven_Microcyber)                                           | 313399 |
+| [Tetratronic Rippler](https://cyberpunk.fandom.com/wiki/Tetratronic_Rippler)                                     | 313380 |
+| [Zetatech Berserk](https://cyberpunk.fandom.com/wiki/Zetatech_Berserk)                                           | 313396 |
+| [Zetatech Sandevistan](https://cyberpunk.fandom.com/wiki/Zetatech_Sandevistan)                                   | 313390 |
+| [Axolotl](https://cyberpunk.fandom.com/wiki/Axolotl)                                                             | 313404 |
+| [Bioconductor](https://cyberpunk.fandom.com/wiki/Bioconductor)                                                   | 312765 |
+| [Camillo RAM Manager](https://cyberpunk.fandom.com/wiki/Camillo_RAM_Manager)                                     | 312588 |
+| [COX-2 Cybersomatic Optimizer](https://cyberpunk.fandom.com/wiki/COX-2_Cybersomatic_Optimizer)                   | 313465 |
+| [Ex-Disk](https://cyberpunk.fandom.com/wiki/Ex-Disk)                                                             | 312761 |
+| [Kerenzikov Boost System](https://cyberpunk.fandom.com/wiki/Kerenzikov_Boost_System)                             | 312769 |
+| [Mechatronic Core](https://cyberpunk.fandom.com/wiki/Mechatronic_Core)                                           | 312762 |
+| [Memory Boost](https://cyberpunk.fandom.com/wiki/Memory_Boost)                                                   | 312763 |
+| [Newton Module](https://cyberpunk.fandom.com/wiki/Newton_Module)                                                 | 313403 |
+| [Quantum Tuner](https://cyberpunk.fandom.com/wiki/Quantum_Tuner)                                                 | 313405 |
+| [RAM Reallocator](https://cyberpunk.fandom.com/wiki/RAM_Reallocator)                                             | 313402 |
+| [RAM Upgrade](https://cyberpunk.fandom.com/wiki/RAM_Upgrade)                                                     | 312760 |
+| [Self-ICE](https://cyberpunk.fandom.com/wiki/Self-ICE)                                                           | 312602 |
+| [Electrifying Gorilla Arms](https://cyberpunk.fandom.com/wiki/Electrifying_Gorilla_Arms)                         | 313413 |
+| [Electrifying Mantis Blades](https://cyberpunk.fandom.com/wiki/Electrifying_Mantis_Blades)                       | 313416 |
+| [Electrifying Monowire](https://cyberpunk.fandom.com/wiki/Electrifying_Monowire)                                 | 313420 |
+| [Electrifying Projectile Launch System](https://cyberpunk.fandom.com/wiki/Electrifying_Projectile_Launch_System) | 313423 |
+| [Gorilla Arms](https://cyberpunk.fandom.com/wiki/Gorilla_Arms)                                                   | 312406 |
+| [Mantis Blades](https://cyberpunk.fandom.com/wiki/Mantis_Blades)                                                 | 312399 |
+| [MaxTac Mantis Blades](https://cyberpunk.fandom.com/wiki/MaxTac_Mantis_Blades)                                   | 313471 |
+| [Monowire](https://cyberpunk.fandom.com/wiki/Monowire)                                                           | 312401 |
+| [Projectile Launch System](https://cyberpunk.fandom.com/wiki/Projectile_Launch_System)                           | 312407 |
+| [Thermal Gorilla Arms](https://cyberpunk.fandom.com/wiki/Thermal_Gorilla_Arms)                                   | 313415 |
+| [Thermal Mantis Blades](https://cyberpunk.fandom.com/wiki/Thermal_Mantis_Blades)                                 | 313418 |
+| [Thermal Monowire](https://cyberpunk.fandom.com/wiki/Thermal_Monowire)                                           | 313419 |
+| [Thermal Projectile Launch System](https://cyberpunk.fandom.com/wiki/Thermal_Projectile_Launch_System)           | 313422 |
+| [Toxic Gorilla Arms](https://cyberpunk.fandom.com/wiki/Toxic_Gorilla_Arms)                                       | 313414 |
+| [Toxic Mantis Blades](https://cyberpunk.fandom.com/wiki/Toxic_Mantis_Blades)                                     | 313417 |
+| [Toxic Monowire](https://cyberpunk.fandom.com/wiki/Toxic_Monowire)                                               | 313421 |
+| [Toxic Projectile Launch System](https://cyberpunk.fandom.com/wiki/Toxic_Projectile_Launch_System)               | 313424 |
+| [Bionic Joints](https://cyberpunk.fandom.com/wiki/Bionic_Joints)                                                 | 312599 |
+| [Dense Marrow](https://cyberpunk.fandom.com/wiki/Dense_Marrow)                                                   | 312598 |
+| [Epimorphic Skeleton](https://cyberpunk.fandom.com/wiki/Epimorphic_Skeleton)                                     | 312771 |
+| [Feen-X](https://cyberpunk.fandom.com/wiki/Feen-X)                                                               | 313607 |
+| [Kinetic Frame](https://cyberpunk.fandom.com/wiki/Kinetic_Frame)                                                 | 313430 |
+| [Para Bellum](https://cyberpunk.fandom.com/wiki/Para_Bellum)                                                     | 313427 |
+| [RAM Recoup](https://cyberpunk.fandom.com/wiki/RAM_Recoup)                                                       | 313432 |
+| [Rara Avis](https://cyberpunk.fandom.com/wiki/Rara_Avis)                                                         | 313428 |
+| [Scar Coalescer](https://cyberpunk.fandom.com/wiki/Scar_Coalescer)                                               | 313425 |
+| [Scarab](https://cyberpunk.fandom.com/wiki/Scarab)                                                               | 313431 |
+| [Spring Joints](https://cyberpunk.fandom.com/wiki/Spring_Joints)                                                 | 313426 |
+| [Titanium Bones](https://cyberpunk.fandom.com/wiki/Titanium_Bones)                                               | 312410 |
+| [Universal Booster](https://cyberpunk.fandom.com/wiki/Universal_Booster)                                         | 313429 |
+| [Adrenaline Converter](https://cyberpunk.fandom.com/wiki/Adrenaline_Converter)                                   | 313440 |
+| [Adreno-trigger](https://cyberpunk.fandom.com/wiki/Adreno-trigger)                                               | 313441 |
+| [Atomic Sensors](https://cyberpunk.fandom.com/wiki/Atomic_Sensors)                                               | 313442 |
+| [Deep-field Visual Interface](https://cyberpunk.fandom.com/wiki/Deep-field_Visual_Interface)                     | 313443 |
+| [Kerenzikov](https://cyberpunk.fandom.com/wiki/Kerenzikov)                                                       | 312433 |
+| [NeoFiber](https://cyberpunk.fandom.com/wiki/NeoFiber)                                                           | 312770 |
+| [Reflex Tuner](https://cyberpunk.fandom.com/wiki/Reflex_Tuner)                                                   | 312593 |
+| [Revulsor](https://cyberpunk.fandom.com/wiki/Revulsor)                                                           | 313439 |
+| [Stabber](https://cyberpunk.fandom.com/wiki/Stabber)                                                             | 313444 |
+| [Synaptic Accelerator](https://cyberpunk.fandom.com/wiki/Synaptic_Accelerator)                                   | 312503 |
+| [Tyrosine Injector](https://cyberpunk.fandom.com/wiki/Tyrosine_Injector)                                         | 312768 |
+| [Visual Cortex Support](https://cyberpunk.fandom.com/wiki/Visual_Cortex_Support)                                 | 312531 |
+| [Carapace](https://cyberpunk.fandom.com/wiki/Carapace)                                                           | 313452 |
+| [Cellular Adapter](https://cyberpunk.fandom.com/wiki/Cellular_Adapter)                                           | 313460 |
+| [Chitin](https://cyberpunk.fandom.com/wiki/Chitin)                                                               | 313455 |
+| [Cogito Lattice](https://cyberpunk.fandom.com/wiki/Cogito_Lattice)                                               | 314573 |
+| [Countershell](https://cyberpunk.fandom.com/wiki/Countershell)                                                   | 313462 |
+| [Defenzikov](https://cyberpunk.fandom.com/wiki/Defenzikov)                                                       | 313457 |
+| [Nano-plating](https://cyberpunk.fandom.com/wiki/Nano-plating)                                                   | 313453 |
+| [Optical Camo](https://cyberpunk.fandom.com/wiki/Optical_Camo)                                                   | 313456 |
+| [Pain Editor](https://cyberpunk.fandom.com/wiki/Pain_Editor)                                                     | 313463 |
+| [Painducer](https://cyberpunk.fandom.com/wiki/Painducer)                                                         | 313459 |
+| [Peripheral Inverse](https://cyberpunk.fandom.com/wiki/Peripheral_Inverse)                                       | 313451 |
+| [ProxiShield](https://cyberpunk.fandom.com/wiki/ProxiShield)                                                     | 313450 |
+| [RangeGuard](https://cyberpunk.fandom.com/wiki/RangeGuard)                                                       | 313458 |
+| [Shock-n-Awe](https://cyberpunk.fandom.com/wiki/Shock-n-Awe)                                                     | 313461 |
+| [Subdermal Armor](https://cyberpunk.fandom.com/wiki/Subdermal_Armor)                                             | 313454 |
+| [Basic Kiroshi Optics](https://cyberpunk.fandom.com/wiki/Basic_Kiroshi_Optics)                                   | 312426 |
+| [Behavioral Imprint-synced Faceplate](https://cyberpunk.fandom.com/wiki/Behavioral_Imprint-synced_Faceplate)     | 313467 |
+| [Kiroshi Clairvoyant Optics](https://cyberpunk.fandom.com/wiki/Kiroshi_Clairvoyant_Optics)                       | 313384 |
+| [Kiroshi Cockatrice Optics](https://cyberpunk.fandom.com/wiki/Kiroshi_Cockatrice_Optics)                         | 313388 |
+| [Kiroshi Doomsayer Optics](https://cyberpunk.fandom.com/wiki/Kiroshi_Doomsayer_Optics)                           | 313385 |
+| [Kiroshi Sentry Optics](https://cyberpunk.fandom.com/wiki/Kiroshi_Sentry_Optics)                                 | 313387 |
+| [Kiroshi Stalker Optics](https://cyberpunk.fandom.com/wiki/Kiroshi_Stalker_Optics)                               | 313382 |
+| [Kiroshi The Oracle Optics](https://cyberpunk.fandom.com/wiki/Kiroshi_The_Oracle_Optics)                         | 313386 |
+| [Ballistic Coprocessor](https://cyberpunk.fandom.com/wiki/Ballistic_Coprocessor)                                 | 312729 |
+| [Handle Wrap](https://cyberpunk.fandom.com/wiki/Handle_Wrap)                                                     | 313435 |
+| [Immovable Force](https://cyberpunk.fandom.com/wiki/Immovable_Force)                                             | 313434 |
+| [Microgenerator](https://cyberpunk.fandom.com/wiki/Microgenerator)                                               | 312767 |
+| [Shock Absorber](https://cyberpunk.fandom.com/wiki/Shock_Absorber)                                               | 313433 |
+| [Smart Link](https://cyberpunk.fandom.com/wiki/Smart_Link)                                                       | 312450 |
+| [Tattoo: Johnny's Special](https://cyberpunk.fandom.com/wiki/Tattoo:_Johnny's_Special)                           | 312600 |
+| [Tattoo: Together Forever](https://cyberpunk.fandom.com/wiki/Tattoo:_Together_Forever)                           | 312601 |
+| [Tattoo: Tyger Claws Dermal Imprint](https://cyberpunk.fandom.com/wiki/Tattoo:_Tyger_Claws_Dermal_Imprint)       | 312730 |
+| [Adrenaline Booster](https://cyberpunk.fandom.com/wiki/Adrenaline_Booster)                                       | 312764 |
+| [Biomonitor](https://cyberpunk.fandom.com/wiki/Biomonitor)                                                       | 312590 |
+| [Black Mamba](https://cyberpunk.fandom.com/wiki/Black_Mamba)                                                     | 313448 |
+| [Blood Pump](https://cyberpunk.fandom.com/wiki/Blood_Pump)                                                       | 312589 |
+| [Clutch Padding](https://cyberpunk.fandom.com/wiki/Clutch_Padding)                                               | 313446 |
+| [Electromag Recycler](https://cyberpunk.fandom.com/wiki/Electromag_Recycler)                                     | 313449 |
+| [Feedback Circuit](https://cyberpunk.fandom.com/wiki/Feedback_Circuit)                                           | 312766 |
+| [Heal-On-Kill](https://cyberpunk.fandom.com/wiki/Heal-On-Kill)                                                   | 312757 |
+| [Isometric Stabilizer](https://cyberpunk.fandom.com/wiki/Isometric_Stabilizer)                                   | 313447 |
+| [Microrotors](https://cyberpunk.fandom.com/wiki/Microrotors)                                                     | 314554 |
+| [Second Heart](https://cyberpunk.fandom.com/wiki/Second_Heart)                                                   | 312591 |
+| [ThreatEvac](https://cyberpunk.fandom.com/wiki/ThreatEvac)                                                       | 313445 |
+| [Fortified Ankles](https://cyberpunk.fandom.com/wiki/Fortified_Ankles)                                           | 312594 |
+| [Jenkins' Tendons](https://cyberpunk.fandom.com/wiki/Jenkins'_Tendons)                                           | 313407 |
+| [Leeroy Ligament System](https://cyberpunk.fandom.com/wiki/Leeroy_Ligament_System)                               | 313408 |
+| [Lynx Paws](https://cyberpunk.fandom.com/wiki/Lynx_Paws)                                                         | 312595 |
+| [Reinforced Tendons](https://cyberpunk.fandom.com/wiki/Reinforced_Tendons)                                       | 312596 |
+| [Overheat](https://cyberpunk.fandom.com/wiki/Overheat)                                                           | 312735 |
+| [Short Circuit](https://cyberpunk.fandom.com/wiki/Short_Circuit)                                                 | 312736 |
+| [Contagion](https://cyberpunk.fandom.com/wiki/Contagion)                                                         | 314323 |
+| [Synapse Burnout](https://cyberpunk.fandom.com/wiki/Synapse_Burnout)                                             | 312751 |
+| [Reboot Optics](https://cyberpunk.fandom.com/wiki/Reboot_Optics)                                                 | 312746 |
+| [Cyberware Malfunction](https://cyberpunk.fandom.com/wiki/Cyberware_Malfunction)                                 | 312747 |
+| [Cripple Movement](https://cyberpunk.fandom.com/wiki/Cripple_Movement)                                           | 312748 |
+| [Weapon Glitch](https://cyberpunk.fandom.com/wiki/Weapon_Glitch)                                                 | 312749 |
+| [Ping](https://cyberpunk.fandom.com/wiki/Ping)                                                                   | 312452 |
+| [Bait](https://cyberpunk.fandom.com/wiki/Bait)                                                                   | 312727 |
+| [Request Backup](https://cyberpunk.fandom.com/wiki/Request_Backup)                                               | 312739 |
+| [Memory Wipe](https://cyberpunk.fandom.com/wiki/Memory_Wipe)                                                     | 312740 |
+| [Sonic Shock](https://cyberpunk.fandom.com/wiki/Sonic_Shock)                                                     | 312774 |
+| [Cyberpsychosis (quickhack)](<https://cyberpunk.fandom.com/wiki/Cyberpsychosis_(quickhack)>)                     | 312728 |
+| [Suicide](https://cyberpunk.fandom.com/wiki/Suicide)                                                             | 312750 |
+| [System Collapse](https://cyberpunk.fandom.com/wiki/System_Collapse)                                             | 312752 |
+| [Detonate Grenade](https://cyberpunk.fandom.com/wiki/Detonate_Grenade)                                           | 312772 |
+| [Blackwall Gateway](https://cyberpunk.fandom.com/wiki/Blackwall_Gateway)                                         | 313599 |
+
+</details>
 
 ## Stats
 
@@ -330,17 +569,23 @@ Cyberware, settled by an in-game check:
 
 5. Is the first Skeleton slot locked in a new game? gamestegy shows it locked in an empty build (every
    attribute at 3, level 1). No source names what opens it, so the planner leaves it open.
-6. The lowest tier of Chitin, Deep-field Visual Interface, Para Bellum, Rara Avis, Spring Joints,
-   Synaptic Accelerator and Universal Booster: the wiki's infobox, its base ids and gamestegy do not
-   agree. The planner follows the infobox (Rara Avis T3, while its base id says T4).
-7. The armor figures in the table above, and the rounding of All Things Cyber's cut.
+6. The lowest tier of Chitin, Deep-field Visual Interface, Para Bellum, Rara Avis, Spring Joints and
+   Universal Booster: the wiki's infobox, its base ids and gamestegy do not agree. The planner follows
+   the infobox (Rara Avis T3, while its base id says T4). The wiki does not settle it, its two sources
+   disagree on each page (infobox / first base id, revisions of 2026-12-05): Chitin T3 / T5 (313455),
+   Deep-field Visual Interface T3 / T5++ only (313443), Para Bellum T3 / T1 (313427), Rara Avis T3 / T4
+   (313428), Spring Joints T2 / T1 (313426), Universal Booster T3 / T1 (313429). Synaptic Accelerator
+   is settled: its infobox and its first base id both say T2, as the data has (312503).
+7. The armor figures in the table above, and the rounding of All Things Cyber's cut. The item pages
+   give armor at the lowest and the highest tier only, so they cannot settle a figure between.
 8. Can one item sit in two slots of a system? gamestegy refuses it and so does the planner.
 
 Inventory, settled by an in-game check:
 
 9. At which tier does a plain weapon's second mod slot open? The planner says tier 4.
 10. How many quickhack slots does a cyberdeck have at its plus tiers, and the Militech Canto at its
-    lower tiers?
+    lower tiers? The wiki does not say: each deck's infobox gives the slots at its lowest and highest
+    tier, the Canto's only at T5 (4), while its base ids start at Rare, which is T3 (rev 313401).
 11. Can one quickhack sit in two cyberdeck slots? The planner refuses it. Can one weapon carry two of
     the same mod? The planner allows it.
 12. Does the Projectile Launch System take the grenade's slot, as Optical Camo does?
@@ -354,13 +599,18 @@ Stats, each marked estimated in the tab until an in-game check settles it:
     381.2 one way and 396 the other.
 16. How much does License to Chrome level 3 raise skeleton cyberware, and does it raise their armor?
 17. Do Para Bellum's and Rara Avis's armor percentages apply to the item's own armor or to all of it?
+    The wiki does not say: both pages only say the implant increases Armor by a share (revs 313427,
+    313428).
 18. Is Intelligence's RAM floor(Intelligence / 4)? gamestegy's numbers fit it from 4 to 20.
 19. The base Crit Chance (5%), Crit Damage (50%), Carrying Capacity (200), RAM Recovery Rate (15%) and
     Health Item Effectiveness (100%): gamestegy's and older guides' figures, not the game's.
 20. Do Engineer 50, All Things Cyber and License to Chrome level 1 raise attunement, or only the rolled
     stat modifiers? gamestegy shows Engineer 60 leaving Subdermal Armor's attunement alone.
-21. The RAM of Biotech Σ, the decks' RAM at the tiers between their lowest and highest, and whether a
-    straight line between an item's lowest and highest tier holds at all.
+21. The decks' RAM at the tiers between their lowest and highest, and whether a straight line between
+    an item's lowest and highest tier holds at all. The wiki gives a deck's RAM at its two ends only, and
+    its [Cyberdeck](https://cyberpunk.fandom.com/wiki/Cyberdeck) page (rev 301139) has no table per
+    tier. Biotech Σ's RAM is settled, see [Cyberware](#cyberware). The Militech Apogee's 17 at
+    T5+, where a line gives 17.5, says it does not always, see [Effects per tier](#effects-per-tier).
 22. Shinobi 40's mitigation chance: no source gives a number.
 
 ## Links of the official planner

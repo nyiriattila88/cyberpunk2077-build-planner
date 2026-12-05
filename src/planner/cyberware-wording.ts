@@ -1,7 +1,9 @@
 import type { InstallBlock } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
-import { ATTUNEMENT_STATS } from '../data/cyberware';
+import { effectsAt } from '../catalog/effect-lines';
+import { ATTUNEMENT_STATS, type Tier } from '../data/cyberware';
+import { effectLineText } from './effect-line-text';
 
 const signed = (value: number): string => (value > 0 ? `+${value}` : `${value}`);
 
@@ -45,3 +47,19 @@ export const tierRange = (item: Cyberware): string =>
   item.tiers.lowest === item.tiers.highest
     ? item.tiers.lowest
     : `${item.tiers.lowest} to ${item.tiers.highest}`;
+
+// Said on hover over a range in an effect line.
+export const BETWEEN_TIERS =
+  'The wiki gives the values at the tiers around this one, not at this one';
+
+export const effectsHeading = (tier: Tier): string => `What it does at ${tier}`;
+
+export const CAPACITY_BONUS = 'Capacity';
+
+export const QUICKHACK_SLOTS = 'Quickhack slots';
+
+// An item's effect lines at one tier as one tooltip, or its short summary when it has none.
+export function effectsTooltip(item: Cyberware, tier: Tier): string {
+  const lines = effectsAt(item, tier).map(effectLineText);
+  return [`${item.name} ${tier}`, ...(lines.length === 0 ? [item.effect] : lines)].join('\n');
+}

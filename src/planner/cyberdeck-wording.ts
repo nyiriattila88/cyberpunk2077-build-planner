@@ -4,6 +4,17 @@ import type { QuickhackTier } from '../data/quickhacks';
 export const quickhackTierLabel = (tier: QuickhackTier): string =>
   tier === 'iconic' ? 'Iconic' : `T${tier}`;
 
+export const quickhackEffectsHeading = (tier: QuickhackTier): string =>
+  `What it does at ${quickhackTierLabel(tier)}`;
+
+export const seconds = (value: number): string => `${value} s`;
+
+// The mark of an effect line the iconic variant raises above tier 5.
+export const ICONIC_MARK = 'Iconic';
+
+// The RAM the operating system adds as a cyberdeck, before perks and other cyberware.
+export const DECK_RAM = 'Max RAM';
+
 // The slot's number as the player counts it, from 1.
 export const quickhackSlotName = (index: number): string => `Quickhack slot ${index + 1}`;
 

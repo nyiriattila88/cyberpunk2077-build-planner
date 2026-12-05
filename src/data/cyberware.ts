@@ -1,3 +1,4 @@
+import type { TierValue } from './effect-lines';
 import type { AttributeId } from './trees';
 
 // The quality tiers in the game's order. A build code counts an item's tier down from its highest.
@@ -94,6 +95,9 @@ export type CyberwareData = {
   readonly armor?: readonly number[];
   // The quickhacks a cyberdeck holds, per tier from the lowest.
   readonly quickhackSlots?: readonly number[];
+  // The RAM a cyberdeck holds, per tier from the lowest, a pair where the wiki gives only the tiers
+  // around it.
+  readonly ram?: readonly TierValue[];
   // What each point of the attribute adds.
   readonly attunement?: {
     readonly attribute: AttributeId;
@@ -118,6 +122,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 14,
     quickhackSlots: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8],
+    ram: [5, [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], 9],
     effect:
       'Cyberdeck for covert quickhacks: slower trace, cheaper covert hacks, RAM from takedowns.',
   },
@@ -138,6 +143,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 16,
     quickhackSlots: [5, 5, 6, 6, 7, 7, 8, 8, 8],
+    ram: [6, [6, 9], [6, 9], [6, 9], [6, 9], [6, 9], [6, 9], [6, 9], 9],
     effect: 'Cyberdeck for damage over time: longer combat quickhacks, stronger DoT.',
   },
   {
@@ -186,6 +192,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 33,
     quickhackSlots: [4, 4, 4, 4, 4, 4, 4],
+    ram: [10, 10, 10, 10, 10, 10, 10],
     iconic: true,
     effect: 'Cyberdeck that unlocks the Blackwall Gateway quickhack.',
   },
@@ -206,6 +213,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 14,
     quickhackSlots: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8],
+    ram: [5, [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], 9, 9, 9],
     effect: 'Cyberdeck for quickhacks with Monowire and Smart weapon bonuses.',
   },
   {
@@ -224,6 +232,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T5', highest: 'T5++' },
     capacity: 25,
     quickhackSlots: [8, 8, 8],
+    ram: [13, 13, 13],
     iconic: true,
     effect: 'Cyberdeck for hacking through cameras and devices.',
   },
@@ -243,6 +252,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 20,
     quickhackSlots: [6, 6, 7, 7, 8, 8, 8],
+    ram: [7, [7, 9], [7, 9], [7, 9], 9, 9, 9],
     effect: 'Cyberdeck for quickhacks that spread to more enemies.',
   },
   {
@@ -252,6 +262,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 16,
     quickhackSlots: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8],
+    ram: [5, [5, 20], [5, 20], [5, 20], [5, 20], [5, 20], [5, 20], [5, 20], 20, 20, 20],
     effect: 'Cyberdeck that mixes combat and control quickhacks, with extra RAM at high tiers.',
   },
   {

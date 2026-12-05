@@ -110,6 +110,36 @@ describe('App cyberware', () => {
     expect(screen.queryByRole('region', { name: /^Cyberware for / })).not.toBeInTheDocument();
   });
 
+  it('shows what an installed item does at its tier when its slot opens, a skipped tier as a range', async () => {
+    const build = new Build(catalog);
+    const slot = catalog.cyberware.slot('frontal-cortex-1');
+    build.install(slot, catalog.cyberware.item('axolotl'));
+    build.setTier(slot, 'T5');
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Frontal Cortex slot 1: Axolotl T5/));
+    const details = within(picker()).getByRole('heading', { name: 'What it does at T5' });
+
+    expect(details.nextElementSibling).toHaveTextContent(
+      'Every neutralized enemy cuts all cyberware cooldowns by 5 to 7.5% at once.',
+    );
+  });
+
+  it('shows what an item in the list does at the tier an install gives it, with its armor there', async () => {
+    const { user } = await openCyberware();
+    await user.click(slotButton(/^Integumentary System slot 1: empty/));
+
+    await user.hover(within(picker()).getByRole('button', { name: /^ProxiShield/ }));
+    const heading = within(picker()).getByRole('heading', { name: 'What it does at T5++' });
+
+    expect(heading.nextElementSibling).toHaveTextContent(
+      'An enemy attacking from 3 m deals 20% less damage, fading to none at 6 m.',
+    );
+    expect(within(picker()).getByText('Armor').nextElementSibling).toHaveTextContent(
+      String(catalog.cyberware.item('proxishield').armor?.at(-1)),
+    );
+  });
+
   it('marks an item the capacity cannot take with how much is missing', async () => {
     const build = new Build(catalog);
     build.setShardCapacity(0);
