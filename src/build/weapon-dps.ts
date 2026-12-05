@@ -14,7 +14,7 @@ type Measured = { readonly amount: number; readonly confidence: Confidence };
 export type DpsStat = WeaponBonusStat | 'crit-chance' | 'crit-damage' | 'headshot-damage';
 
 // A crit bonus only this weapon gets, folded into the crit row.
-export type DpsCritExtra = {
+type DpsCritExtra = {
   readonly source: StatSource;
   readonly stat: 'crit-chance' | 'crit-damage';
   readonly amount: number;
