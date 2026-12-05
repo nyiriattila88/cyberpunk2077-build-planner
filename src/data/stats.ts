@@ -192,9 +192,9 @@ export const SKILL_STATS: readonly SkillStatData[] = [
     skill: 'shinobi',
     level: 40,
     stat: 'mitigation-chance',
-    amount: null,
-    confidence: 'guessed',
-    when: 'more the faster you move',
+    amount: 10,
+    confidence: 'likely',
+    when: 'up to this, more the faster you move',
   },
   {
     skill: 'shinobi',

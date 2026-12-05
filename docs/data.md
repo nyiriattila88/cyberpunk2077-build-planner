@@ -613,7 +613,6 @@ Stats, each marked estimated in the tab until an in-game check settles it:
     its [Cyberdeck](https://cyberpunk.fandom.com/wiki/Cyberdeck) page (rev 301139) has no table per
     tier. Biotech Σ's RAM is settled, see [Cyberware](#cyberware). The Militech Apogee's 17 at
     T5+, where a line gives 17.5, says it does not always, see [Effects per tier](#effects-per-tier).
-22. Shinobi 40's mitigation chance: no source gives a number.
 
 ## Links of the official planner
 
