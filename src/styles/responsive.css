@@ -21,8 +21,10 @@
     font-size: 26px;
   }
 
-  .masthead-version {
+  .masthead-side {
     position: static;
+    align-items: center;
+    margin-top: 10px;
   }
 
   /* On a phone the attribute strip runs across above the tree. */

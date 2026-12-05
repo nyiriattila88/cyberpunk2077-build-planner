@@ -39,12 +39,46 @@
   text-transform: uppercase;
 }
 
-.masthead-version {
+.masthead-side {
   position: absolute;
+  top: 4px;
   right: 0;
-  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.masthead-versions {
+  margin: 0;
+  display: flex;
+  gap: 8px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+}
+
+.masthead-versions span {
+  padding: 1px 8px;
+  border: 1px solid var(--field-border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.share-button {
+  min-width: 150px;
+  border-color: #ff5c53;
+  background: #31181e;
+  color: #29ffff;
+  text-transform: uppercase;
+}
+
+.share-button.copied {
+  border-color: #29ffff;
+  color: var(--yellow);
+}
+
+.share-button.blocked {
+  color: var(--red);
 }
 
 .points-bar {

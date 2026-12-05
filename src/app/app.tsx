@@ -10,6 +10,7 @@ import { HUB_SIZE, TREE_VIEW } from '../planner/geometry';
 import { InfoPanel } from '../planner/info-panel';
 import type { InfoTarget } from '../planner/info-target';
 import { ExpansionNote, PointsLeft } from '../planner/points-summary';
+import { ShareButton } from '../planner/share-button';
 import { SharePanel } from '../planner/share-panel';
 import { TreePane } from '../planner/tree-pane';
 import type { BuildAddress } from './build-address';
@@ -58,7 +59,15 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
             <span className="masthead-game">Cyberpunk 2077</span>
             <span className="masthead-app">Build Planner</span>
           </h1>
-          <span className="masthead-version">Update {GAME_VERSION}</span>
+          <div className="masthead-side">
+            <ShareButton link={link} />
+            <p className="masthead-versions">
+              <span>Planner v{RELEASE.version}</span>
+              <span title="The perk data follows the game as it stands after this update.">
+                Game Update {GAME_VERSION}
+              </span>
+            </p>
+          </div>
         </header>
 
         {tree === null ? (
