@@ -24,6 +24,9 @@ The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Upd
 | Cyberware armor per tier, Chrome Compressor's bonus | gamestegy's item picker, checked against the wiki's lowest and highest values                                       |
 | Cyberware pictures                                  | The wiki's image server, scaled to 128 pixels                                                                       |
 | Cross-check of the totals                           | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its totals and item figures only         |
+| Stats: base values, value per attribute point       | [Cyberpunk Wiki: stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats) and its attributes page             |
+| Stats: cyberware effects, lowest and highest tier   | Each item's wiki page, in our own words                                                                             |
+| Stats: gamestegy's figures, one input at a time     | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its numbers and breakdown layout         |
 
 The wiki's text is under CC BY-SA, so the planner takes facts from it and none of its sentences.
 
@@ -57,8 +60,8 @@ The cyberware capacity before cyberware:
 - Edgerunner's 50 is an overrun: each point used beyond the capacity without it costs half a percent of
   max health, as the perk's text says.
 
-Each skill's rewards, one every five levels, are in `src/data/skills.ts` in our own short words. Only
-the perk points and the capacity count in the build for now.
+Each skill's rewards, one every five levels, are in `src/data/skills.ts` in our own short words. The
+perk points and the capacity count in the build, the rewards that feed a stat in `src/data/stats.ts`.
 
 ## Cyberware
 
@@ -110,6 +113,57 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   Bones. Cellular Adapter has none, its whole effect is attunement.
 - **Not stored:** the operating systems' RAM per tier, which no source gives per tier, and the stat
   modifiers a ripperdoc rolls.
+
+## Stats
+
+`src/data/stats.ts` holds what feeds each stat of the Stats tab, every value with how sure it is:
+**verified** when the wiki or two independent sources give it, **likely** for one source or a table
+checked against its data points, **guessed** for an inference. A stat whose base, rows or way of
+combining is not verified shows as estimated
+([ADR 0018](adr/0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)).
+
+| Stat                      | Base                    | Per attribute point                  | Skills                            | Formula                  |
+| ------------------------- | ----------------------- | ------------------------------------ | --------------------------------- | ------------------------ |
+| Crit Chance               | 5%, likely              | Reflexes +0.5%, verified             | situational only                  | likely, cap 100% guessed |
+| Crit Damage               | 50%, likely             | Cool +1.25%, likely                  | none                              | likely                   |
+| Headshot Damage, V's part | 0%, guessed             | none                                 | Headhunter +10% at 10, +15% at 30 | guessed                  |
+| Quickhack Damage          | 0%, likely              | none                                 | Netrunner +5% at 45               | guessed                  |
+| Health                    | 100 + 5 a level, likely | Body +2, likely                      | Solo +10 at 10, +15 at 30         | guessed                  |
+| Armor                     | 0, verified             | Technical Ability +2, likely         | Engineer +15 at 5, +25 at 25      | likely                   |
+| Mitigation Chance         | 0%, verified            | none                                 | situational only                  | likely, cap 100%         |
+| Mitigation Strength       | 50%, verified           | none                                 | none                              | likely, cap 90%          |
+| Health Item Effectiveness | 100%, likely            | none                                 | Engineer +15% at 45               | guessed                  |
+| Carrying Capacity         | 200, likely             | none                                 | Solo +50 at 5, +100 at 25         | guessed                  |
+| RAM                       | the cyberdeck           | Intelligence +1 per 4 points, likely | Netrunner +1 at 10, +1 at 30      | likely                   |
+| RAM Recovery Rate         | 15%, likely             | none                                 | Netrunner +5% at 5, +5% at 25     | guessed                  |
+
+- **Attribute points count from the whole level**, not the levels above 3. gamestegy shows it for
+  Reflexes (18 gives +9% Crit Chance), the planner takes the same for the other four.
+- **Perks** count from their text: Adrenaline Rush +35 health, License to Chrome +40 armor, Hack Queue
+  and Queue Acceleration +1 RAM each, Overclock +10% quickhack damage, Optimization, Embedded Exploit
+  and Overclock +35%, +10% and +10% RAM recovery. A perk that needs a state, a weapon class or a stack
+  is listed in the tab as situational and never added.
+- **Cyberware** adds its attunement (the attribute level times the item's value per point), its armor
+  per tier, and the effects in `CYBERWARE_STATS`, which the wiki gives for the lowest and highest tier.
+  A tier between them is read off a straight line and marked guessed. The cyberdecks' RAM is the base
+  of RAM: Arasaka Shadow 5 to 9, Militech Canto 10, Militech Paraline 5 to 9 (gamestegy shows 9 at
+  T5++), NetWatch Netdriver 13, Raven Microcyber 7 to 9, Tetratronic Rippler 5 to 20.
+- **Percentages** (Epimorphic Skeleton's health, Edgerunner's overrun, Titanium Bones, Para Bellum and
+  Rara Avis) apply in turn to the sum of the flat rows, the overrun last, as gamestegy counts them
+  ([ADR 0019](adr/0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)).
+- **License to Chrome at level 3** raises the effects of skeleton cyberware by 15/13, the one ratio
+  measured: gamestegy shows Epimorphic Skeleton T5++ at +15% with it, the wiki gives 13%. Armor and
+  attunement are left as they are, gamestegy shows them unraised.
+- **The owner's build on gamestegy** (Body 3, Reflexes 18, the other three at 20, Solo 60, License to
+  Chrome, Edgerunner, 352 of 356 capacity used) shows Health 382. The planner gives 381.2 from the same
+  rows: 395 + 6 + 25 + 0 + 4.5 = 430.5, then +15% and -23%. `src/build/stat-breakdown.test.ts` pins it,
+  with the other measurements: Crit Chance and Crit Damage per point, Carrying Capacity by Solo, RAM by
+  Intelligence with Militech Paraline (10 at 4 up to 14 at 20) and Subdermal Armor's 55 and its
+  attunement.
+- **Not in the tab yet:** weapon damage per second and anything else that comes with the weapon (the
+  weapon's own headshot multiplier is named as coming with it), clothing armor, the stat modifiers a
+  ripperdoc rolls, Health Regen, whose base rate no source gives, and Biotech Σ's RAM. Bonus Damage
+  Against High-Threat Enemies has no source in the build at all.
 
 ## A perk opens when
 
@@ -172,6 +226,22 @@ Cyberware, settled by an in-game check:
    agree. The planner follows the infobox (Rara Avis T3, while its base id says T4).
 7. The armor figures in the table above, and the rounding of All Things Cyber's cut.
 8. Can one item sit in two slots of a system? gamestegy refuses it and so does the planner.
+
+Stats, each marked estimated in the tab until an in-game check settles it:
+
+9. Health per level: is it 100 + 5 a level (gamestegy, the wiki's text) or a flat 100?
+10. Do the percentages of one stat multiply, as gamestegy counts them, or add? The owner's build gives
+    381.2 one way and 396 the other.
+11. How much does License to Chrome level 3 raise skeleton cyberware, and does it raise their armor?
+12. Do Para Bellum's and Rara Avis's armor percentages apply to the item's own armor or to all of it?
+13. Is Intelligence's RAM floor(Intelligence / 4)? gamestegy's numbers fit it from 4 to 20.
+14. The base Crit Chance (5%), Crit Damage (50%), Carrying Capacity (200), RAM Recovery Rate (15%) and
+    Health Item Effectiveness (100%): gamestegy's and older guides' figures, not the game's.
+15. Do Engineer 50, All Things Cyber and License to Chrome level 1 raise attunement, or only the rolled
+    stat modifiers? gamestegy shows Engineer 60 leaving Subdermal Armor's attunement alone.
+16. The RAM of Biotech Σ, the decks' RAM at the tiers between their lowest and highest, and whether a
+    straight line between an item's lowest and highest tier holds at all.
+17. Shinobi 40's mitigation chance: no source gives a number.
 
 ## Links of the official planner
 

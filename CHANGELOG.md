@@ -23,3 +23,9 @@
   Adapter's perk are checked, and so is the capacity, with All Things Cyber, Chrome Compressor and
   Edgerunner's overrun at a cost in max health. The capacity shards can be set here, the armor from
   cyberware is shown, and Summary lists the cyberware. Older codes read with every slot empty.
+- A Stats tab, the last one: Crit Chance, Crit Damage, V's part of Headshot Damage, Quickhack Damage,
+  Health, Armor, Mitigation Chance and Strength, Health Item Effectiveness, Carrying Capacity, RAM and
+  RAM Recovery Rate at level 60. Each opens to its sources in a fixed order (level, attribute, skills,
+  perks, cyberware attunement, cyberware effects), a subtotal before the percentages, the percentages,
+  the total and what counts only in some situations, which is never added. Numbers not yet checked in
+  the game are marked estimated, and Expand all opens every stat.
