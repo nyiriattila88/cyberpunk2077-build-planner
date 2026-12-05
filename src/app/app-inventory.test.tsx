@@ -198,6 +198,22 @@ describe('App cyberdeck', () => {
     });
   });
 
+  it('shows what the slotted quickhack does at its tier, with its upload time and duration', async () => {
+    const build = deckBuild();
+    build.slotQuickhack(0, inventory.quickhack('overheat'));
+    build.setQuickhackTier(0, '3');
+    const { user } = await openTab('Cyberdeck', codec.encode(build));
+
+    await user.click(tile(/^Quickhack slot 1: Overheat/));
+    const heading = within(picker(/^Quickhacks for /)).getByRole('heading', {
+      name: 'What it does at T3',
+    });
+
+    expect(heading.nextElementSibling).toHaveTextContent('Every hit on the target adds 0.5 s');
+    expect(heading.nextElementSibling).not.toHaveTextContent('Melts');
+    expect(within(picker(/^Quickhacks for /)).getByText('Upload 2 s · Lasts 5 s')).toBeVisible();
+  });
+
   it('marks a quickhack slotted already with the slot it is in', async () => {
     const build = deckBuild();
     build.slotQuickhack(0, inventory.quickhack('overheat'));

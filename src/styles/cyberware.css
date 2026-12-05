@@ -587,7 +587,8 @@
   overflow-y: auto;
 }
 
-.cw-details h5 {
+.cw-details h5,
+.inv-details h5 {
   margin: 0 0 4px;
   color: var(--red);
   font-size: 13px;

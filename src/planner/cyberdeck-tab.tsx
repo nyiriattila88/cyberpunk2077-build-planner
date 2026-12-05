@@ -1,15 +1,20 @@
 import { useState, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
+import { effectsAt } from '../catalog/effect-lines';
 import type { Quickhack } from '../catalog/inventory-catalog';
 import type { QuickhackTier } from '../data/quickhacks';
 import { cyberwareIconUrl, quickhackIconUrl } from './asset-urls';
 import {
   cyberdeckText,
   quickhackBlockReason,
+  quickhackEffectsHeading,
   quickhackSlotName,
   quickhackTierLabel,
+  quickhackTimingText,
 } from './cyberdeck-wording';
+import { BETWEEN_TIERS } from './cyberware-wording';
+import { EffectLineList } from './effect-line-list';
 import { ListPicker, type PickerEntry } from './list-picker';
 import { SlotTile, type TileContent } from './slot-tile';
 import { TierChips } from './tier-chips';
@@ -172,6 +177,8 @@ function QuickhackPicker({
     const current = quickhack === slotted?.quickhack;
     const block = current ? null : build.quickhackBlock(index, quickhack);
     const tier = current ? slotted.tier : (quickhack.tierList.at(-1) ?? quickhack.minTier);
+    const timingAtTier = quickhack.timing.get(tier);
+    const timing = timingAtTier === undefined ? null : quickhackTimingText(timingAtTier);
     return {
       key: quickhack.id,
       name: quickhack.name,
@@ -182,7 +189,9 @@ function QuickhackPicker({
       details: (
         <>
           <h4>{quickhack.name}</h4>
-          <p>{quickhack.effect}</p>
+          <h5>{quickhackEffectsHeading(tier)}</h5>
+          <EffectLineList lines={effectsAt(quickhack, tier)} rangeNote={BETWEEN_TIERS} />
+          {timing !== null && <p className="hint">{timing}</p>}
           <p className="hint">
             {CATEGORY_LABELS[quickhack.category]} · RAM {ramTable(quickhack)}
           </p>
