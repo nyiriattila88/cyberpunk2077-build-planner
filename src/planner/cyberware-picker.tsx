@@ -3,8 +3,20 @@ import type { BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { Tier } from '../data/cyberware';
+import { effectsAt } from '../catalog/effect-lines';
 import { cyberwareIconUrl } from './asset-urls';
-import { attunementText, blockReason, slotName, tierRange } from './cyberware-wording';
+import {
+  attunementText,
+  BETWEEN_TIERS,
+  blockReason,
+  CAPACITY_BONUS,
+  effectsHeading,
+  effectsTooltip,
+  QUICKHACK_SLOTS,
+  slotName,
+  tierRange,
+} from './cyberware-wording';
+import { EffectLineList } from './effect-line-list';
 
 type CyberwarePickerProps = {
   readonly catalog: Catalog;
@@ -48,21 +60,32 @@ function TierChips({
   );
 }
 
+// The item's value at one tier from a list that runs from its lowest tier.
+const atTier = (values: readonly number[] | undefined, item: Cyberware, tier: Tier) =>
+  values?.[item.tierList.indexOf(tier)];
+
+// What the item does at the tier it holds in this slot, or at the tier it would go in at.
 function ItemDetails({
   catalog,
   build,
   item,
+  tier,
 }: {
   readonly catalog: Catalog;
   readonly build: BuildView;
   readonly item: Cyberware;
+  readonly tier: Tier;
 }): JSX.Element {
   const attunement = attunementText(catalog, item);
-  const armor = item.armor?.at(-1);
+  const armor = atTier(item.armor, item, tier);
+  const capacityBonus = atTier(item.capacityBonus, item, tier);
+  const quickhackSlots = atTier(item.quickhackSlots, item, tier);
   return (
     <div className="cw-details" aria-live="polite">
       <h4>{item.name}</h4>
       <p>{item.effect}</p>
+      <h5>{effectsHeading(tier)}</h5>
+      <EffectLineList lines={effectsAt(item, tier)} rangeNote={BETWEEN_TIERS} />
       <dl>
         <div>
           <dt>Cost</dt>
@@ -76,6 +99,18 @@ function ItemDetails({
           <div>
             <dt>Armor</dt>
             <dd>{armor}</dd>
+          </div>
+        )}
+        {capacityBonus !== undefined && (
+          <div>
+            <dt>{CAPACITY_BONUS}</dt>
+            <dd>+{capacityBonus}</dd>
+          </div>
+        )}
+        {quickhackSlots !== undefined && (
+          <div>
+            <dt>{QUICKHACK_SLOTS}</dt>
+            <dd>{quickhackSlots}</dd>
           </div>
         )}
         {attunement !== null && (
@@ -109,6 +144,11 @@ export function CyberwarePicker({
     .items.filter((item) => build.installBlock(slot, item)?.kind !== 'wrong-slot')
     .filter((item) => item.name.toLowerCase().includes(needle));
   const details = shown ?? installed ?? items[0] ?? null;
+  // The installed item at the tier it holds, any other at the tier an install would give it.
+  const tierOf = (item: Cyberware): Tier =>
+    item === installed
+      ? (build.installed(slot)?.tier ?? item.tiers.highest)
+      : build.installTier(item);
   return (
     <section
       id="cw-picker"
@@ -148,7 +188,7 @@ export function CyberwarePicker({
                 className={`cw-item${here ? ' installed' : ''}${block === null ? '' : ' blocked'}`}
                 aria-pressed={here}
                 aria-disabled={block !== null}
-                title={here ? 'Click to remove' : undefined}
+                title={`${effectsTooltip(item, tierOf(item))}${here ? '\nClick to remove' : ''}`}
                 onClick={() => {
                   if (block === null) onPick(item);
                 }}
@@ -171,7 +211,9 @@ export function CyberwarePicker({
         })}
         {items.length === 0 && <li className="hint">Nothing matches.</li>}
       </ul>
-      {details !== null && <ItemDetails catalog={catalog} build={build} item={details} />}
+      {details !== null && (
+        <ItemDetails catalog={catalog} build={build} item={details} tier={tierOf(details)} />
+      )}
     </section>
   );
 }
