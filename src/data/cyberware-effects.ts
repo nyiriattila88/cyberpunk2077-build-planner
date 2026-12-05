@@ -6,9 +6,8 @@ import type { EffectLineData } from './effect-lines';
 export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLineData<Tier>[]>> = {
   'arasaka-shadow': [
     {
-      text: 'Holds {ram} RAM, with a buffer of {buffer}.',
+      text: 'Breach Protocol buffer of {buffer}.',
       values: {
-        ram: [5, [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], 9],
         buffer: [0, [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], 4],
       },
     },
@@ -48,9 +47,8 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   ],
   'biotech-sigma': [
     {
-      text: 'Holds {ram} RAM, with a buffer of {buffer}.',
+      text: 'Breach Protocol buffer of {buffer}.',
       values: {
-        ram: [6, [6, 9], [6, 9], [6, 9], [6, 9], [6, 9], [6, 9], [6, 9], 9],
         buffer: [1, [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], 4],
       },
     },
@@ -111,7 +109,6 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     },
   ],
   'militech-canto': [
-    { text: 'Holds 10 RAM.' },
     { text: 'Quickhacks enemies and devices while you scan.' },
     { text: 'Opens the Blackwall Gateway quickhack.' },
   ],
@@ -139,9 +136,8 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   ],
   'militech-paraline': [
     {
-      text: 'Holds {ram} RAM, with a buffer of {buffer}.',
+      text: 'Breach Protocol buffer of {buffer}.',
       values: {
-        ram: [5, [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], [5, 9], 9, 9, 9],
         buffer: [0, [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], [0, 4], 4, 4, 4],
       },
     },
@@ -173,7 +169,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     },
   ],
   'netwatch-netdriver': [
-    { text: 'Holds 13 RAM, with a buffer of 4.' },
+    { text: 'Breach Protocol buffer of 4.' },
     { text: 'Quickhacks enemies and devices while you scan.' },
     { text: 'Quickhacks sent through cameras are 20% harder to trace.' },
     { text: 'Device and vehicle quickhacks cost half the RAM.' },
@@ -205,9 +201,8 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   ],
   'raven-microcyber': [
     {
-      text: 'Holds {ram} RAM, with a buffer of {buffer}.',
+      text: 'Breach Protocol buffer of {buffer}.',
       values: {
-        ram: [7, [7, 9], [7, 9], [7, 9], 9, 9, 9],
         buffer: [2, [2, 4], [2, 4], [2, 4], 4, 4, 4],
       },
     },
@@ -224,9 +219,8 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   ],
   'tetratronic-rippler': [
     {
-      text: 'Holds {ram} RAM, with a buffer of {buffer}.',
+      text: 'Breach Protocol buffer of {buffer}.',
       values: {
-        ram: [5, [5, 20], [5, 20], [5, 20], [5, 20], [5, 20], [5, 20], [5, 20], 20, 20, 20],
         buffer: [1, [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], 4, 4, 4],
       },
     },

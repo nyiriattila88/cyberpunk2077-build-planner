@@ -53,6 +53,13 @@ export type CyberwareSources = {
   readonly effects: Readonly<Record<string, readonly EffectLineData<Tier>[]>>;
 };
 
+// The item's value at one tier from a list that runs from its lowest tier.
+export const atTier = <V>(
+  values: readonly V[] | undefined,
+  item: Cyberware,
+  tier: Tier,
+): V | undefined => values?.[item.tierList.indexOf(tier)];
+
 const find = <K, V>(map: ReadonlyMap<K, V>, id: K, what: string): V => {
   const found = map.get(id);
   if (found === undefined) throw new Error(`No ${what} "${String(id)}"`);
@@ -77,6 +84,7 @@ const tierListOf = (data: CyberwareData): readonly Tier[] => {
     ['armor', data.armor],
     ['capacity bonus', data.capacityBonus],
     ['quickhack slot', data.quickhackSlots],
+    ['RAM', data.ram],
   ] as const) {
     if (values !== undefined && values.length !== tiers.length) {
       throw new Error(

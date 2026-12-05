@@ -23,8 +23,8 @@ export type QuickhackData = {
   readonly effect: string;
 };
 
-// The quickhacks that go into a cyberdeck slot. Device and vehicle hacks are left out, they come
-// with the scene. Grouped by category, and build codes will walk this order, so a new quickhack goes
+// The quickhacks that go into a cyberdeck slot. Device and vehicle hacks are left out: every
+// cyberdeck comes with them and they take no slot. Grouped by category, and build codes will walk this order, so a new quickhack goes
 // at the very end and an entry is never moved or removed.
 export const QUICKHACKS = [
   {

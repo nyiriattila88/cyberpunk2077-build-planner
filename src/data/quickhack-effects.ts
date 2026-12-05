@@ -7,6 +7,8 @@ export type QuickhackEffectData = {
   // gives none.
   readonly uploadTime?: readonly number[];
   readonly duration?: readonly number[];
+  // How much trace progress an upload adds, one figure for every tier.
+  readonly traceability: number;
 };
 
 // What every quickhack does, per tier, in our own words with the wiki's numbers. The wiki gives no
@@ -26,6 +28,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [2, 2, 2, 2, 2, 2],
     duration: [5, 5, 5, 5, 5, 5],
+    traceability: 30,
   },
   'short-circuit': {
     lines: [
@@ -40,6 +43,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
       { text: '20% more damage against enemies below a High threat level.', from: '5' },
     ],
     uploadTime: [1.5, 1.5, 1, 1, 0.5, 0.5],
+    traceability: 30,
   },
   contagion: {
     lines: [
@@ -56,6 +60,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [3, 3, 2, 2, 2],
     duration: [6, 7, 8, 8, 8],
+    traceability: 30,
   },
   'synapse-burnout': {
     lines: [
@@ -73,6 +78,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
       },
     ],
     uploadTime: [3, 3, 3, 3],
+    traceability: 30,
   },
   'reboot-optics': {
     lines: [
@@ -96,6 +102,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
     duration: [8, 15, 15, 15, 15, 15],
+    traceability: 15,
   },
   'cyberware-malfunction': {
     lines: [
@@ -116,6 +123,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [0.3, 0.3, 0.3, 0.3, 0.3],
     duration: [10, 10, 10, 10, 10],
+    traceability: 15,
   },
   'cripple-movement': {
     lines: [
@@ -130,6 +138,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [0.3, 0.3, 0.3, 0.3, 0.3],
     duration: [12, 12, 12, 12, 12],
+    traceability: 15,
   },
   'weapon-glitch': {
     lines: [
@@ -153,6 +162,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [0.3, 0.3, 0.3, 0.3, 0.3],
     duration: [14, 14, 14, 14, 14],
+    traceability: 15,
   },
   ping: {
     lines: [
@@ -162,6 +172,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [1, 1, 1, 1, 1, 1],
     duration: [8, 8, 12, 12, 16, 30],
+    traceability: 0,
   },
   bait: {
     lines: [
@@ -176,6 +187,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
     duration: [15, 15, 15, 15, 15, 15],
+    traceability: 0,
   },
   'request-backup': {
     lines: [
@@ -193,6 +205,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [2, 2, 2, 2, 2],
     duration: [15, 15, 15, 15, 15],
+    traceability: 0,
   },
   'memory-wipe': {
     lines: [
@@ -204,6 +217,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
       { text: 'Every enemy leaves combat.', from: '5' },
     ],
     uploadTime: [1.5, 1.5, 10, 3],
+    traceability: 0,
   },
   'sonic-shock': {
     lines: [
@@ -216,6 +230,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [1, 1, 1, 2, 2],
     duration: [20, 20, 20, 20, 20],
+    traceability: 0,
   },
   cyberpsychosis: {
     lines: [
@@ -233,6 +248,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [1.5, 1.5, 1.5],
     duration: [20, 60, 60],
+    traceability: 50,
   },
   suicide: {
     lines: [
@@ -245,6 +261,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
       },
     ],
     duration: [1, 1, 1],
+    traceability: 50,
   },
   'system-collapse': {
     lines: [
@@ -257,6 +274,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
       },
     ],
     uploadTime: [1, 1, 1],
+    traceability: 50,
   },
   'detonate-grenade': {
     lines: [
@@ -271,6 +289,7 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
     ],
     uploadTime: [1, 1, 1],
     duration: [15, 1, 1],
+    traceability: 50,
   },
   'blackwall-gateway': {
     lines: [
@@ -280,5 +299,6 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
       { text: 'Each spread takes RAM, uploads faster and costs more than the one before.' },
     ],
     uploadTime: [9, 9, 9],
+    traceability: 50,
   },
 };

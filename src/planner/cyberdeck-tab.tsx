@@ -1,20 +1,24 @@
 import { useState, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
+import { atTier } from '../catalog/cyberware-catalog';
 import { effectsAt } from '../catalog/effect-lines';
 import type { Quickhack } from '../catalog/inventory-catalog';
 import type { QuickhackTier } from '../data/quickhacks';
 import { cyberwareIconUrl, quickhackIconUrl } from './asset-urls';
 import {
   cyberdeckText,
+  DECK_RAM,
+  ICONIC_MARK,
   quickhackBlockReason,
   quickhackEffectsHeading,
   quickhackSlotName,
   quickhackTierLabel,
-  quickhackTimingText,
+  seconds,
 } from './cyberdeck-wording';
 import { BETWEEN_TIERS } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
+import { effectLineText, tierValueText } from './effect-line-text';
 import { ListPicker, type PickerEntry } from './list-picker';
 import { SlotTile, type TileContent } from './slot-tile';
 import { TierChips } from './tier-chips';
@@ -47,6 +51,71 @@ const ramTable = (quickhack: Quickhack): string =>
 const ramAt = (quickhack: Quickhack, tier: QuickhackTier): string =>
   `${quickhack.ramCost[tier] ?? '?'} RAM`;
 
+// The places of the lines the iconic variant words differently from tier 5: a value it raises or a
+// line it adds.
+const iconicRaises = (quickhack: Quickhack): ReadonlySet<number> => {
+  const top = effectsAt(quickhack, '5').map(effectLineText);
+  return new Set(
+    effectsAt(quickhack, 'iconic').flatMap((line, index) =>
+      effectLineText(line) === top[index] ? [] : [index],
+    ),
+  );
+};
+
+// What the quickhack does at one tier, with every figure the data has for that tier.
+function QuickhackDetails({
+  quickhack,
+  tier,
+}: {
+  readonly quickhack: Quickhack;
+  readonly tier: QuickhackTier;
+}): JSX.Element {
+  const uploadTime = quickhack.timing.get(tier)?.uploadTime ?? null;
+  const duration = quickhack.timing.get(tier)?.duration ?? null;
+  return (
+    <>
+      <h4>{quickhack.name}</h4>
+      <h5>{quickhackEffectsHeading(tier)}</h5>
+      <EffectLineList
+        lines={effectsAt(quickhack, tier)}
+        rangeNote={BETWEEN_TIERS}
+        marked={tier === 'iconic' ? iconicRaises(quickhack) : new Set()}
+        markLabel={ICONIC_MARK}
+      />
+      <dl>
+        <div>
+          <dt>Category</dt>
+          <dd>{CATEGORY_LABELS[quickhack.category]}</dd>
+        </div>
+        <div>
+          <dt>RAM</dt>
+          <dd>{quickhack.ramCost[tier] ?? '?'}</dd>
+        </div>
+        {uploadTime !== null && (
+          <div>
+            <dt>Upload time</dt>
+            <dd>{seconds(uploadTime)}</dd>
+          </div>
+        )}
+        {duration !== null && (
+          <div>
+            <dt>Duration</dt>
+            <dd>{seconds(duration)}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Traceability</dt>
+          <dd>{quickhack.traceability}</dd>
+        </div>
+        <div>
+          <dt>RAM by tier</dt>
+          <dd>{ramTable(quickhack)}</dd>
+        </div>
+      </dl>
+    </>
+  );
+}
+
 // The operating system of the build's cyberware: its picture, name, tier, effect and what it means for
 // the quickhacks, with a way to the Cyberware tab when there are no quickhack slots.
 function OperatingSystemCard({
@@ -57,6 +126,7 @@ function OperatingSystemCard({
   readonly onEditCyberware: () => void;
 }): JSX.Element {
   const deck = build.cyberdeck();
+  const ram = deck.kind === 'cyberdeck' ? atTier(deck.os.ram, deck.os, deck.tier) : undefined;
   return (
     <section className="cd-os" aria-label="Operating System">
       <h3 className="inv-head">Operating System</h3>
@@ -84,6 +154,17 @@ function OperatingSystemCard({
             <p className={deck.kind === 'cyberdeck' ? 'cd-os-slots' : 'cd-os-none'}>
               {cyberdeckText(deck)}
             </p>
+            {ram !== undefined && (
+              <p className="cd-os-ram">
+                {DECK_RAM}{' '}
+                <b
+                  className={typeof ram === 'number' ? 'effect-value' : 'effect-value range'}
+                  title={typeof ram === 'number' ? undefined : BETWEEN_TIERS}
+                >
+                  {tierValueText(ram)}
+                </b>
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -177,8 +258,6 @@ function QuickhackPicker({
     const current = quickhack === slotted?.quickhack;
     const block = current ? null : build.quickhackBlock(index, quickhack);
     const tier = current ? slotted.tier : (quickhack.tierList.at(-1) ?? quickhack.minTier);
-    const timingAtTier = quickhack.timing.get(tier);
-    const timing = timingAtTier === undefined ? null : quickhackTimingText(timingAtTier);
     return {
       key: quickhack.id,
       name: quickhack.name,
@@ -186,17 +265,7 @@ function QuickhackPicker({
       note: ramAt(quickhack, tier),
       reason: block === null ? null : quickhackBlockReason(block),
       current,
-      details: (
-        <>
-          <h4>{quickhack.name}</h4>
-          <h5>{quickhackEffectsHeading(tier)}</h5>
-          <EffectLineList lines={effectsAt(quickhack, tier)} rangeNote={BETWEEN_TIERS} />
-          {timing !== null && <p className="hint">{timing}</p>}
-          <p className="hint">
-            {CATEGORY_LABELS[quickhack.category]} · RAM {ramTable(quickhack)}
-          </p>
-        </>
-      ),
+      details: <QuickhackDetails quickhack={quickhack} tier={tier} />,
       onPick: () => {
         onChange((draft) => {
           if (current) draft.removeQuickhack(index);

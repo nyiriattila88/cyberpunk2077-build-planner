@@ -8,6 +8,7 @@ import { QUICKHACK_EFFECTS, type QuickhackEffectData } from '../data/quickhack-e
 import { QUICKHACKS } from '../data/quickhacks';
 import { TREES } from '../data/trees';
 import { createCatalog } from './catalog';
+import { atTier } from './cyberware-catalog';
 import { effectsAt, resolveEffects, type EffectLine } from './effect-lines';
 import { createGameCatalog } from './game-catalog';
 
@@ -159,8 +160,22 @@ describe('createCatalog effect checks', () => {
     );
   });
 
+  it('refuses a cyberdeck RAM list that misses a tier', () => {
+    const base = sources({});
+    const items = CYBERWARE.map((item) =>
+      item.id === 'biotech-sigma' ? { ...item, ram: [6, 9] } : item,
+    );
+
+    expect(() => createCatalog({ ...base, cyberware: { ...base.cyberware, items } })).toThrow(
+      'The cyberware "biotech-sigma" has 2 RAM values for 9 tiers',
+    );
+  });
+
   it('refuses an upload time list that misses a tier', () => {
-    const quickhacks = { ...QUICKHACK_EFFECTS, ping: { lines: [], uploadTime: [1, 1] } };
+    const quickhacks = {
+      ...QUICKHACK_EFFECTS,
+      ping: { lines: [], uploadTime: [1, 1], traceability: 0 },
+    };
 
     expect(() => createCatalog(sources({ quickhacks }))).toThrow(
       'The quickhack "ping" has 2 upload time values for 6 tiers',
@@ -183,11 +198,11 @@ describe('effectsAt, pinned from the wiki', () => {
 
   it('opens the Arasaka Shadow lines tier by tier and raises the trace bonus on the plus tiers', () => {
     expect(cyberware('arasaka-shadow', 'T1')).toEqual([
-      'Holds 5 RAM, with a buffer of 0.',
+      'Breach Protocol buffer of 0.',
       'Quickhacks enemies and devices while you scan.',
     ]);
     expect(cyberware('arasaka-shadow', 'T5++')).toEqual([
-      'Holds 9 RAM, with a buffer of 4.',
+      'Breach Protocol buffer of 4.',
       'Quickhacks enemies and devices while you scan.',
       'Enemies need 100% longer to trace you.',
       'Covert quickhacks cost 2 RAM less.',
@@ -195,6 +210,18 @@ describe('effectsAt, pinned from the wiki', () => {
       'During Overclock quickhacks still start a trace but no longer raise it.',
     ]);
     expect(cyberware('arasaka-shadow', 'T5+')).toContain('Enemies need 60% longer to trace you.');
+  });
+
+  it('gives every cyberdeck its RAM per tier, Biotech Σ from 6 at T2 to 9 at T5++', () => {
+    const decks = catalog.cyberware.items.filter((item) => item.quickhackSlots !== undefined);
+    const biotech = catalog.cyberware.item('biotech-sigma');
+
+    expect(decks.filter((deck) => deck.ram === undefined).map((deck) => deck.id)).toEqual([]);
+    expect(['T2', 'T4', 'T5++'].map((tier) => atTier(biotech.ram, biotech, tier as 'T2'))).toEqual([
+      6,
+      [6, 9],
+      9,
+    ]);
   });
 
   it('gives Subdermal Armor no line, its armor stays in the per-tier armor list', () => {
@@ -223,6 +250,14 @@ describe('effectsAt, pinned from the wiki', () => {
       uploadTime: 2,
       duration: 5,
     });
+  });
+
+  it('gives each quickhack the traceability its wiki page names', () => {
+    expect(
+      (['overheat', 'reboot-optics', 'ping', 'suicide'] as const).map(
+        (id) => catalog.inventory.quickhack(id).traceability,
+      ),
+    ).toEqual([30, 15, 0, 50]);
   });
 
   it('gives Ping its longer duration where the wiki raises it', () => {

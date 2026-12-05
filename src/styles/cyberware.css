@@ -614,27 +614,39 @@
   font-weight: 600;
 }
 
+.effect-mark {
+  margin-right: 6px;
+  color: var(--yellow);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
 .effect-value.range {
   border-bottom: 1px dotted var(--cyan-dim);
   cursor: help;
 }
 
-.cw-details dl {
+.cw-details dl,
+.inv-details dl {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 2px 12px;
   margin: 0;
 }
 
-.cw-details dl div {
+.cw-details dl div,
+.inv-details dl div {
   display: contents;
 }
 
-.cw-details dt {
+.cw-details dt,
+.inv-details dt {
   color: var(--muted);
 }
 
-.cw-details dd {
+.cw-details dd,
+.inv-details dd {
   margin: 0;
 }
 

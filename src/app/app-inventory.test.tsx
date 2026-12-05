@@ -198,7 +198,7 @@ describe('App cyberdeck', () => {
     });
   });
 
-  it('shows what the slotted quickhack does at its tier, with its upload time and duration', async () => {
+  it('shows what the slotted quickhack does at its tier, with every figure of that tier', async () => {
     const build = deckBuild();
     build.slotQuickhack(0, inventory.quickhack('overheat'));
     build.setQuickhackTier(0, '3');
@@ -208,10 +208,35 @@ describe('App cyberdeck', () => {
     const heading = within(picker(/^Quickhacks for /)).getByRole('heading', {
       name: 'What it does at T3',
     });
+    const figures = heading.parentElement?.querySelector('dl');
 
     expect(heading.nextElementSibling).toHaveTextContent('Every hit on the target adds 0.5 s');
     expect(heading.nextElementSibling).not.toHaveTextContent('Melts');
-    expect(within(picker(/^Quickhacks for /)).getByText('Upload 2 s · Lasts 5 s')).toBeVisible();
+    expect(figures).toHaveTextContent(
+      'CategoryCombatRAM6Upload time2 sDuration5 sTraceability30RAM by tier',
+    );
+  });
+
+  it('marks the line the iconic variant raises when the quickhack is iconic', async () => {
+    const build = deckBuild();
+    build.slotQuickhack(0, inventory.quickhack('overheat'));
+    const { user } = await openTab('Cyberdeck', codec.encode(build));
+
+    await user.click(tile(/^Quickhack slot 1: Overheat/));
+    const lines = within(picker(/^Quickhacks for /))
+      .getByRole('heading', { name: 'What it does at Iconic' })
+      .nextElementSibling?.querySelectorAll('li');
+
+    expect([...(lines ?? [])].filter((line) => line.textContent.startsWith('Iconic'))).toHaveLength(
+      1,
+    );
+    expect(lines?.[4]).toHaveTextContent('IconicHits on the target add Thermal damage worth 20%');
+  });
+
+  it("shows the deck's RAM at its tier on the Operating System card", async () => {
+    await openTab('Cyberdeck', codec.encode(deckBuild()));
+
+    expect(screen.getByRole('region', { name: 'Operating System' })).toHaveTextContent('Max RAM 9');
   });
 
   it('marks a quickhack slotted already with the slot it is in', async () => {

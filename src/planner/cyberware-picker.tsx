@@ -1,7 +1,7 @@
 import { useState, type JSX } from 'react';
 import type { BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
-import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
+import { atTier, type Cyberware, type CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { Tier } from '../data/cyberware';
 import { effectsAt } from '../catalog/effect-lines';
 import { cyberwareIconUrl } from './asset-urls';
@@ -17,6 +17,7 @@ import {
   tierRange,
 } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
+import { tierValueText } from './effect-line-text';
 
 type CyberwarePickerProps = {
   readonly catalog: Catalog;
@@ -60,10 +61,6 @@ function TierChips({
   );
 }
 
-// The item's value at one tier from a list that runs from its lowest tier.
-const atTier = (values: readonly number[] | undefined, item: Cyberware, tier: Tier) =>
-  values?.[item.tierList.indexOf(tier)];
-
 // What the item does at the tier it holds in this slot, or at the tier it would go in at.
 function ItemDetails({
   catalog,
@@ -80,6 +77,7 @@ function ItemDetails({
   const armor = atTier(item.armor, item, tier);
   const capacityBonus = atTier(item.capacityBonus, item, tier);
   const quickhackSlots = atTier(item.quickhackSlots, item, tier);
+  const ram = atTier(item.ram, item, tier);
   return (
     <div className="cw-details" aria-live="polite">
       <h4>{item.name}</h4>
@@ -111,6 +109,14 @@ function ItemDetails({
           <div>
             <dt>{QUICKHACK_SLOTS}</dt>
             <dd>{quickhackSlots}</dd>
+          </div>
+        )}
+        {ram !== undefined && (
+          <div>
+            <dt>RAM</dt>
+            <dd title={typeof ram === 'number' ? undefined : BETWEEN_TIERS}>
+              {tierValueText(ram)}
+            </dd>
           </div>
         )}
         {attunement !== null && (

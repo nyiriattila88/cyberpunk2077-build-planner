@@ -42,6 +42,7 @@ export type Quickhack = Omit<QuickhackData, 'id' | 'needs'> & {
   readonly needs: Cyberware | null;
   readonly effects: TierEffects<QuickhackTier>;
   readonly timing: ReadonlyMap<QuickhackTier, QuickhackTiming>;
+  readonly traceability: number;
 };
 
 export type QuickAccessItem = QuickAccessItemData & {
@@ -179,6 +180,7 @@ const quickhackOf = (
     needs,
     effects: resolveEffects(tierList, effects.lines, `the ${owner}`),
     timing: timingOf(effects, tierList, owner),
+    traceability: effects.traceability,
   };
 };
 
