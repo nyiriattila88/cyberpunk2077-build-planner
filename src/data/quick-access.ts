@@ -99,7 +99,7 @@ export const QUICK_ACCESS_ITEMS = [
     effect: 'Toxic cloud that poisons, cuts enemy melee damage 50 to 95% and slows enemies.',
   },
   {
-    id: 'ozob-s-nose',
+    id: 'ozobs-nose',
     name: "Ozob's Nose",
     type: 'grenade',
     damage: [459, 459],

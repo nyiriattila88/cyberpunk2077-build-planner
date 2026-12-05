@@ -920,7 +920,7 @@ export const WEAPONS = [
     effect: 'A shot at a leg hit by the Fang knife shreds it and returns Fang to your hand.',
   },
   {
-    id: 'comrade-s-hammer',
+    id: 'comrades-hammer',
     name: "Comrade's Hammer",
     class: 'revolver',
     kind: 'tech',
@@ -2684,7 +2684,7 @@ export const WEAPONS = [
     effect: null,
   },
   {
-    id: 'o-five',
+    id: 'ofive',
     name: "O'Five",
     class: 'sniper-rifle',
     kind: 'power',
@@ -3172,7 +3172,7 @@ export const WEAPONS = [
     effect: 'x-MOD2 variant: two weapon mod slots and better handling.',
   },
   {
-    id: 'butcher-s-cleaver',
+    id: 'butchers-cleaver',
     name: "Butcher's Cleaver",
     class: 'knife',
     kind: 'blade',
@@ -3333,7 +3333,7 @@ export const WEAPONS = [
     effect: null,
   },
   {
-    id: 'murphy-s-law',
+    id: 'murphys-law',
     name: "Murphy's Law",
     class: 'one-handed-club',
     kind: 'blunt',
@@ -3533,7 +3533,7 @@ export const WEAPONS = [
     effect: null,
   },
   {
-    id: 'caretaker-s-spade',
+    id: 'caretakers-spade',
     name: "Caretaker's Spade",
     class: 'hammer',
     kind: 'blunt',
@@ -3573,7 +3573,7 @@ export const WEAPONS = [
     effect: null,
   },
   {
-    id: 'sasquatch-s-hammer',
+    id: 'sasquatchs-hammer',
     name: "Sasquatch's Hammer",
     class: 'hammer',
     kind: 'blunt',
@@ -3633,7 +3633,7 @@ export const WEAPONS = [
     effect: null,
   },
   {
-    id: 'chef-s-knife',
+    id: 'chefs-knife',
     name: "Chef's Knife",
     class: 'throwing-knife',
     kind: 'throwable',
