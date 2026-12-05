@@ -1,3 +1,4 @@
+import type { CyberwareId } from './cyberware';
 import type { WeaponTier } from './weapons';
 
 // Low and high end of a value over the item's tiers.
@@ -138,6 +139,12 @@ export const QUICK_ACCESS_ITEMS = [
 
 export type QuickAccessItemId = (typeof QUICK_ACCESS_ITEMS)[number]['id'];
 
-// Cyberware that shares the combat gadget slot with a grenade, by name. The cyberware data owns the
-// entries, the integrator links them.
-export const COMBAT_GADGET_CYBERWARE = ['Optical Camo', 'Projectile Launch System'] as const;
+// Cyberware that takes the combat gadget slot, so a build with one installed has no grenade: Optical
+// Camo and every Projectile Launch System.
+export const COMBAT_GADGET_CYBERWARE: readonly CyberwareId[] = [
+  'optical-camo',
+  'projectile-launch-system',
+  'electrifying-projectile-launch-system',
+  'thermal-projectile-launch-system',
+  'toxic-projectile-launch-system',
+];

@@ -1,3 +1,5 @@
+import type { CyberwareId } from './cyberware';
+
 export type QuickhackCategory = 'combat' | 'control' | 'covert' | 'ultimate';
 
 // Tier 1 to 5, and the iconic variant that Phantom Liberty sells in Dogtown.
@@ -15,6 +17,8 @@ export type QuickhackData = {
   readonly phantomLiberty: boolean;
   // The wiki lists a cost where it changes, the cost between two steps repeats the one before.
   readonly ramCost: Readonly<Partial<Record<QuickhackTier, number>>>;
+  // The cyberdeck the quickhack cannot be slotted without.
+  readonly needs?: CyberwareId;
   // Our own wording of the base effect and what the upgrades add.
   readonly effect: string;
 };
@@ -218,6 +222,7 @@ export const QUICKHACKS = [
     iconicVariant: false,
     phantomLiberty: true,
     ramCost: { '3': 12, '4': 12, '5': 12 },
+    needs: 'militech-canto',
     effect:
       'Spreads to 3 enemies within 20 m and kills them through their cyberware, machines shut down. Each spread costs more RAM. Needs the Militech Canto cyberdeck.',
   },
