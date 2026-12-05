@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The weapon list filters by gun type too, Power, Smart or Tech, beside the class and the search.
 - A quickhack shows the RAM of the selected tier only, without the list of every tier's RAM.
 
 ## 0.1.1 - 2026-12-05

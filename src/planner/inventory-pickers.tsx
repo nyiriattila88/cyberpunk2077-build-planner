@@ -3,7 +3,7 @@ import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { QuickAccessSlot, Weapon, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
-import type { WeaponClass } from '../data/weapons';
+import { GUN_KINDS, type GunKind, type WeaponClass } from '../data/weapons';
 import { modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import {
   modBlockReason,
@@ -65,8 +65,9 @@ function WeaponDetails({ weapon }: { readonly weapon: Weapon }): JSX.Element {
   );
 }
 
-// Every weapon, filtered by class and name. One click equips it at its highest tier and goes back to
-// the weapon, one click on the equipped weapon takes it out.
+// Every weapon, filtered by class, gun type and name. The type filter offers the kinds the chosen
+// class has and hides when that leaves no choice, as for a melee class. One click equips a weapon at
+// its highest tier and goes back to the weapon, one click on the equipped weapon takes it out.
 export function WeaponPicker({
   catalog,
   build,
@@ -82,11 +83,15 @@ export function WeaponPicker({
 }): JSX.Element {
   const { weapons } = catalog.inventory;
   const [weaponClass, setWeaponClass] = useState<WeaponClass | 'all'>('all');
+  const [chosenKind, setChosenKind] = useState<GunKind | 'all'>('all');
   const [query, setQuery] = useState('');
   const classes = [...new Set(weapons.map((weapon) => weapon.class))];
+  const inClass = weapons.filter((weapon) => weaponClass === 'all' || weapon.class === weaponClass);
+  const kinds = GUN_KINDS.filter((kind) => inClass.some((weapon) => weapon.kind === kind));
+  const kind = chosenKind !== 'all' && kinds.includes(chosenKind) ? chosenKind : 'all';
   const equipped = build.weapon(slot)?.weapon ?? null;
-  const entries = weapons
-    .filter((weapon) => weaponClass === 'all' || weapon.class === weaponClass)
+  const entries = inClass
+    .filter((weapon) => kind === 'all' || weapon.kind === kind)
     .filter((weapon) => matches(weapon.name, query))
     .map((weapon): PickerEntry => ({
       key: weapon.id,
@@ -130,6 +135,23 @@ export function WeaponPicker({
             </option>
           ))}
         </select>
+        {kinds.length > 1 && (
+          <select
+            className="inv-class"
+            aria-label="Weapon type"
+            value={kind}
+            onChange={(event) => {
+              setChosenKind(event.target.value as GunKind | 'all');
+            }}
+          >
+            <option value="all">All types</option>
+            {kinds.map((id) => (
+              <option key={id} value={id}>
+                {weaponKindLabel(id)}
+              </option>
+            ))}
+          </select>
+        )}
         <SearchField label="Search weapons" value={query} onChange={setQuery} />
       </div>
     </ListPicker>

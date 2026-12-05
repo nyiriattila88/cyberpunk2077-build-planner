@@ -20,9 +20,14 @@ export type WeaponClass =
   | 'throwing-knife'
   | 'throwing-axe';
 
+// The technology of a gun. A melee weapon has none.
+export const GUN_KINDS = ['power', 'smart', 'tech'] as const;
+
+export type GunKind = (typeof GUN_KINDS)[number];
+
 // What the perks call a weapon type: Power, Smart and Tech for guns, then Blades, Blunt Weapons and
 // throwable weapons.
-export type WeaponKind = 'power' | 'smart' | 'tech' | 'blade' | 'blunt' | 'throwable';
+export type WeaponKind = GunKind | 'blade' | 'blunt' | 'throwable';
 
 // The eleven qualities of a weapon: five tiers, each with a plus, and the tier 5 with two.
 export const WEAPON_TIERS = ['1', '1+', '2', '2+', '3', '3+', '4', '4+', '5', '5+', '5++'] as const;

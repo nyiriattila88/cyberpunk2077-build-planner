@@ -92,6 +92,62 @@ describe('App inventory', () => {
     expect(restored?.mods['mod-1']?.id).toBe('big-mag');
   });
 
+  it('filters the weapon list by gun type together with the class and the search', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const list = picker(/^Weapons for Weapon 1/);
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon class' }), 'pistol');
+    const type = screen.getByRole('combobox', { name: 'Weapon type' });
+    const options = within(type)
+      .getAllByRole('option')
+      .map((option) => option.textContent);
+    await user.selectOptions(type, 'smart');
+    const smartPistols = [/^A-22B Chao/, /^Crimestopper/, /^3516/, /^Catahoula/].map(
+      (name) => within(list).queryByRole('button', { name }) !== null,
+    );
+    await user.type(screen.getByRole('searchbox', { name: 'Search weapons' }), 'crime');
+
+    expect(options).toEqual(['All types', 'Power', 'Smart', 'Tech']);
+    expect(smartPistols).toEqual([true, true, false, false]);
+    expect(within(list).queryByRole('button', { name: /^A-22B Chao/ })).toBeNull();
+    expect(within(list).getByRole('button', { name: /^Crimestopper/ })).toBeInTheDocument();
+  });
+
+  it('offers only the types the class has and hides the type filter when that leaves no choice', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const classSelect = screen.getByRole('combobox', { name: 'Weapon class' });
+    const typeOptions = (): (string | null)[] =>
+      within(screen.getByRole('combobox', { name: 'Weapon type' }))
+        .getAllByRole('option')
+        .map((option) => option.textContent);
+
+    await user.selectOptions(classSelect, 'revolver');
+    const revolverTypes = typeOptions();
+    await user.selectOptions(classSelect, 'hmg');
+    const hmgFilter = screen.queryByRole('combobox', { name: 'Weapon type' });
+    await user.selectOptions(classSelect, 'katana');
+
+    expect(revolverTypes).toEqual(['All types', 'Power', 'Tech']);
+    expect(hmgFilter).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Weapon type' })).toBeNull();
+  });
+
+  it('drops the gun type when a melee class is chosen', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const classSelect = screen.getByRole('combobox', { name: 'Weapon class' });
+    await user.selectOptions(classSelect, 'pistol');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon type' }), 'tech');
+
+    await user.selectOptions(classSelect, 'katana');
+
+    expect(
+      within(picker(/^Weapons for Weapon 1/)).getByRole('button', { name: /^Byakko/ }),
+    ).toBeInTheDocument();
+  });
+
   it('shows a mod slot a higher tier opens as locked with that tier', async () => {
     const build = new Build(catalog);
     const slot = inventory.weaponSlot('weapon-1');
