@@ -152,8 +152,12 @@ describe('createCatalog cyberware checks', () => {
     capacity: 5,
     effect: '',
   } as const;
-  const withCyberware = (cyberware: CyberwareSources) => () =>
-    createCatalog({ trees: TREES, perks: [], cyberware });
+  const withCyberware = (cyberware: Omit<CyberwareSources, 'effects'>) => () =>
+    createCatalog({
+      trees: TREES,
+      perks: [],
+      cyberware: { ...cyberware, effects: { 'lynx-paws': [] } },
+    });
 
   it('refuses armor values that do not match the tiers', () => {
     const items = [{ ...item, armor: [1, 2, 3] }];

@@ -1,0 +1,239 @@
+import { describe, expect, it } from 'vitest';
+import { CYBERWARE, type Tier } from '../data/cyberware';
+import { CYBERWARE_EFFECTS } from '../data/cyberware-effects';
+import { CYBERWARE_SLOTS, CYBERWARE_SYSTEMS } from '../data/cyberware-slots';
+import type { EffectLineData } from '../data/effect-lines';
+import { PERKS } from '../data/perks';
+import { QUICKHACK_EFFECTS, type QuickhackEffectData } from '../data/quickhack-effects';
+import { QUICKHACKS } from '../data/quickhacks';
+import { TREES } from '../data/trees';
+import { createCatalog } from './catalog';
+import { effectsAt, resolveEffects, type EffectLine } from './effect-lines';
+import { createGameCatalog } from './game-catalog';
+
+const catalog = createGameCatalog();
+
+// The line as it reads, a range as "low to high".
+const textOf = (line: EffectLine): string =>
+  line
+    .map((part) =>
+      part.kind === 'text'
+        ? part.text
+        : part.kind === 'value'
+          ? String(part.value)
+          : `${part.low} to ${part.high}`,
+    )
+    .join('');
+
+const cyberware = (id: Parameters<typeof catalog.cyberware.item>[0], tier: string) => {
+  const item = catalog.cyberware.item(id);
+  return effectsAt(item, tier as (typeof item.tierList)[number]).map(textOf);
+};
+
+const quickhack = (id: Parameters<typeof catalog.inventory.quickhack>[0], tier: string) => {
+  const hack = catalog.inventory.quickhack(id);
+  return effectsAt(hack, tier as (typeof hack.tierList)[number]).map(textOf);
+};
+
+const TIERS = ['T2', 'T2+', 'T3'] as const;
+const resolve = (lines: readonly EffectLineData<(typeof TIERS)[number]>[]) => () =>
+  resolveEffects(TIERS, lines, 'the cyberware "test"');
+
+describe('resolveEffects', () => {
+  it('puts each tier value into the text and a range where the source skips the tier', () => {
+    const effects = resolveEffects(
+      TIERS,
+      [{ text: '+{crit}% crit chance.', values: { crit: [5, [5, 10], 10] } }],
+      'test',
+    );
+
+    expect(TIERS.map((tier) => effects.get(tier)?.map(textOf))).toEqual([
+      ['+5% crit chance.'],
+      ['+5 to 10% crit chance.'],
+      ['+10% crit chance.'],
+    ]);
+  });
+
+  it('applies a line only from its first tier to its last', () => {
+    const effects = resolveEffects(
+      TIERS,
+      [
+        { text: 'Early.', to: 'T2' },
+        { text: 'Late.', from: 'T2+' },
+      ],
+      'test',
+    );
+
+    expect(TIERS.map((tier) => effects.get(tier)?.map(textOf))).toEqual([
+      ['Early.'],
+      ['Late.'],
+      ['Late.'],
+    ]);
+  });
+
+  it('refuses a placeholder without values', () => {
+    expect(resolve([{ text: '+{crit}% crit chance.' }])).toThrow(
+      'The effect line 1 of the cyberware "test" has no value for {crit}',
+    );
+  });
+
+  it('refuses values without a placeholder', () => {
+    expect(resolve([{ text: 'Crit chance.', values: { crit: [1, 2, 3] } }])).toThrow(
+      'The effect line 1 of the cyberware "test" has values for {crit} but no place',
+    );
+  });
+
+  it('refuses a value list that misses a tier', () => {
+    expect(resolve([{ text: '+{crit}%.', from: 'T2+', values: { crit: [1] } }])).toThrow(
+      'The effect line 1 of the cyberware "test" has 1 values of {crit} for 2 tiers',
+    );
+  });
+
+  it('refuses a line from a tier the item does not have', () => {
+    expect(resolve([{ text: 'Late.', from: 'T5' as 'T3' }])).toThrow(
+      'The effect line 1 of the cyberware "test" applies at tiers the cyberware "test" does not have',
+    );
+  });
+
+  it('refuses a value that is not a number', () => {
+    expect(resolve([{ text: '+{crit}%.', values: { crit: [1, Number.NaN, 3] } }])).toThrow(
+      'The effect line 1 of the cyberware "test" has a value of {crit} that is not a number',
+    );
+  });
+});
+
+describe('createCatalog effect checks', () => {
+  const sources = (change: {
+    readonly cyberware?: Readonly<Record<string, readonly EffectLineData<Tier>[]>>;
+    readonly quickhacks?: Readonly<Record<string, QuickhackEffectData>>;
+  }) => ({
+    trees: TREES,
+    perks: PERKS,
+    cyberware: {
+      systems: CYBERWARE_SYSTEMS,
+      slots: CYBERWARE_SLOTS,
+      items: CYBERWARE,
+      effects: change.cyberware ?? CYBERWARE_EFFECTS,
+    },
+    inventory: {
+      weapons: [],
+      mods: [],
+      quickhacks: QUICKHACKS,
+      quickAccessItems: [],
+      weaponSlots: [],
+      quickAccessSlots: [],
+      gadgetCyberware: [],
+      quickhackEffects: change.quickhacks ?? QUICKHACK_EFFECTS,
+    },
+  });
+
+  it('accepts the game data, every tier of every item resolved', () => {
+    const lines = catalog.cyberware.items.flatMap((item) =>
+      item.tierList.flatMap((tier) => effectsAt(item, tier)),
+    );
+
+    expect(lines.length).toBeGreaterThan(1000);
+  });
+
+  it('refuses cyberware without effect lines', () => {
+    const { axolotl: _left, ...cyberware } = CYBERWARE_EFFECTS;
+
+    expect(() => createCatalog(sources({ cyberware }))).toThrow(
+      'The cyberware "axolotl" has no effect lines',
+    );
+  });
+
+  it('refuses effect lines for an item that does not exist', () => {
+    const cyberware = { ...CYBERWARE_EFFECTS, 'sandevistan-mk-6': [] };
+
+    expect(() => createCatalog(sources({ cyberware }))).toThrow(
+      'Effect lines for "sandevistan-mk-6", which is no cyberware',
+    );
+  });
+
+  it('refuses a quickhack without effect lines', () => {
+    const { ping: _left, ...quickhacks } = QUICKHACK_EFFECTS;
+
+    expect(() => createCatalog(sources({ quickhacks }))).toThrow(
+      'The quickhack "ping" has no effect lines',
+    );
+  });
+
+  it('refuses an upload time list that misses a tier', () => {
+    const quickhacks = { ...QUICKHACK_EFFECTS, ping: { lines: [], uploadTime: [1, 1] } };
+
+    expect(() => createCatalog(sources({ quickhacks }))).toThrow(
+      'The quickhack "ping" has 2 upload time values for 6 tiers',
+    );
+  });
+});
+
+describe('effectsAt, pinned from the wiki', () => {
+  it('words Axolotl at its lowest, a skipped and its highest tier', () => {
+    expect([
+      cyberware('axolotl', 'T4'),
+      cyberware('axolotl', 'T5'),
+      cyberware('axolotl', 'T5++'),
+    ]).toEqual([
+      ['Every neutralized enemy cuts all cyberware cooldowns by 5% at once.'],
+      ['Every neutralized enemy cuts all cyberware cooldowns by 5 to 7.5% at once.'],
+      ['Every neutralized enemy cuts all cyberware cooldowns by 7.5% at once.'],
+    ]);
+  });
+
+  it('opens the Arasaka Shadow lines tier by tier and raises the trace bonus on the plus tiers', () => {
+    expect(cyberware('arasaka-shadow', 'T1')).toEqual([
+      'Holds 5 RAM, with a buffer of 0.',
+      'Quickhacks enemies and devices while you scan.',
+    ]);
+    expect(cyberware('arasaka-shadow', 'T5++')).toEqual([
+      'Holds 9 RAM, with a buffer of 4.',
+      'Quickhacks enemies and devices while you scan.',
+      'Enemies need 100% longer to trace you.',
+      'Covert quickhacks cost 2 RAM less.',
+      'A takedown gives back 5 RAM.',
+      'During Overclock quickhacks still start a trace but no longer raise it.',
+    ]);
+    expect(cyberware('arasaka-shadow', 'T5+')).toContain('Enemies need 60% longer to trace you.');
+  });
+
+  it('gives Subdermal Armor no line, its armor stays in the per-tier armor list', () => {
+    const item = catalog.cyberware.item('subdermal-armor');
+
+    expect([cyberware('subdermal-armor', 'T3'), item.armor?.length]).toEqual([[], 11]);
+  });
+
+  it('words the Militech Apogee with its middle tier from the wiki, not a straight line', () => {
+    expect(cyberware('militech-apogee', 'T5+')).toEqual([
+      'Starts at any charge. While active: time runs 85% slower for everyone but you.',
+      'While active: +17% headshot damage, crit chance and crit damage.',
+      'A kill while active: 10% more duration and 22% Stamina.',
+      'Lasts up to 6 s, cooldown 25 s.',
+    ]);
+  });
+
+  it('adds the Overheat upgrades by tier and doubles the Thermal share on the iconic variant', () => {
+    expect(quickhack('overheat', '1')).toEqual([
+      'Sets the target on fire for Thermal damage over time.',
+    ]);
+    expect(quickhack('overheat', 'iconic').at(-1)).toBe(
+      'Hits on the target add Thermal damage worth 20% of their Physical damage.',
+    );
+    expect(catalog.inventory.quickhack('overheat').timing.get('5')).toEqual({
+      uploadTime: 2,
+      duration: 5,
+    });
+  });
+
+  it('gives Ping its longer duration where the wiki raises it', () => {
+    const timing = catalog.inventory.quickhack('ping').timing;
+
+    expect(['1', '2', '3', '5', 'iconic'].map((tier) => timing.get(tier as '1')?.duration)).toEqual(
+      [8, 8, 12, 16, 30],
+    );
+    expect(quickhack('ping', '3')).toEqual([
+      'Cannot be traced. Shows the enemies and devices on the local network.',
+      'Smart weapons lock on 25% faster against pinged enemies.',
+    ]);
+  });
+});

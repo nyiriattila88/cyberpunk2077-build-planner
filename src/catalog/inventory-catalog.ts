@@ -9,6 +9,7 @@ import {
   type WeaponSlotId,
 } from '../data/inventory-slots';
 import type { QuickAccessItemData, QuickAccessItemId } from '../data/quick-access';
+import type { QuickhackEffectData } from '../data/quickhack-effects';
 import {
   QUICKHACK_TIERS,
   type QuickhackData,
@@ -18,6 +19,7 @@ import {
 import type { WeaponModData, WeaponModId } from '../data/weapon-mods';
 import { WEAPON_TIERS, type WeaponData, type WeaponId, type WeaponTier } from '../data/weapons';
 import type { Cyberware, CyberwareCatalog } from './cyberware-catalog';
+import { resolveEffects, type TierEffects } from './effect-lines';
 
 export type Weapon = Omit<WeaponData, 'id'> & {
   readonly id: WeaponId;
@@ -27,11 +29,19 @@ export type Weapon = Omit<WeaponData, 'id'> & {
 
 export type WeaponMod = Omit<WeaponModData, 'id'> & { readonly id: WeaponModId };
 
+// A quickhack's upload time and duration in seconds at one tier, null where the wiki gives none.
+export type QuickhackTiming = {
+  readonly uploadTime: number | null;
+  readonly duration: number | null;
+};
+
 export type Quickhack = Omit<QuickhackData, 'id' | 'needs'> & {
   readonly id: QuickhackId;
   // From the lowest tier to tier 5, then the iconic variant when there is one.
   readonly tierList: readonly QuickhackTier[];
   readonly needs: Cyberware | null;
+  readonly effects: TierEffects<QuickhackTier>;
+  readonly timing: ReadonlyMap<QuickhackTier, QuickhackTiming>;
 };
 
 export type QuickAccessItem = QuickAccessItemData & {
@@ -75,6 +85,8 @@ export type InventorySources = {
   readonly weaponSlots: readonly WeaponSlotData[];
   readonly quickAccessSlots: readonly QuickAccessSlotData[];
   readonly gadgetCyberware: readonly CyberwareId[];
+  // Every quickhack's effect lines and timing, by quickhack id.
+  readonly quickhackEffects: Readonly<Record<string, QuickhackEffectData>>;
 };
 
 const lookup = <K, V extends { readonly id: K }>(values: readonly V[], what: string) => {
@@ -113,8 +125,39 @@ const weaponOf = (data: WeaponData): Weapon => {
   };
 };
 
+// The upload time and duration at each tier, refusing a list that misses or adds a tier.
+const timingOf = (
+  effects: QuickhackEffectData,
+  tierList: readonly QuickhackTier[],
+  owner: string,
+): ReadonlyMap<QuickhackTier, QuickhackTiming> => {
+  for (const [name, values] of [
+    ['upload time', effects.uploadTime],
+    ['duration', effects.duration],
+  ] as const) {
+    if (values !== undefined && values.length !== tierList.length) {
+      throw new Error(
+        `The ${owner} has ${values.length} ${name} values for ${tierList.length} tiers`,
+      );
+    }
+  }
+  return new Map(
+    tierList.map((tier, index) => [
+      tier,
+      {
+        uploadTime: effects.uploadTime?.[index] ?? null,
+        duration: effects.duration?.[index] ?? null,
+      },
+    ]),
+  );
+};
+
 // The quickhack's tiers, refusing a RAM cost table that does not list exactly those tiers.
-const quickhackOf = (data: QuickhackData, cyberware: CyberwareCatalog): Quickhack => {
+const quickhackOf = (
+  data: QuickhackData,
+  effects: QuickhackEffectData | undefined,
+  cyberware: CyberwareCatalog,
+): Quickhack => {
   const owner = `quickhack "${data.id}"`;
   const tierList = [
     ...range(QUICKHACK_TIERS, data.minTier, '5', owner),
@@ -128,7 +171,15 @@ const quickhackOf = (data: QuickhackData, cyberware: CyberwareCatalog): Quickhac
   if (needs !== null && needs.quickhackSlots === undefined) {
     throw new Error(`The ${owner} needs "${needs.id}", which is no cyberdeck`);
   }
-  return { ...data, id: data.id as QuickhackId, tierList, needs };
+  if (effects === undefined) throw new Error(`The ${owner} has no effect lines`);
+  return {
+    ...data,
+    id: data.id as QuickhackId,
+    tierList,
+    needs,
+    effects: resolveEffects(tierList, effects.lines, `the ${owner}`),
+    timing: timingOf(effects, tierList, owner),
+  };
 };
 
 // Joins the weapons, mods, quickhacks and quick access items into lookups and checks every reference
@@ -140,7 +191,12 @@ export function createInventoryCatalog(
 ): InventoryCatalog {
   const weapons = sources.weapons.map(weaponOf);
   const mods = sources.mods.map((data): WeaponMod => ({ ...data, id: data.id as WeaponModId }));
-  const quickhacks = sources.quickhacks.map((data) => quickhackOf(data, cyberware));
+  const quickhackIds = new Set(sources.quickhacks.map((data) => data.id));
+  const stray = Object.keys(sources.quickhackEffects).find((id) => !quickhackIds.has(id));
+  if (stray !== undefined) throw new Error(`Effect lines for "${stray}", which is no quickhack`);
+  const quickhacks = sources.quickhacks.map((data) =>
+    quickhackOf(data, sources.quickhackEffects[data.id], cyberware),
+  );
   const items = sources.quickAccessItems.map((data): QuickAccessItem => ({
     ...data,
     id: data.id as QuickAccessItemId,

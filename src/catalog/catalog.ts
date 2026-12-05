@@ -42,7 +42,7 @@ export type CatalogSources = {
   readonly weaponLimits?: Readonly<Record<string, WeaponLimitData>>;
 };
 
-const NO_CYBERWARE: CyberwareSources = { systems: [], slots: [], items: [] };
+const NO_CYBERWARE: CyberwareSources = { systems: [], slots: [], items: [], effects: {} };
 const NO_INVENTORY: InventorySources = {
   weapons: [],
   mods: [],
@@ -51,6 +51,7 @@ const NO_INVENTORY: InventorySources = {
   weaponSlots: [],
   quickAccessSlots: [],
   gadgetCyberware: [],
+  quickhackEffects: {},
 };
 
 const lookup = <K extends string, V>(entries: readonly V[], key: (value: V) => K, what: string) => {

@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CYBERWARE, type CyberwareData, type CyberwareId } from '../data/cyberware';
+import { CYBERWARE_EFFECTS } from '../data/cyberware-effects';
 import { CYBERWARE_SLOTS, CYBERWARE_SYSTEMS } from '../data/cyberware-slots';
 import { QUICK_ACCESS_SLOTS, WEAPON_SLOTS } from '../data/inventory-slots';
 import { PERKS } from '../data/perks';
 import { COMBAT_GADGET_CYBERWARE, QUICK_ACCESS_ITEMS } from '../data/quick-access';
+import { QUICKHACK_EFFECTS } from '../data/quickhack-effects';
 import { QUICKHACKS, type QuickhackData } from '../data/quickhacks';
 import { TREES } from '../data/trees';
 import { WEAPON_LIMITS, type WeaponLimitData } from '../data/weapon-limits';
@@ -23,6 +25,7 @@ const GAME_INVENTORY: InventorySources = {
   weaponSlots: WEAPON_SLOTS,
   quickAccessSlots: QUICK_ACCESS_SLOTS,
   gadgetCyberware: COMBAT_GADGET_CYBERWARE,
+  quickhackEffects: QUICKHACK_EFFECTS,
 };
 
 // The game data with one part replaced, built when the test calls it.
@@ -40,6 +43,7 @@ const withChange =
         systems: CYBERWARE_SYSTEMS,
         slots: CYBERWARE_SLOTS,
         items: change.cyberware ?? CYBERWARE,
+        effects: CYBERWARE_EFFECTS,
       },
       inventory: { ...GAME_INVENTORY, ...change.inventory },
       weaponLimits: change.weaponLimits ?? WEAPON_LIMITS,
