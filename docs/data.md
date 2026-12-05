@@ -148,8 +148,8 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
   only. The planner reads the steps between from the tier number: 4 at T1 and T1+, 5 at T2, 6 at T3, 7
   at T4 and 8 from T5. That fits every deck's two ends. The Militech Canto has 4 at every tier and the
   NetWatch Netdriver 8, the one value the wiki gives each.
-- **Mod slots of a plain weapon.** None at tier 1, one from tier 2 and two from tier 4. The wiki says
-  the first opens at tier 2 and higher tiers can carry one more, the tier 4 is our reading.
+- **Mod slots of a plain weapon.** None at tier 1 and two from tier 2, the most the game can roll:
+  the second slot comes by chance, see question 9.
 - **Combat gadget slot.** Optical Camo and all four Projectile Launch Systems take it, so a build with
   one of them has no grenade.
 - **Blackwall Gateway** needs the Militech Canto.
@@ -484,7 +484,8 @@ Silencio's note says it does not act on throws, which hints that melee mods may 
 data does not let them.
 
 Not settled by these pages, and not part of this work: questions 9 (the second mod slot) and 11 (two of
-the same mod on one weapon) below. The mod pages are silent on both.
+the same mod on one weapon) below. The mod pages are silent on both, question 9 is settled since from
+other sources.
 
 The pages, all read through the API (`action=parse`, `prop=wikitext|revid`, the overview pages also
 `prop=text|revid`) on 2026-12-05:
@@ -752,8 +753,8 @@ Kept as the official planner has them, after a check against the wiki:
 
 An in-game screenshot settles each of these. Each keeps the number it had when the list was made, a
 missing number is a question the wiki settled, see
-[Questions the wiki settled](#questions-the-wiki-settled). Questions 1 and 2 are settled there, and
-question 3 by the owner.
+[Questions the wiki settled](#questions-the-wiki-settled). Questions 1 and 2 are settled there,
+question 3 by the owner and question 9 by the patch notes.
 
 4. Is the line from Die! Die! Die! to Spontaneous Obliteration a real requirement in Update 2.5? The
    wiki's page names none (rev 286083), and an empty field does not show that there is none, so the
@@ -780,13 +781,6 @@ Cyberware, settled by an in-game check:
 
 Inventory, settled by an in-game check:
 
-9. At which tier does a plain weapon's second mod slot open? The planner says tier 4. The wiki gives a
-   chance, not a tier: the first slot opens at T2 and higher qualities are more likely to carry one more
-   ([Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons), rev 312404), and the
-   [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications)
-   page (rev 314468) says nothing of slot counts. If the planner shows what a weapon can have, the second slot opens from
-   T2+. That only loosens a rule and no shared code changes meaning, but it is a reading as much as tier
-   4 is, so it is not applied.
 10. How many quickhack slots does a cyberdeck have at its plus tiers, and the Militech Canto at its
     lower tiers? The wiki does not say: each deck's infobox gives the slots at its lowest and highest
     tier, the Canto's only at T5 (4), while its base ids start at Rare, which is T3 (rev 313401).
@@ -848,6 +842,14 @@ Read on 2026-12-05 from the wiki's pages, each fact in our own words. A value th
   Sharpshooter 285748, Air Dash 278829, Finisher: Bladerunner 281847, Hack Queue 282352, Queue
   Acceleration 285037, Embedded Exploit 281631, Overclock 284592, Target Lock Transfer 286400, Health
   Freak 282453, Pyromania 313334, License To Chrome 283291, Deadeye 281219, Juggler 282970. No change.
+- **9. At which tier does a plain weapon's second mod slot open?** At tier 2 with the first, the best
+  case. The game rolls the second slot by chance: the first opens at T2 and a higher quality is only
+  more likely to carry one more ([Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons),
+  rev 312404). Update 2.1 lets a crafted weapon carry up to two mod slots (its patch notes of
+  2023-12-05, as [Shacknews](https://www.shacknews.com/article/137986/cyberpunk-2077-update-2-1-patch-notes)
+  reprints them), and the [eso-ui wiki](https://wiki.eso-ui.com/index.php/Category:Cyberpunk_2077_-_Mods)
+  puts every weapon class at two at most. The planner shows what a weapon can have, so both slots open
+  at T2. No shared code changes meaning: a code could not hold a second mod below T4 before.
 - **12. Does the Projectile Launch System take the grenade's slot?** Yes: Optical Camo, the Projectile
   Launch System and a grenade share one slot ([Optical
   Camo](https://cyberpunk.fandom.com/wiki/Optical_Camo), rev 313456). The planner already does this.

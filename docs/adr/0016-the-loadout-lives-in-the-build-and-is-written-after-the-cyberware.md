@@ -2,7 +2,9 @@
 
 - Status: Accepted (2026-12-05). Amended by
   [ADR 0020](0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md) on
-  2026-12-05: `weaponDps` is gone, a weapon's DPS comes from `weaponDpsBreakdowns`
+  2026-12-05: `weaponDps` is gone, a weapon's DPS comes from `weaponDpsBreakdowns`. Amended on
+  2026-12-05 by [docs/data.md](../data.md#questions-the-wiki-settled), question 9: a plain weapon's
+  second mod slot opens at tier 2, not 4
 - Date: 2026-12-05
 
 ## Context

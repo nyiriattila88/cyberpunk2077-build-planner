@@ -79,16 +79,16 @@ describe('Build weapons', () => {
     expect(build.weapon(weaponSlot('weapon-1'))?.tier).toBe('5+');
   });
 
-  it('opens a plain weapon mod slot at tier 2 and the second at tier 4', () => {
+  it('opens both plain weapon mod slots at tier 2', () => {
     const build = armed('m251s-ajax');
-    const sockets = (tier: '1' | '2+' | '4') => {
+    const sockets = (tier: '1+' | '2' | '5++') => {
       build.setWeaponTier(weaponSlot('weapon-1'), tier);
       return build.modSockets(weaponSlot('weapon-1')).map((socket) => socket.id);
     };
 
-    expect([sockets('1'), sockets('2+'), sockets('4')]).toEqual([
+    expect([sockets('1+'), sockets('2'), sockets('5++')]).toEqual([
       ['scope', 'muzzle'],
-      ['scope', 'muzzle', 'mod-1'],
+      ['scope', 'muzzle', 'mod-1', 'mod-2'],
       ['scope', 'muzzle', 'mod-1', 'mod-2'],
     ]);
   });
@@ -111,12 +111,12 @@ describe('Build weapons', () => {
     const build = armed('m251s-ajax');
     const slot = weaponSlot('weapon-1');
     build.setWeaponTier(slot, '1');
-    const atTier1 = build.modSocketOpensAt(slot, 'mod-1');
+    const atTier1 = [build.modSocketOpensAt(slot, 'mod-1'), build.modSocketOpensAt(slot, 'mod-2')];
     build.setWeaponTier(slot, '2');
 
-    expect(atTier1).toBe('2');
+    expect(atTier1).toEqual(['2', '2']);
     expect(build.modSocketOpensAt(slot, 'mod-1')).toBeNull();
-    expect(build.modSocketOpensAt(slot, 'mod-2')).toBe('4');
+    expect(build.modSocketOpensAt(slot, 'mod-2')).toBeNull();
     expect(build.modSocketOpensAt(slot, 'mod-3')).toBeNull();
     expect(build.modSocketOpensAt(weaponSlot('weapon-2'), 'mod-1')).toBeNull();
   });
@@ -130,7 +130,7 @@ describe('Build weapons', () => {
       build.modBlock(slot, 'muzzle', mod('mk-2x-grandstand')),
       build.modBlock(slot, 'scope', mod('os-1-gimleteye')),
       build.modBlock(slot, 'scope', mod('jue')),
-      build.modBlock(slot, 'mod-2', mod('big-mag')),
+      build.modBlock(slot, 'mod-3', mod('big-mag')),
       build.modBlock(slot, 'mod-1', mod('vivisector')),
       build.modBlock(weaponSlot('weapon-2'), 'mod-1', mod('big-mag')),
       build.modBlock(slot, 'mod-1', mod('big-mag')),

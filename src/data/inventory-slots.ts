@@ -29,16 +29,16 @@ export const MOD_SOCKETS = [...ATTACHMENT_SOCKETS, ...MOD_SLOT_SOCKETS] as const
 
 export type ModSocketId = (typeof MOD_SOCKETS)[number];
 
-// The mod slots of a weapon whose slots scale with its tier, before its own count caps them. The wiki
-// says the first opens at tier 2 and higher tiers can carry one more. That the second opens at tier 4
-// is our reading, not a number the wiki gives.
+// The most mod slots a weapon whose slots scale with its tier can roll, before its own count caps them.
+// The game rolls the second slot by chance from tier 2 and caps a weapon at two, so the planner shows
+// the best case. Sources in docs/data.md, question 9.
 export const SCALING_MOD_SLOTS: Readonly<Record<WeaponTier, number>> = {
   '1': 0,
   '1+': 0,
-  '2': 1,
-  '2+': 1,
-  '3': 1,
-  '3+': 1,
+  '2': 2,
+  '2+': 2,
+  '3': 2,
+  '3+': 2,
   '4': 2,
   '4+': 2,
   '5': 2,

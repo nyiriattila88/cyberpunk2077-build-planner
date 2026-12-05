@@ -96,12 +96,12 @@ describe('App inventory', () => {
     const build = new Build(catalog);
     const slot = inventory.weaponSlot('weapon-1');
     build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
-    build.setWeaponTier(slot, '2');
+    build.setWeaponTier(slot, '1');
     await openTab('Inventory', codec.encode(build));
 
     const mod2 = tile(/^Mod 2:/);
 
-    expect(mod2).toHaveAccessibleName('Mod 2: Opens at T4');
+    expect(mod2).toHaveAccessibleName('Mod 2: Opens at T2');
     expect(mod2).toHaveAttribute('aria-disabled', 'true');
   });
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A plain weapon's second mod slot opens at tier 2 with the first, the most the game can roll, not at
+  tier 4.
+
 ## 0.1.0 - 2026-12-05
 
 - The five attributes from 3 to 20, their perk trees and the Relic tree of Phantom Liberty, laid out
