@@ -1,0 +1,36 @@
+# Architecture decision records
+
+Each file records one decision: what the planner does and why. The title states the decision, so the
+file names read as a list of them.
+
+| ADR                                                                                     | Decision                                                                |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [0001](0001-the-build-lives-in-the-page-address-and-nowhere-else.md)                    | The build lives in the page address and nowhere else                    |
+| [0002](0002-every-game-rule-lives-in-the-build-model.md)                                | Every game rule lives in the `Build` model                              |
+| [0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md)        | A build is written as one mixed-radix number with a mark                |
+| [0004](0004-the-catalog-checks-every-reference-and-stops-on-a-broken-one.md)            | The catalog checks every reference and stops on a broken one            |
+| [0005](0005-the-layers-are-enforced-by-eslint-import-rules.md)                          | The layers are enforced by ESLint import rules                          |
+| [0006](0006-a-perk-requirement-follows-the-game-first-and-the-official-planner-last.md) | A perk requirement follows the game first and the official planner last |
+| [0007](0007-double-trouble-and-ninjutsu-open-without-another-perk.md)                   | Double Trouble and Ninjutsu open without another perk                   |
+| [0008](0008-game-images-are-kept-in-the-repository-and-served-under-the-base-path.md)   | Game images are kept in the repository and served under the base path   |
+| [0009](0009-game-texts-come-from-the-official-planner-and-the-wiki-gives-facts-only.md) | Game texts come from the official planner, the wiki gives facts only    |
+
+## How to write one
+
+- One decision per record, named after the decision, numbered in order.
+- Header: `# ADR NNNN: <the decision as a sentence>`, then `- Status: Accepted (<date>)` and
+  `- Date: <date>`.
+- Sections: Context, Decision (present tense), Considered (the alternatives that lost, and why),
+  Consequences (ending with what was not verified), Sources (`path:line@sha`, checked against
+  committed code, or a URL).
+- A changed decision gets a new record or an amendment. The old record keeps its text, and its Status
+  line gains `Superseded by [ADR NNNN](...) on <date>: <one line>`. Links go both ways.
+- English, names exactly as the code spells them, no em dash.
+
+## About the first nine
+
+Records 0001 to 0009 were written on 2026-12-05 from the code and the documents at commit `bea7dae`,
+before the first release. 0001 to 0005 carry over decisions of the sibling planners
+([dawnwalker-build-planner](https://github.com/nyiriattila88/dawnwalker-build-planner) and
+[witcher3-build-planner](https://github.com/nyiriattila88/witcher3-build-planner)), 0006 to 0009 were
+taken for this one.
