@@ -30,7 +30,7 @@ export type Weapon = Omit<WeaponData, 'id'> & {
 export type WeaponMod = Omit<WeaponModData, 'id'> & { readonly id: WeaponModId };
 
 // A quickhack's upload time and duration in seconds at one tier, null where the wiki gives none.
-export type QuickhackTiming = {
+type QuickhackTiming = {
   readonly uploadTime: number | null;
   readonly duration: number | null;
 };
