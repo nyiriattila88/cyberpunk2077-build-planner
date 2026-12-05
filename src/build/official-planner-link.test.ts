@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+import { createGameCatalog } from '../catalog/game-catalog';
+import { readOfficialPlannerLink } from './official-planner-link';
+
+const catalog = createGameCatalog();
+const PLANNER = 'https://www.cyberpunk.net/en/build-planner';
+
+const read = (query: string) => readOfficialPlannerLink(catalog, `${PLANNER}?${query}`);
+
+describe('readOfficialPlannerLink', () => {
+  it('opens the planner start page as an empty build', () => {
+    const result = read('a=33333&b=&r=&i=&t=&c=&e=');
+
+    expect(result?.build.isEmpty()).toBe(true);
+    expect(result?.skipped).toBe(0);
+  });
+
+  // The order of a, and the place of each perk in its tree's digits, as the official planner writes them.
+  it('reads the attributes in its order and the Cool perks by their place', () => {
+    const result = read('a=3456f&c=0100000000000020000000000000003');
+    const levels = (['feline-footwork', 'double-trouble', 'ninjutsu'] as const).map(
+      (id) => result?.build.level(catalog.perk(id)) ?? null,
+    );
+    const attributes = (
+      ['body', 'reflexes', 'intelligence', 'technical-ability', 'cool'] as const
+    ).map((id) => result?.build.attribute(id) ?? null);
+
+    expect(attributes).toEqual([3, 4, 5, 6, 15]);
+    expect(levels).toEqual([1, 2, 3]);
+    expect(result?.skipped).toBe(0);
+  });
+
+  it('reads the Relic tree from e', () => {
+    const result = read('a=33333&e=3');
+
+    expect(result?.build.level(catalog.perk('emergency-cloaking'))).toBe(3);
+  });
+
+  it('leaves out the levels the rules do not let in and counts them', () => {
+    // Double Trouble has two levels of the nine asked for, and the first Cool perk needs Cool 4.
+    const result = read(`a=3333f&c=${'01'.padEnd(14, '0')}9`);
+
+    expect(result?.build.level(catalog.perk('double-trouble'))).toBe(2);
+    expect(result?.build.level(catalog.perk('feline-footwork'))).toBe(1);
+    expect(result?.skipped).toBe(7);
+
+    expect(read('a=33333&c=1')?.skipped).toBe(1);
+  });
+
+  // a with too few or too many characters, a level outside 3 to 20, more levels than 81 in all.
+  it('turns away a link the official planner would not read', () => {
+    const queries = [
+      'a=3333',
+      'a=333333',
+      'a=2333k',
+      'a=3333l',
+      'a=kkkkk',
+      'a=33333&c=1x',
+      `a=33333&e=${'0'.repeat(10)}`,
+    ];
+
+    expect(queries.map((query) => read(query))).toEqual(queries.map(() => null));
+  });
+
+  it('reads no other page and no build code', () => {
+    const texts = [
+      'https://example.com/en/build-planner?a=33333',
+      'https://www.cyberpunk.net/en/news?a=33333',
+      'ABCD',
+    ];
+
+    expect(texts.map((text) => readOfficialPlannerLink(catalog, text))).toEqual([null, null, null]);
+  });
+});
