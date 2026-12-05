@@ -27,6 +27,7 @@ file names read as a list of them.
 | [0020](0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md)    | Weapon DPS starts from gamestegy's base and applies percentages in turn   |
 | [0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md)           | The cyberware screen is slot tiles around the game's body render          |
 | [0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)           | The Inventory and Cyberdeck screens pick inline from slot tiles           |
+| [0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md)                      | Effects are lines in our words with a value per tier                      |
 
 ## How to write one
 
