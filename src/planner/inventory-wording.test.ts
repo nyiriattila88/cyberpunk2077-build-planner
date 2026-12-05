@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import {
+  modEffectsHeading,
+  modFitsText,
+  modKindLabel,
+  modTiersText,
+  preinstalledText,
   modBlockReason,
   quickItemBlockReason,
   socketOpensText,
@@ -44,6 +49,41 @@ describe('inventory wording', () => {
       'Optical Camo takes the slot',
     );
     expect(quickItemBlockReason({ kind: 'wrong-slot' })).toBe('Not for this slot');
+  });
+
+  it('words a mod type, its tiers and the weapons it fits', () => {
+    const { mod } = catalog.inventory;
+
+    expect([
+      modKindLabel(mod('gaki').type),
+      modTiersText(mod('gaki')),
+      modTiersText(mod('kneel')),
+      modTiersText(mod('firecracker')),
+      modFitsText(mod('gaki')),
+      modFitsText(mod('handyman')),
+      modFitsText(mod('pax')),
+      modFitsText(mod('bleedout')),
+      preinstalledText(mod('kanetsugu')),
+    ]).toEqual([
+      'Tech sniper scope',
+      'T4 to T5',
+      'T5',
+      'Iconic, no tier',
+      'Tech: Sniper rifle',
+      'Pistol, Revolver, SMG, Shotgun',
+      'Any weapon',
+      'Blade weapons',
+      'Achilles x-MOD2, The Headsman',
+    ]);
+  });
+
+  it('heads the mod lines with their tier, and says when the weapon cannot take it', () => {
+    expect([
+      modEffectsHeading('4', '4'),
+      modEffectsHeading('5', '4'),
+      modEffectsHeading('3', null),
+      modEffectsHeading(null, null),
+    ]).toEqual(['At T4', 'At T5, needs a T5 weapon', 'At T3, needs a T3 weapon', 'Effect']);
   });
 
   it('writes tiers with their T, a range or one tier, and when a socket opens', () => {

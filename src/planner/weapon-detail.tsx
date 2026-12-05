@@ -5,6 +5,7 @@ import { MOD_SOCKETS, type ModSocketId } from '../data/inventory-slots';
 import type { WeaponTier } from '../data/weapons';
 import { modIconUrl, weaponIconUrl } from './asset-urls';
 import {
+  MOD_LABELS,
   socketLabel,
   socketOpensText,
   weaponClassLabel,
@@ -13,6 +14,7 @@ import {
   weaponTierLabel,
 } from './inventory-wording';
 import { PICK_WEAPON_ID, socketTileId } from './inventory-ids';
+import { ModDetails } from './mod-details';
 import { SlotTile, type TileContent } from './slot-tile';
 import { TierChips } from './tier-chips';
 import { tierRarity } from './tile-rarity';
@@ -114,6 +116,10 @@ export function WeaponDetail({
     const opensAt = build.modSocketOpensAt(slot, socket);
     return open.has(socket) || opensAt !== null ? [{ socket, opensAt }] : [];
   });
+  const fitted = MOD_SOCKETS.flatMap((socket) => {
+    const mod = equipped.mods[socket];
+    return mod === undefined ? [] : [mod];
+  });
   return (
     <section id="inv-detail" className="inv-detail" aria-label={`${slotName} detail`}>
       <h3 className="inv-detail-slot">{slotName}</h3>
@@ -186,6 +192,20 @@ export function WeaponDetail({
         </ul>
       ) : (
         <p className="hint">This weapon takes no mods.</p>
+      )}
+      {fitted.length > 0 && (
+        <>
+          <h4 className="inv-detail-head">{MOD_LABELS.fitted}</h4>
+          <div className="inv-fitted">
+            {fitted.map((mod, index) => (
+              <ModDetails
+                key={`${String(index)}-${mod.id}-${tier}`}
+                mod={mod}
+                weaponTop={build.modTier(slot, mod)}
+              />
+            ))}
+          </div>
+        </>
       )}
     </section>
   );
