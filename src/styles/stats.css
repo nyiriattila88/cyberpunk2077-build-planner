@@ -1,8 +1,10 @@
 /* The Stats tab: a row per stat with its total, each opening to the sources that make it up. */
+/* Narrower than the card, so an amount stays close to the name it belongs to. */
 .st-tab {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  max-width: 960px;
 }
 
 .st-tab-head {
