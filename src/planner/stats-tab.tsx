@@ -11,6 +11,7 @@ import type { Confidence, StatGroup, StatId } from '../data/stats';
 import {
   GROUP_NAMES,
   signedValue,
+  situationText,
   sourceName,
   sourceRule,
   STAT_WORDS,
@@ -73,7 +74,7 @@ function SituationRow({
     <li className="st-row">
       <span className="st-source">
         {sourceName(catalog, row.source)}
-        <small>{row.when}</small>
+        <small>{situationText(row.when, row.weapons)}</small>
       </span>
       <span className="st-amount">
         {row.amount === null ? 'no number given' : signedValue(row.amount, shownIn)}

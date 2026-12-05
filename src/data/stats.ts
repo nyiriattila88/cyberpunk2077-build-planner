@@ -2,6 +2,7 @@ import type { AttunementStat, CyberwareId, SystemId } from './cyberware';
 import type { PerkId } from './perks';
 import type { SkillId } from './skills';
 import type { AttributeId } from './trees';
+import type { WeaponLimitData } from './weapon-limits';
 
 // The character stats the Stats tab breaks down. Weapon damage joins when the build holds weapons.
 export type StatId =
@@ -164,8 +165,10 @@ export const ATTRIBUTE_STATS: readonly AttributeStatData[] = [
   { attribute: 'cool', stat: 'crit-damage', perPoint: 1.25, everyPoints: 1, confidence: 'likely' },
 ];
 
-// A source that only counts in some situations, in our own words. It is never added to a total.
-type Situational = { readonly when?: string };
+// A source that only counts in some situations, in our own words, or only with some weapons. Either
+// keeps it out of V's totals. A weapon's DPS counts one with weapons and no situation when the weapon
+// is one of them.
+type Situational = { readonly when?: string; readonly weapons?: WeaponLimitData };
 
 export type SkillStatData = Situational & {
   readonly skill: SkillId;
@@ -232,8 +235,17 @@ export type PerkStatData = Situational & {
   readonly confidence: Confidence;
 };
 
-const SHOTGUNS = 'Shotguns, LMGs and HMGs';
-const PRECISION = 'Pistols, Revolvers, Precision Rifles and Sniper Rifles';
+const SHOTGUNS: WeaponLimitData = { classes: ['shotgun', 'lmg', 'hmg'], kinds: [] };
+const ASSAULT_RIFLES_SMGS: WeaponLimitData = { classes: ['assault-rifle', 'smg'], kinds: [] };
+const PRECISION: WeaponLimitData = {
+  classes: ['pistol', 'revolver', 'precision-rifle', 'sniper-rifle'],
+  kinds: [],
+};
+const REVOLVERS_TO_SNIPERS: WeaponLimitData = {
+  classes: ['revolver', 'precision-rifle', 'sniper-rifle'],
+  kinds: [],
+};
+const THROWABLE: WeaponLimitData = { classes: [], kinds: ['throwable'] };
 
 // What a perk adds from the level it is bought at, from the perk's own text.
 export const PERK_STATS: readonly PerkStatData[] = [
@@ -267,7 +279,8 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'crit-chance',
     amount: 12.5,
     confidence: 'verified',
-    when: `at low stamina, ${SHOTGUNS}`,
+    when: 'at low stamina',
+    weapons: SHOTGUNS,
   },
   {
     perk: 'spontaneous-obliteration',
@@ -275,7 +288,8 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'crit-chance',
     amount: 12.5,
     confidence: 'verified',
-    when: `at low stamina, ${SHOTGUNS}`,
+    when: 'at low stamina',
+    weapons: SHOTGUNS,
   },
   {
     perk: 'practice-makes-perfect',
@@ -283,7 +297,8 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'crit-chance',
     amount: 49,
     confidence: 'verified',
-    when: 'up to 7 Sharpshooter stacks of +7%, Assault Rifles and SMGs',
+    when: 'up to 7 Sharpshooter stacks of +7%',
+    weapons: ASSAULT_RIFLES_SMGS,
   },
   {
     perk: 'edgerunner',
@@ -302,12 +317,31 @@ export const PERK_STATS: readonly PerkStatData[] = [
     when: 'on hits to a Vulnerability',
   },
   {
+    perk: 'nerves-of-tungsten-steel',
+    level: 1,
+    stat: 'crit-chance',
+    amount: 100,
+    confidence: 'verified',
+    when: 'on headshots and weak spots in Deadeye mode',
+    weapons: REVOLVERS_TO_SNIPERS,
+  },
+  {
+    perk: 'style-over-substance',
+    level: 1,
+    stat: 'crit-chance',
+    amount: 100,
+    confidence: 'verified',
+    when: 'thrown while crouch-sprinting, sliding, dodging or dashing',
+    weapons: THROWABLE,
+  },
+  {
     perk: 'practice-makes-perfect',
     level: 1,
     stat: 'crit-damage',
     amount: 49,
     confidence: 'verified',
-    when: 'up to 7 Sharpshooter stacks of +7%, Assault Rifles and SMGs',
+    when: 'up to 7 Sharpshooter stacks of +7%',
+    weapons: ASSAULT_RIFLES_SMGS,
   },
   {
     perk: 'edgerunner',
@@ -323,7 +357,8 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'crit-damage',
     amount: 100,
     confidence: 'verified',
-    when: 'up to 5 Juggler stacks of +20%, throwable weapons',
+    when: 'up to 5 Juggler stacks of +20%',
+    weapons: THROWABLE,
   },
   {
     perk: 'machine-learning',
@@ -339,7 +374,7 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'headshot-damage',
     amount: 10,
     confidence: 'verified',
-    when: PRECISION,
+    weapons: PRECISION,
   },
   {
     perk: 'deadeye',
@@ -347,7 +382,7 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'headshot-damage',
     amount: 10,
     confidence: 'verified',
-    when: PRECISION,
+    weapons: PRECISION,
   },
   {
     perk: 'deadeye',
@@ -355,7 +390,8 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'headshot-damage',
     amount: 25,
     confidence: 'verified',
-    when: `in Deadeye mode above 85% stamina, ${PRECISION}`,
+    when: 'in Deadeye mode above 85% stamina',
+    weapons: PRECISION,
   },
   {
     perk: 'juggler',
@@ -363,7 +399,7 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'headshot-damage',
     amount: 20,
     confidence: 'verified',
-    when: 'throwable weapons',
+    weapons: THROWABLE,
   },
   {
     perk: 'embedded-exploit',
@@ -419,7 +455,8 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'mitigation-chance',
     amount: 15,
     confidence: 'verified',
-    when: `below a third of stamina, ${SHOTGUNS}`,
+    when: 'below a third of stamina',
+    weapons: SHOTGUNS,
   },
   {
     perk: 'feline-footwork',
@@ -491,7 +528,8 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'mitigation-strength',
     amount: 5,
     confidence: 'verified',
-    when: `below a third of stamina, ${SHOTGUNS}`,
+    when: 'below a third of stamina',
+    weapons: SHOTGUNS,
   },
   {
     perk: 'transfusion',
@@ -542,14 +580,15 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
     stat: 'crit-chance',
     range: [8, 27],
     confidence: 'verified',
-    when: 'for 6 s, throwable weapons',
+    when: 'for 6 s',
+    weapons: THROWABLE,
   },
   {
     item: 'stabber',
     stat: 'crit-chance',
     range: [10, 20],
     confidence: 'verified',
-    when: 'Blades and throwable weapons',
+    weapons: { classes: [], kinds: ['blade', 'throwable'] },
   },
   {
     item: 'bioconductor',
@@ -626,7 +665,7 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
     stat: 'crit-damage',
     range: [5, 15],
     confidence: 'verified',
-    when: 'Smart weapons',
+    weapons: { classes: [], kinds: ['smart'] },
   },
   {
     item: 'militech-apogee',

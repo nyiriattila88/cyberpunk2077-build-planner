@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
-import { signedValue, sourceName, sourceRule, statValue } from './stats-wording';
+import { signedValue, situationText, sourceName, sourceRule, statValue } from './stats-wording';
 
 const catalog = createGameCatalog();
 
@@ -99,5 +99,23 @@ describe('sourceRule', () => {
       'Cyberware, T5++, attunement +0.5 per Body point',
       'Cyberware, T5++, raised by License to Chrome',
     ]);
+  });
+});
+
+describe('situationText', () => {
+  it('names the weapons after the situation, each in the plural', () => {
+    const throwable = { classes: [], kinds: ['throwable'] } as const;
+
+    expect(situationText('for 6 s', throwable)).toBe('for 6 s, throwable weapons only');
+  });
+
+  it('lists several weapons with the last joined by and', () => {
+    const shotguns = { classes: ['shotgun', 'lmg', 'hmg'], kinds: [] } as const;
+
+    expect(situationText(null, shotguns)).toBe('shotguns, LMGs and HMGs only');
+  });
+
+  it('keeps a situation without a weapon limit as it is', () => {
+    expect(situationText('crouched', null)).toBe('crouched');
   });
 });

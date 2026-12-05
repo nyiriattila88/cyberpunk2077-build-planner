@@ -2,6 +2,8 @@ import type { StatSource } from '../build/stat-breakdown';
 import type { Catalog } from '../catalog/catalog';
 import { SKILLS } from '../data/skills';
 import type { StatGroup, StatId } from '../data/stats';
+import type { WeaponLimitData } from '../data/weapon-limits';
+import { weaponNames } from './weapon-limit-wording';
 
 type Unit = '' | '%';
 
@@ -139,4 +141,16 @@ export function sourceRule(catalog: Catalog, source: StatSource, unit: Unit): st
     case 'gear':
       return 'Gear';
   }
+}
+
+const plural = (name: string): string =>
+  name.endsWith('knife') ? `${name.slice(0, -2)}ves` : `${name}s`;
+
+// When a situational source counts, such as "for 6 s, throwable weapons only".
+export function situationText(when: string | null, weapons: WeaponLimitData | null): string {
+  const names = weapons === null ? [] : weaponNames(weapons).map(plural);
+  const last = names.pop();
+  const only =
+    last === undefined ? null : `${[names.join(', '), last].filter(Boolean).join(' and ')} only`;
+  return [when, only].filter((part) => part !== null).join(', ');
 }
