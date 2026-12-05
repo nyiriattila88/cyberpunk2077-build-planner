@@ -12,7 +12,8 @@ const LAYERS =
   'A layer imports only from the layers above it, see How the code is split in AGENTS.md.';
 
 export default defineConfig(
-  { ignores: ['dist/**', 'coverage/**', 'node_modules/**'] },
+  // Agent worktrees under .claude/worktrees are other checkouts of this repository.
+  { ignores: ['dist/**', 'coverage/**', 'node_modules/**', '.claude/worktrees/**'] },
   eslint.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
