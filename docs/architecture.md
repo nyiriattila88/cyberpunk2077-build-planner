@@ -30,7 +30,8 @@ the page from opening instead of showing a tree that cannot be built.
 
 ## The rules live in `Build`
 
-`Build` holds the name, the attribute levels, the perk levels, the skill levels and the shards.
+`Build` holds the name, the attribute levels, the perk levels, the skill levels, the shards and the
+cyberware installed in each slot with its tier.
 Commands change it and return nothing, queries read it and change nothing. The perk points and the
 cyberware capacity are derived from the level, the skills, the shards and two perks, and each reports
 where it comes from. Lowering an attribute, a skill or the perk shards and taking a level back end in
@@ -39,6 +40,14 @@ order while more points are spent than there are, until nothing changes, so a bu
 every command and no component has to know a rule. `lock(perk)` says why a perk is closed, which the info
 panel words for the player.
 
+The cyberware follows the same pattern
+([ADR 0014](adr/0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md)).
+`installBlock(slot, item)` names what keeps an item out (a locked slot, another system or slot, a
+missing perk, another slot holding it, too little capacity), `install` puts it in at its highest tier
+and `setTier` takes only the item's tiers. The capacity is a hard limit with Edgerunner's 50 counted in,
+and what goes beyond the capacity without Edgerunner costs max health. When a perk, a shard or Chrome
+Compressor lowers the capacity, `#normalize` also takes back the cyberware in the last slots first.
+
 React only ever sees a new build: `useBuild` runs a change on a clone (`apply(draft => ...)`), and
 components get a `BuildView`, which leaves the commands out.
 
@@ -46,10 +55,12 @@ components get a `BuildView`, which leaves the commands out.
 
 The build is a `.` and one mixed-radix number written in base64url: the five attributes first, each a digit of
 radix 18, then every perk in data order, each a digit of radix levels plus one, then the five skills,
-the perk shards and the shard capacity, each written as its top minus its value. Decoding rebuilds the
+the perk shards and the shard capacity, each written as its top minus its value, then two digits per
+cyberware slot in slot order: the item (radix 32, 0 for an empty slot, else its place in its system
+from 1) and the tier (radix 11, 0 for the item's highest tier, counting down). Decoding rebuilds the
 build through the commands of `Build`, so a code the rules would not allow is turned away, and it
 accepts a code only in its one spelling. A field added after the last one reads as zero in every older
-code, which is how weapons and cyberware can join the code without breaking a shared link, and why the
+code, which is how weapons and cyberware join the code without breaking a shared link, and why the
 skills and shards count down: a code from before them reads as every skill at 60 and every shard
 ([ADR 0012](adr/0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)).
 
@@ -72,8 +83,8 @@ of the whole build. Below it the planner is one card
 the tabs with Reset All, the totals of the build, and the selected tab. The browser tab's title carries
 the name.
 
-- **Summary:** the attributes, the skills and every tree in small, a square per perk where the official
-  planner puts its tile, with a button into the tree.
+- **Summary:** the attributes, the skills, every tree in small, a square per perk where the official
+  planner puts its tile, with a button into the tree, and the installed cyberware.
 - **Attributes and Perks**, where the page opens, as the game does: the five attributes around the
   character level and the Relic below, each card with its buttons, built from the official planner's
   cards and centre decoration. A card opens its tree. The tree view has a back link, the strip of trees
@@ -81,6 +92,10 @@ the name.
   shards and the tree's reset below it.
 - **Skills:** what the skills add to the perk points and the capacity, Max all, and a row per skill
   with its level, a bar of its rewards and the full list when the row is opened.
+- **Cyberware:** the capacity with the Edgerunner overrun, the capacity shards and the armor on top,
+  then the systems in two columns around a figure. A slot opens its system's items in the middle, or
+  under the system on a narrow screen, where one click installs or removes an item, and the selected
+  slot carries the item's tier chips. Summary lists the installed cyberware with a way into the tab.
 
 Which tab and which tree are open is not part of the address.
 

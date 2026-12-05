@@ -17,3 +17,9 @@
   points (83 at the top) and the cyberware capacity are derived from them. Older codes read as every
   skill at 60 and every shard.
 - A build name that travels in the link, shows in the browser tab and in the share panel.
+- A Cyberware tab with every cyberware of Update 2.5 and Phantom Liberty, 121 items in 22 slots, with
+  their pictures. A slot opens its items beside it, one click installs at the highest tier or removes,
+  and the selected slot sets the tier. The slots that perks open, the faceplate's own slot and Cellular
+  Adapter's perk are checked, and so is the capacity, with All Things Cyber, Chrome Compressor and
+  Edgerunner's overrun at a cost in max health. The capacity shards can be set here, the armor from
+  cyberware is shown, and Summary lists the cyberware. Older codes read with every slot empty.

@@ -16,8 +16,9 @@ fits in a short code in the page address, so a link opens exactly the build it w
 
 ## What it plans
 
-- **One card with tabs.** Summary, Attributes and Perks, and Skills, with the totals above them: level,
-  attributes, perk points, Relic points and cyberware capacity, each with where its maximum comes from.
+- **One card with tabs.** Summary, Attributes and Perks, Skills and Cyberware, with the totals above
+  them: level, attributes, perk points, Relic points and cyberware capacity, each with where its maximum
+  comes from.
 - **A name.** Name the build, and the name travels in the link and shows in the browser tab.
 - **Attributes.** Each of Body, Reflexes, Technical Ability, Intelligence and Cool runs from 3 to 20,
   with 66 attribute points to spend at level 60.
@@ -29,6 +30,10 @@ fits in a short code in the page address, so a link opens exactly the build it w
   perk points and Engineer's cyberware capacity count in the totals, and fewer perk shards or lower
   skills take back the last perks bought when the points run short.
 - **The Relic tree.** Phantom Liberty's tree, paid for with its own 15 Relic points.
+- **Cyberware.** Every cyberware of Update 2.5 and Phantom Liberty in its 22 slots, with pictures.
+  Click a slot to see what it takes, click an item to install it at its highest tier or take it out,
+  and pick a lower tier on the slot. The slots that perks open and the capacity are checked, with
+  Chrome Compressor, All Things Cyber and Edgerunner's overrun at a cost in max health.
 - **Base game or Phantom Liberty.** The planner says whether a build fits the base game at level 50
   (56 attribute and 70 perk points, no Relic) or needs the expansion.
 - **The info panel.** What a perk does, in the official planner's words, which weapons it is limited
@@ -37,7 +42,7 @@ fits in a short code in the page address, so a link opens exactly the build it w
   [build planner at cyberpunk.net](https://www.cyberpunk.net/en/build-planner) into the code field and
   it opens here. Levels the game's rules do not let in are left out and counted.
 
-Cyberware, weapons with their mods and the character's stats are planned next.
+Weapons with their mods and the character's stats are planned next.
 
 ## How sure the data is
 

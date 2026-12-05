@@ -5,21 +5,25 @@ The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Upd
 
 ## Sources
 
-| What                                               | Source                                                                                                              |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Perk names, texts, levels, rows and tree layout    | The official [build planner](https://www.cyberpunk.net/en/build-planner) at cyberpunk.net                           |
-| Perk icons and attribute emblems                   | The official build planner's images, recoloured to a white glyph that the page tints per state                      |
-| Tile faces, cables, attribute screen and backdrop  | The official build planner's images, kept as they are                                                               |
-| Cable pieces and their positions                   | The official build planner's tree data, one cable per requirement                                                   |
-| Attribute range, points per level cap, tier levels | The official build planner's rules (attribute 3 to 20, rows at 4, 9, 15 and 20)                                     |
-| Requirements between perks                         | The official build planner, checked against the wiki's perk pages and their changelogs                              |
-| Patch history                                      | [Cyberpunk Wiki: patches](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Patches)                                 |
-| Skill rewards, a perk point at skill levels 15, 35 | [Cyberpunk Wiki: skills](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills), in our own words                 |
-| A perk point and an attribute point a level        | [Cyberpunk Wiki: character customization](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Character_Customization) |
-| 14 perk shards, 11 of them in the base game        | [Cyberpunk Wiki: perk shard](https://cyberpunk.fandom.com/wiki/Perk_Shard)                                          |
-| Capacity: 24 at level 1, 3 a level, the bonuses    | [Cyberpunk Wiki: stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats#Cyberware_Capacity)                  |
-| Capacity shards: 2 to 6 each, 74 in all            | [Cyberpunk Wiki: capacity shard](https://cyberpunk.fandom.com/wiki/Cyberware_Capacity_Shard)                        |
-| Cross-check of the totals                          | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its totals only                          |
+| What                                                | Source                                                                                                              |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Perk names, texts, levels, rows and tree layout     | The official [build planner](https://www.cyberpunk.net/en/build-planner) at cyberpunk.net                           |
+| Perk icons and attribute emblems                    | The official build planner's images, recoloured to a white glyph that the page tints per state                      |
+| Tile faces, cables, attribute screen and backdrop   | The official build planner's images, kept as they are                                                               |
+| Cable pieces and their positions                    | The official build planner's tree data, one cable per requirement                                                   |
+| Attribute range, points per level cap, tier levels  | The official build planner's rules (attribute 3 to 20, rows at 4, 9, 15 and 20)                                     |
+| Requirements between perks                          | The official build planner, checked against the wiki's perk pages and their changelogs                              |
+| Patch history                                       | [Cyberpunk Wiki: patches](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Patches)                                 |
+| Skill rewards, a perk point at skill levels 15, 35  | [Cyberpunk Wiki: skills](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills), in our own words                 |
+| A perk point and an attribute point a level         | [Cyberpunk Wiki: character customization](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Character_Customization) |
+| 14 perk shards, 11 of them in the base game         | [Cyberpunk Wiki: perk shard](https://cyberpunk.fandom.com/wiki/Perk_Shard)                                          |
+| Capacity: 24 at level 1, 3 a level, the bonuses     | [Cyberpunk Wiki: stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats#Cyberware_Capacity)                  |
+| Capacity shards: 2 to 6 each, 74 in all             | [Cyberpunk Wiki: capacity shard](https://cyberpunk.fandom.com/wiki/Cyberware_Capacity_Shard)                        |
+| Cyberware systems, slots and what opens a slot      | [Cyberpunk Wiki: cyberware](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware) and the perks' pages        |
+| Cyberware items: tiers, capacity, attunement        | Each item's wiki page (its infobox), effect lines in our own words                                                  |
+| Cyberware armor per tier, Chrome Compressor's bonus | gamestegy's item picker, checked against the wiki's lowest and highest values                                       |
+| Cyberware pictures                                  | The wiki's image server, scaled to 128 pixels                                                                       |
+| Cross-check of the totals                           | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its totals and item figures only         |
 
 The wiki's text is under CC BY-SA, so the planner takes facts from it and none of its sentences.
 
@@ -48,10 +52,64 @@ The cyberware capacity before cyberware:
   Ability, Intelligence and Cool 20 with both perks: 201 + 15 + 16 + 74 + 50, which the model gives too.
 - The capacity shards are counted by the capacity they add, since their tier sets it. The wiki gives 60
   from the base game's shards and 13 to 14 from Phantom Liberty's.
-- Chrome Compressor adds 70 more and comes with the cyberware. The wiki caps the capacity at 450.
+- Chrome Compressor adds 40 to 70 more by its tier and comes with the cyberware. The wiki caps the
+  capacity at 450.
+- Edgerunner's 50 is an overrun: each point used beyond the capacity without it costs half a percent of
+  max health, as the perk's text says.
 
 Each skill's rewards, one every five levels, are in `src/data/skills.ts` in our own short words. Only
 the perk points and the capacity count in the build for now.
+
+## Cyberware
+
+`src/data/cyberware.ts` holds the 121 items of Update 2.5 with Phantom Liberty, generated once from the
+wiki's item pages and edited by hand since. Within a system they are in the wiki's alphabetical order,
+and that order is part of the build code: a new item goes to the end of its system. The wiki's
+general Sandevistan and Berserk pages, which describe no single item, are left out.
+
+- **Systems and slots:** 10 systems, 22 slots. The third Skeleton slot opens with License to Chrome at
+  level 3 and the second Hands slot with Ambidextrous, as the perks' texts say. The second Face slot
+  takes only the Behavioral Imprint-synced Faceplate, as gamestegy labels it. The wiki says that slot
+  opens during the main quest Birds with Broken Wings. The planner plans the finished game and leaves
+  it open.
+- **Tiers:** the lowest tier is the wiki infobox's quality, the highest T5++. The two story tattoos,
+  Johnny's Special and Together Forever, exist at T1 only. Three lowest tiers differ from the infobox,
+  where the wiki's own base ids or armor and gamestegy agree: Fortified Ankles T2, RAM Reallocator T4,
+  Militech Canto T3.
+- **Capacity cost** is one figure for every tier, on the wiki and on gamestegy alike. They differ on one
+  item: Leeroy Ligament System costs 8 on the wiki and 6 on gamestegy, the planner keeps 8.
+- **All Things Cyber** at level 2 cuts the cost in the Skeleton and the Integumentary System by 20%,
+  rounded to the nearest point as gamestegy rounds it. gamestegy's build of 352/356 is the planner's
+  376 base cost less that cut.
+- **Armor per tier** comes from gamestegy's picker, since the wiki gives only the lowest and highest
+  value. Where the two disagree, the planner keeps gamestegy's per-tier list:
+
+  | Item                   | Wiki           | gamestegy      |
+  | ---------------------- | -------------- | -------------- |
+  | Bionic Joints          | T5++ 130       | T5++ 95        |
+  | Carapace               | T5 94          | T5 80          |
+  | Cellular Adapter       | T5 162         | T5 146         |
+  | Defenzikov             | T3 24          | T3 52          |
+  | Jenkins' Tendons       | 22, one value  | per tier       |
+  | Kinetic Frame          | T5++ 117       | T5++ 77        |
+  | Leeroy Ligament System | T2 10, T5++ 26 | T2 14, T5++ 34 |
+  | Lynx Paws              | T5++ 34        | T5++ 46        |
+  | Nano-plating           | T5 78          | T5 68          |
+  | Para Bellum            | T5 150         | T5 90          |
+  | Peripheral Inverse     | T4 8, T5 36    | T4 45, T5 50   |
+  | ProxiShield            | T5 36          | T5 28          |
+  | Reinforced Tendons     | 20, one value  | per tier       |
+  | Shock-n-Awe            | T1 44          | T1 28          |
+  | Spring Joints          | T2 18          | T2 16          |
+
+- **Chrome Compressor's bonus** per tier is gamestegy's 40, 43, 47, 50, 54, 57, 61, 65 and 70, which
+  matches the wiki's lowest and highest.
+- **Attunement:** the stat each point of an attribute adds, from the infobox. Where the infobox leaves
+  it empty, gamestegy's figure fills it: Bioconductor, Defenzikov, Ex-Disk, Kerenzikov Boost System,
+  Mechatronic Core, Memory Boost, Newton Module, Quantum Tuner, RAM Upgrade, Self-ICE and Titanium
+  Bones. Cellular Adapter has none, its whole effect is attunement.
+- **Not stored:** the operating systems' RAM per tier, which no source gives per tier, and the stat
+  modifiers a ripperdoc rolls.
 
 ## A perk opens when
 
@@ -104,6 +162,16 @@ An in-game screenshot settles each of these:
    - Technical Ability: Glutton for War to Health Freak to Pyromania, All Things Cyber to License to
      Chrome
    - Cool: Focus to Deadeye, Scorpion Sting to Juggler
+
+Cyberware, settled by an in-game check:
+
+5. Is the first Skeleton slot locked in a new game? gamestegy shows it locked in an empty build (every
+   attribute at 3, level 1). No source names what opens it, so the planner leaves it open.
+6. The lowest tier of Chitin, Deep-field Visual Interface, Para Bellum, Rara Avis, Spring Joints,
+   Synaptic Accelerator and Universal Booster: the wiki's infobox, its base ids and gamestegy do not
+   agree. The planner follows the infobox (Rara Avis T3, while its base id says T4).
+7. The armor figures in the table above, and the rounding of All Things Cyber's cut.
+8. Can one item sit in two slots of a system? gamestegy refuses it and so does the planner.
 
 ## Links of the official planner
 

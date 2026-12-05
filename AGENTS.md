@@ -46,6 +46,13 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   level, 14 minus the perk shards and 74 minus the shard capacity, so the zero every older code has
   there means every skill at 60 and every shard. Writing the values themselves would turn every shared
   build into one with 59 perk points. `src/data/skills.ts` is walked in its order, like the perks.
+- **Cyberware is in the code by its place in the data.** After the shard capacity each slot of
+  `src/data/cyberware-slots.ts`, in its order, has an item digit and a tier digit. The item digit is
+  the item's place in its system in `src/data/cyberware.ts`, from 1, with 0 for an empty slot, and its
+  radix is fixed at 32. So a new item goes to the end of its system, never between two items, an item
+  is never removed or moved to another system, a system cannot pass 31 items, and the slot order never
+  changes. The tier digit counts down from the item's highest tier, so 0 means the highest, which is
+  where a new item starts: changing an item's `tiers` changes what its shared codes mean.
 - **A build name is a second segment of the code**, `.<number>.<name>`, the name's UTF-8 bytes in
   base64url. The number part must stay byte for byte what it is for an unnamed build. The decoder
   refuses a name segment that is empty, not canonical base64url, not UTF-8 or not in the one spelling
@@ -71,10 +78,13 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   into a component. Components get a `BuildView`, which leaves the commands out.
 - **The tree pane keeps the official planner's pixels.** Positions are the centres of the tiles on its
   canvas (`src/planner/geometry.ts`), and `FitToWidth` scales the pane down on a narrow screen.
+- **A cyberware rule goes into `Build` with a test** in `src/build/build-cyberware.test.ts`, like a
+  perk rule. A cyberware data correction goes into docs/data.md with its source, the per-tier armor
+  especially, since the wiki and gamestegy disagree on it.
 - **Assets are served under the base path.** `public/images/` is referenced through
   `import.meta.env.BASE_URL` in `src/planner/asset-urls.ts`, because GitHub Pages serves the site under
   `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id
-  loses its icon.
+  loses its icon. A cyberware item needs its picture in `public/images/cyberware/<id>.webp`.
 
 ## Decisions
 
