@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest';
+import { CYBERWARE, type CyberwareData, type CyberwareId } from '../data/cyberware';
+import { CYBERWARE_SLOTS, CYBERWARE_SYSTEMS } from '../data/cyberware-slots';
+import { QUICK_ACCESS_SLOTS, WEAPON_SLOTS } from '../data/inventory-slots';
+import { PERKS } from '../data/perks';
+import { COMBAT_GADGET_CYBERWARE, QUICK_ACCESS_ITEMS } from '../data/quick-access';
+import { QUICKHACKS, type QuickhackData } from '../data/quickhacks';
+import { TREES } from '../data/trees';
+import { WEAPON_LIMITS, type WeaponLimitData } from '../data/weapon-limits';
+import { WEAPON_MODS } from '../data/weapon-mods';
+import { WEAPONS, type WeaponData } from '../data/weapons';
+import { createCatalog } from './catalog';
+import { createGameCatalog } from './game-catalog';
+import type { InventorySources } from './inventory-catalog';
+
+const catalog = createGameCatalog();
+
+const GAME_INVENTORY: InventorySources = {
+  weapons: WEAPONS,
+  mods: WEAPON_MODS,
+  quickhacks: QUICKHACKS,
+  quickAccessItems: QUICK_ACCESS_ITEMS,
+  weaponSlots: WEAPON_SLOTS,
+  quickAccessSlots: QUICK_ACCESS_SLOTS,
+  gadgetCyberware: COMBAT_GADGET_CYBERWARE,
+};
+
+// The game data with one part replaced, built when the test calls it.
+const withChange =
+  (change: {
+    readonly inventory?: Partial<InventorySources>;
+    readonly cyberware?: readonly CyberwareData[];
+    readonly weaponLimits?: Readonly<Record<string, WeaponLimitData>>;
+  }) =>
+  () =>
+    createCatalog({
+      trees: TREES,
+      perks: PERKS,
+      cyberware: {
+        systems: CYBERWARE_SYSTEMS,
+        slots: CYBERWARE_SLOTS,
+        items: change.cyberware ?? CYBERWARE,
+      },
+      inventory: { ...GAME_INVENTORY, ...change.inventory },
+      weaponLimits: change.weaponLimits ?? WEAPON_LIMITS,
+    });
+
+const weaponsWith = (id: string, change: Partial<WeaponData>): readonly WeaponData[] =>
+  WEAPONS.map((weapon): WeaponData => (weapon.id === id ? { ...weapon, ...change } : weapon));
+
+const quickhacksWith = (id: string, change: Partial<QuickhackData>): readonly QuickhackData[] =>
+  QUICKHACKS.map((hack): QuickhackData => (hack.id === id ? { ...hack, ...change } : hack));
+
+describe('createGameCatalog inventory', () => {
+  it('holds the weapons, mods, quickhacks, slots and the combat gadget cyberware', () => {
+    const { inventory } = catalog;
+
+    expect([
+      inventory.weapons.length,
+      inventory.mods.length,
+      inventory.quickhacks.length,
+      inventory.weaponSlots.map((slot) => `${slot.group} ${slot.number}`),
+      inventory.quickAccessSlots.map((slot) => [slot.id, slot.items.length]),
+      inventory.gadgetCyberware.map((item) => item.id),
+    ]).toEqual([
+      189,
+      72,
+      18,
+      ['equipped 1', 'equipped 2', 'equipped 3', 'alternative 1', 'alternative 2', 'alternative 3'],
+      [
+        ['health', 2],
+        ['grenade', 9],
+      ],
+      COMBAT_GADGET_CYBERWARE,
+    ]);
+  });
+
+  it('lists a quickhack tier for every RAM cost and links Blackwall Gateway to Militech Canto', () => {
+    const overheat = catalog.inventory.quickhack('overheat');
+    const gateway = catalog.inventory.quickhack('blackwall-gateway');
+
+    expect(overheat.tierList).toEqual(['1', '2', '3', '4', '5', 'iconic']);
+    expect([gateway.tierList, gateway.needs?.id]).toEqual([['3', '4', '5'], 'militech-canto']);
+  });
+
+  it('gives every perk with an "Only affects" line its weapon limit', () => {
+    const limited = catalog.perks.filter((perk) => perk.affects !== null);
+
+    expect(limited.every((perk) => perk.weaponLimit !== null)).toBe(true);
+    expect(catalog.perk('rip-and-tear').weaponLimit).toEqual({ classes: ['shotgun'], kinds: [] });
+    expect(catalog.perk('feline-footwork').weaponLimit).toBeNull();
+  });
+
+  it('refuses a weapon with more mod slots than a build code holds', () => {
+    const weapons = weaponsWith('coronation', { modSlots: { count: 5, scalesWithTier: false } });
+
+    expect(withChange({ inventory: { weapons } })).toThrow(
+      'more mod slots than a build code holds',
+    );
+  });
+
+  it('refuses a weapon with a scope slot and a sniper scope slot', () => {
+    const weapons = weaponsWith('overture', { attachments: ['scope', 'sniper-scope'] });
+
+    expect(withChange({ inventory: { weapons } })).toThrow('two slots for one attachment');
+  });
+
+  it('refuses a weapon whose tiers run backwards', () => {
+    const weapons = weaponsWith('overture', { tiers: { min: '5', max: '2' } });
+
+    expect(withChange({ inventory: { weapons } })).toThrow('tiers the wrong way round');
+  });
+
+  it('refuses a quickhack with a RAM cost for a tier it does not come in', () => {
+    const quickhacks = quickhacksWith('ping', { minTier: '2' });
+
+    expect(withChange({ inventory: { quickhacks } })).toThrow('RAM cost for other tiers');
+  });
+
+  it('refuses a quickhack that needs cyberware that is no cyberdeck', () => {
+    const quickhacks = quickhacksWith('blackwall-gateway', { needs: 'chrome-compressor' });
+
+    expect(withChange({ inventory: { quickhacks } })).toThrow('which is no cyberdeck');
+  });
+
+  it('refuses combat gadget cyberware that does not exist', () => {
+    const gadgetCyberware = ['optical-camo', 'cloaking-cape' as CyberwareId];
+
+    expect(withChange({ inventory: { gadgetCyberware } })).toThrow('No cyberware "cloaking-cape"');
+  });
+
+  it('refuses a cyberdeck with more quickhack slots than a build code holds', () => {
+    const cyberware = CYBERWARE.map((item): CyberwareData =>
+      item.id === 'netwatch-netdriver' ? { ...item, quickhackSlots: [8, 8, 9] } : item,
+    );
+
+    expect(withChange({ cyberware })).toThrow('holds more quickhacks than a code');
+  });
+
+  it('refuses quickhack slots that do not match the cyberdeck tiers', () => {
+    const cyberware = CYBERWARE.map((item): CyberwareData =>
+      item.id === 'netwatch-netdriver' ? { ...item, quickhackSlots: [8, 8] } : item,
+    );
+
+    expect(withChange({ cyberware })).toThrow('2 quickhack slot values for 3 tiers');
+  });
+
+  it('refuses a perk whose "Only affects" line has no weapon limit', () => {
+    const weaponLimits = { ...WEAPON_LIMITS };
+    delete weaponLimits['Only affects LMGs'];
+
+    expect(withChange({ weaponLimits })).toThrow(
+      'The perk "onslaught" affects "Only affects LMGs"',
+    );
+  });
+
+  it('refuses a weapon limit that no weapon matches', () => {
+    const weaponLimits = { ...WEAPON_LIMITS, 'Only affects LMGs': { classes: [], kinds: [] } };
+
+    expect(withChange({ weaponLimits })).toThrow('No weapon matches "Only affects LMGs"');
+  });
+});
