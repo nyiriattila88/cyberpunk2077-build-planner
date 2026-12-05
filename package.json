@@ -1,7 +1,7 @@
 {
   "name": "cyberpunk2077-build-planner",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Build planner for Cyberpunk 2077: attributes, perk trees, the Relic and shareable build codes",
   "author": "Attila Nyiri",
   "license": "MIT",

@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-05
 
 - The weapon list filters by gun type too, Power, Smart or Tech, beside the class and the search.
 - A quickhack shows the RAM of the selected tier only, without the list of every tier's RAM.
+- The strip of trees above an open tree stays in place when another tree opens, so its arrows can be
+  clicked one after another.
 
 ## 0.1.1 - 2026-12-05
 
