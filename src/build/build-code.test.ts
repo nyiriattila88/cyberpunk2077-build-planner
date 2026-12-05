@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
+import { SKILLS } from '../data/skills';
 import type { AttributeId } from '../data/trees';
 import { Build } from './build';
 import { createBuildCodec } from './build-code';
@@ -30,25 +31,38 @@ const pick = <T>(roll: (below: number) => number, items: readonly T[]): T => {
   return item;
 };
 
-// Whatever a player could click together: attribute levels, perk levels, and a few taken back.
+// Whatever a player could click together: skills and shards, attribute levels, perk levels, and a
+// few taken back.
 const randomBuild = (seed: number): Build => {
   const roll = random(seed);
   const build = new Build(catalog);
+  for (const skill of SKILLS) if (roll(3) === 0) build.setSkill(skill.id, 1 + roll(60));
+  if (roll(3) === 0) build.setPerkShards(roll(15));
+  if (roll(3) === 0) build.setShardCapacity(roll(75));
   for (let step = 0; step < 70; step++) build.raise(pick(roll, ATTRIBUTES));
   for (let step = 0; step < 400; step++) build.addLevel(pick(roll, catalog.perks));
   for (let step = 0; step < 5; step++) build.removeLevel(pick(roll, catalog.perks));
   return build;
 };
 
-// Every attribute point and every perk and Relic point spent.
-const fullBuild = (): Build => {
+// Every attribute point and every perk and Relic point spent, with as many perk shards as given.
+const fullBuild = (perkShards = 14): Build => {
   const build = new Build(catalog);
+  build.setPerkShards(perkShards);
   for (const id of ['body', 'reflexes', 'technical-ability', 'cool'] as const) {
     for (let level = 3; level < 20; level++) build.raise(id);
   }
   for (let pass = 0; pass < 3; pass++) {
     for (const perk of catalog.perks) build.addLevel(perk);
   }
+  return build;
+};
+
+// The full build pinned before skills and shards joined the code, when there were 80 perk points:
+// what 11 perk shards give, with every shard back afterwards.
+const pinnedFullBuild = (): Build => {
+  const build = fullBuild(11);
+  build.setPerkShards(14);
   return build;
 };
 
@@ -79,6 +93,11 @@ const codeOf = (value: bigint): string => {
 };
 // Cool is the fifth attribute digit, and each attribute digit has 18 values.
 const COOL_DIGIT = 18n ** 4n;
+// The first skill digit comes after the five attributes and every perk.
+const FIRST_SKILL_DIGIT = catalog.perks.reduce(
+  (weight, perk) => weight * BigInt(perk.levels + 1),
+  18n ** 5n,
+);
 
 describe('createBuildCodec', () => {
   it('writes an empty build as .A', () => {
@@ -123,10 +142,41 @@ describe('createBuildCodec', () => {
 
   // Shared links carry these. A data change that alters them breaks every link already out there.
   it('keeps writing the codes it wrote before', () => {
-    expect([codec.encode(smallBuild()), codec.encode(fullBuild())]).toEqual([
+    expect([codec.encode(smallBuild()), codec.encode(pinnedFullBuild())]).toEqual([
       '.QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
       '.r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
     ]);
+  });
+
+  it('reads a code written before the skills with every skill at 60 and every shard', () => {
+    const decoded = codec.decode('.r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX');
+
+    expect(SKILLS.map((skill) => decoded?.skill(skill.id))).toEqual([60, 60, 60, 60, 60]);
+    expect([decoded?.perkShards(), decoded?.shardCapacity()]).toEqual([14, 74]);
+    expect([decoded?.perkPointsSpent(), decoded?.perkPointsLeft()]).toEqual([80, 3]);
+  });
+
+  it('reads back a build with lowered skills and shards', () => {
+    const build = smallBuild();
+    build.setSkill('headhunter', 14);
+    build.setSkill('engineer', 1);
+    build.setPerkShards(3);
+    build.setShardCapacity(20);
+
+    const decoded = codec.decode(codec.encode(build));
+
+    expect(SKILLS.map((skill) => decoded?.skill(skill.id))).toEqual([14, 60, 60, 60, 1]);
+    expect([decoded?.perkShards(), decoded?.shardCapacity()]).toEqual([3, 20]);
+    expect(decoded && codec.encode(decoded)).toBe(codec.encode(build));
+  });
+
+  it('rejects a code whose perks need more perk points than its skills give', () => {
+    const code = codec.encode(fullBuild());
+    // The same perks with Headhunter at 14, two perk points short.
+    const lowerHeadhunter = codeOf(valueOf(code) + 46n * FIRST_SKILL_DIGIT);
+
+    expect(codec.decode(code)?.perkPointsLeft()).toBe(0);
+    expect(codec.decode(lowerHeadhunter)).toBeNull();
   });
 
   it('rejects a second spelling of a build', () => {

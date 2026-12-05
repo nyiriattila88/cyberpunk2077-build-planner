@@ -1,6 +1,8 @@
 import type { Catalog, Perk } from '../catalog/catalog';
-import { ATTRIBUTE_RANGE, BUDGETS } from '../data/character';
+import { ATTRIBUTE_RANGE, BUDGETS, PERK_SHARDS } from '../data/character';
+import { CAPACITY_PERKS, CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
 import type { PerkId } from '../data/perks';
+import { SKILL_LEVELS, SKILLS, type SkillId, type SkillReward } from '../data/skills';
 import { isAttribute, type AttributeId, type TreeId } from '../data/trees';
 import type { QueryView } from './query-view';
 
@@ -11,14 +13,40 @@ export type Lock =
   | { readonly kind: 'attribute'; readonly attribute: AttributeId; readonly level: number }
   | { readonly kind: 'requires'; readonly perks: readonly Perk[] };
 
+// Where the perk points of the five attribute trees come from.
+export type PerkPointSources = {
+  readonly levels: number;
+  readonly skills: number;
+  readonly shards: number;
+};
+
+// Where the cyberware capacity comes from, before the cyberware that raises it.
+export type CapacitySources = {
+  readonly levels: number;
+  readonly engineer: number;
+  readonly renaissancePunk: number;
+  readonly shards: number;
+  readonly edgerunner: number;
+};
+
 const LIMIT = BUDGETS.phantomLiberty;
 
-// A planned character at the level cap: attribute levels and perk levels. Every command leaves it
-// valid, so the rules live here only.
+const sum = (values: Readonly<Record<string, number>>): number =>
+  Object.values(values).reduce((total, value) => total + value, 0);
+
+const clamp = (value: number, range: { readonly min: number; readonly max: number }): number =>
+  Math.min(range.max, Math.max(range.min, Math.trunc(value)));
+
+// A planned character at the level cap: attribute levels, perk levels, skill levels and shards. Every
+// command leaves it valid, so the rules live here only.
 export class Build {
   readonly #catalog: Catalog;
   readonly #attributes = new Map<AttributeId, number>();
   readonly #levels = new Map<PerkId, number>();
+  // Only the skills below their top level, as only the attributes above their start are kept.
+  readonly #skills = new Map<SkillId, number>();
+  #perkShards: number = PERK_SHARDS.max;
+  #shardCapacity: number = CYBERWARE_CAPACITY.shards.max;
 
   constructor(catalog: Catalog) {
     this.#catalog = catalog;
@@ -28,6 +56,9 @@ export class Build {
     const copy = new Build(this.#catalog);
     for (const [id, level] of this.#attributes) copy.#attributes.set(id, level);
     for (const [id, level] of this.#levels) copy.#levels.set(id, level);
+    for (const [id, level] of this.#skills) copy.#skills.set(id, level);
+    copy.#perkShards = this.#perkShards;
+    copy.#shardCapacity = this.#shardCapacity;
     return copy;
   }
 
@@ -38,7 +69,7 @@ export class Build {
   }
 
   attributePointsLeft(): number {
-    return LIMIT.attributePoints - this.#attributePointsSpent();
+    return LIMIT.attributePoints - this.attributePointsSpent();
   }
 
   canRaise(id: AttributeId): boolean {
@@ -104,6 +135,59 @@ export class Build {
     this.#normalize();
   }
 
+  // --- Skills and shards
+
+  skill(id: SkillId): number {
+    return this.#skills.get(id) ?? SKILL_LEVELS.max;
+  }
+
+  canRaiseSkill(id: SkillId): boolean {
+    return this.skill(id) < SKILL_LEVELS.max;
+  }
+
+  canLowerSkill(id: SkillId): boolean {
+    return this.skill(id) > SKILL_LEVELS.min;
+  }
+
+  // A lower skill can take perk points back, and the perks they paid for with them.
+  setSkill(id: SkillId, level: number): void {
+    const clamped = clamp(level, SKILL_LEVELS);
+    if (clamped === SKILL_LEVELS.max) this.#skills.delete(id);
+    else this.#skills.set(id, clamped);
+    this.#normalize();
+  }
+
+  maxSkills(): void {
+    this.#skills.clear();
+  }
+
+  perkShards(): number {
+    return this.#perkShards;
+  }
+
+  canRaisePerkShards(): boolean {
+    return this.#perkShards < PERK_SHARDS.max;
+  }
+
+  canLowerPerkShards(): boolean {
+    return this.#perkShards > PERK_SHARDS.min;
+  }
+
+  // Fewer shards can take perk points back, and the perks they paid for with them.
+  setPerkShards(count: number): void {
+    this.#perkShards = clamp(count, PERK_SHARDS);
+    this.#normalize();
+  }
+
+  // The capacity the capacity shards add, not their count.
+  shardCapacity(): number {
+    return this.#shardCapacity;
+  }
+
+  setShardCapacity(points: number): void {
+    this.#shardCapacity = clamp(points, CYBERWARE_CAPACITY.shards);
+  }
+
   // --- Points
 
   // Relic points for the Relic tree, perk points for the five attribute trees.
@@ -112,7 +196,54 @@ export class Build {
   }
 
   perkPointsLeft(): number {
-    return LIMIT.perkPoints - this.#perkPointsSpent();
+    return this.perkPoints() - this.perkPointsSpent();
+  }
+
+  perkPointsSpent(): number {
+    return this.#catalog.trees
+      .filter((tree) => isAttribute(tree.id))
+      .reduce((total, tree) => total + this.spentIn(tree.id), 0);
+  }
+
+  // The perk points of the five attribute trees.
+  perkPoints(): number {
+    return sum(this.perkPointSources());
+  }
+
+  perkPointSources(): PerkPointSources {
+    return {
+      levels: LIMIT.levelCap - 1,
+      skills: this.#skillRewards((reward) => reward.perkPoints),
+      shards: this.#perkShards,
+    };
+  }
+
+  attributePointsSpent(): number {
+    let spent = 0;
+    for (const level of this.#attributes.values()) spent += level - ATTRIBUTE_RANGE.min;
+    return spent;
+  }
+
+  // The cyberware capacity before the cyberware that raises it.
+  capacity(): number {
+    return sum(this.capacitySources());
+  }
+
+  capacitySources(): CapacitySources {
+    const { renaissancePunk, edgerunner } = CAPACITY_PERKS;
+    const attributesAtLevel = this.#catalog.trees
+      .map((tree) => tree.id)
+      .filter(isAttribute)
+      .filter((id) => this.attribute(id) >= renaissancePunk.atLevel).length;
+    return {
+      levels: CYBERWARE_CAPACITY.atLevelOne + CYBERWARE_CAPACITY.perLevel * (LIMIT.levelCap - 1),
+      engineer: this.#skillRewards((reward) => reward.capacity),
+      renaissancePunk: this.#hasMaxed(renaissancePunk.perk)
+        ? renaissancePunk.perAttribute * attributesAtLevel
+        : 0,
+      shards: this.#shardCapacity,
+      edgerunner: this.#hasMaxed(edgerunner.perk) ? edgerunner.bonus : 0,
+    };
   }
 
   relicPointsLeft(): number {
@@ -126,14 +257,21 @@ export class Build {
   // More points than the base game's level cap gives, or anything in the Relic tree.
   needsPhantomLiberty(): boolean {
     return (
-      this.#attributePointsSpent() > BUDGETS.base.attributePoints ||
-      this.#perkPointsSpent() > BUDGETS.base.perkPoints ||
+      this.attributePointsSpent() > BUDGETS.base.attributePoints ||
+      this.perkPointsSpent() > BUDGETS.base.perkPoints ||
       this.spentIn('relic') > BUDGETS.base.relicPoints
     );
   }
 
+  // Nothing planned: every attribute at its start, no perk, every skill at its top and every shard.
   isEmpty(): boolean {
-    return this.#attributes.size === 0 && this.#levels.size === 0;
+    return (
+      this.#attributes.size === 0 &&
+      this.#levels.size === 0 &&
+      this.#skills.size === 0 &&
+      this.#perkShards === PERK_SHARDS.max &&
+      this.#shardCapacity === CYBERWARE_CAPACITY.shards.max
+    );
   }
 
   // Takes back the tree's perks. An attribute keeps its level, it has a control of its own.
@@ -142,19 +280,23 @@ export class Build {
     this.#normalize();
   }
 
-  #attributePointsSpent(): number {
-    let spent = 0;
-    for (const level of this.#attributes.values()) spent += level - ATTRIBUTE_RANGE.min;
-    return spent;
+  #hasMaxed(id: PerkId): boolean {
+    return this.isMaxed(this.#catalog.perk(id));
   }
 
-  #perkPointsSpent(): number {
-    return this.#catalog.trees
-      .filter((tree) => isAttribute(tree.id))
-      .reduce((total, tree) => total + this.spentIn(tree.id), 0);
+  // One amount of every skill reward up to the skill's level.
+  #skillRewards(amount: (reward: SkillReward) => number | undefined): number {
+    let total = 0;
+    for (const skill of SKILLS) {
+      for (const reward of skill.rewards as readonly SkillReward[]) {
+        if (reward.level <= this.skill(skill.id)) total += amount(reward) ?? 0;
+      }
+    }
+    return total;
   }
 
-  // Takes back every perk a change has left closed, until nothing changes.
+  // Takes back every perk a change has left closed, and the last perk levels in data order while more
+  // perk points are spent than there are, until nothing changes.
   #normalize(): void {
     for (let changed = true; changed;) {
       changed = false;
@@ -164,6 +306,26 @@ export class Build {
           changed = true;
         }
       }
+      const overspent = this.perkPointsSpent() - this.perkPoints();
+      if (overspent > 0) {
+        this.#takeBackPerkPoints(overspent);
+        changed = true;
+      }
+    }
+  }
+
+  // Data order puts a parent before the perks that require it, so taking levels back from the end
+  // never closes a perk that keeps its levels.
+  #takeBackPerkPoints(points: number): void {
+    let left = points;
+    for (const perk of this.#catalog.perks.toReversed()) {
+      if (left === 0) return;
+      const level = this.level(perk);
+      if (!isAttribute(perk.tree) || level === 0) continue;
+      const taken = Math.min(left, level);
+      if (taken === level) this.#levels.delete(perk.id);
+      else this.#levels.set(perk.id, level - taken);
+      left -= taken;
     }
   }
 }

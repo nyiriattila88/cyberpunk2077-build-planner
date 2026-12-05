@@ -15,6 +15,14 @@ describe('readOfficialPlannerLink', () => {
     expect(result?.skipped).toBe(0);
   });
 
+  // The official planner has no skills or shards, so a link means them all at their top.
+  it('reads every skill at 60 and every shard', () => {
+    const result = read('a=3456f');
+
+    expect([result?.build.skill('engineer'), result?.build.perkShards()]).toEqual([60, 14]);
+    expect(result?.build.shardCapacity()).toBe(74);
+  });
+
   // The order of a, and the place of each perk in its tree's digits, as the official planner writes them.
   it('reads the attributes in its order and the Cool perks by their place', () => {
     const result = read('a=3456f&c=0100000000000020000000000000003');

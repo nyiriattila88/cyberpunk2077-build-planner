@@ -1,5 +1,7 @@
 import type { Catalog } from '../catalog/catalog';
-import { ATTRIBUTE_RANGE } from '../data/character';
+import { ATTRIBUTE_RANGE, PERK_SHARDS } from '../data/character';
+import { CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
+import { SKILL_LEVELS, SKILLS } from '../data/skills';
 import { isAttribute, type AttributeId } from '../data/trees';
 import { Build, type BuildView } from './build';
 
@@ -27,8 +29,22 @@ const repeat = (times: number, action: () => void): void => {
   for (let index = 0; index < times; index++) action();
 };
 
+// A value whose digit 0 is its top, so a code written before the value existed reads it at its top.
+const fromTop = (
+  range: { readonly min: number; readonly max: number },
+  read: (build: BuildView) => number,
+  write: (build: Build, value: number) => void,
+): Field => ({
+  radix: range.max - range.min + 1,
+  read: (build) => range.max - read(build),
+  write: (build, digit) => {
+    write(build, range.max - digit);
+  },
+});
+
 // The fields in the order a code walks them: the attributes first, which the perks' rows wait for,
-// then every perk in data order, which puts a parent before the perks that require it.
+// then every perk in data order, which puts a parent before the perks that require it, then the
+// skills and shards, added later and counted down from their top.
 function fields(catalog: Catalog): readonly Field[] {
   const attributes = catalog.trees
     .map((tree) => tree.id)
@@ -51,7 +67,30 @@ function fields(catalog: Catalog): readonly Field[] {
       });
     },
   }));
-  return [...attributes, ...perks];
+  const skills = SKILLS.map(({ id }) =>
+    fromTop(
+      SKILL_LEVELS,
+      (build) => build.skill(id),
+      (build, level) => {
+        build.setSkill(id, level);
+      },
+    ),
+  );
+  const perkShards = fromTop(
+    PERK_SHARDS,
+    (build) => build.perkShards(),
+    (build, count) => {
+      build.setPerkShards(count);
+    },
+  );
+  const shardCapacity = fromTop(
+    CYBERWARE_CAPACITY.shards,
+    (build) => build.shardCapacity(),
+    (build, points) => {
+      build.setShardCapacity(points);
+    },
+  );
+  return [...attributes, ...perks, ...skills, perkShards, shardCapacity];
 }
 
 const toText = (value: bigint): string => {

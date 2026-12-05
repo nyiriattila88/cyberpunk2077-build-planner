@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
+import { BUDGETS } from '../data/character';
 import type { AttributeId } from '../data/trees';
 import { Build } from './build';
 
@@ -14,8 +16,18 @@ const max = (build: Build, id: Parameters<typeof catalog.perk>[0]): void => {
   while (build.canAddLevel(perk)) build.addLevel(perk);
 };
 
+// A perk at its last level, with every perk it hangs from.
+const maxWithParents = (build: Build, perk: Perk): void => {
+  for (const parent of perk.requires) maxWithParents(build, parent);
+  while (build.canAddLevel(perk)) build.addLevel(perk);
+};
+
+// The perk levels of a build, by perk, for the perks that have any.
+const levels = (build: Build): ReadonlyMap<string, number> =>
+  new Map(catalog.perks.filter((p) => build.level(p) > 0).map((p) => [p.id, build.level(p)]));
+
 // Every attribute point spent on four trees at 20 and 18, then every perk level they open, far more
-// than the 80 perk points.
+// than the 83 perk points.
 const spentBuild = (): Build => {
   const build = new Build(catalog);
   raiseTo(build, 'body', 20);
@@ -153,7 +165,7 @@ describe('Build perks', () => {
 });
 
 describe('Build points', () => {
-  it('spends 80 perk points and no more', () => {
+  it('spends 83 perk points and no more', () => {
     const build = spentBuild();
     const waiting = catalog.perks.filter(
       (perk) => perk.tree !== 'relic' && build.isOpen(perk) && !build.isMaxed(perk),
@@ -169,7 +181,7 @@ describe('Build points', () => {
     for (const perk of catalog.tree('relic').perks) max(build, perk.id);
 
     expect(build.relicPointsLeft()).toBe(0);
-    expect(build.perkPointsLeft()).toBe(80);
+    expect(build.perkPointsLeft()).toBe(83);
     expect(build.spentIn('relic')).toBe(15);
   });
 
@@ -191,5 +203,155 @@ describe('Build points', () => {
       true,
       true,
     ]);
+  });
+});
+
+describe('Build skills and shards', () => {
+  it('starts with every skill at 60, every shard and 83 perk points', () => {
+    const build = new Build(catalog);
+
+    expect(build.skill('headhunter')).toBe(60);
+    expect([build.perkShards(), build.shardCapacity()]).toEqual([14, 74]);
+    expect(build.perkPointSources()).toEqual({ levels: 59, skills: 10, shards: 14 });
+    expect(build.perkPoints()).toBe(BUDGETS.phantomLiberty.perkPoints);
+  });
+
+  it('keeps a skill between 1 and 60', () => {
+    const low = new Build(catalog);
+    const high = new Build(catalog);
+
+    low.setSkill('solo', 0);
+    high.setSkill('solo', 99);
+
+    expect([low.skill('solo'), low.canLowerSkill('solo'), low.canRaiseSkill('solo')]).toEqual([
+      1,
+      false,
+      true,
+    ]);
+    expect([high.skill('solo'), high.canRaiseSkill('solo')]).toEqual([60, false]);
+  });
+
+  it('gives a perk point at skill levels 15 and 35', () => {
+    const levelsAndPoints = [35, 34, 15, 14].map((level) => {
+      const build = new Build(catalog);
+      build.setSkill('netrunner', level);
+      return build.perkPoints();
+    });
+
+    expect(levelsAndPoints).toEqual([83, 82, 82, 81]);
+  });
+
+  it('takes back the last perk levels in data order when a lower skill leaves too few points', () => {
+    const build = spentBuild();
+    const before = levels(build);
+
+    build.setSkill('solo', 14);
+
+    const taken = catalog.perks.filter((p) => build.level(p) < (before.get(p.id) ?? 0));
+    const bought = catalog.perks.filter((p) => p.tree !== 'relic' && before.has(p.id));
+    expect(build.perkPointsLeft()).toBe(0);
+    expect(build.perkPointsSpent()).toBe(81);
+    expect(taken.length).toBeGreaterThan(0);
+    expect(taken).toEqual(bought.slice(-taken.length));
+    expect(catalog.perks.every((p) => build.level(p) === 0 || build.isOpen(p))).toBe(true);
+  });
+
+  it('takes back perk levels the same way when fewer perk shards leave too few points', () => {
+    const build = spentBuild();
+
+    build.setPerkShards(4);
+
+    expect([build.perkShards(), build.perkPoints(), build.perkPointsSpent()]).toEqual([4, 73, 73]);
+    expect(catalog.perks.every((p) => build.level(p) === 0 || build.isOpen(p))).toBe(true);
+  });
+
+  it('keeps the perk shards between 0 and 14 and the shard capacity between 0 and 74', () => {
+    const build = new Build(catalog);
+
+    build.setPerkShards(-3);
+    build.setShardCapacity(200);
+    const raised = [build.perkShards(), build.shardCapacity(), build.canLowerPerkShards()];
+    build.setPerkShards(20);
+
+    expect(raised).toEqual([0, 74, false]);
+    expect([build.perkShards(), build.canRaisePerkShards()]).toEqual([14, false]);
+  });
+
+  it('sets every skill back to 60 on max', () => {
+    const build = new Build(catalog);
+    build.setSkill('engineer', 3);
+    build.setSkill('shinobi', 40);
+    const lowered = build.isEmpty();
+
+    build.maxSkills();
+
+    expect(lowered).toBe(false);
+    expect([build.skill('engineer'), build.skill('shinobi'), build.isEmpty()]).toEqual([
+      60,
+      60,
+      true,
+    ]);
+  });
+
+  it('leaves a clone unchanged by later skill and shard commands', () => {
+    const build = new Build(catalog);
+    const copy = build.clone();
+
+    build.setSkill('solo', 20);
+    build.setPerkShards(2);
+    build.setShardCapacity(10);
+
+    expect([copy.skill('solo'), copy.perkShards(), copy.shardCapacity()]).toEqual([60, 14, 74]);
+  });
+});
+
+describe('Build capacity', () => {
+  it('counts 290 capacity for an empty build: level 60, Engineer and every shard', () => {
+    const build = new Build(catalog);
+
+    expect(build.capacitySources()).toEqual({
+      levels: 201,
+      engineer: 15,
+      renaissancePunk: 0,
+      shards: 74,
+      edgerunner: 0,
+    });
+    expect(build.capacity()).toBe(290);
+  });
+
+  it('gives Engineer 5 capacity at level 10 and 10 more at level 30', () => {
+    const capacities = [9, 10, 29, 30].map((level) => {
+      const build = new Build(catalog);
+      build.setSkill('engineer', level);
+      return build.capacitySources().engineer;
+    });
+
+    expect(capacities).toEqual([0, 5, 5, 15]);
+  });
+
+  // The build gamestegy's planner shows at 356, its breakdown 201 + 15 + 16 + 74 + 50.
+  it('counts Renaissance Punk for each attribute at 9 or higher and Edgerunner as 50', () => {
+    const build = new Build(catalog);
+    raiseTo(build, 'reflexes', 18);
+    for (const id of ['technical-ability', 'intelligence', 'cool'] as const) raiseTo(build, id, 20);
+    maxWithParents(build, catalog.perk('renaissance-punk'));
+    maxWithParents(build, catalog.perk('edgerunner'));
+
+    expect(build.capacitySources()).toEqual({
+      levels: 201,
+      engineer: 15,
+      renaissancePunk: 16,
+      shards: 74,
+      edgerunner: 50,
+    });
+    expect(build.capacity()).toBe(356);
+  });
+
+  it('counts the capacity shards as the capacity they add', () => {
+    const build = new Build(catalog);
+
+    build.setShardCapacity(20);
+
+    expect(build.capacity()).toBe(236);
   });
 });
