@@ -30,8 +30,9 @@ the page from opening instead of showing a tree that cannot be built.
 
 ## The rules live in `Build`
 
-`Build` holds the name, the attribute levels, the perk levels, the skill levels, the shards and the
-cyberware installed in each slot with its tier.
+`Build` holds the name, the attribute levels, the perk levels, the skill levels, the shards, the
+cyberware installed in each slot with its tier, and a `Loadout` with the weapons, quickhacks and quick
+access items.
 Commands change it and return nothing, queries read it and change nothing. The perk points and the
 cyberware capacity are derived from the level, the skills, the shards and two perks, and each reports
 where it comes from. Lowering an attribute, a skill or the perk shards and taking a level back end in
@@ -48,6 +49,32 @@ and `setTier` takes only the item's tiers. The capacity is a hard limit with Edg
 and what goes beyond the capacity without Edgerunner costs max health. When a perk, a shard or Chrome
 Compressor lowers the capacity, `#normalize` also takes back the cyberware in the last slots first.
 
+The loadout follows it too
+([ADR 0016](adr/0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md)). `Loadout`
+in `src/build/loadout.ts` holds the rules for what V carries, and `Build` passes its commands and
+queries through, so `Build` keeps the character and its cyberware. Six weapon slots, three equipped and
+three alternatives, take any weapon at its highest tier. `modSockets` lists the scope, muzzle and mod
+slots the weapon has at its tier and `modBlock` names what keeps a mod out, so a lower tier takes out
+the mods that no longer fit. The quickhack slots are the cyberdeck's at its tier, and
+`quickhackBlock` refuses a quickhack without a deck, past its last slot, needing another deck or
+slotted already. The health item and grenade slots take their own items, and Optical Camo or a
+Projectile Launch System takes the grenade slot. Every cyberware change ends in `Loadout.normalize`.
+`weaponGap(perk)` names the weapon classes a bought perk works with when no weapon of them is carried
+([ADR 0017](adr/0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)), which the
+perk tile and the info panel word. `weaponDps` gives a weapon's infobox damage per second for the Stats
+tab.
+
+The stats are read from a build, not kept in it
+([ADR 0018](adr/0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)).
+`statBreakdowns(build, catalog)` in `src/build/stat-breakdown.ts` is a pure function over a
+`BuildView` and the data in `src/data/stats.ts`. For each stat it returns the flat rows in a fixed
+order (level or base, attribute, skills, perks, cyberware attunement, cyberware effects, gear), each
+with a typed source, its amount and how sure it is, then the subtotal, the percentage rows, the
+unrounded total and the situational rows, which are never added. The percentages apply in turn, the
+overrun penalty last
+([ADR 0019](adr/0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)).
+Only the display rounds.
+
 React only ever sees a new build: `useBuild` runs a change on a clone (`apply(draft => ...)`), and
 components get a `BuildView`, which leaves the commands out.
 
@@ -57,11 +84,15 @@ The build is a `.` and one mixed-radix number written in base64url: the five att
 radix 18, then every perk in data order, each a digit of radix levels plus one, then the five skills,
 the perk shards and the shard capacity, each written as its top minus its value, then two digits per
 cyberware slot in slot order: the item (radix 32, 0 for an empty slot, else its place in its system
-from 1) and the tier (radix 11, 0 for the item's highest tier, counting down). Decoding rebuilds the
-build through the commands of `Build`, so a code the rules would not allow is turned away, and it
-accepts a code only in its one spelling. A field added after the last one reads as zero in every older
-code, which is how weapons and cyberware join the code without breaking a shared link, and why the
-skills and shards count down: a code from before them reads as every skill at 60 and every shard
+from 1) and the tier (radix 11, 0 for the item's highest tier, counting down), then the loadout: per
+weapon slot the weapon (radix 256), its tier, the scope and the muzzle (radix 32) and four mods (radix
+64), per quickhack slot the quickhack (radix 32) and its tier, then the health item and the grenade
+with their tiers. Item digits have fixed radices so an item added to the end of its list moves no other
+digit. A build with everything filled is 137 characters. Decoding rebuilds the build through the
+commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code only in
+its one spelling. A field added after the last one reads as zero in every older code, which is how the
+cyberware and the loadout joined the code without breaking a shared link, and why the skills and
+shards count down: a code from before them reads as every skill at 60 and every shard
 ([ADR 0012](adr/0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)).
 
 A named build adds a second `.` and its name, the UTF-8 bytes in base64url: `.<number>.<name>`. The
@@ -92,12 +123,18 @@ the name.
   shards and the tree's reset below it.
 - **Skills:** what the skills add to the perk points and the capacity, Max all, and a row per skill
   with its level, a bar of its rewards and the full list when the row is opened.
-- **Cyberware:** the capacity with the Edgerunner overrun, the capacity shards and the armor on top,
-  then the systems in two columns around a figure. A slot opens its system's items in the middle, or
-  under the system on a narrow screen, where one click installs or removes an item, and the selected
-  slot carries the item's tier chips. Summary lists the installed cyberware with a way into the tab.
+- **Cyberware:** laid out like the game's cyberware screen: the capacity bar with the Edgerunner
+  overrun and the capacity shards on the far left, the systems as rows of slot tiles on both sides of
+  the game's body render, and the armor bar on the far right. A tile opens its system's items in place
+  of the body, or under the system on a narrow screen, where one click installs or removes an item, and
+  the installed item's tier chips sit above the list. Summary lists the installed cyberware with a way
+  into the tab.
+- **Stats**, the last tab: the stats grouped as damage, survival and quickhacks, a row per stat with
+  its total that opens to its sources, a subtotal before the percentages, the total and what counts
+  only in some situations. A likely or guessed number and the total it feeds are marked estimated, and
+  Expand all opens every stat. The words are in `src/planner/stats-wording.ts`.
 
-Which tab and which tree are open is not part of the address.
+Which tab, which tree and which stats are open is not part of the address.
 
 The tree pane draws the official planner's canvas in its own pixels and scales it down as a whole, and
 `FitToWidth` scales it further on a narrow screen. A tile is the official face image for its kind and

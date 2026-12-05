@@ -1,6 +1,7 @@
 # ADR 0015: Cyberware pictures are the wiki's images scaled to 128 pixels
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended on 2026-12-05, see the amendment below: the pictures are
+  gamestegy's, fit into 128 pixels
 - Date: 2026-12-05
 - Amends: [ADR 0008](0008-game-images-are-kept-in-the-repository-and-served-under-the-base-path.md),
   the first item pictures and their size
@@ -43,8 +44,28 @@ through `cyberwareIconUrl` like every other image (`src/planner/asset-urls.ts:17
 Not verified: that every picture shows the item at the tier the planner installs (the wiki has one
 picture per item).
 
+## Amendment (2026-12-05): the pictures are gamestegy's
+
+The owner chose gamestegy's planner pictures as the planner's item art, downloaded once from its CDN
+(`https://cdn.gamestegy.com/cp2077/`) into `assets/gamestegy/` (its README). They show the items as the
+game's cyberware screen does, which the redesigned tab copies
+([ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md)). Like the wiki's,
+they are 96 distinct pictures for 121 items, since the variants of an item, such as the arms, share one.
+
+Each of the 121 items takes gamestegy's file named after its id or after its name in gamestegy's
+spelling, and eight are matched by hand, listed in `docs/data.md`. No item is left without one and no
+file is left over. The files are PNG of about 160 pixels on the longer side, many not square, so each is
+scaled with Lanczos to 104 pixels on its longer side, the margin the wiki pictures had (81% of the
+square), and centred in a transparent 128 x 128 square. They are saved as lossy WebP with full alpha
+(quality 90) under the same names, so `cyberwareIconUrl` and the tiles are unchanged
+(`src/planner/asset-urls.ts:17@8f5a1da`). The 121 files take 718,868 bytes.
+
+The decision above holds otherwise: the files are kept in the repository at 128 pixels, named after the
+ids. Not verified: that gamestegy's picture shows the item as the game draws it at every tier.
+
 ## Sources
 
 - `src/planner/asset-urls.ts:17@f77571f`
 - `src/data/cyberware.ts:111@f77571f`
 - The wiki's image server, `static.wikia.nocookie.net/cyberpunk/images/...`, read on 2026-12-05
+- `public/images/cyberware/@8f5a1da`, from `assets/gamestegy/icons/cyberware/`

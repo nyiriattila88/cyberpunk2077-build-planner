@@ -4,13 +4,21 @@ import {
   type CyberwareCatalog,
   type CyberwareSources,
 } from './cyberware-catalog';
+import {
+  createInventoryCatalog,
+  type InventoryCatalog,
+  type InventorySources,
+} from './inventory-catalog';
 import type { PerkData, PerkId } from '../data/perks';
 import { isAttribute, type TreeData, type TreeId } from '../data/trees';
+import type { WeaponLimitData } from '../data/weapon-limits';
 
 export type Perk = Omit<PerkData, 'id' | 'requires'> & {
   readonly id: PerkId;
   // Each of them has to be at its last level before this perk opens.
   readonly requires: readonly Perk[];
+  // The weapons the perk's effect is limited to, or null for a perk that works with any.
+  readonly weaponLimit: WeaponLimitData | null;
 };
 
 export type Tree = TreeData & { readonly perks: readonly Perk[] };
@@ -21,6 +29,7 @@ export type Catalog = {
   readonly tree: (id: TreeId) => Tree;
   readonly perk: (id: PerkId) => Perk;
   readonly cyberware: CyberwareCatalog;
+  readonly inventory: InventoryCatalog;
 };
 
 export type CatalogSources = {
@@ -28,9 +37,21 @@ export type CatalogSources = {
   readonly perks: readonly PerkData[];
   // Left out by the tests that only need the perks.
   readonly cyberware?: CyberwareSources;
+  readonly inventory?: InventorySources;
+  // The weapons each perk's "Only affects" line names. Left out, no perk is limited.
+  readonly weaponLimits?: Readonly<Record<string, WeaponLimitData>>;
 };
 
 const NO_CYBERWARE: CyberwareSources = { systems: [], slots: [], items: [] };
+const NO_INVENTORY: InventorySources = {
+  weapons: [],
+  mods: [],
+  quickhacks: [],
+  quickAccessItems: [],
+  weaponSlots: [],
+  quickAccessSlots: [],
+  gadgetCyberware: [],
+};
 
 const lookup = <K extends string, V>(entries: readonly V[], key: (value: V) => K, what: string) => {
   const map = new Map<K, V>();
@@ -60,6 +81,19 @@ const checkLevel = (perk: PerkData): void => {
 // Joins the game data into lookups and checks every reference once, so a broken one stops the page
 // from opening instead of showing a tree that cannot be built.
 export function createCatalog(sources: CatalogSources): Catalog {
+  const inventorySources = sources.inventory ?? NO_INVENTORY;
+  const weaponLimit = (data: PerkData): WeaponLimitData | null => {
+    if (sources.weaponLimits === undefined || data.affects === null) return null;
+    const limit = sources.weaponLimits[data.affects];
+    if (limit === undefined) throw new Error(`The perk "${data.id}" affects "${data.affects}"`);
+    const matched = inventorySources.weapons.some(
+      (weapon) => limit.classes.includes(weapon.class) || limit.kinds.includes(weapon.kind),
+    );
+    if (sources.inventory !== undefined && !matched) {
+      throw new Error(`No weapon matches "${data.affects}" of the perk "${data.id}"`);
+    }
+    return limit;
+  };
   const perkData = lookup(sources.perks, (p) => p.id as PerkId, 'perk');
   const perks = new Map<PerkId, Perk>();
   const resolve = (data: PerkData, path: readonly PerkId[]): Perk => {
@@ -83,7 +117,7 @@ export function createCatalog(sources: CatalogSources): Catalog {
     if (stranger !== undefined) {
       throw new Error(`The perk "${id}" requires "${stranger.id}" from another tree`);
     }
-    const perk: Perk = { ...data, id, requires };
+    const perk: Perk = { ...data, id, requires, weaponLimit: weaponLimit(data) };
     perks.set(id, perk);
     return perk;
   };
@@ -104,12 +138,14 @@ export function createCatalog(sources: CatalogSources): Catalog {
   if (homeless !== undefined) throw new Error(`The perk "${homeless.id}" has no tree`);
 
   const perk = lookup(allPerks, (p) => p.id, 'perk');
+  const cyberware = createCyberwareCatalog(sources.cyberware ?? NO_CYBERWARE, perk);
 
   return {
     trees,
     perks: allPerks,
     tree: lookup(trees, (t) => t.id, 'tree'),
     perk,
-    cyberware: createCyberwareCatalog(sources.cyberware ?? NO_CYBERWARE, perk),
+    cyberware,
+    inventory: createInventoryCatalog(inventorySources, cyberware),
   };
 }

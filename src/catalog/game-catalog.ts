@@ -1,7 +1,13 @@
 import { CYBERWARE } from '../data/cyberware';
 import { CYBERWARE_SLOTS, CYBERWARE_SYSTEMS } from '../data/cyberware-slots';
+import { QUICK_ACCESS_SLOTS, WEAPON_SLOTS } from '../data/inventory-slots';
 import { PERKS } from '../data/perks';
+import { COMBAT_GADGET_CYBERWARE, QUICK_ACCESS_ITEMS } from '../data/quick-access';
+import { QUICKHACKS } from '../data/quickhacks';
 import { TREES } from '../data/trees';
+import { WEAPON_LIMITS } from '../data/weapon-limits';
+import { WEAPON_MODS } from '../data/weapon-mods';
+import { WEAPONS } from '../data/weapons';
 import { createCatalog, type Catalog } from './catalog';
 
 export const createGameCatalog = (): Catalog =>
@@ -9,4 +15,14 @@ export const createGameCatalog = (): Catalog =>
     trees: TREES,
     perks: PERKS,
     cyberware: { systems: CYBERWARE_SYSTEMS, slots: CYBERWARE_SLOTS, items: CYBERWARE },
+    inventory: {
+      weapons: WEAPONS,
+      mods: WEAPON_MODS,
+      quickhacks: QUICKHACKS,
+      quickAccessItems: QUICK_ACCESS_ITEMS,
+      weaponSlots: WEAPON_SLOTS,
+      quickAccessSlots: QUICK_ACCESS_SLOTS,
+      gadgetCyberware: COMBAT_GADGET_CYBERWARE,
+    },
+    weaponLimits: WEAPON_LIMITS,
   });

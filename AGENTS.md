@@ -53,6 +53,18 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   is never removed or moved to another system, a system cannot pass 31 items, and the slot order never
   changes. The tier digit counts down from the item's highest tier, so 0 means the highest, which is
   where a new item starts: changing an item's `tiers` changes what its shared codes mean.
+- **The loadout is in the code by its place in the data, after the cyberware.** Each weapon slot of
+  `src/data/inventory-slots.ts` has a weapon digit (radix 256, the weapon's place in `WEAPONS` from 1),
+  a tier digit counted down from the weapon's highest, a scope and a muzzle digit (radix 32, the place
+  among the scopes or the muzzles of `WEAPON_MODS`) and four mod digits (radix 64, the place among the
+  weapon mods). Then eight quickhack slots, each a quickhack digit (radix 32, its place in
+  `QUICKHACKS`) and a tier digit, then the health item and the grenade, each its place among its slot's
+  items in `QUICK_ACCESS_ITEMS` (radix 32) and a tier digit. So a new weapon, mod, quickhack or item
+  goes to the very end of its list and an entry is never moved or removed, the slot lists and
+  `MOD_SOCKETS` never change order, and the limits are 255 weapons, 31 scopes, 31 muzzles, 63 weapon
+  mods, 31 quickhacks, 31 items a slot, four mod slots a weapon and eight quickhacks a deck. Changing an
+  item's tiers changes what its tier digits mean. The pinned inventory codes in
+  `src/build/build-code.test.ts` guard this.
 - **A build name is a second segment of the code**, `.<number>.<name>`, the name's UTF-8 bytes in
   base64url. The number part must stay byte for byte what it is for an unnamed build. The decoder
   refuses a name segment that is empty, not canonical base64url, not UTF-8 or not in the one spelling
@@ -71,8 +83,8 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 - **`GAME_VERSION`** in `src/data/game-version.ts` names the update the data follows. Raise it only
   when the data has been checked against that update's patch notes.
 - **The address is the only state.** The build lives in the `build` parameter of the page address
-  (`src/app/build-address.ts`), nothing is stored in the browser. The selected tab and the open tree
-  are component state and not part of the address.
+  (`src/app/build-address.ts`), nothing is stored in the browser. The selected tab, the open tree
+  and the open stats are component state and not part of the address.
 - **Every rule lives in `Build`.** Components call its commands and never decide what is allowed. Every
   command leaves the build valid (`#normalize`), so a new rule goes into the model with a test, not
   into a component. Components get a `BuildView`, which leaves the commands out.
@@ -81,10 +93,24 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 - **A cyberware rule goes into `Build` with a test** in `src/build/build-cyberware.test.ts`, like a
   perk rule. A cyberware data correction goes into docs/data.md with its source, the per-tier armor
   especially, since the wiki and gamestegy disagree on it.
+- **A weapon, mod, quickhack or quick access rule goes into `Loadout`** (`src/build/loadout.ts`), which
+  `Build` owns and passes through, with a test in `src/build/build-inventory.test.ts`. A cyberware
+  change ends in `Loadout.normalize`, which takes out the quickhacks and the grenade the new cyberware
+  leaves no place for.
+- **A stat number goes into `src/data/stats.ts` with its confidence**, never into a component or
+  `stats-wording.ts`. `src/build/stat-breakdown.ts` turns the data into rows, and its tests pin the
+  owner's gamestegy build (Health 430.5 before the percentages, 381.20775 after) and the measurements
+  in docs/data.md. Raise a confidence to `verified` only after an in-game check, and list every open
+  value in docs/data.md. The breakdown keeps its total unrounded: only the display rounds.
 - **Assets are served under the base path.** `public/images/` is referenced through
   `import.meta.env.BASE_URL` in `src/planner/asset-urls.ts`, because GitHub Pages serves the site under
   `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id
-  loses its icon. A cyberware item needs its picture in `public/images/cyberware/<id>.webp`.
+  loses its icon. A cyberware item needs its picture in `public/images/cyberware/<id>.webp`, a weapon in
+  `public/images/weapons/`, a quickhack in `public/images/quickhacks/` and a quick access item in
+  `public/images/items/`.
+- **A perk's "Only affects" line needs its row in `src/data/weapon-limits.ts`.** The catalog stops on a
+  line it does not know, so a new or reworded perk text from the official planner fails the tests
+  until its weapon classes are added.
 
 ## Decisions
 

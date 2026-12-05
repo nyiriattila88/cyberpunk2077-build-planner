@@ -9,7 +9,7 @@ export type SkillReward = {
   readonly level: number;
   // Our own short wording of the reward, facts from the wiki's skill tables.
   readonly text: string;
-  // The two rewards the build counts. The rest are text until the Stats tab reads them.
+  // The two rewards the build counts. Those that feed a stat are numbers in stats.ts too.
   readonly perkPoints?: number;
   readonly capacity?: number;
 };

@@ -23,6 +23,23 @@
   Adapter's perk are checked, and so is the capacity, with All Things Cyber, Chrome Compressor and
   Edgerunner's overrun at a cost in max health. The capacity shards can be set here, the armor from
   cyberware is shown, and Summary lists the cyberware. Older codes read with every slot empty.
+- The build and its link hold the loadout: three weapons and three alternatives with their tiers and
+  mods, the quickhacks in the cyberdeck's slots with their RAM cost, a health item and a grenade. 189
+  weapons, 72 scopes, muzzles and mods, 18 quickhacks and 11 quick access items of Update 2.5 and
+  Phantom Liberty. The mod slots follow the weapon's tier, the quickhack slots the
+  cyberdeck's, Blackwall Gateway needs the Militech Canto and Optical Camo or a Projectile Launch System
+  takes the grenade's slot. Older codes read with an empty loadout. The Inventory tab comes next.
+- A perk limited to some weapons carries a red mark, and the info panel a line, when the build has the
+  perk and no weapon it works with.
+- The Cyberware tab looks like the game's cyberware screen: slot tiles with the items' pictures and
+  their rarity around the game's body render, a capacity bar with Edgerunner's overrun on the left and
+  an armor bar on the right. A tile opens its items in place of the body.
+- A Stats tab, the last one: Crit Chance, Crit Damage, V's part of Headshot Damage, Quickhack Damage,
+  Health, Armor, Mitigation Chance and Strength, Health Item Effectiveness, Carrying Capacity, RAM and
+  RAM Recovery Rate at level 60. Each opens to its sources in a fixed order (level, attribute, skills,
+  perks, cyberware attunement, cyberware effects), a subtotal before the percentages, the percentages,
+  the total and what counts only in some situations, which is never added. Numbers not yet checked in
+  the game are marked estimated, and Expand all opens every stat.
 - The damage per second of a weapon at its tier, worked out from its damage, its attack speed, the
   crit expectation and every perk, skill reward and cyberware that raises them, each on its own row
   with how sure it is. Not shown on the page yet.

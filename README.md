@@ -16,7 +16,7 @@ fits in a short code in the page address, so a link opens exactly the build it w
 
 ## What it plans
 
-- **One card with tabs.** Summary, Attributes and Perks, Skills and Cyberware, with the totals above
+- **One card with tabs.** Summary, Attributes and Perks, Skills, Cyberware and Stats, with the totals above
   them: level, attributes, perk points, Relic points and cyberware capacity, each with where its maximum
   comes from.
 - **A name.** Name the build, and the name travels in the link and shows in the browser tab.
@@ -30,19 +30,30 @@ fits in a short code in the page address, so a link opens exactly the build it w
   perk points and Engineer's cyberware capacity count in the totals, and fewer perk shards or lower
   skills take back the last perks bought when the points run short.
 - **The Relic tree.** Phantom Liberty's tree, paid for with its own 15 Relic points.
-- **Cyberware.** Every cyberware of Update 2.5 and Phantom Liberty in its 22 slots, with pictures.
-  Click a slot to see what it takes, click an item to install it at its highest tier or take it out,
-  and pick a lower tier on the slot. The slots that perks open and the capacity are checked, with
-  Chrome Compressor, All Things Cyber and Edgerunner's overrun at a cost in max health.
+- **Cyberware.** Every cyberware of Update 2.5 and Phantom Liberty in its 22 slots, laid out like the
+  game's cyberware screen: tiles with the items' pictures around the game's body, the capacity bar on
+  the left and the armor bar on the right. Click a tile to see what it takes in place of the body,
+  click an item to install it at its highest tier or take it out, and pick a lower tier there. The
+  slots that perks open and the capacity are checked, with Chrome Compressor, All Things Cyber and
+  Edgerunner's overrun at a cost in max health.
+- **Stats.** Crit Chance, Crit Damage, Headshot and Quickhack Damage, Health, Armor, Mitigation,
+  Health Item Effectiveness, Carrying Capacity and RAM at level 60, each opening to every source that
+  makes it up: the level, the attributes, the skills, the perks and the cyberware, then the
+  percentages, the total and what counts only in some situations. A number not yet checked in the game
+  is marked estimated.
 - **Base game or Phantom Liberty.** The planner says whether a build fits the base game at level 50
   (56 attribute and 70 perk points, no Relic) or needs the expansion.
 - **The info panel.** What a perk does, in the official planner's words, which weapons it is limited
   to, and what it waits for.
+- **Perks without a weapon.** A perk limited to some weapons, such as shotguns or blades, carries a red
+  mark when the build has it and no weapon it works with, equipped or alternative.
 - **Links of the official planner.** Paste a link of the
   [build planner at cyberpunk.net](https://www.cyberpunk.net/en/build-planner) into the code field and
   it opens here. Levels the game's rules do not let in are left out and counted.
 
-Weapons with their mods and the character's stats are planned next.
+The build and its link already hold weapons with their tiers and mods, the quickhacks in the cyberdeck
+and the quick access items. The Inventory tab to pick them, and the weapons' damage per second on the
+Stats tab, are planned next.
 
 ## How sure the data is
 

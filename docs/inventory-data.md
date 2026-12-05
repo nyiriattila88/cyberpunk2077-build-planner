@@ -6,8 +6,9 @@ The data for the Inventory stage, as it stands after Update 2.5 with Phantom Lib
 `public/images/items/`. `src/data/inventory-data.test.ts` checks unique ids, valid tiers, that every mod
 fits a weapon that has its slot and that every id has exactly one image.
 
-Nothing here is wired into the catalog, the build model or the UI yet. `knip` reports the new exports as
-unused until the integrator imports them, which is expected.
+The catalog joins it (`src/catalog/inventory-catalog.ts`) and the build model holds a loadout of it
+([ADR 0016](adr/0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md)). The
+Inventory tab is not built yet.
 
 ## What is in it
 
@@ -153,9 +154,9 @@ RAM when it is uploaded, so the planner can compare the costs in `ramCost` with 
 
 The planner's quick access has a health item slot and a combat gadget slot. The combat gadget slot holds
 one of a grenade, Optical Camo or the Projectile Launch System, the wiki says Optical Camo and the
-grenades cannot be installed together. `COMBAT_GADGET_CYBERWARE` in `src/data/quick-access.ts` names the
-two cyberware items for the integrator to link to the cyberware data. The perk Emergency Cloaking needs
-Optical Camo in that slot.
+grenades cannot be installed together. `COMBAT_GADGET_CYBERWARE` in `src/data/quick-access.ts` lists
+Optical Camo and the four Projectile Launch Systems by their cyberware id. The perk Emergency Cloaking
+needs Optical Camo in that slot.
 
 ### Tier of the infobox numbers
 

@@ -1,3 +1,4 @@
+import type { CyberwareId } from './cyberware';
 import type { WeaponTier } from './weapons';
 
 // Low and high end of a value over the item's tiers.
@@ -13,14 +14,14 @@ type QuickAccessBase = {
   readonly effect: string;
 };
 
-export type HealthItemData = QuickAccessBase & {
+type HealthItemData = QuickAccessBase & {
   readonly type: 'health';
   readonly instantHealth: Range;
   // Health a second for the next 10 s, null when the item has none.
   readonly regenPerSecond: Range | null;
 };
 
-export type GrenadeData = QuickAccessBase & {
+type GrenadeData = QuickAccessBase & {
   readonly type: 'grenade';
   // Null when the wiki gives no damage figure.
   readonly damage: Range | null;
@@ -138,6 +139,12 @@ export const QUICK_ACCESS_ITEMS = [
 
 export type QuickAccessItemId = (typeof QUICK_ACCESS_ITEMS)[number]['id'];
 
-// Cyberware that shares the combat gadget slot with a grenade, by name. The cyberware data owns the
-// entries, the integrator links them.
-export const COMBAT_GADGET_CYBERWARE = ['Optical Camo', 'Projectile Launch System'] as const;
+// Cyberware that takes the combat gadget slot, so a build with one installed has no grenade: Optical
+// Camo and every Projectile Launch System.
+export const COMBAT_GADGET_CYBERWARE: readonly CyberwareId[] = [
+  'optical-camo',
+  'projectile-launch-system',
+  'electrifying-projectile-launch-system',
+  'thermal-projectile-launch-system',
+  'toxic-projectile-launch-system',
+];

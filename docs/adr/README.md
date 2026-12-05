@@ -20,7 +20,12 @@ file names read as a list of them.
 | [0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)                | A build name travels as a second segment of the build code                |
 | [0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md) | Cyberware is installed per slot in the build and written after the shards |
 | [0015](0015-cyberware-pictures-are-the-wikis-images-scaled-to-128-pixels.md)              | Cyberware pictures are the wiki's images scaled to 128 pixels             |
+| [0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md)         | The loadout lives in the build and is written after the cyberware         |
+| [0017](0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)        | A perk limited to weapon classes warns when the build carries none        |
+| [0018](0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)  | Every stat is broken down in the model into typed rows with a confidence  |
+| [0019](0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)   | Percentages apply in turn and situational effects stay out of the total   |
 | [0020](0020-weapon-dps-adds-the-percentages-of-a-stat-and-multiplies-the-stats.md)        | Weapon DPS adds the percentages of a stat and multiplies the stats        |
+| [0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md)           | The cyberware screen is slot tiles around the game's body render          |
 
 ## How to write one
 

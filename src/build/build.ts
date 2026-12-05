@@ -1,12 +1,34 @@
 import type { Catalog, Perk } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
+import type {
+  QuickAccessItem,
+  QuickAccessSlot,
+  Quickhack,
+  Weapon,
+  WeaponMod,
+  WeaponSlot,
+} from '../catalog/inventory-catalog';
 import { ATTRIBUTE_RANGE, BUDGETS, PERK_SHARDS } from '../data/character';
 import type { Tier } from '../data/cyberware';
 import { CAPACITY_COST_PERK, CAPACITY_PERKS, CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
 import type { SlotId } from '../data/cyberware-slots';
+import type { ModSocketId } from '../data/inventory-slots';
 import type { PerkId } from '../data/perks';
+import type { QuickhackTier } from '../data/quickhacks';
 import { SKILL_LEVELS, SKILLS, type SkillId, type SkillReward } from '../data/skills';
 import { isAttribute, type AttributeId, type TreeId } from '../data/trees';
+import type { WeaponLimitData } from '../data/weapon-limits';
+import type { WeaponTier } from '../data/weapons';
+import {
+  Loadout,
+  type EquippedItem,
+  type EquippedWeapon,
+  type ModBlock,
+  type ModSocket,
+  type QuickhackBlock,
+  type QuickItemBlock,
+  type SlottedQuickhack,
+} from './loadout';
 import type { QueryView } from './query-view';
 
 export type BuildView = Omit<QueryView<Build>, 'clone'>;
@@ -80,8 +102,8 @@ const valueAtTier = (installed: InstalledCyberware, key: 'armor' | 'capacityBonu
 const clamp = (value: number, range: { readonly min: number; readonly max: number }): number =>
   Math.min(range.max, Math.max(range.min, Math.trunc(value)));
 
-// A planned character at the level cap: attribute levels, perk levels, skill levels and shards. Every
-// command leaves it valid, so the rules live here only.
+// A planned character at the level cap: attribute levels, perk levels, skill levels, shards, cyberware
+// and the loadout. Every command leaves it valid, so the rules live here and in its Loadout only.
 export class Build {
   readonly #catalog: Catalog;
   readonly #attributes = new Map<AttributeId, number>();
@@ -89,12 +111,19 @@ export class Build {
   // Only the skills below their top level, as only the attributes above their start are kept.
   readonly #skills = new Map<SkillId, number>();
   readonly #cyberware = new Map<SlotId, InstalledCyberware>();
+  readonly #loadout: Loadout;
   #perkShards: number = PERK_SHARDS.max;
   #shardCapacity: number = CYBERWARE_CAPACITY.shards.max;
   #name = '';
 
   constructor(catalog: Catalog) {
     this.#catalog = catalog;
+    this.#loadout = new Loadout(catalog.inventory, {
+      operatingSystem: () =>
+        [...this.#cyberware.values()].find(({ item }) => item.system === 'operating-system') ??
+        null,
+      installedItems: () => [...this.#cyberware.values()].map(({ item }) => item),
+    });
   }
 
   clone(): Build {
@@ -106,6 +135,7 @@ export class Build {
     copy.#perkShards = this.#perkShards;
     copy.#shardCapacity = this.#shardCapacity;
     copy.#name = this.#name;
+    this.#loadout.copyInto(copy.#loadout);
     return copy;
   }
 
@@ -282,10 +312,12 @@ export class Build {
     return this.installBlock(slot, item) === null;
   }
 
-  // A new item goes in at its highest tier and takes the place of what the slot held.
+  // A new item goes in at its highest tier and takes the place of what the slot held. A new operating
+  // system can take quickhacks back, Optical Camo or a Projectile Launch System the grenade.
   install(slot: CyberwareSlot, item: Cyberware): void {
     if (!this.canInstall(slot, item)) return;
     this.#cyberware.set(slot.id, { item, tier: highestTier(item) });
+    this.#loadout.normalize();
   }
 
   // Taking out Chrome Compressor lowers the capacity, which can take other cyberware back.
@@ -296,6 +328,7 @@ export class Build {
 
   removeAllCyberware(): void {
     this.#cyberware.clear();
+    this.#loadout.normalize();
   }
 
   // A tier the item has, unless it lowers Chrome Compressor below what the cyberware already uses.
@@ -308,10 +341,12 @@ export class Build {
     );
   }
 
+  // A lower cyberdeck tier can close quickhack slots and take their quickhacks back.
   setTier(slot: CyberwareSlot, tier: Tier): void {
     const installed = this.installed(slot);
     if (installed === null || !this.canSetTier(slot, tier)) return;
     this.#cyberware.set(slot.id, { item: installed.item, tier });
+    this.#loadout.normalize();
   }
 
   // The capacity the item takes in this build, after All Things Cyber.
@@ -343,6 +378,124 @@ export class Build {
     let armor = 0;
     for (const installed of this.#cyberware.values()) armor += valueAtTier(installed, 'armor');
     return armor;
+  }
+
+  // --- Weapons
+
+  weapon(slot: WeaponSlot): EquippedWeapon | null {
+    return this.#loadout.weapon(slot);
+  }
+
+  equipWeapon(slot: WeaponSlot, weapon: Weapon): void {
+    this.#loadout.equipWeapon(slot, weapon);
+  }
+
+  unequipWeapon(slot: WeaponSlot): void {
+    this.#loadout.unequipWeapon(slot);
+  }
+
+  canSetWeaponTier(slot: WeaponSlot, tier: WeaponTier): boolean {
+    return this.#loadout.canSetWeaponTier(slot, tier);
+  }
+
+  setWeaponTier(slot: WeaponSlot, tier: WeaponTier): void {
+    this.#loadout.setWeaponTier(slot, tier);
+  }
+
+  modSockets(slot: WeaponSlot): readonly ModSocket[] {
+    return this.#loadout.modSockets(slot);
+  }
+
+  modBlock(slot: WeaponSlot, socket: ModSocketId, mod: WeaponMod): ModBlock | null {
+    return this.#loadout.modBlock(slot, socket, mod);
+  }
+
+  fitMod(slot: WeaponSlot, socket: ModSocketId, mod: WeaponMod): void {
+    this.#loadout.fitMod(slot, socket, mod);
+  }
+
+  removeMod(slot: WeaponSlot, socket: ModSocketId): void {
+    this.#loadout.removeMod(slot, socket);
+  }
+
+  weaponDps(slot: WeaponSlot): number | null {
+    return this.#loadout.weaponDps(slot);
+  }
+
+  // The perk's weapon limit when the build has the perk and no weapon, equipped or alternative, it
+  // works with. Null for a perk without a limit, one the build does not have, or one it can use.
+  weaponGap(perk: Perk): WeaponLimitData | null {
+    const limit = perk.weaponLimit;
+    if (limit === null || this.level(perk) === 0 || this.#loadout.carries(limit)) return null;
+    return limit;
+  }
+
+  // --- Quickhacks
+
+  quickhackSlots(): number {
+    return this.#loadout.quickhackSlots();
+  }
+
+  quickhack(index: number): SlottedQuickhack | null {
+    return this.#loadout.quickhack(index);
+  }
+
+  quickhackBlock(index: number, quickhack: Quickhack): QuickhackBlock | null {
+    return this.#loadout.quickhackBlock(index, quickhack);
+  }
+
+  slotQuickhack(index: number, quickhack: Quickhack): void {
+    this.#loadout.slotQuickhack(index, quickhack);
+  }
+
+  removeQuickhack(index: number): void {
+    this.#loadout.removeQuickhack(index);
+  }
+
+  canSetQuickhackTier(index: number, tier: QuickhackTier): boolean {
+    return this.#loadout.canSetQuickhackTier(index, tier);
+  }
+
+  setQuickhackTier(index: number, tier: QuickhackTier): void {
+    this.#loadout.setQuickhackTier(index, tier);
+  }
+
+  // --- Quick access
+
+  quickItem(slot: QuickAccessSlot): EquippedItem | null {
+    return this.#loadout.quickItem(slot);
+  }
+
+  quickSlotTaken(slot: QuickAccessSlot): Cyberware | null {
+    return this.#loadout.quickSlotTaken(slot);
+  }
+
+  quickItemBlock(slot: QuickAccessSlot, item: QuickAccessItem): QuickItemBlock | null {
+    return this.#loadout.quickItemBlock(slot, item);
+  }
+
+  equipQuickItem(slot: QuickAccessSlot, item: QuickAccessItem): void {
+    this.#loadout.equipQuickItem(slot, item);
+  }
+
+  removeQuickItem(slot: QuickAccessSlot): void {
+    this.#loadout.removeQuickItem(slot);
+  }
+
+  canSetQuickItemTier(slot: QuickAccessSlot, tier: WeaponTier): boolean {
+    return this.#loadout.canSetQuickItemTier(slot, tier);
+  }
+
+  setQuickItemTier(slot: QuickAccessSlot, tier: WeaponTier): void {
+    this.#loadout.setQuickItemTier(slot, tier);
+  }
+
+  isInventoryEmpty(): boolean {
+    return this.#loadout.isEmpty();
+  }
+
+  removeAllInventory(): void {
+    this.#loadout.clear();
   }
 
   // --- Points
@@ -425,7 +578,7 @@ export class Build {
   }
 
   // Nothing planned: no name, every attribute at its start, no perk, every skill at its top, every
-  // shard and no cyberware.
+  // shard, no cyberware and an empty loadout.
   isEmpty(): boolean {
     return (
       this.#name === '' &&
@@ -434,7 +587,8 @@ export class Build {
       this.#skills.size === 0 &&
       this.#perkShards === PERK_SHARDS.max &&
       this.#shardCapacity === CYBERWARE_CAPACITY.shards.max &&
-      this.#cyberware.size === 0
+      this.#cyberware.size === 0 &&
+      this.#loadout.isEmpty()
     );
   }
 
@@ -482,7 +636,8 @@ export class Build {
 
   // Takes back every perk a change has left closed, and the last perk levels in data order while more
   // perk points are spent than there are, until nothing changes. Then the cyberware the perks no
-  // longer open, and the last installed in slot order while more capacity is used than there is.
+  // longer open, the last installed in slot order while more capacity is used than there is, and the
+  // quickhacks and grenade the cyberware no longer makes room for.
   #normalize(): void {
     for (let changed = true; changed;) {
       changed = false;
@@ -506,9 +661,10 @@ export class Build {
     }
     // Chrome Compressor sits in the first slot, so it is the last to go.
     for (const slot of this.#catalog.cyberware.slots.toReversed()) {
-      if (this.capacityUsed() <= this.capacity()) return;
+      if (this.capacityUsed() <= this.capacity()) break;
       this.#cyberware.delete(slot.id);
     }
+    this.#loadout.normalize();
   }
 
   // Data order puts a parent before the perks that require it, so taking levels back from the end

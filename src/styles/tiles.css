@@ -104,3 +104,22 @@
 .tile.maxed .tile-level {
   background: var(--glyph-maxed);
 }
+
+/* A perk the build has no weapon for. */
+.tile-warning {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 4px solid #07080d;
+  border-radius: 50%;
+  background: var(--red);
+  color: #07080d;
+  font-family: Rajdhani, sans-serif;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+}
