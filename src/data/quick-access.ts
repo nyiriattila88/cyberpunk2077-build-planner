@@ -14,14 +14,14 @@ type QuickAccessBase = {
   readonly effect: string;
 };
 
-export type HealthItemData = QuickAccessBase & {
+type HealthItemData = QuickAccessBase & {
   readonly type: 'health';
   readonly instantHealth: Range;
   // Health a second for the next 10 s, null when the item has none.
   readonly regenPerSecond: Range | null;
 };
 
-export type GrenadeData = QuickAccessBase & {
+type GrenadeData = QuickAccessBase & {
   readonly type: 'grenade';
   // Null when the wiki gives no damage figure.
   readonly damage: Range | null;
