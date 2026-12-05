@@ -1,0 +1,39 @@
+.tree-pane {
+  position: relative;
+  background:
+    linear-gradient(rgba(111, 227, 245, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(111, 227, 245, 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(ellipse at 50% 100%, rgba(255, 90, 82, 0.1), transparent 70%),
+    #0a0d13;
+  border: 1px solid var(--panel-border);
+}
+
+.links {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.links path {
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 3;
+}
+
+.links path.lit {
+  stroke: var(--link-lit);
+  filter: drop-shadow(0 0 3px rgba(242, 193, 78, 0.6));
+}
+
+.tier {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: var(--red-dim);
+  font-family: Rajdhani, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.tier.reached {
+  color: var(--yellow);
+}

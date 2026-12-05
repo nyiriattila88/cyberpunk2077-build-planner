@@ -1,0 +1,51 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(255, 90, 82, 0.12), transparent 50%),
+    radial-gradient(ellipse at 10% 100%, rgba(111, 227, 245, 0.08), transparent 55%), #07090d;
+  color: var(--text);
+  font:
+    17px/1.4 'Barlow Semi Condensed',
+    'Segoe UI',
+    Roboto,
+    Arial,
+    sans-serif;
+}
+
+button {
+  padding: 8px 18px;
+  border: 1px solid var(--field-border);
+  background: linear-gradient(#161b24, #0d1117);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--yellow);
+  color: var(--bright);
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: Rajdhani, 'Segoe UI', sans-serif;
+  font-weight: 700;
+}

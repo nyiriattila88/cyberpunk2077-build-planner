@@ -1,0 +1,22 @@
+:root {
+  --text: #d6dde6;
+  --bright: #f4f7fa;
+  --muted: #7d8794;
+  --yellow: #fcee0a;
+  --red: #ff5a52;
+  --red-dim: #7c2a2e;
+  --cyan: #6fe3f5;
+  --cyan-dim: #2b6f80;
+  --gold: #f2c14e;
+  --gold-deep: #c98d1c;
+  --panel: rgba(9, 11, 16, 0.94);
+  --panel-border: #2a3140;
+  --field: #07090d;
+  --field-border: #3a4352;
+  /* Tiles by state: fill, edge and the colour of the drawing. */
+  --tile-fill: #0c141b;
+  --tile-edge: var(--cyan-dim);
+  --tile-glyph: var(--cyan);
+  --link: #283240;
+  --link-lit: var(--gold);
+}

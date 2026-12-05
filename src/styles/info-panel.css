@@ -1,0 +1,84 @@
+.info {
+  position: sticky;
+  top: 12px;
+  min-height: 420px;
+  padding: 16px 18px;
+  border: 1px solid var(--panel-border);
+  border-top: 2px solid var(--red);
+  background: var(--panel);
+}
+
+.info-head {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  grid-template-areas:
+    'tile kind'
+    'tile name'
+    'tile level';
+  column-gap: 14px;
+  align-items: center;
+}
+
+.info-head h2 {
+  grid-area: name;
+  margin: 0;
+  color: var(--bright);
+  font-size: 26px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.info-tile,
+.info-emblem {
+  grid-area: tile;
+}
+
+.info-tile.tile {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  transform: none;
+}
+
+.info-tile.perk {
+  height: 78px;
+}
+
+.info-emblem {
+  width: 64px;
+  height: 64px;
+}
+
+.info-kind {
+  grid-area: kind;
+  color: var(--cyan);
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.info-level {
+  grid-area: level;
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+  font-weight: 700;
+}
+
+.info-affects {
+  margin: 14px 0 0;
+  color: var(--red);
+  font-size: 15px;
+}
+
+.info-text {
+  margin: 12px 0 0;
+  white-space: pre-line;
+}
+
+.info-notes {
+  margin: 16px 0 0;
+  padding: 10px 0 0 18px;
+  border-top: 1px solid var(--panel-border);
+  color: var(--muted);
+  font-size: 15px;
+}

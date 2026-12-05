@@ -1,0 +1,53 @@
+@media (max-width: 1250px) {
+  /* The info panel moves under the tree instead of narrowing it. */
+  .character {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .info {
+    position: static;
+    min-height: 0;
+  }
+
+  .attribute-bar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .page {
+    margin: 0;
+    padding: 10px;
+    border: none;
+    box-shadow: none;
+  }
+
+  .masthead-game {
+    font-size: 26px;
+  }
+
+  .masthead-version {
+    position: static;
+  }
+
+  .attribute-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Intelligence is the longest name and has to fit half a phone's width beside its badge. */
+  .attribute-name {
+    gap: 6px;
+    min-width: 0;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+  }
+
+  .attribute-name img {
+    width: 26px;
+    height: 26px;
+  }
+
+  .points .expansion {
+    margin-left: 0;
+  }
+}

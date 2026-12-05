@@ -1,0 +1,103 @@
+.page {
+  max-width: 1720px;
+  margin: 18px auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: rgba(8, 10, 14, 0.8);
+  border: 1px solid var(--panel-border);
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 40px rgba(0, 0, 0, 0.85);
+}
+
+.masthead {
+  position: relative;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, var(--red), transparent) 1;
+  text-align: center;
+}
+
+.masthead h1 {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+.masthead-game {
+  color: var(--yellow);
+  font-size: 38px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  text-shadow: 0 0 18px rgba(252, 238, 10, 0.25);
+}
+
+.masthead-app {
+  color: var(--cyan);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 10px;
+  text-transform: uppercase;
+}
+
+.masthead-version {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  align-items: baseline;
+  font-size: 16px;
+}
+
+.points b {
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+  font-size: 22px;
+}
+
+.points .expansion {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.points .expansion.needed {
+  color: var(--red);
+}
+
+.character {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 18px;
+  align-items: start;
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.footer {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: right;
+}
+
+.footer a {
+  color: var(--cyan);
+}
+
+.footer .release {
+  font-family: Consolas, monospace;
+  font-size: 12px;
+}
