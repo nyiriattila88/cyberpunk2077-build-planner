@@ -23,48 +23,48 @@ zero in every older code
 
 ## Decision
 
-**Data.** `src/data/inventory-slots.ts:13@381aae7` lists six weapon slots, three equipped and three
+**Data.** `src/data/inventory-slots.ts:13@aafe73e` lists six weapon slots, three equipped and three
 alternatives, the six mod sockets of a weapon (scope, muzzle, four mod slots,
-`src/data/inventory-slots.ts:28@381aae7`), the mod slots a plain weapon has per tier
-(`src/data/inventory-slots.ts:35@381aae7`), the eight quickhack slots of the code
-(`src/data/inventory-slots.ts:51@381aae7`) and the health item and grenade slots
-(`src/data/inventory-slots.ts:61@381aae7`). The cyberdecks carry their quickhack slots per tier
-(`src/data/cyberware.ts:96@381aae7`), Blackwall Gateway names the deck it needs
-(`src/data/quickhacks.ts:225@381aae7`), and the cyberware that takes the combat gadget slot is listed by
-id (`src/data/quick-access.ts:144@381aae7`). The catalog joins them and refuses a tier range that runs
+`src/data/inventory-slots.ts:28@aafe73e`), the mod slots a plain weapon has per tier
+(`src/data/inventory-slots.ts:35@aafe73e`), the eight quickhack slots of the code
+(`src/data/inventory-slots.ts:51@aafe73e`) and the health item and grenade slots
+(`src/data/inventory-slots.ts:61@aafe73e`). The cyberdecks carry their quickhack slots per tier
+(`src/data/cyberware.ts:96@aafe73e`), Blackwall Gateway names the deck it needs
+(`src/data/quickhacks.ts:225@aafe73e`), and the cyberware that takes the combat gadget slot is listed by
+id (`src/data/quick-access.ts:144@aafe73e`). The catalog joins them and refuses a tier range that runs
 backwards, a weapon with more mod slots than the code holds or two scope slots, a RAM cost table that
 does not match the quickhack's tiers, a needed deck that is no cyberdeck, a deck with more quickhacks
-than the code holds and an unknown gadget item (`src/catalog/inventory-catalog.ts:101,117,137@381aae7`).
+than the code holds and an unknown gadget item (`src/catalog/inventory-catalog.ts:101,117,137@aafe73e`).
 
-**Rules.** `Build` owns a `Loadout` (`src/build/loadout.ts:83@381aae7`) and passes its commands and
+**Rules.** `Build` owns a `Loadout` (`src/build/loadout.ts:83@aafe73e`) and passes its commands and
 queries through, so the rules stay in the model while `Build` keeps the perks and cyberware.
 
 - A weapon goes into any weapon slot at its highest tier without mods, and takes only its own tiers.
   The same weapon may sit in two slots, a plain one can be owned twice.
 - A socket is open when the weapon has the attachment slot, or for a mod slot when the weapon's count
   allows it at its tier: none at tier 1, one from tier 2, two from tier 4 for a plain weapon, the fixed
-  count for an iconic one (`src/build/loadout.ts:315@381aae7`). `modBlock` names what keeps a mod out:
+  count for an iconic one (`src/build/loadout.ts:315@aafe73e`). `modBlock` names what keeps a mod out:
   no weapon, a closed socket, a mod of another socket, a weapon the mod does not accept, or a tier below
-  the mod's (`src/build/loadout.ts:154@381aae7`). The Phantom Liberty iconic mods have no tier and fit
+  the mod's (`src/build/loadout.ts:154@aafe73e`). The Phantom Liberty iconic mods have no tier and fit
   at any tier. Lowering a weapon's tier takes out the mods that no longer fit.
 - The quickhack slots are the cyberdeck's at its tier, 0 without a deck. `quickhackBlock` refuses a
   quickhack without a deck, past the last slot, needing another deck, or slotted already
-  (`src/build/loadout.ts:213@381aae7`). A quickhack goes in at its highest tier, the iconic variant where
+  (`src/build/loadout.ts:213@aafe73e`). A quickhack goes in at its highest tier, the iconic variant where
   there is one, and reports its RAM cost at its tier. The RAM is not a limit: a quickhack costs RAM when
   it is uploaded, not when it is slotted.
 - A health item and a grenade go into their own slots at their highest tier. While Optical Camo or a
-  Projectile Launch System is installed the grenade slot is taken (`src/build/loadout.ts:264@381aae7`).
-- `weaponDps` is the infobox damage times attacks per second (`src/build/loadout.ts:182@381aae7`), for
+  Projectile Launch System is installed the grenade slot is taken (`src/build/loadout.ts:264@aafe73e`).
+- `weaponDps` is the infobox damage times attacks per second (`src/build/loadout.ts:182@aafe73e`), for
   the Stats tab. The data has one damage figure of unknown tier per weapon, so the tier does not scale
   it.
 
 **When the cyberware changes.** Installing, removing or re-tiering cyberware, and every `#normalize`,
-end in `Loadout.normalize` (`src/build/loadout.ts:292@381aae7`): a new cyberdeck keeps the quickhacks
+end in `Loadout.normalize` (`src/build/loadout.ts:292@aafe73e`): a new cyberdeck keeps the quickhacks
 that fit its slots and the slot numbers they had, a lower tier or a smaller deck takes out the ones
 past its last slot, Blackwall Gateway leaves with the Canto, an operating system that is no cyberdeck
 takes out every quickhack, and Optical Camo or a Projectile Launch System takes out the grenade.
 
-**Code.** After the last cyberware tier digit (`src/build/build-code.ts:129@381aae7`):
+**Code.** After the last cyberware tier digit (`src/build/build-code.ts:129@aafe73e`):
 
 - per weapon slot in slot order: the weapon (radix 256), its tier counted down from the weapon's
   highest (radix 11), the scope among the 16 scopes (radix 32), the muzzle among the 14 muzzles
@@ -78,7 +78,7 @@ The radices are fixed, not the list length plus one, so an item added to the end
 other digit. They allow 255 weapons, 31 scopes, 31 muzzles, 63 weapon mods, 31 quickhacks and 31
 items per quick access slot, a weapon with at most four mod slots and a deck with at most eight
 quickhacks, and the catalog or the codec stops on more. The longest code a decoder accepts is now worked
-out from the radices (`src/build/build-code.ts:347@381aae7`), not a fixed 120.
+out from the radices (`src/build/build-code.ts:347@aafe73e`), not a fixed 120.
 
 ## Considered
 
@@ -102,10 +102,10 @@ out from the radices (`src/build/build-code.ts:347@381aae7`), not a fixed 120.
 ## Consequences
 
 - The pinned codes did not change, and they and the full cyberware build of before read with an empty
-  loadout (`src/build/build-code.test.ts:447@381aae7`). New pinned codes guard the inventory fields
-  (`src/build/build-code.test.ts:462@381aae7`). A build with every cyberware slot, all six weapons with
+  loadout (`src/build/build-code.test.ts:447@aafe73e`). New pinned codes guard the inventory fields
+  (`src/build/build-code.test.ts:462@aafe73e`). A build with every cyberware slot, all six weapons with
   every open socket, eight quickhacks and both quick access items filled is 137 characters, the full
-  cyberware build of before 81 (`src/build/build-code.test.ts:468@381aae7`).
+  cyberware build of before 81 (`src/build/build-code.test.ts:468@aafe73e`).
 - The order of `WEAPONS`, `WEAPON_MODS`, `QUICKHACKS`, `QUICK_ACCESS_ITEMS` and the slot lists is part of
   the code: a new entry goes to the end, an entry is never moved or removed, and changing an item's
   tiers changes what its tier digits mean.
@@ -120,12 +120,12 @@ shares the grenade's slot as Optical Camo does.
 
 ## Sources
 
-- `src/data/inventory-slots.ts:13,28,35,51,61@381aae7`, `src/data/cyberware.ts:96,120@381aae7`,
-  `src/data/quickhacks.ts:225@381aae7`, `src/data/quick-access.ts:144@381aae7`
-- `src/catalog/inventory-catalog.ts:101,117,137@381aae7`
-- `src/build/loadout.ts:83,154,182,213,264,292,315@381aae7`, `src/build/build.ts:119,320@381aae7`
-- `src/build/build-code.ts:28,58,82,129,347@381aae7`
-- `src/build/build-code.test.ts:447,462,468@381aae7`
+- `src/data/inventory-slots.ts:13,28,35,51,61@aafe73e`, `src/data/cyberware.ts:96,120@aafe73e`,
+  `src/data/quickhacks.ts:225@aafe73e`, `src/data/quick-access.ts:144@aafe73e`
+- `src/catalog/inventory-catalog.ts:101,117,137@aafe73e`
+- `src/build/loadout.ts:83,154,182,213,264,292,315@aafe73e`, `src/build/build.ts:119,320@aafe73e`
+- `src/build/build-code.ts:28,58,82,129,347@aafe73e`
+- `src/build/build-code.test.ts:447,462,468@aafe73e`
 - [inventory-data.md](../inventory-data.md) for the data and its sources
 - Cyberpunk Wiki, facts only (CC BY-SA): the deck pages for the quickhack slots, for example
   [Arasaka Shadow](https://cyberpunk.fandom.com/wiki/Arasaka_Shadow),

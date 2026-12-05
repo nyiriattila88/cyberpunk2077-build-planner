@@ -15,21 +15,21 @@ the tree and the loadout sit on different tabs.
 
 ## Decision
 
-**Data.** `src/data/weapon-limits.ts:12@b5ac3a9` maps each of the fourteen lines, by its exact text, to
+**Data.** `src/data/weapon-limits.ts:12@5bebb89` maps each of the fourteen lines, by its exact text, to
 the classes and kinds it names. The catalog gives every perk its `weaponLimit`
-(`src/catalog/catalog.ts:21,85@b5ac3a9`) and refuses a perk whose line is not in the map and a limit
+(`src/catalog/catalog.ts:21,85@5bebb89`) and refuses a perk whose line is not in the map and a limit
 that no weapon of the data matches, so a new perk text or a renamed class stops the page from opening
 instead of silently never warning.
 
-**Rule.** `weaponGap(perk)` (`src/build/build.ts:427@b5ac3a9`) gives the perk's limit when the build has
+**Rule.** `weaponGap(perk)` (`src/build/build.ts:427@5bebb89`) gives the perk's limit when the build has
 at least one level in it and no weapon matches, and null otherwise. A weapon matches when its class or
-its kind is named (`src/build/loadout.ts:190@b5ac3a9`). The equipped weapons and the alternatives both
+its kind is named (`src/build/loadout.ts:190@5bebb89`). The equipped weapons and the alternatives both
 count.
 
 **Words.** The planner layer words a limit as "No shotgun, LMG or HMG in the build"
-(`src/planner/weapon-limit-wording.ts:36@b5ac3a9`). The perk tile carries a red `!` with that text as
-its title and in its accessible name (`src/planner/perk-tile.tsx:38,75@b5ac3a9`), and the info panel
-shows it under the perk's own limit line (`src/planner/info-panel.tsx:73@b5ac3a9`).
+(`src/planner/weapon-limit-wording.ts:36@5bebb89`). The perk tile carries a red `!` with that text as
+its title and in its accessible name (`src/planner/perk-tile.tsx:38,75@5bebb89`), and the info panel
+shows it under the perk's own limit line (`src/planner/info-panel.tsx:73@5bebb89`).
 
 ## Considered
 
@@ -58,8 +58,8 @@ weapons perk reaches grenades. The table follows the data's own split.
 
 ## Sources
 
-- `src/data/weapon-limits.ts:12@b5ac3a9`, `src/catalog/catalog.ts:21,85@b5ac3a9`
-- `src/build/build.ts:427@b5ac3a9`, `src/build/loadout.ts:190@b5ac3a9`
-- `src/planner/weapon-limit-wording.ts:36@b5ac3a9`, `src/planner/perk-tile.tsx:38,75@b5ac3a9`,
-  `src/planner/info-panel.tsx:73@b5ac3a9`
+- `src/data/weapon-limits.ts:12@5bebb89`, `src/catalog/catalog.ts:21,85@5bebb89`
+- `src/build/build.ts:427@5bebb89`, `src/build/loadout.ts:190@5bebb89`
+- `src/planner/weapon-limit-wording.ts:36@5bebb89`, `src/planner/perk-tile.tsx:38,75@5bebb89`,
+  `src/planner/info-panel.tsx:73@5bebb89`
 - [inventory-perk-classes.md](../inventory-perk-classes.md) for the perks of each line
