@@ -124,7 +124,10 @@ describe('createGameCatalog inventory', () => {
   });
 
   it('refuses combat gadget cyberware that does not exist', () => {
-    const gadgetCyberware = ['optical-camo', 'cloaking-cape' as CyberwareId];
+    const gadgetCyberware: readonly CyberwareId[] = [
+      'optical-camo',
+      'cloaking-cape' as CyberwareId,
+    ];
 
     expect(withChange({ inventory: { gadgetCyberware } })).toThrow('No cyberware "cloaking-cape"');
   });
