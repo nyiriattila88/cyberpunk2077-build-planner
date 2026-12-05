@@ -1,6 +1,6 @@
 # ADR 0010: The tree is drawn with the official planner's tile and cable art
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by [ADR 0011](0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md) on 2026-12-05: the attribute screen is the Attributes and Perks tab, and the strip runs above the tree
 - Date: 2026-12-05
 
 ## Context
@@ -34,8 +34,8 @@ maxed parent while that perk still waits for another
 from the official icon sheets.
 
 The page opens on the attribute screen, built from the official cards and centre decoration, and a
-card opens its tree (`src/app/app.tsx:39@01df5de`). Which screen is open is not part of the build code
-or the address.
+card opens its tree (`src/app/app.tsx:39@01df5de`). (Inside the Attributes and Perks tab since ADR
+0011.) Which screen is open is not part of the build code or the address.
 
 The images follow [ADR 0008](0008-game-images-are-kept-in-the-repository-and-served-under-the-base-path.md):
 42 files, about 1.26 MB, in `public/images/planner/`, named without the official content hash.

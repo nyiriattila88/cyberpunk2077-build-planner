@@ -15,6 +15,9 @@ file names read as a list of them.
 | [0008](0008-game-images-are-kept-in-the-repository-and-served-under-the-base-path.md)   | Game images are kept in the repository and served under the base path   |
 | [0009](0009-game-texts-come-from-the-official-planner-and-the-wiki-gives-facts-only.md) | Game texts come from the official planner, the wiki gives facts only    |
 | [0010](0010-the-tree-is-drawn-with-the-official-planners-tile-and-cable-art.md)         | The tree is drawn with the official planner's tile and cable art        |
+| [0011](0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md)             | The planner is one card with tabs and the totals above them             |
+| [0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)   | Skills and shards are part of the build and count down from their top   |
+| [0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)              | A build name travels as a second segment of the build code              |
 
 ## How to write one
 

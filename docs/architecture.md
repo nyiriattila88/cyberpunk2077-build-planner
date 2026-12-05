@@ -30,10 +30,13 @@ the page from opening instead of showing a tree that cannot be built.
 
 ## The rules live in `Build`
 
-`Build` holds the attribute levels and the perk levels. Commands change it and return nothing, queries
-read it and change nothing. Lowering an attribute and taking a level back end in `#normalize`, which
-takes back every perk the change left closed, until nothing changes, so a build is valid after every
-command and no component has to know a rule. `lock(perk)` says why a perk is closed, which the info
+`Build` holds the name, the attribute levels, the perk levels, the skill levels and the shards.
+Commands change it and return nothing, queries read it and change nothing. The perk points and the
+cyberware capacity are derived from the level, the skills, the shards and two perks, and each reports
+where it comes from. Lowering an attribute, a skill or the perk shards and taking a level back end in
+`#normalize`, which takes back every perk the change left closed and then the last perk levels in data
+order while more points are spent than there are, until nothing changes, so a build is valid after
+every command and no component has to know a rule. `lock(perk)` says why a perk is closed, which the info
 panel words for the player.
 
 React only ever sees a new build: `useBuild` runs a change on a clone (`apply(draft => ...)`), and
@@ -42,10 +45,18 @@ components get a `BuildView`, which leaves the commands out.
 ## The build code
 
 The build is a `.` and one mixed-radix number written in base64url: the five attributes first, each a digit of
-radix 18, then every perk in data order, each a digit of radix levels plus one. Decoding rebuilds the
+radix 18, then every perk in data order, each a digit of radix levels plus one, then the five skills,
+the perk shards and the shard capacity, each written as its top minus its value. Decoding rebuilds the
 build through the commands of `Build`, so a code the rules would not allow is turned away, and it
 accepts a code only in its one spelling. A field added after the last one reads as zero in every older
-code, which is how weapons and cyberware can join the code without breaking a shared link.
+code, which is how weapons and cyberware can join the code without breaking a shared link, and why the
+skills and shards count down: a code from before them reads as every skill at 60 and every shard
+([ADR 0012](adr/0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)).
+
+A named build adds a second `.` and its name, the UTF-8 bytes in base64url: `.<number>.<name>`. The
+name is stored in one spelling (NFC, one space for any whitespace, no control characters, at most 60
+code points), and a name segment in any other spelling turns the code away
+([ADR 0013](adr/0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)).
 
 ## The official link reader
 
@@ -55,12 +66,23 @@ let in. The layout of such a link is in [data.md](data.md).
 
 ## The page
 
-The page opens on the attribute screen, as the game does: the five attributes around the character
-level and the Relic below, each card with its buttons, built from the official planner's cards and
-centre decoration. A card opens its tree. The tree view has the attribute strip beside the tree, the
-info panel on the other side, and the points left with the reset buttons below it. The header shows
-the planner's and the game's version and a Share build button that copies the link of the whole build.
-Which screen is open is not part of the address.
+The header shows the planner's and the game's version and a Share build button that copies the link
+of the whole build. Below it the planner is one card
+([ADR 0011](adr/0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md)): the build name,
+the tabs with Reset All, the totals of the build, and the selected tab. The browser tab's title carries
+the name.
+
+- **Summary:** the attributes, the skills and every tree in small, a square per perk where the official
+  planner puts its tile, with a button into the tree.
+- **Attributes and Perks**, where the page opens, as the game does: the five attributes around the
+  character level and the Relic below, each card with its buttons, built from the official planner's
+  cards and centre decoration. A card opens its tree. The tree view has a back link, the strip of trees
+  with arrows and the open tree's attribute above the tree, the info panel beside it, and the perk
+  shards and the tree's reset below it.
+- **Skills:** what the skills add to the perk points and the capacity, Max all, and a row per skill
+  with its level, a bar of its rewards and the full list when the row is opened.
+
+Which tab and which tree are open is not part of the address.
 
 The tree pane draws the official planner's canvas in its own pixels and scales it down as a whole, and
 `FitToWidth` scales it further on a narrow screen. A tile is the official face image for its kind and

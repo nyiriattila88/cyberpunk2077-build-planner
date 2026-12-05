@@ -42,6 +42,14 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   cannot keep today's codes needs another mark they cannot contain, such as `~`, with the old layout
   still read. The pinned codes in `src/build/build-code.test.ts` guard this, never change them to make
   a test pass.
+- **Skills and shards count down from their top in the code.** Their digits are 60 minus the skill
+  level, 14 minus the perk shards and 74 minus the shard capacity, so the zero every older code has
+  there means every skill at 60 and every shard. Writing the values themselves would turn every shared
+  build into one with 59 perk points. `src/data/skills.ts` is walked in its order, like the perks.
+- **A build name is a second segment of the code**, `.<number>.<name>`, the name's UTF-8 bytes in
+  base64url. The number part must stay byte for byte what it is for an unnamed build. The decoder
+  refuses a name segment that is empty, not canonical base64url, not UTF-8 or not in the one spelling
+  of `normalizeBuildName`, and a change to that function can turn shared named links away.
 - **A correction to the perk data goes into docs/data.md too.** `src/data/perks.ts` and
   `src/data/official-planner-order.ts` were written once from the official planner's data and are
   edited by hand since. Every place where they differ from the official planner is listed in
@@ -56,7 +64,8 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 - **`GAME_VERSION`** in `src/data/game-version.ts` names the update the data follows. Raise it only
   when the data has been checked against that update's patch notes.
 - **The address is the only state.** The build lives in the `build` parameter of the page address
-  (`src/app/build-address.ts`), nothing is stored in the browser.
+  (`src/app/build-address.ts`), nothing is stored in the browser. The selected tab and the open tree
+  are component state and not part of the address.
 - **Every rule lives in `Build`.** Components call its commands and never decide what is allowed. Every
   command leaves the build valid (`#normalize`), so a new rule goes into the model with a test, not
   into a component. Components get a `BuildView`, which leaves the commands out.

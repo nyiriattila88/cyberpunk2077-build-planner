@@ -9,19 +9,25 @@
 ![Vitest](https://img.shields.io/badge/tested%20with-Vitest-6e9f18?logo=vitest&logoColor=white)
 
 Plan V's build for **Cyberpunk 2077** with Phantom Liberty, as the game stands after Update 2.5: the
-five attributes, their perk trees and the Relic tree. The whole build fits in a short code in the page
-address, so a link opens exactly the build it was copied from.
+five attributes, their perk trees, the Relic tree and the skills. The whole build, its name included,
+fits in a short code in the page address, so a link opens exactly the build it was copied from.
 
 **Open it at <https://nyiriattila88.github.io/cyberpunk2077-build-planner/>** once it is released.
 
 ## What it plans
 
+- **One card with tabs.** Summary, Attributes and Perks, and Skills, with the totals above them: level,
+  attributes, perk points, Relic points and cyberware capacity, each with where its maximum comes from.
+- **A name.** Name the build, and the name travels in the link and shows in the browser tab.
 - **Attributes.** Each of Body, Reflexes, Technical Ability, Intelligence and Cool runs from 3 to 20,
   with 66 attribute points to spend at level 60.
 - **Perks.** Click a perk to buy a level, right-click to take it back. A row opens at its attribute
   level (4, 9, 15 and 20), and a perk on a line opens once the perk it hangs from is at its last level.
-  Lowering an attribute or taking a level back takes back every perk that no longer opens. 80 perk
-  points at level 60.
+  Lowering an attribute or taking a level back takes back every perk that no longer opens. 83 perk
+  points at level 60: one a level, ten from the skills and fourteen from the perk shards.
+- **Skills.** Headhunter, Netrunner, Shinobi, Solo and Engineer from 1 to 60, with every reward. Their
+  perk points and Engineer's cyberware capacity count in the totals, and fewer perk shards or lower
+  skills take back the last perks bought when the points run short.
 - **The Relic tree.** Phantom Liberty's tree, paid for with its own 15 Relic points.
 - **Base game or Phantom Liberty.** The planner says whether a build fits the base game at level 50
   (56 attribute and 70 perk points, no Relic) or needs the expansion.
@@ -31,7 +37,7 @@ address, so a link opens exactly the build it was copied from.
   [build planner at cyberpunk.net](https://www.cyberpunk.net/en/build-planner) into the code field and
   it opens here. Levels the game's rules do not let in are left out and counted.
 
-Weapons with their mods and cyberware are planned next.
+Cyberware, weapons with their mods and the character's stats are planned next.
 
 ## How sure the data is
 

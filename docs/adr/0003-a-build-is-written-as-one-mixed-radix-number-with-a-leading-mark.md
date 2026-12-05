@@ -1,6 +1,6 @@
 # ADR 0003: A build is written as one mixed-radix number with a mark
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by [ADR 0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md) on 2026-12-05: a named build adds a second segment with its name
 - Date: 2026-12-05
 
 ## Context
@@ -12,7 +12,7 @@ grows. Weapons, mods and cyberware are still to come.
 ## Decision
 
 A build code is the mark `.` followed by one number in base64url
-(`src/build/build-code.ts:13@bea7dae`). Each field of the build is a digit of that number: the five
+(`src/build/build-code.ts:13@bea7dae`). (A named build adds a second segment, see ADR 0013.) Each field of the build is a digit of that number: the five
 attributes with radix 18 (`src/build/build-code.ts:37@bea7dae`), then every perk in data order with
 radix levels plus one (`src/build/build-code.ts:32,46@bea7dae`).
 

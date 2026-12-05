@@ -5,15 +5,21 @@ The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Upd
 
 ## Sources
 
-| What                                               | Source                                                                                         |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Perk names, texts, levels, rows and tree layout    | The official [build planner](https://www.cyberpunk.net/en/build-planner) at cyberpunk.net      |
-| Perk icons and attribute emblems                   | The official build planner's images, recoloured to a white glyph that the page tints per state |
-| Tile faces, cables, attribute screen and backdrop  | The official build planner's images, kept as they are                                          |
-| Cable pieces and their positions                   | The official build planner's tree data, one cable per requirement                              |
-| Attribute range, points per level cap, tier levels | The official build planner's rules (attribute 3 to 20, rows at 4, 9, 15 and 20)                |
-| Requirements between perks                         | The official build planner, checked against the wiki's perk pages and their changelogs         |
-| Patch history                                      | [Cyberpunk Wiki: patches](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Patches)            |
+| What                                               | Source                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Perk names, texts, levels, rows and tree layout    | The official [build planner](https://www.cyberpunk.net/en/build-planner) at cyberpunk.net                           |
+| Perk icons and attribute emblems                   | The official build planner's images, recoloured to a white glyph that the page tints per state                      |
+| Tile faces, cables, attribute screen and backdrop  | The official build planner's images, kept as they are                                                               |
+| Cable pieces and their positions                   | The official build planner's tree data, one cable per requirement                                                   |
+| Attribute range, points per level cap, tier levels | The official build planner's rules (attribute 3 to 20, rows at 4, 9, 15 and 20)                                     |
+| Requirements between perks                         | The official build planner, checked against the wiki's perk pages and their changelogs                              |
+| Patch history                                      | [Cyberpunk Wiki: patches](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Patches)                                 |
+| Skill rewards, a perk point at skill levels 15, 35 | [Cyberpunk Wiki: skills](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills), in our own words                 |
+| A perk point and an attribute point a level        | [Cyberpunk Wiki: character customization](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Character_Customization) |
+| 14 perk shards, 11 of them in the base game        | [Cyberpunk Wiki: perk shard](https://cyberpunk.fandom.com/wiki/Perk_Shard)                                          |
+| Capacity: 24 at level 1, 3 a level, the bonuses    | [Cyberpunk Wiki: stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats#Cyberware_Capacity)                  |
+| Capacity shards: 2 to 6 each, 74 in all            | [Cyberpunk Wiki: capacity shard](https://cyberpunk.fandom.com/wiki/Cyberware_Capacity_Shard)                        |
+| Cross-check of the totals                          | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its totals only                          |
 
 The wiki's text is under CC BY-SA, so the planner takes facts from it and none of its sentences.
 
@@ -22,10 +28,30 @@ The wiki's text is under CC BY-SA, so the planner takes facts from it and none o
 | Level cap                | Attribute points | Perk points | Relic points |
 | ------------------------ | ---------------- | ----------- | ------------ |
 | 50, base game            | 56               | 70          | 0            |
-| 60, with Phantom Liberty | 66               | 80          | 15           |
+| 60, with Phantom Liberty | 66               | 83          | 15           |
 
 Attribute points are counted above the starting 3 of each attribute. The planner plans at level 60 and
 says when a build needs more than the base game's budget or any Relic perk.
+
+The perk points are the most a character can have, and the build derives them:
+
+- perk points = (level cap - 1) + a point at levels 15 and 35 of each skill + perk shards. At level
+  60 with every skill at 60 and all 14 shards: 59 + 10 + 14 = 83. The base game's 70 is 49 + 10 + 11.
+- The official planner counts 80 at level 60, which is what 11 shards give. The planner follows the
+  game since Update 2.5, which added the 14th shard.
+
+The cyberware capacity before cyberware:
+
+- capacity = 24 + 3 x (level cap - 1) + Engineer (5 at level 10, 10 more at 30) + Renaissance Punk (4
+  for each attribute at 9 or higher) + capacity shards (0 to 74) + Edgerunner (50)
+- An empty build has 201 + 15 + 74 = 290. gamestegy shows 356 for Body 3, Reflexes 18, Technical
+  Ability, Intelligence and Cool 20 with both perks: 201 + 15 + 16 + 74 + 50, which the model gives too.
+- The capacity shards are counted by the capacity they add, since their tier sets it. The wiki gives 60
+  from the base game's shards and 13 to 14 from Phantom Liberty's.
+- Chrome Compressor adds 70 more and comes with the cyberware. The wiki caps the capacity at 450.
+
+Each skill's rewards, one every five levels, are in `src/data/skills.ts` in our own short words. Only
+the perk points and the capacity count in the build for now.
 
 ## A perk opens when
 
