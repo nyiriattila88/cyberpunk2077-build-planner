@@ -528,13 +528,16 @@ Where the sources disagree about a line between two perks, they count in this or
 3. the wiki's perk page and its changelog,
 4. the official planner's data.
 
-| Perk           | Official planner            | Planner        | Why                                                                                    |
-| -------------- | --------------------------- | -------------- | -------------------------------------------------------------------------------------- |
-| Ninjutsu       | requires Feline Footwork    | no requirement | The wiki's changelog: Update 2.5 dropped the requirement. An in-game screenshot agrees |
-| Double Trouble | a line from Feline Footwork | no requirement | The same screenshot. The official planner draws the line, its data has no requirement  |
+| Perk           | Official planner            | Planner                  | Why                                                                                                 |
+| -------------- | --------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------- |
+| Ninjutsu       | requires Feline Footwork    | no requirement           | The wiki's changelog: Update 2.5 dropped the requirement. An in-game screenshot agrees              |
+| Double Trouble | a line from Feline Footwork | no requirement           | The same screenshot. The official planner draws the line, its data has no requirement               |
+| Scorpion Sting | no requirement              | requires Killer Instinct | The wiki's perk page names Killer Instinct (rev 285651). Its cable is drawn like Slippery's to Dash |
 
-A requirement the planner drops takes its cable with it, so Ninjutsu has no cable. The official
-planner's long cable from Feline Footwork to Ninjutsu is the line it draws under Double Trouble.
+A requirement the planner adds brings a cable of the official planner's art, placed as the same
+step is placed elsewhere in the trees. A requirement the planner drops takes its cable with it, so
+Ninjutsu has no cable. The official planner's long cable from Feline Footwork to Ninjutsu is the line
+it draws under Double Trouble.
 
 Kept as the official planner has them, after a check against the wiki:
 
@@ -551,9 +554,8 @@ An in-game screenshot settles each of these:
 
 1. Does a perk open once the perk it hangs from has one level, or only at its last level? The planner
    follows the official planner: at its last level.
-2. Does Scorpion Sting require Killer Instinct? The official planner says no.
-3. Does Acquisition Specialist open at Intelligence 9 or 15? The official planner puts it at 9.
-4. Which of these vertical lines are real requirements in Update 2.5? The planner keeps them all, as
+2. Does Acquisition Specialist open at Intelligence 9 or 15? The official planner puts it at 9.
+3. Which of these vertical lines are real requirements in Update 2.5? The planner keeps them all, as
    the official planner has them:
    - Body: Die! Die! Die! to Spontaneous Obliteration, Painkiller to Adrenaline Rush, Wrecking Ball to
      Quake
