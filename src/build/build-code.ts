@@ -2,8 +2,11 @@ import type { Catalog } from '../catalog/catalog';
 import { ATTRIBUTE_RANGE, PERK_SHARDS } from '../data/character';
 import { TIERS } from '../data/cyberware';
 import { CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
+import { ATTACHMENT_SOCKETS, MOD_SLOT_SOCKETS, QUICKHACK_SLOTS } from '../data/inventory-slots';
+import { QUICKHACK_TIERS } from '../data/quickhacks';
 import { SKILL_LEVELS, SKILLS } from '../data/skills';
 import { isAttribute, type AttributeId } from '../data/trees';
+import { WEAPON_TIERS } from '../data/weapons';
 import { Build, NAME_LENGTH, normalizeBuildName, type BuildView } from './build';
 
 export type BuildCodec = {
@@ -16,13 +19,15 @@ export type BuildCodec = {
 const MARK = '.';
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const BASE = BigInt(ALPHABET.length);
-// Far longer than any build's number, so pasted junk is turned away before any arithmetic.
-const LONGEST = 120;
 // The base64url of the longest name: four UTF-8 bytes for every code point at most.
 const LONGEST_NAME = Math.ceil((NAME_LENGTH * 4 * 8) / 6);
-// A slot's item digit: 0 for empty, then the place of the item in its system. Fixed rather than the
-// system's item count plus one, so an item added to a system does not move every later digit.
+// An item digit is 0 for an empty slot, then the place of the item in its list. Its radix is fixed
+// rather than the list's length plus one, so an item added to the end of a list moves no later digit,
+// and a list may hold one item fewer than the radix.
 const ITEM_RADIX = 32;
+const WEAPON_RADIX = 256;
+const ATTACHMENT_RADIX = 32;
+const MOD_RADIX = 64;
 
 // One digit of the build: its radix, how to read it from a build and how to write it into one.
 type Field = {
@@ -48,49 +53,169 @@ const fromTop = (
   },
 });
 
-// Per slot in slot order, the item's place in its system and its tier counted down from the item's
-// highest, so 0 is an empty slot or the highest tier. Installing goes through the rules, so a code
-// with an item the build cannot take, or a tier the item does not have, reads back differently and is
-// refused.
+// An item digit: 0 for nothing, n for the n-th item of the list. Writing goes through the rules, so a
+// code with an item the build cannot take reads back differently and is refused.
+function itemField<T>(
+  list: { readonly name: string; readonly items: readonly T[]; readonly radix: number },
+  read: (build: BuildView) => T | null,
+  write: (build: Build, item: T) => void,
+): Field {
+  const { name, items, radix } = list;
+  if (items.length >= radix) {
+    throw new Error(`The ${name} has more items than a build code digit can hold`);
+  }
+  return {
+    radix,
+    read: (build) => {
+      const item = read(build);
+      return item === null ? 0 : items.indexOf(item) + 1;
+    },
+    write: (build, digit) => {
+      const item = items[digit - 1];
+      if (item !== undefined) write(build, item);
+    },
+  };
+}
+
+// A tier digit counted down from the item's highest tier, so 0 is the highest tier or an empty slot,
+// and a tier the item does not have reads back differently and is refused.
+function tierField<T>(
+  radix: number,
+  read: (build: BuildView) => { readonly tierList: readonly T[]; readonly tier: T } | null,
+  write: (build: Build, tier: T) => void,
+): Field {
+  return {
+    radix,
+    read: (build) => {
+      const held = read(build);
+      return held === null ? 0 : held.tierList.length - 1 - held.tierList.indexOf(held.tier);
+    },
+    write: (build, digit) => {
+      const tier = read(build)?.tierList.at(-1 - digit);
+      if (digit > 0 && tier !== undefined) write(build, tier);
+    },
+  };
+}
+
+// Per slot in slot order, the item's place in its system and its tier.
 function cyberwareFields(catalog: Catalog): readonly Field[] {
   return catalog.cyberware.slots.flatMap((slot): readonly Field[] => {
     const { items } = catalog.cyberware.system(slot.system);
-    if (items.length >= ITEM_RADIX) {
-      throw new Error(`The ${slot.system} has more items than a build code digit can hold`);
-    }
-    const item: Field = {
-      radix: ITEM_RADIX,
-      read: (build) => {
-        const installed = build.installed(slot);
-        return installed === null ? 0 : items.indexOf(installed.item) + 1;
-      },
-      write: (build, digit) => {
-        const chosen = items[digit - 1];
-        if (chosen !== undefined) build.install(slot, chosen);
-      },
-    };
-    const tier: Field = {
-      radix: TIERS.length,
-      read: (build) => {
-        const installed = build.installed(slot);
-        if (installed === null) return 0;
-        const { tierList } = installed.item;
-        return tierList.length - 1 - tierList.indexOf(installed.tier);
-      },
-      write: (build, digit) => {
-        const installed = build.installed(slot);
-        const chosen = installed?.item.tierList.at(-1 - digit);
-        if (digit > 0 && chosen !== undefined) build.setTier(slot, chosen);
-      },
-    };
-    return [item, tier];
+    return [
+      itemField(
+        { name: slot.system, items, radix: ITEM_RADIX },
+        (build) => build.installed(slot)?.item ?? null,
+        (build, item) => {
+          build.install(slot, item);
+        },
+      ),
+      tierField(
+        TIERS.length,
+        (build) => {
+          const installed = build.installed(slot);
+          return installed === null ? null : { ...installed, tierList: installed.item.tierList };
+        },
+        (build, tier) => {
+          build.setTier(slot, tier);
+        },
+      ),
+    ];
   });
+}
+
+// Per weapon slot: the weapon, its tier, the scope among the scopes, the muzzle among the muzzles and
+// each mod slot's mod among the weapon mods. Then per cyberdeck slot the quickhack and its tier, then
+// the health item and the grenade with their tiers.
+function inventoryFields(catalog: Catalog): readonly Field[] {
+  const { weapons, mods, quickhacks, weaponSlots, quickAccessSlots } = catalog.inventory;
+  const socketLists = {
+    scope: mods.filter((mod) => mod.slot === 'scope' || mod.slot === 'sniper-scope'),
+    muzzle: mods.filter((mod) => mod.slot === 'muzzle'),
+  };
+  const weaponMods = mods.filter((mod) => mod.slot === 'weapon-mod');
+  const weaponFields = weaponSlots.flatMap((slot): readonly Field[] => [
+    itemField(
+      { name: 'weapon list', items: weapons, radix: WEAPON_RADIX },
+      (build) => build.weapon(slot)?.weapon ?? null,
+      (build, weapon) => {
+        build.equipWeapon(slot, weapon);
+      },
+    ),
+    tierField(
+      WEAPON_TIERS.length,
+      (build) => {
+        const equipped = build.weapon(slot);
+        return equipped === null ? null : { ...equipped, tierList: equipped.weapon.tierList };
+      },
+      (build, tier) => {
+        build.setWeaponTier(slot, tier);
+      },
+    ),
+    ...[
+      ...ATTACHMENT_SOCKETS.map((socket) => ({
+        socket,
+        list: { name: `${socket} list`, items: socketLists[socket], radix: ATTACHMENT_RADIX },
+      })),
+      ...MOD_SLOT_SOCKETS.map((socket) => ({
+        socket,
+        list: { name: 'weapon mod list', items: weaponMods, radix: MOD_RADIX },
+      })),
+    ].map(({ socket, list }) =>
+      itemField(
+        list,
+        (build) => build.weapon(slot)?.mods[socket] ?? null,
+        (build, mod) => {
+          build.fitMod(slot, socket, mod);
+        },
+      ),
+    ),
+  ]);
+  const quickhackFields = Array.from({ length: QUICKHACK_SLOTS }, (_, index): readonly Field[] => [
+    itemField(
+      { name: 'quickhack list', items: quickhacks, radix: ITEM_RADIX },
+      (build) => build.quickhack(index)?.quickhack ?? null,
+      (build, quickhack) => {
+        build.slotQuickhack(index, quickhack);
+      },
+    ),
+    tierField(
+      QUICKHACK_TIERS.length,
+      (build) => {
+        const slotted = build.quickhack(index);
+        return slotted === null ? null : { ...slotted, tierList: slotted.quickhack.tierList };
+      },
+      (build, tier) => {
+        build.setQuickhackTier(index, tier);
+      },
+    ),
+  ]).flat();
+  const quickAccessFields = quickAccessSlots.flatMap((slot): readonly Field[] => [
+    itemField(
+      { name: `${slot.id} list`, items: slot.items, radix: ITEM_RADIX },
+      (build) => build.quickItem(slot)?.item ?? null,
+      (build, item) => {
+        build.equipQuickItem(slot, item);
+      },
+    ),
+    tierField(
+      WEAPON_TIERS.length,
+      (build) => {
+        const equipped = build.quickItem(slot);
+        return equipped === null ? null : { ...equipped, tierList: equipped.item.tierList };
+      },
+      (build, tier) => {
+        build.setQuickItemTier(slot, tier);
+      },
+    ),
+  ]);
+  return [...weaponFields, ...quickhackFields, ...quickAccessFields];
 }
 
 // The fields in the order a code walks them: the attributes first, which the perks' rows wait for,
 // then every perk in data order, which puts a parent before the perks that require it, then the
 // skills and shards, added later and counted down from their top, then the cyberware, whose slots
-// and capacity the earlier fields decide.
+// and capacity the earlier fields decide, then the inventory, whose quickhack slots and grenade the
+// cyberware decides.
 function fields(catalog: Catalog): readonly Field[] {
   const attributes = catalog.trees
     .map((tree) => tree.id)
@@ -143,6 +268,7 @@ function fields(catalog: Catalog): readonly Field[] {
     perkShards,
     shardCapacity,
     ...cyberwareFields(catalog),
+    ...inventoryFields(catalog),
   ];
 }
 
@@ -217,6 +343,10 @@ const nameFromText = (text: string): string | null => {
 // one spelling whose every digit the result holds.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
   const walk = fields(catalog);
+  // The length of the largest number, so pasted junk is turned away before any arithmetic.
+  const longest = toText(
+    walk.reduce((weight, field) => weight * BigInt(field.radix), 1n) - 1n,
+  ).length;
 
   const encode = (build: BuildView): string => {
     let value = 0n;
@@ -231,7 +361,7 @@ export function createBuildCodec(catalog: Catalog): BuildCodec {
 
   const decode = (code: string): Build | null => {
     const [mark, text, nameText, ...more] = code.split(MARK);
-    if (mark !== '' || text === undefined || more.length > 0 || text.length > LONGEST) return null;
+    if (mark !== '' || text === undefined || more.length > 0 || text.length > longest) return null;
     const value = fromText(text);
     if (text === '' || value === null || toText(value) !== text) return null;
     const name = nameText === undefined ? '' : nameFromText(nameText);

@@ -2,9 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
+import type { ModSocketId, WeaponSlotId } from '../data/inventory-slots';
 import type { PerkId } from '../data/perks';
+import type { QuickAccessItemId } from '../data/quick-access';
+import type { QuickhackId, QuickhackTier } from '../data/quickhacks';
 import { SKILLS } from '../data/skills';
 import type { AttributeId } from '../data/trees';
+import type { WeaponModId } from '../data/weapon-mods';
+import type { WeaponId, WeaponTier } from '../data/weapons';
 import { Build } from './build';
 import { createBuildCodec } from './build-code';
 
@@ -12,6 +17,8 @@ const catalog = createGameCatalog();
 const codec = createBuildCodec(catalog);
 const slot = (id: SlotId) => catalog.cyberware.slot(id);
 const item = (id: CyberwareId) => catalog.cyberware.item(id);
+const weaponSlot = (id: WeaponSlotId) => catalog.inventory.weaponSlot(id);
+const OS = slot('operating-system-1');
 
 const ATTRIBUTES: readonly AttributeId[] = [
   'body',
@@ -52,6 +59,25 @@ const randomBuild = (seed: number): Build => {
     build.install(cyberwareSlot, pick(roll, catalog.cyberware.system(cyberwareSlot.system).items));
     const tiers = build.installed(cyberwareSlot)?.item.tierList ?? [];
     if (tiers.length > 0 && roll(2) === 0) build.setTier(cyberwareSlot, pick(roll, tiers));
+  }
+  const { inventory } = catalog;
+  for (const each of inventory.weaponSlots) {
+    if (roll(2) === 0) continue;
+    build.equipWeapon(each, pick(roll, inventory.weapons));
+    build.setWeaponTier(each, pick(roll, build.weapon(each)?.weapon.tierList ?? []));
+    for (const socket of build.modSockets(each)) {
+      if (roll(2) === 0) build.fitMod(each, socket.id, pick(roll, inventory.mods));
+    }
+  }
+  for (let index = 0; index < build.quickhackSlots(); index++) {
+    build.slotQuickhack(index, pick(roll, inventory.quickhacks));
+    const tiers = build.quickhack(index)?.quickhack.tierList ?? [];
+    if (tiers.length > 0) build.setQuickhackTier(index, pick(roll, tiers));
+  }
+  for (const each of inventory.quickAccessSlots) {
+    build.equipQuickItem(each, pick(roll, each.items));
+    const tiers = build.quickItem(each)?.item.tierList ?? [];
+    if (tiers.length > 0) build.setQuickItemTier(each, pick(roll, tiers));
   }
   return build;
 };
@@ -95,6 +121,120 @@ const loadedBuild = (): Build => {
   build.setTier(slot('operating-system-1'), 'T3+');
   build.setTier(slot('nervous-system-1'), 'T2');
   build.setTier(slot('legs-1'), 'T4');
+  return build;
+};
+
+type ArmedWeapon = readonly [
+  WeaponSlotId,
+  WeaponId,
+  WeaponTier,
+  readonly (readonly [ModSocketId, WeaponModId])[],
+];
+
+// Every slot filled, cyberware, weapons, mods, quickhacks and quick access items: the loaded build
+// with a cyberdeck for Chrome Compressor and no cyberware in the combat gadget slot.
+const armedBuild = (): Build => {
+  const build = loadedBuild();
+  build.install(slot('integumentary-system-3'), item('proxishield'));
+  build.install(slot('arms-1'), item('mantis-blades'));
+  build.install(OS, item('arasaka-shadow'));
+  const weapons: readonly ArmedWeapon[] = [
+    [
+      'weapon-1',
+      'm251s-ajax',
+      '4',
+      [
+        ['scope', 'jue'],
+        ['muzzle', 'rc-7-strigoi'],
+        ['mod-1', 'big-mag'],
+        ['mod-2', 'better-half'],
+      ],
+    ],
+    [
+      'weapon-2',
+      'coronation',
+      '5+',
+      [
+        ['mod-1', 'pinpoint'],
+        ['mod-2', 'zenith'],
+        ['mod-3', 'parallax'],
+        ['mod-4', 'spinetickler'],
+      ],
+    ],
+    [
+      'weapon-3',
+      'nekomata',
+      '5++',
+      [
+        ['scope', 'e305-prospecta'],
+        ['mod-1', 'spinetickler'],
+        ['mod-2', 'stabilizer'],
+      ],
+    ],
+    [
+      'alternative-1',
+      'kyubi-x-mod2',
+      '3',
+      [
+        ['scope', 'mk-2x-grandstand'],
+        ['muzzle', 'cs-1-taipan'],
+        ['mod-1', 'pax'],
+        ['mod-2', 'big-mag'],
+      ],
+    ],
+    [
+      'alternative-2',
+      'katana',
+      '5++',
+      [
+        ['mod-1', 'bleedout'],
+        ['mod-2', 'slice-em-up'],
+      ],
+    ],
+    ['alternative-3', 'carnage', '3', [['mod-1', 'vivisector']]],
+  ];
+  for (const [id, weapon, tier, mods] of weapons) {
+    build.equipWeapon(weaponSlot(id), catalog.inventory.weapon(weapon));
+    build.setWeaponTier(weaponSlot(id), tier);
+    for (const [socket, mod] of mods)
+      build.fitMod(weaponSlot(id), socket, catalog.inventory.mod(mod));
+  }
+  const quickhacks: readonly (readonly [QuickhackId, QuickhackTier])[] = [
+    ['overheat', 'iconic'],
+    ['short-circuit', '3'],
+    ['contagion', '5'],
+    ['synapse-burnout', '2'],
+    ['ping', 'iconic'],
+    ['memory-wipe', '4'],
+    ['cyberpsychosis', '4'],
+    ['system-collapse', 'iconic'],
+  ];
+  quickhacks.forEach(([id, tier], index) => {
+    build.slotQuickhack(index, catalog.inventory.quickhack(id));
+    build.setQuickhackTier(index, tier);
+  });
+  const items: readonly (readonly ['health' | 'grenade', QuickAccessItemId, WeaponTier])[] = [
+    ['health', 'bounce-back', '5'],
+    ['grenade', 'emp-grenade', '3'],
+  ];
+  for (const [id, quickItem, tier] of items) {
+    const quickSlot = catalog.inventory.quickAccessSlot(id);
+    const found = quickSlot.items.find((each) => each.id === quickItem);
+    if (found !== undefined) build.equipQuickItem(quickSlot, found);
+    build.setQuickItemTier(quickSlot, tier);
+  }
+  return build;
+};
+
+// The small build with a Liberty at tier 2 behind a silencer and a MaxDoc, pinned with the inventory.
+const smallArmedBuild = (): Build => {
+  const build = smallBuild();
+  build.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('liberty'));
+  build.setWeaponTier(weaponSlot('weapon-1'), '2');
+  build.fitMod(weaponSlot('weapon-1'), 'muzzle', catalog.inventory.mod('cs-1-taipan'));
+  const health = catalog.inventory.quickAccessSlot('health');
+  const maxdoc = health.items.find((each) => each.id === 'maxdoc');
+  if (maxdoc !== undefined) build.equipQuickItem(health, maxdoc);
   return build;
 };
 
@@ -157,6 +297,18 @@ const FIRST_SLOT_DIGIT = FIRST_SKILL_DIGIT * 60n ** 5n * 15n * 75n;
 const itemDigit = (id: SlotId): bigint =>
   FIRST_SLOT_DIGIT * 352n ** BigInt(catalog.cyberware.slots.indexOf(slot(id)));
 const tierDigit = (id: SlotId): bigint => itemDigit(id) * 32n;
+// The inventory comes after the 22 slots. Each weapon slot has a weapon digit of 256 values, a tier
+// digit of 11, a scope and a muzzle digit of 32 and four mod digits of 64.
+const FIRST_WEAPON_DIGIT = FIRST_SLOT_DIGIT * 352n ** 22n;
+const WEAPON_SLOT_DIGITS = 256n * 11n * 32n * 32n * 64n ** 4n;
+const weaponDigit = (id: WeaponSlotId): bigint =>
+  FIRST_WEAPON_DIGIT *
+  WEAPON_SLOT_DIGITS ** BigInt(catalog.inventory.weaponSlots.indexOf(weaponSlot(id)));
+// Then per cyberdeck slot a quickhack digit of 32 and a tier digit of 6, then the health item and
+// the grenade, each with an item digit of 32 and a tier digit of 11.
+const quickhackDigit = (index: number): bigint =>
+  FIRST_WEAPON_DIGIT * WEAPON_SLOT_DIGITS ** 6n * 192n ** BigInt(index);
+const GRENADE_DIGIT = quickhackDigit(8) * 352n;
 
 describe('createBuildCodec', () => {
   it('writes an empty build as .A', () => {
@@ -290,6 +442,105 @@ describe('createBuildCodec', () => {
 
     expect(codec.decode(codeOf(BigInt(legs) * itemDigit('legs-1')))).not.toBeNull();
     expect(codec.decode(codeOf(BigInt(legs + 1) * itemDigit('legs-1')))).toBeNull();
+  });
+
+  it('reads every code written before the inventory with an empty loadout', () => {
+    // The loaded build's code before the inventory joined: every cyberware slot filled.
+    const loaded =
+      '.DjOelvFO8KODdieA3pg43KEXgFlmKm9dcTR6myYWLQgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE';
+
+    const decoded = codec.decode(loaded);
+
+    expect(codec.encode(loadedBuild())).toBe(loaded);
+    expect([decoded?.isInventoryEmpty(), decoded?.capacityUsed()]).toEqual([
+      true,
+      loadedBuild().capacityUsed(),
+    ]);
+  });
+
+  // Shared links carry these. A data change that alters them breaks every link already out there.
+  it('keeps writing the inventory codes it wrote before', () => {
+    expect(codec.encode(smallArmedBuild())).toBe(
+      '.BlsY_qCSgtNcCo3WNALqMcn7_bYH-EgAAAAAAAAAAAAAAAAAAAAAADTbHMzr9cyMyVKa6F2qKcRh1hTLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+    );
+  });
+
+  it('reads back a build with every slot, weapon, mod socket and quickhack slot filled', () => {
+    const build = armedBuild();
+    const { weaponSlots } = catalog.inventory;
+
+    const code = codec.encode(build);
+    const decoded = codec.decode(code);
+
+    expect(catalog.cyberware.slots.filter((each) => build.installed(each) === null)).toEqual([]);
+    expect(weaponSlots.map((each) => Object.keys(build.weapon(each)?.mods ?? {}).length)).toEqual([
+      4, 4, 3, 4, 2, 1,
+    ]);
+    expect(Array.from({ length: 8 }, (_, index) => build.quickhack(index) !== null)).toEqual(
+      Array.from({ length: 8 }, () => true),
+    );
+    expect(catalog.inventory.quickAccessSlots.map((each) => build.quickItem(each)?.tier)).toEqual([
+      '5',
+      '3',
+    ]);
+    expect(decoded && codec.encode(decoded)).toBe(code);
+    expect(code).toBe(
+      '.WJaAcNGVbt2bIXqPn4EvGOj7ENlGgZR3jb5kOF02yLGJvfoRRXUlg-btyUoVbSKzknk_4ogtqnKBypR1jZzGNhZgU0yvM9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+    );
+    expect(code.length).toBe(137);
+  });
+
+  it('rejects a code with a mod the weapon does not take', () => {
+    const build = new Build(catalog);
+    build.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('m251s-ajax'));
+    const code = codec.encode(build);
+    // The scope digit sits after the weapon and tier digits. The first scope is a short scope, which
+    // an assault rifle does not take, the eighth a long one.
+    const scope = weaponDigit('weapon-1') * 256n * 11n;
+
+    expect(
+      codec.decode(codeOf(valueOf(code) + 8n * scope))?.weapon(weaponSlot('weapon-1'))?.mods,
+    ).toEqual({ scope: catalog.inventory.mod('mk-2x-grandstand') });
+    expect(codec.decode(codeOf(valueOf(code) + 1n * scope))).toBeNull();
+  });
+
+  it('rejects a code with a weapon past the end of the list or a tier it does not have', () => {
+    const weapons = BigInt(catalog.inventory.weapons.length);
+    const guts = BigInt(catalog.inventory.weapons.indexOf(catalog.inventory.weapon('guts')) + 1);
+    // An iconic weapon runs from 1 to 5+, ten tiers, so its tier digit stops at 9.
+    const tier = weaponDigit('weapon-2') * 256n;
+
+    expect(codec.decode(codeOf(weapons * weaponDigit('weapon-2')))).not.toBeNull();
+    expect(codec.decode(codeOf((weapons + 1n) * weaponDigit('weapon-2')))).toBeNull();
+    expect(
+      codec
+        .decode(codeOf(guts * weaponDigit('weapon-2') + 9n * tier))
+        ?.weapon(weaponSlot('weapon-2'))?.tier,
+    ).toBe('1');
+    expect(codec.decode(codeOf(guts * weaponDigit('weapon-2') + 10n * tier))).toBeNull();
+  });
+
+  it('rejects a code with a quickhack and no cyberdeck', () => {
+    const build = new Build(catalog);
+    build.install(OS, item('arasaka-shadow'));
+    const withDeck = codec.encode(build);
+
+    expect(
+      codec.decode(codeOf(valueOf(withDeck) + quickhackDigit(7)))?.quickhack(7)?.quickhack.id,
+    ).toBe('overheat');
+    expect(codec.decode(codeOf(quickhackDigit(0)))).toBeNull();
+  });
+
+  it('rejects a code with a grenade while Optical Camo takes the combat gadget slot', () => {
+    const build = new Build(catalog);
+    build.install(slot('integumentary-system-3'), item('optical-camo'));
+    const withCamo = codec.encode(build);
+
+    expect(
+      codec.decode(codeOf(GRENADE_DIGIT))?.quickItem(catalog.inventory.quickAccessSlot('grenade'))
+        ?.item.id,
+    ).toBe('char-incendiary-grenade');
+    expect(codec.decode(codeOf(valueOf(withCamo) + GRENADE_DIGIT))).toBeNull();
   });
 
   it('reads back a named build, accents and an emoji included', () => {
