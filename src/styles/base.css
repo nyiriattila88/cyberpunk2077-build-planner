@@ -5,9 +5,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 80% 0%, rgba(255, 90, 82, 0.12), transparent 50%),
-    radial-gradient(ellipse at 10% 100%, rgba(111, 227, 245, 0.08), transparent 55%), #07090d;
+  background: #07080d;
   color: var(--text);
   font:
     17px/1.4 'Barlow Semi Condensed',
@@ -15,6 +13,21 @@ body {
     Roboto,
     Arial,
     sans-serif;
+}
+
+/* The official planner's backdrop, its images set by App. */
+.backdrop {
+  min-height: 100vh;
+  background-attachment: fixed;
+  background-position:
+    top center,
+    bottom center,
+    center;
+  background-repeat: no-repeat;
+  background-size:
+    100% auto,
+    100% 216px,
+    cover;
 }
 
 button {

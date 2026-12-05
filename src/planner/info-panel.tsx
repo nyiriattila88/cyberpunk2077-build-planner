@@ -3,10 +3,10 @@ import type { BuildView, Lock } from '../build/build';
 import type { Catalog, Perk, Tree } from '../catalog/catalog';
 import type { PerkKind } from '../data/perks';
 import { isAttribute } from '../data/trees';
-import { treeIconUrl } from './asset-urls';
+import { plannerArtUrl, treeIconUrl } from './asset-urls';
 import type { InfoTarget } from './info-target';
 import { PerkGlyph } from './perk-glyph';
-import { TileFrame } from './tile-frame';
+import { tileArt } from './tile-art';
 import { tileState } from './tile-state';
 
 type InfoPanelProps = {
@@ -37,6 +37,7 @@ function PerkInfo({
 }): JSX.Element {
   const level = build.level(perk);
   const lock = build.lock(perk);
+  const state = tileState(build, perk);
   const tree = catalog.tree(perk.tree);
   const cost = perk.tree === 'relic' ? 'Relic point' : 'perk point';
   const notes = [
@@ -49,8 +50,12 @@ function PerkInfo({
   return (
     <>
       <header className={`info-head tree-${perk.tree}`}>
-        <span className={`info-tile tile ${perk.kind} ${tileState(build, perk)}`}>
-          <TileFrame kind={perk.kind} />
+        <span
+          className={`info-tile ${perk.kind} ${state}`}
+          style={{
+            backgroundImage: `url("${plannerArtUrl(tileArt(perk.tree, perk.kind, state).face)}")`,
+          }}
+        >
           <PerkGlyph perk={perk} />
         </span>
         <span className="info-kind">

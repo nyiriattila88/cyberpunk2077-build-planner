@@ -35,7 +35,7 @@ export type CableName =
 
 // A cable drawn into a perk from one it requires: the piece and its top left corner on the official
 // planner's canvas, in its own pixels.
-export type CableData = {
+type CableData = {
   readonly name: CableName;
   readonly x: number;
   readonly y: number;

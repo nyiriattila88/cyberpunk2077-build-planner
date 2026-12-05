@@ -1,11 +1,13 @@
+/* A tile is the official planner's face image for its kind and state, centred on its position. */
 .tile {
   position: absolute;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: none;
-  background: none;
+  background: center / cover no-repeat;
   transform: translate(-50%, -50%);
   user-select: none;
 }
@@ -14,78 +16,91 @@
   border: none;
 }
 
-.tile .frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+.tile:hover {
+  filter: brightness(1.3);
 }
 
-.tile .frame path {
-  fill: var(--tile-fill);
-  stroke: var(--tile-edge);
-  stroke-width: 1.5;
-}
-
-.tile .glyph {
-  position: relative;
-  width: 76%;
-  height: 76%;
-  background: var(--tile-glyph);
-  mask: center / contain no-repeat;
-}
-
-.tile-level {
-  position: absolute;
-  bottom: -7px;
-  padding: 0 4px;
-  border: 1px solid var(--tile-edge);
-  background: var(--tile-fill);
-  color: var(--tile-glyph);
-  font-family: Rajdhani, sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-/* The states, as the game colours them. */
-.tile.maxed {
-  --tile-fill: var(--gold);
-  --tile-edge: #ffe08a;
-  --tile-glyph: #3d2a05;
-  filter: drop-shadow(0 0 8px rgba(242, 193, 78, 0.55));
-}
-
-.tile.invested {
-  --tile-fill: #1f1808;
-  --tile-edge: var(--gold);
-  --tile-glyph: var(--gold);
-}
-
-.tile.not-connected {
-  --tile-fill: #0d1015;
-  --tile-edge: #2c3440;
-  --tile-glyph: #5c6876;
-}
-
-.tile.locked {
-  --tile-fill: #150b0e;
-  --tile-edge: var(--red-dim);
-  --tile-glyph: #a23a3f;
-}
-
-.tile.selected .frame path,
-.tile:focus-visible .frame path {
-  stroke: var(--yellow);
-  stroke-width: 3;
+.tile.locked:hover,
+.tile.not-connected:hover {
+  filter: brightness(1.4);
 }
 
 .tile:focus-visible {
-  outline: none;
+  outline: 6px solid var(--yellow);
+  outline-offset: 4px;
 }
 
+/* The glow of a maxed tile and the target around the selected one, both centred on the tile. */
+.tile-glow,
+.tile-target {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: center / cover no-repeat;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.glyph {
+  position: relative;
+  width: 76%;
+  height: 76%;
+  background: var(--glyph-available);
+  mask: center / contain no-repeat;
+}
+
+.not-connected .glyph,
+.locked .glyph {
+  background: var(--glyph-not-connected);
+}
+
+.invested .glyph,
+.maxed .glyph {
+  background: var(--glyph-maxed);
+}
+
+.tile.locked .glyph,
+.tile.locked .tile-level {
+  filter: brightness(0.5);
+}
+
+.tile-lock {
+  position: absolute;
+  inset: 0;
+  display: none;
+  background: center / 60px 80px no-repeat;
+  filter: brightness(0.6);
+}
+
+.tile:hover .tile-lock {
+  display: block;
+}
+
+/* The level badge of a milestone, as the official planner draws it. */
+.tile-level {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  padding: 2px 8px;
+  border: 2px solid #07080d;
+  border-radius: 6px;
+  background: var(--glyph-available);
+  color: #07080d;
+  font-family: Rajdhani, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.tile.locked .tile-level,
+.tile.not-connected .tile-level {
+  border-color: #682421;
+  background: #07080d;
+  color: #98322b;
+}
+
+.tile.invested .tile-level,
 .tile.maxed .tile-level {
-  background: var(--gold-deep);
-  color: #1c1303;
+  background: var(--glyph-maxed);
 }

@@ -2,10 +2,10 @@ import type { JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Tree } from '../catalog/catalog';
 import { isAttribute, type AttributeId } from '../data/trees';
-import { TIER_LABEL_X, TIER_ROWS, toView, TREE_VIEW } from './geometry';
+import { CANVAS, SCALE, TIER_LABEL_X, TIER_ROWS, toCanvas, TREE_VIEW } from './geometry';
 import { sameTarget, type InfoTarget } from './info-target';
 import { PerkTile } from './perk-tile';
-import { TreeLinks } from './tree-links';
+import { TreeCables } from './tree-cables';
 
 type TreePaneProps = {
   readonly tree: Tree;
@@ -15,8 +15,8 @@ type TreePaneProps = {
   readonly onShow: (target: InfoTarget) => void;
 };
 
-// The attribute level each row opens at, lit once the attribute reaches it.
-function TierLabels({
+// A faint mark of the attribute level each row opens at, brighter once the attribute reaches it.
+function TierMarks({
   attribute,
   build,
 }: {
@@ -27,7 +27,7 @@ function TierLabels({
   return (
     <>
       {TIER_ROWS.map((row) => {
-        const [left, top] = toView([TIER_LABEL_X, row.y]);
+        const [left, top] = toCanvas([TIER_LABEL_X, row.y]);
         return (
           <span
             key={row.level}
@@ -43,42 +43,47 @@ function TierLabels({
   );
 }
 
-// One perk tree laid out as the official planner draws it: the rows by attribute level, the cables
-// and the tiles.
+// One perk tree drawn as the official planner draws it, in its canvas pixels scaled down as a whole:
+// the cables first, the tiles over them.
 export function TreePane({ tree, build, target, onChange, onShow }: TreePaneProps): JSX.Element {
   return (
     <div
       className={`tree-pane tree-${tree.id}`}
       style={{ width: TREE_VIEW.width, height: TREE_VIEW.height }}
     >
-      {isAttribute(tree.id) && <TierLabels attribute={tree.id} build={build} />}
-      <TreeLinks tree={tree} build={build} />
-      {tree.perks.map((perk) => {
-        const show = (): void => {
-          onShow({ kind: 'perk', perk });
-        };
-        return (
-          <PerkTile
-            key={perk.id}
-            perk={perk}
-            build={build}
-            selected={sameTarget(target, { kind: 'perk', perk })}
-            onGive={() => {
-              onChange((draft) => {
-                draft.addLevel(perk);
-              });
-              show();
-            }}
-            onTakeBack={() => {
-              onChange((draft) => {
-                draft.removeLevel(perk);
-              });
-              show();
-            }}
-            onShow={show}
-          />
-        );
-      })}
+      <div
+        className="tree-canvas"
+        style={{ width: CANVAS.width, height: CANVAS.height, transform: `scale(${String(SCALE)})` }}
+      >
+        {isAttribute(tree.id) && <TierMarks attribute={tree.id} build={build} />}
+        <TreeCables tree={tree} build={build} />
+        {tree.perks.map((perk) => {
+          const show = (): void => {
+            onShow({ kind: 'perk', perk });
+          };
+          return (
+            <PerkTile
+              key={perk.id}
+              perk={perk}
+              build={build}
+              selected={sameTarget(target, { kind: 'perk', perk })}
+              onGive={() => {
+                onChange((draft) => {
+                  draft.addLevel(perk);
+                });
+                show();
+              }}
+              onTakeBack={() => {
+                onChange((draft) => {
+                  draft.removeLevel(perk);
+                });
+                show();
+              }}
+              onShow={show}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -13,10 +13,8 @@
   --panel-border: #2a3140;
   --field: #07090d;
   --field-border: #3a4352;
-  /* Tiles by state: fill, edge and the colour of the drawing. */
-  --tile-fill: #0c141b;
-  --tile-edge: var(--cyan-dim);
-  --tile-glyph: var(--cyan);
-  --link: #283240;
-  --link-lit: var(--gold);
+  /* The glyph colours of the official planner's icon sheets, by tile state. */
+  --glyph-not-connected: #9d2f32;
+  --glyph-available: #9cd5f0;
+  --glyph-maxed: #ffd83f;
 }

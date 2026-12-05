@@ -1,15 +1,10 @@
 .page {
   max-width: 1720px;
-  margin: 18px auto;
+  margin: 0 auto;
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  background: rgba(8, 10, 14, 0.8);
-  border: 1px solid var(--panel-border);
-  box-shadow:
-    0 0 0 1px #000,
-    0 0 40px rgba(0, 0, 0, 0.85);
 }
 
 .masthead {

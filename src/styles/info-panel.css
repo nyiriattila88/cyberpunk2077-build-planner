@@ -33,15 +33,18 @@
   grid-area: tile;
 }
 
-.info-tile.tile {
-  position: relative;
+.info-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 74px;
   height: 74px;
-  transform: none;
+  background: center / contain no-repeat;
 }
 
-.info-tile.perk {
-  height: 78px;
+.info-tile .glyph {
+  width: 76%;
+  height: 76%;
 }
 
 .info-emblem {
