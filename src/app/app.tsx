@@ -4,11 +4,12 @@ import type { Catalog, Tree } from '../catalog/catalog';
 import { GAME_VERSION } from '../data/game-version';
 import { plannerArtUrl } from '../planner/asset-urls';
 import { AttributeBar } from '../planner/attribute-bar';
+import { AttributeHub } from '../planner/attribute-hub';
 import { FitToWidth } from '../planner/fit-to-width';
-import { TREE_VIEW } from '../planner/geometry';
+import { HUB_SIZE, TREE_VIEW } from '../planner/geometry';
 import { InfoPanel } from '../planner/info-panel';
 import type { InfoTarget } from '../planner/info-target';
-import { PointsSummary } from '../planner/points-summary';
+import { ExpansionNote, PointsLeft } from '../planner/points-summary';
 import { SharePanel } from '../planner/share-panel';
 import { TreePane } from '../planner/tree-pane';
 import type { BuildAddress } from './build-address';
@@ -34,13 +35,20 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
     codec,
     address,
   );
-  const [tree, setTree] = useState<Tree>(() => catalog.tree('body'));
-  const [target, setTarget] = useState<InfoTarget>({ kind: 'tree', tree });
+  // The open tree, or null on the attribute screen the page opens with, as the game does.
+  const [tree, setTree] = useState<Tree | null>(null);
+  const [target, setTarget] = useState<InfoTarget | null>(null);
 
-  const selectTree = (next: Tree): void => {
+  const openTree = (next: Tree | null): void => {
     setTree(next);
-    setTarget({ kind: 'tree', tree: next });
+    setTarget(next === null ? null : { kind: 'tree', tree: next });
   };
+
+  const resetAll = (
+    <button type="button" onClick={reset}>
+      Reset All
+    </button>
+  );
 
   return (
     <div className="backdrop" style={{ backgroundImage: BACKDROP }}>
@@ -53,43 +61,82 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
           <span className="masthead-version">Update {GAME_VERSION}</span>
         </header>
 
-        <AttributeBar
-          trees={catalog.trees}
-          current={tree}
-          build={build}
-          onSelect={selectTree}
-          onChange={apply}
-        />
-        <PointsSummary build={build} />
-
-        <main className="character">
-          <FitToWidth width={TREE_VIEW.width} height={TREE_VIEW.height}>
-            <TreePane
-              tree={tree}
-              build={build}
-              target={target}
-              onChange={apply}
-              onShow={setTarget}
-            />
-          </FitToWidth>
-          <InfoPanel target={target} build={build} catalog={catalog} />
-        </main>
-
-        <div className="buttons">
-          <button
-            type="button"
-            onClick={() => {
-              apply((draft) => {
-                draft.resetTree(tree.id);
-              });
-            }}
-          >
-            Reset {tree.name} perks
-          </button>
-          <button type="button" onClick={reset}>
-            Reset All
-          </button>
-        </div>
+        {tree === null ? (
+          <main className="hub-view">
+            <FitToWidth width={HUB_SIZE.width} height={HUB_SIZE.height}>
+              <AttributeHub
+                trees={catalog.trees}
+                build={build}
+                onOpen={openTree}
+                onChange={apply}
+              />
+            </FitToWidth>
+            <div className="points-bar">
+              <PointsLeft build={build} kind="attribute" />
+              <span className="points-bar-end">
+                <PointsLeft build={build} kind="perk" />
+                <PointsLeft build={build} kind="relic" />
+                {resetAll}
+              </span>
+            </div>
+          </main>
+        ) : (
+          <main className="tree-view">
+            <div className="tree-view-head">
+              <button
+                type="button"
+                className="back"
+                onClick={() => {
+                  openTree(null);
+                }}
+              >
+                ← All attributes
+              </button>
+              <h2>{tree.name}</h2>
+            </div>
+            <div className="character">
+              <AttributeBar
+                trees={catalog.trees}
+                current={tree}
+                build={build}
+                onSelect={openTree}
+                onChange={apply}
+              />
+              <FitToWidth width={TREE_VIEW.width} height={TREE_VIEW.height}>
+                <TreePane
+                  tree={tree}
+                  build={build}
+                  target={target ?? { kind: 'tree', tree }}
+                  onChange={apply}
+                  onShow={setTarget}
+                />
+              </FitToWidth>
+              <InfoPanel
+                target={target ?? { kind: 'tree', tree }}
+                build={build}
+                catalog={catalog}
+              />
+            </div>
+            <div className="points-bar">
+              <PointsLeft build={build} kind="attribute" />
+              <span className="points-bar-end">
+                <PointsLeft build={build} kind={tree.id === 'relic' ? 'relic' : 'perk'} />
+                <button
+                  type="button"
+                  onClick={() => {
+                    apply((draft) => {
+                      draft.resetTree(tree.id);
+                    });
+                  }}
+                >
+                  Reset {tree.name}
+                </button>
+                {resetAll}
+              </span>
+            </div>
+          </main>
+        )}
+        <ExpansionNote build={build} />
 
         <SharePanel code={code} link={link} onLoad={load} unreadableAddress={unreadableAddress} />
 

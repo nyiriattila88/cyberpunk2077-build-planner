@@ -1,16 +1,13 @@
 @media (max-width: 1250px) {
   /* The info panel moves under the tree instead of narrowing it. */
   .character {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: 150px minmax(0, 1fr);
   }
 
   .info {
+    grid-column: 1 / -1;
     position: static;
     min-height: 0;
-  }
-
-  .attribute-bar {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -18,8 +15,6 @@
   .page {
     margin: 0;
     padding: 10px;
-    border: none;
-    box-shadow: none;
   }
 
   .masthead-game {
@@ -30,24 +25,27 @@
     position: static;
   }
 
+  /* On a phone the attribute strip runs across above the tree. */
+  .character {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .attribute-bar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-direction: row;
+    flex-wrap: wrap;
   }
 
-  /* Intelligence is the longest name and has to fit half a phone's width beside its badge. */
-  .attribute-name {
-    gap: 6px;
-    min-width: 0;
-    font-size: 15px;
-    letter-spacing: 0.3px;
+  .attribute {
+    flex: 1 1 30%;
+    border-left: none;
+    border-bottom: 2px solid transparent;
   }
 
-  .attribute-name img {
-    width: 26px;
-    height: 26px;
+  .attribute.active {
+    border-bottom-color: #29ffff;
   }
 
-  .points .expansion {
-    margin-left: 0;
+  .attribute-label {
+    display: none;
   }
 }

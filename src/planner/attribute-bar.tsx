@@ -1,8 +1,9 @@
 import type { JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Tree } from '../catalog/catalog';
-import { isAttribute, type AttributeId } from '../data/trees';
+import { isAttribute } from '../data/trees';
 import { treeIconUrl } from './asset-urls';
+import { AttributeStep } from './attribute-step';
 
 type AttributeBarProps = {
   readonly trees: readonly Tree[];
@@ -12,49 +13,8 @@ type AttributeBarProps = {
   readonly onChange: (change: (draft: Build) => void) => void;
 };
 
-function Stepper({
-  attribute,
-  name,
-  build,
-  onChange,
-}: {
-  readonly attribute: AttributeId;
-  readonly name: string;
-  readonly build: BuildView;
-  readonly onChange: (change: (draft: Build) => void) => void;
-}): JSX.Element {
-  return (
-    <span className="stepper">
-      <button
-        type="button"
-        aria-label={`Lower ${name}`}
-        disabled={!build.canLower(attribute)}
-        onClick={() => {
-          onChange((draft) => {
-            draft.lower(attribute);
-          });
-        }}
-      >
-        −
-      </button>
-      <output aria-label={`${name} level`}>{build.attribute(attribute)}</output>
-      <button
-        type="button"
-        aria-label={`Raise ${name}`}
-        disabled={!build.canRaise(attribute)}
-        onClick={() => {
-          onChange((draft) => {
-            draft.raise(attribute);
-          });
-        }}
-      >
-        +
-      </button>
-    </span>
-  );
-}
-
-// The five attributes with their levels, and the Relic: picking one shows its tree.
+// The strip beside an open tree, as the official planner has it: every attribute's emblem and level,
+// picking one shows its tree, with its buttons beside it.
 export function AttributeBar({
   trees,
   current,
@@ -65,28 +25,40 @@ export function AttributeBar({
   return (
     <nav className="attribute-bar" aria-label="Attributes and perk trees">
       {trees.map((tree) => {
-        const spent = build.spentIn(tree.id);
+        const attribute = isAttribute(tree.id) ? tree.id : null;
+        const active = tree.id === current.id;
         return (
-          <div
-            key={tree.id}
-            className={`attribute tree-${tree.id}${tree.id === current.id ? ' active' : ''}`}
-          >
+          <div key={tree.id} className={`attribute tree-${tree.id}${active ? ' active' : ''}`}>
             <button
               type="button"
               className="attribute-name"
-              aria-pressed={tree.id === current.id}
+              aria-pressed={active}
+              title={`${tree.name}: ${String(build.spentIn(tree.id))} points spent in the tree`}
               onClick={() => {
                 onSelect(tree);
               }}
             >
               <img src={treeIconUrl(tree.id)} alt="" />
-              {tree.name}
-              <span className="attribute-spent" title="Points spent in the tree">
-                {spent}
-              </span>
+              <span className="attribute-label">{tree.name}</span>
             </button>
-            {isAttribute(tree.id) && (
-              <Stepper attribute={tree.id} name={tree.name} build={build} onChange={onChange} />
+            {attribute !== null && (
+              <span className="stepper">
+                <AttributeStep
+                  direction="lower"
+                  attribute={attribute}
+                  name={tree.name}
+                  build={build}
+                  onChange={onChange}
+                />
+                <output aria-label={`${tree.name} level`}>{build.attribute(attribute)}</output>
+                <AttributeStep
+                  direction="raise"
+                  attribute={attribute}
+                  name={tree.name}
+                  build={build}
+                  onChange={onChange}
+                />
+              </span>
             )}
           </div>
         );

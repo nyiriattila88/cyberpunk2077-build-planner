@@ -23,3 +23,6 @@ export const toCanvas = ([x, y]: readonly [number, number]): readonly [number, n
   x - CANVAS.left,
   y - CANVAS.top,
 ];
+
+// The size of the official planner's attribute screen, in its pixels.
+export const HUB_SIZE = { width: 762, height: 820 } as const;

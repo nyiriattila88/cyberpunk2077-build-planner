@@ -50,12 +50,38 @@ const openPlanner = (code = ''): Planner => {
 const perkTile = (name: string, level: number, levels: number): HTMLElement =>
   screen.getByRole('button', { name: `${name}, level ${level} of ${levels}` });
 
+const openTree = (user: UserEvent, name: string): Promise<void> =>
+  user.click(screen.getByRole('button', { name: `Open the ${name} tree` }));
+
 const attributeLevel = (name: string): string | null =>
   screen.getByRole('status', { name: `${name} level` }).textContent;
 
 describe('App', () => {
+  it('opens on the attribute screen and opens a tree from its card, then goes back', async () => {
+    const { user } = openPlanner();
+    const onOpen = screen.queryByRole('button', { name: /^Painkiller,/ });
+
+    await openTree(user, 'Relic');
+    const opened = screen.queryByRole('button', { name: /^Emergency Cloaking,/ }) !== null;
+    await user.click(screen.getByRole('button', { name: '← All attributes' }));
+
+    expect(onOpen).not.toBeInTheDocument();
+    expect(opened).toBe(true);
+    expect(screen.getByRole('button', { name: 'Open the Body tree' })).toBeInTheDocument();
+  });
+
+  it('raises an attribute from its card on the attribute screen', async () => {
+    const { user, shown } = openPlanner();
+
+    await user.click(screen.getByRole('button', { name: 'Raise Body' }));
+
+    expect(attributeLevel('Body')).toBe('4');
+    expect(shown.at(-1)).toBe(BODY_FOUR);
+  });
+
   it('buys a perk level once the attribute reaches its row and puts the build into the address', async () => {
     const { user, shown } = openPlanner();
+    await openTree(user, 'Body');
 
     await user.click(perkTile('Painkiller', 0, 1));
     // Only the empty build the page opened with.
@@ -70,6 +96,7 @@ describe('App', () => {
 
   it('takes a level back on a right-click', async () => {
     const { user, shown } = openPlanner(PAINKILLER);
+    await openTree(user, 'Body');
 
     await user.pointer({ keys: '[MouseRight]', target: perkTile('Painkiller', 1, 1) });
 
@@ -79,6 +106,7 @@ describe('App', () => {
 
   it('shows the tree picked in the attribute bar', async () => {
     const { user } = openPlanner();
+    await openTree(user, 'Body');
 
     await user.click(screen.getByRole('button', { name: /^Cool/, pressed: false }));
 
@@ -88,6 +116,7 @@ describe('App', () => {
 
   it('describes the perk under the pointer, with what it waits for', async () => {
     const { user } = openPlanner();
+    await openTree(user, 'Body');
 
     await user.hover(perkTile('Painkiller', 0, 1));
 

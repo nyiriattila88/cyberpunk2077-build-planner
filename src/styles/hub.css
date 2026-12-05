@@ -1,0 +1,169 @@
+/* The attribute screen, in the official planner's pixels: the cards around the centre decoration. */
+.hub {
+  position: relative;
+  margin: 0 auto;
+  background: center / auto no-repeat;
+}
+
+.hub-level,
+.hub-level-label {
+  position: absolute;
+  left: 50%;
+  color: #29ffff;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.hub-level {
+  top: 327px;
+  font-size: 22px;
+}
+
+.hub-level-label {
+  bottom: 327px;
+  font-size: 22px;
+}
+
+.hub-card {
+  position: absolute;
+  width: 284px;
+}
+
+.hub-card.tree-reflexes {
+  top: 0;
+  left: 239px;
+  height: 192px;
+}
+
+.hub-card.tree-body,
+.hub-card.tree-technical-ability {
+  top: 118px;
+  height: 188px;
+}
+
+.hub-card.tree-intelligence,
+.hub-card.tree-cool {
+  bottom: 118px;
+  height: 187px;
+}
+
+.hub-card.tree-relic {
+  bottom: 0;
+  left: 239px;
+  height: 192px;
+}
+
+.hub-card.tree-body,
+.hub-card.tree-intelligence {
+  left: 0;
+}
+
+.hub-card.tree-technical-ability,
+.hub-card.tree-cool {
+  right: 0;
+}
+
+.hub-card-face {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: none;
+  background: center / cover no-repeat;
+}
+
+.hub-card-face:hover:not(:disabled) {
+  border: none;
+  filter: brightness(1.3);
+}
+
+.hub-card-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  pointer-events: none;
+}
+
+.hub-card-name {
+  color: #29ffff;
+  font-size: 22px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.hub-card-name.relic {
+  color: #86b7ff;
+}
+
+.hub-card-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #29ffff;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.hub-card-stats img {
+  width: 48px;
+  height: 48px;
+}
+
+.tree-relic .hub-card-content {
+  gap: 4px;
+}
+
+.hub-card-relic {
+  width: 53px;
+  height: 53px;
+}
+
+.hub-card-note {
+  padding-top: 6px;
+  color: #cbcbcb;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.hub-card-logo {
+  max-width: 100%;
+}
+
+.hub-card-buttons {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+
+.hub-card-buttons.top {
+  bottom: -54px;
+}
+
+.hub-card-buttons.bottom {
+  top: -54px;
+}
+
+.hub-step {
+  width: 33px;
+  height: 41px;
+  padding: 0;
+  border: none;
+  background: center / cover no-repeat;
+  color: transparent;
+  font-size: 0;
+}
+
+.hub-step:hover:not(:disabled) {
+  border: none;
+  filter: brightness(1.3);
+}
+
+.hub-step:disabled {
+  opacity: 0.3;
+}
