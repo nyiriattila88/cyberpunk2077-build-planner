@@ -21,15 +21,15 @@ import type { AttributeId } from '../data/trees';
 import type { BuildView, InstalledCyberware } from './build';
 
 // A skill reward the stat counts: the skill level that gives it and how much.
-export type SkillStep = { readonly level: number; readonly amount: number };
+type SkillStep = { readonly level: number; readonly amount: number };
 
 // How a perk's amount follows from the build: a level to reach, or the points over capacity.
-export type PerkRule =
+type PerkRule =
   | { readonly kind: 'level'; readonly needs: number; readonly amount: number }
   | { readonly kind: 'overrun'; readonly points: number; readonly perPoint: number };
 
 // What part of an installed item a row counts.
-export type CyberwareRule =
+type CyberwareRule =
   | {
       readonly kind: 'attunement';
       readonly attribute: AttributeId;
