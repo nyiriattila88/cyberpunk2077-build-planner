@@ -139,12 +139,13 @@ the name.
   the game's body render, and the armor bar on the far right. A tile opens its system's items in place
   of the body, or under the system on a narrow screen, where one click installs or removes an item, and
   the installed item's tier chips sit above the list. Under the list the item shows what it does at the
-  tier it holds, or at the tier an install gives it, with that tier's armor. Summary lists the installed
+  tier it holds, or at the tier an install gives it, with that tier's armor and a deck's RAM. Summary
+  lists the installed
   cyberware with a way into the tab.
-- **Cyberdeck:** the operating system of the build's cyberware with its effect and quickhack slots,
-  then the deck's slots as tiles. A slot opens the quickhacks beside it with their RAM cost and the
-  slotted one's tier chips, and a quickhack shows what it does, its upload time and its duration at its
-  tier. Without a cyberdeck the tab says why, from `Loadout.cyberdeck()`, and
+- **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and
+  RAM at its tier, then the deck's slots as tiles. A slot opens the quickhacks beside it with their RAM
+  cost and the slotted one's tier chips, and a quickhack shows what it does at its tier with its
+  category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab says why, from `Loadout.cyberdeck()`, and
   points to the Cyberware tab.
 - **Inventory:** the weapon slots as wide tiles and the quick access tiles on the left, the selected
   weapon beside them with its tier chips and its mod sockets as tiles, a socket a higher tier opens

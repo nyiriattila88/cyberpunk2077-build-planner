@@ -49,6 +49,14 @@ list carry the same lines as a tooltip. The Cyberdeck picker shows a quickhack's
 time and duration at its tier in place of the `effect` line
 (`src/planner/cyberdeck-tab.tsx:193@a72c4fc`).
 
+**A figure the page shows on its own is a field.** A cyberdeck's RAM is not a sentence but a figure
+the Cyberdeck tab shows beside the deck, so it is a per-tier field of the item with the same values, a
+number or a pair (`src/data/cyberware.ts:100@7fe3025`), and the deck's effect lines keep only its
+buffer. A quickhack's traceability is one figure for every tier
+(`src/data/quickhack-effects.ts:11@7fe3025`). The Cyberdeck picker shows all of a quickhack's figures at
+its tier and marks the line its iconic variant words differently from tier 5
+(`src/planner/cyberdeck-tab.tsx:56,66@7fe3025`).
+
 ## Considered
 
 - **A straight line between the two ends**, as `CYBERWARE_STATS` does for the Stats tab. It fills every
@@ -84,6 +92,8 @@ the game's own tooltip.
   `src/catalog/inventory-catalog.ts:180@a72c4fc`
 - `src/build/build.ts:317@a72c4fc`
 - `src/planner/cyberware-picker.tsx:68@a72c4fc`, `src/planner/cyberdeck-tab.tsx:193@a72c4fc`
+- `src/data/cyberware.ts:100@7fe3025`, `src/data/quickhack-effects.ts:11@7fe3025`,
+  `src/planner/cyberdeck-tab.tsx:56,66@7fe3025`
 - `src/catalog/effect-lines.test.ts` (the checks and the pinned items)
 - Cyberpunk Wiki, facts only (CC BY-SA):
   [Cyberware](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware),
