@@ -20,6 +20,7 @@ import {
 import { ListPicker, type PickerEntry } from './list-picker';
 import { ModDetails } from './mod-details';
 import { TierChips } from './tier-chips';
+import { WeaponFacts, WeaponStats } from './weapon-facts';
 import { weaponGroupOf, weaponGroups, type WeaponGroup } from './weapon-groups';
 
 type Change = (change: (draft: Build) => void) => void;
@@ -58,12 +59,12 @@ function WeaponDetails({ weapon }: { readonly weapon: Weapon }): JSX.Element {
       <h4>{weapon.name}</h4>
       <p>
         {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
-        {weapon.iconic && ' · Iconic'} · {weaponTierRange(weapon.tiers)}
+        {weapon.iconic && ' · Iconic'}
+        {weapon.manufacturer !== null && ` · ${weapon.manufacturer}`} ·{' '}
+        {weaponTierRange(weapon.tiers)}
       </p>
-      {weapon.effect !== null && <p>{weapon.effect}</p>}
-      <p className="hint">
-        {weapon.damagePerHit} damage per hit, {weapon.attacksPerSecond} attacks per second
-      </p>
+      <WeaponStats weapon={weapon} />
+      <WeaponFacts weapon={weapon} />
     </>
   );
 }

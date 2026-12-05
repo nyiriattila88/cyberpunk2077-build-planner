@@ -5,6 +5,11 @@
 - The weapon list groups the melee weapons as the wiki does, Blade, Blunt and Throwable, under a Melee
   heading, with the nine ranged classes under Ranged.
 - The weapon list filters by Iconic too: iconic only, or the regular weapons only.
+- A weapon shows the wiki's numbers: effective range, handling, charge time, headshot damage, armor
+  penetration, weight, and for melee and thrown weapons the stamina cost and the return time, with the
+  manufacturer beside its class.
+- A weapon shows its iconic mod, its intrinsic mod and what else matters about it, in place of the one
+  line it had before. The texts are in our own wording.
 
 ## 0.2.0 - 2026-12-05
 

@@ -18,6 +18,7 @@ import { ModDetails } from './mod-details';
 import { SlotTile, type TileContent } from './slot-tile';
 import { TierChips } from './tier-chips';
 import { tierRarity } from './tile-rarity';
+import { WeaponFacts, WeaponStats } from './weapon-facts';
 
 type WeaponDetailProps = {
   readonly build: BuildView;
@@ -130,6 +131,7 @@ export function WeaponDetail({
           <p className="inv-detail-class">
             {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
             {weapon.iconic && ' · Iconic'}
+            {weapon.manufacturer !== null && ` · ${weapon.manufacturer}`}
           </p>
           <TierChips
             name={weapon.name}
@@ -143,29 +145,7 @@ export function WeaponDetail({
               });
             }}
           />
-          {weapon.effect !== null && <p className="inv-detail-effect">{weapon.effect}</p>}
-          <dl className="inv-detail-stats">
-            <div>
-              <dt>Damage per hit</dt>
-              <dd>{weapon.damagePerHit}</dd>
-            </div>
-            <div>
-              <dt>Attacks per second</dt>
-              <dd>{weapon.attacksPerSecond}</dd>
-            </div>
-            {weapon.magazineSize !== null && (
-              <div>
-                <dt>Magazine</dt>
-                <dd>{weapon.magazineSize}</dd>
-              </div>
-            )}
-            {weapon.reloadSeconds !== null && (
-              <div>
-                <dt>Reload</dt>
-                <dd>{weapon.reloadSeconds} s</dd>
-              </div>
-            )}
-          </dl>
+          <WeaponStats weapon={weapon} />
           <div className="inv-detail-actions">
             <button id={PICK_WEAPON_ID} type="button" onClick={onPickWeapon}>
               Change weapon
@@ -173,6 +153,7 @@ export function WeaponDetail({
           </div>
         </div>
       </div>
+      <WeaponFacts weapon={weapon} />
       <h4 className="inv-detail-head">Mods</h4>
       {sockets.length > 0 ? (
         <ul className="inv-sockets">

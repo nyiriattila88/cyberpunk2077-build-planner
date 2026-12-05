@@ -193,19 +193,19 @@
   text-transform: uppercase;
 }
 
-.inv-detail-effect {
-  margin: 12px 0 0;
-}
-
-.inv-detail-stats {
+/* In the picker's details too, where the shared `.inv-details dl` rules would otherwise win. */
+:is(.inv-detail, .inv-details) dl.inv-detail-stats {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 2px 14px;
-  margin: 12px 0 0;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 2px 28px;
+  margin: 8px 0 0;
 }
 
-.inv-detail-stats div {
-  display: contents;
+:is(.inv-detail, .inv-details) dl.inv-detail-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255, 92, 83, 0.18);
 }
 
 .inv-detail-stats dt {
@@ -215,6 +215,31 @@
 .inv-detail-stats dd {
   margin: 0;
   color: var(--bright);
+}
+
+/* What a weapon does beyond its numbers: the iconic mod, the intrinsic mod and the notes. */
+.inv-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 24px;
+  margin: 12px 0 16px;
+}
+
+.inv-facts-head {
+  margin: 0 0 4px;
+  color: #29ffff;
+  font-size: 14px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.inv-facts ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.inv-facts li + li {
+  margin-top: 4px;
 }
 
 /* The rarity of the weapon's tier on its name, in the tiles' colours. */

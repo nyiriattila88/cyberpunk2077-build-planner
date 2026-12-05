@@ -190,6 +190,39 @@ describe('App inventory', () => {
     expect(regularOnly).toEqual([true, false]);
   });
 
+  it('shows the equipped weapon with its stats, iconic mod, intrinsic mod and notes', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('catahoula'));
+    await openTab('Inventory', codec.encode(build));
+
+    const detail = screen.getByRole('region', { name: 'Weapon 1 detail' });
+    const list = (name: string): string[] =>
+      within(within(detail).getByRole('list', { name }))
+        .getAllByRole('listitem')
+        .map((item) => item.textContent);
+
+    expect(within(detail).getByText('Hansen Armory', { exact: false })).toBeInTheDocument();
+    expect(within(detail).getByText('Charge time').nextElementSibling).toHaveTextContent('1 s');
+    expect(within(detail).getByText('Armor penetration').nextElementSibling).toHaveTextContent(
+      '+75%',
+    );
+    expect(list('Iconic mod')).toHaveLength(2);
+    expect(list('Iconic mod')[0]).toContain('+4% Movement Speed');
+    expect(list('Intrinsic mod')).toEqual(['Fires in full auto when fully charged.']);
+    expect(list('Notes')).toEqual(['BARGHEST family weapons get +25% Armor Penetration.']);
+  });
+
+  it('shows no iconic mod block for a weapon that has none', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('katana'));
+    await openTab('Inventory', codec.encode(build));
+
+    const detail = screen.getByRole('region', { name: 'Weapon 1 detail' });
+
+    expect(within(detail).queryByRole('list', { name: 'Iconic mod' })).toBeNull();
+    expect(within(detail).getByRole('list', { name: 'Notes' })).toBeInTheDocument();
+  });
+
   it('shows a mod slot a higher tier opens as locked with that tier', async () => {
     const build = new Build(catalog);
     const slot = inventory.weaponSlot('weapon-1');

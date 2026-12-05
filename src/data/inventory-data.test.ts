@@ -48,10 +48,18 @@ describe('weapons', () => {
     expect(ids(broken)).toEqual([]);
   });
 
-  it('gives every iconic weapon an effect line and no other weapon one', () => {
-    const wrong = WEAPONS.filter((weapon) => weapon.iconic !== (weapon.effect !== null));
+  it('gives iconic mod lines to the iconic weapons, with the two exceptions the wiki makes', () => {
+    const regularWithMod = WEAPONS.filter(
+      (weapon) => !weapon.iconic && weapon.iconicMod.length > 0,
+    );
+    const iconicWithout = WEAPONS.filter(
+      (weapon) => weapon.iconic && weapon.iconicMod.length === 0,
+    );
 
-    expect(ids(wrong)).toEqual([]);
+    // Pizdets is an iconic variant on the wiki, but its quality field is empty, see inventory-data.md.
+    expect(ids(regularWithMod)).toEqual(['pizdets']);
+    // The wiki has no iconic text for these three.
+    expect(ids(iconicWithout)).toEqual(['skippy', 'psalm-11-6', 'caretakers-spade']);
   });
 
   it('keeps the stats a damage calculation reads above zero', () => {

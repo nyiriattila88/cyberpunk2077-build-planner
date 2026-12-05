@@ -36,8 +36,8 @@ item takes, and the pairs matched by hand, are in [data.md](data.md#inventory).
 
 ## Sources and how each value was read
 
-All from the [Cyberpunk Wiki](https://cyberpunk.fandom.com), CC BY-SA, so facts only, every effect line is
-our own wording. The wiki answers WebFetch with HTTP 402, so the pages were read through the MediaWiki
+All from the [Cyberpunk Wiki](https://cyberpunk.fandom.com), CC BY-SA, so facts only, every mod and note
+line is our own wording. The wiki answers WebFetch with HTTP 402, so the pages were read through the MediaWiki
 API from a browser tab on the wiki (`api.php?action=parse`), which returns the wikitext with the infobox.
 
 | Data                        | Source                                                                                                                                                                                                                                                                   |
@@ -69,7 +69,14 @@ The planner is a fan project, the same standing as the official planner's images
   `no_of_projectiles`, `charge_time`, `ammo_capacity` and `reload_speed`.
 - `headshotMultiplier` is `headshot_damage_multiplier` divided by 100, so the wiki's 150 is 1.5.
 - `attachments` from `type_of_mod_slots`, `modSlots` from the tier rule below and `no_of_mod_slots`.
-- `effect` is the infobox's iconic text rewritten in our words, for iconic weapons only.
+- `manufacturer`, `effectiveRange`, `handling`, `staminaCost`, `returnSeconds`, `lockOnSeconds` and `weight`
+  are the infobox's `manufacturer`, `effective_range`, `weapon_handling`, `stamina_cost`, `return_time`,
+  `lock_on_time` and `weight`. Range and handling are the wiki's numbers without a unit, the wiki gives
+  none, and the planner shows them the same way. A `null` is a blank field, a gun has no stamina cost
+  and a blade no magazine.
+- `iconicMod` is the infobox's `iconic` text and `intrinsicMod` its `intrinsic` text, each as lines in our
+  own words. `notes` are the facts of the page's Characteristics section that a build plan cares about,
+  such as a bonus a family of weapons gets, in our words, every number kept.
 - The id is the slug of the wiki title with apostrophes dropped. The iconic crowbar shares the title
   Crowbar with the plain one, so it is `bunker-crowbar` after the wiki's navbox.
 
@@ -203,10 +210,15 @@ is found.
   muzzle written in the infobox field for the number of mod slots, which is how they are read here.
 - **Blank fields.** `headshotMultiplier` is `null` for 39 weapons: the Comrade's Hammer, the Mk.31 HMG,
   O'Five, and 36 melee weapons that have no headshot. `armorPenetration` is `null` for 52 weapons, mostly melee, and
-  `magazineSize` and `reloadSeconds` for the 53 melee and thrown weapons. Melee weapons carry a stamina
-  cost on the wiki which the data leaves out.
-- **Joke and odd entries.** AR Raygun Supreme 9000 has 0 damage on the wiki and stays in. Skippy and the
-  Caretaker's Spade have no effect text on the wiki.
+  `magazineSize` and `reloadSeconds` for the 53 melee and thrown weapons, which are also the 53 that carry
+  a `staminaCost`. `manufacturer` is `null` for 59 weapons, `effectiveRange` for 38, `handling` for 53 and
+  `weight` for 4.
+- **Joke and odd entries.** AR Raygun Supreme 9000 has 0 damage on the wiki and stays in. Skippy, Psalm 11:6
+  and the Caretaker's Spade are iconic and have no iconic text on the wiki, so their `iconicMod` is empty.
+- **Pizdets is iconic on the wiki and not in the data.** Its page calls it an iconic variant of the HA-7
+  Warden and its infobox has an iconic text, but the `quality` field is blank, which is where `iconic` is
+  read. It stays `iconic: false` because the flag decides the tier range, and a changed range changes what
+  the tier digit of every shared code means. It shows its iconic mod text under the plain weapon's tiers.
 - **Iconic weapons with no attachment slot** can still carry a fixed scope. Lexington x-MOD2 has a fixed
   long scope and a muzzle slot, Achilles x-MOD2 a fixed short scope, Borzaya and MA70 HB x-MOD2 a fixed
   long scope.
