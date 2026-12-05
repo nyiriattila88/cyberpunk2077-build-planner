@@ -2,9 +2,10 @@
 
 The data for the Inventory stage, as it stands after Update 2.5 with Phantom Liberty. It sits in
 `src/data/weapons.ts`, `src/data/weapon-mods.ts`, `src/data/quickhacks.ts` and
-`src/data/quick-access.ts`, the images in `public/images/weapons/`, `public/images/quickhacks/` and
-`public/images/items/`. `src/data/inventory-data.test.ts` checks unique ids, valid tiers, that every mod
-fits a weapon that has its slot and that every id has exactly one image.
+`src/data/quick-access.ts`, the images in `public/images/weapons/`, `public/images/mods/`,
+`public/images/quickhacks/` and `public/images/items/`. `src/data/inventory-data.test.ts` checks unique
+ids, valid tiers, that every mod fits a weapon that has its slot and that every id has exactly one
+image.
 
 The catalog joins it (`src/catalog/inventory-catalog.ts`) and the build model holds a loadout of it
 ([ADR 0016](adr/0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md)). The
@@ -19,17 +20,18 @@ Inventory tab is not built yet.
 | Weapon mods (5 of them iconic, from Phantom Liberty)   | 42       |
 | Quickhacks (4 combat, 4 control, 5 covert, 5 ultimate) | 18       |
 | Health items and grenades                              | 2 and 9  |
-| Images: 189 weapons, 18 quickhacks, 11 items           | 218 webp |
+| Images: 189 weapons, 72 mods, 18 quickhacks, 11 items  | 290 webp |
 
 Weapons per class: pistol 39, revolver 18, SMG 18, shotgun 20, assault rifle 18, LMG 4, HMG 1, precision
 rifle 6, sniper rifle 12, katana 9, sword 2, machete 4, chainsword 2, knife 1, one-handed club 12,
 two-handed club 5, hammer 3, throwing knife 11, throwing axe 4.
 
-The images are 1.20 MB in all: weapons 1,107,810 bytes at 256 px wide, quickhacks 47,458 and items 40,812
-at 96 px. Every file is a WebP (the CDN serves WebP, whatever the name on the wiki says), checked by its
-magic bytes. `src/planner/asset-urls.ts` knows only `.png`, so the integrator adds URL functions with
-`.webp` for the three folders. `.gitattributes` lists `*.png` and `*.jpg` as binary, git detects WebP as
-binary by itself.
+The images are gamestegy's since 2026-12-05, converted from `assets/gamestegy/` and mapped by name,
+1.81 MB in all: weapons 1,357,294 bytes at 320 x 160, mods 316,032, quickhacks 85,148 and items 53,972
+at 128 x 128. Four weapons gamestegy has no picture of keep the wiki's at 256 x 128. Which file each
+item takes, and the pairs matched by hand, are in [data.md](data.md#inventory).
+`src/planner/asset-urls.ts` has a URL function for each folder. `.gitattributes` lists `*.png` and
+`*.jpg` as binary, git detects WebP as binary by itself.
 
 ## Sources and how each value was read
 
@@ -47,9 +49,10 @@ API from a browser tab on the wiki (`api.php?action=parse`), which returns the w
 | Cyberdecks                  | The `cd_slots`, `cd_ram` and `cd_buffer` fields of the seven deck pages, for example [Arasaka Shadow](https://cyberpunk.fandom.com/wiki/Arasaka_Shadow)                                                                         |
 | Health items and grenades   | The infobox of [MaxDoc](https://cyberpunk.fandom.com/wiki/MaxDoc), [Bounce Back](https://cyberpunk.fandom.com/wiki/Bounce_Back) and the nine pages of the [grenades](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Grenades) |
 | Combat gadget slot          | The notes on [Optical Camo](https://cyberpunk.fandom.com/wiki/Optical_Camo) and [Emergency Cloaking](https://cyberpunk.fandom.com/wiki/Emergency_Cloaking)                                                                      |
-| Images                      | The infobox image of each page, from the wiki's image CDN (`static.wikia.nocookie.net`) with `/revision/latest/scale-to-width-down/256` for weapons and `/96` for icons                                                         |
+| Images                      | gamestegy's planner pictures in `assets/gamestegy/`, see [data.md](data.md#inventory). Before, and still for four weapons, the infobox image of each page from the wiki's image CDN (`static.wikia.nocookie.net`)               |
 
-The images are CD PROJEKT RED game art, which the wiki hosts. They are not covered by the wiki's CC BY-SA.
+The images are CD PROJEKT RED game art, which gamestegy and the wiki host. They are not covered by the
+wiki's CC BY-SA.
 The planner is a fan project, the same standing as the official planner's images in `public/images/perks/`.
 
 ### How the weapon fields map

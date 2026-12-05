@@ -17,6 +17,7 @@ const imageIds = (files: Record<string, unknown>): string[] =>
   Object.keys(files).map((path) => /([^/]+)\.webp$/.exec(path)?.[1] ?? path);
 
 const WEAPON_IMAGES = imageIds(import.meta.glob('../../public/images/weapons/*.webp'));
+const MOD_IMAGES = imageIds(import.meta.glob('../../public/images/mods/*.webp'));
 const QUICKHACK_IMAGES = imageIds(import.meta.glob('../../public/images/quickhacks/*.webp'));
 const ITEM_IMAGES = imageIds(import.meta.glob('../../public/images/items/*.webp'));
 
@@ -146,6 +147,7 @@ describe('quick access items', () => {
 describe('images', () => {
   it.each([
     ['weapons', WEAPONS, WEAPON_IMAGES],
+    ['scopes, muzzles and weapon mods', WEAPON_MODS, MOD_IMAGES],
     ['quickhacks', QUICKHACKS, QUICKHACK_IMAGES],
     ['quick access items', QUICK_ACCESS_ITEMS, ITEM_IMAGES],
   ] as const)('has exactly one image file for every one of the %s', (_name, entries, files) => {
