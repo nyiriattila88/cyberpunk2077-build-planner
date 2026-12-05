@@ -18,6 +18,7 @@ import type { QuickhackTier } from '../data/quickhacks';
 import { SKILL_LEVELS, SKILLS, type SkillId, type SkillReward } from '../data/skills';
 import { isAttribute, type AttributeId, type TreeId } from '../data/trees';
 import type { WeaponLimitData } from '../data/weapon-limits';
+import type { ModTier } from '../data/weapon-mods';
 import type { WeaponTier } from '../data/weapons';
 import {
   Loadout,
@@ -418,6 +419,10 @@ export class Build {
 
   modBlock(slot: WeaponSlot, socket: ModSocketId, mod: WeaponMod): ModBlock | null {
     return this.#loadout.modBlock(slot, socket, mod);
+  }
+
+  modTier(slot: WeaponSlot, mod: WeaponMod): ModTier | null {
+    return this.#loadout.modTier(slot, mod);
   }
 
   fitMod(slot: WeaponSlot, socket: ModSocketId, mod: WeaponMod): void {
