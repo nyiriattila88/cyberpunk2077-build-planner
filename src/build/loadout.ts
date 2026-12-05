@@ -39,6 +39,18 @@ export type ModBlock =
   | { readonly kind: 'wrong-weapon' }
   | { readonly kind: 'tier'; readonly minTier: WeaponTier };
 
+// The operating system as the quickhacks see it: none installed, one that holds no quickhacks (a
+// Sandevistan or a Berserk), or a cyberdeck with its slots at its tier.
+export type Cyberdeck =
+  | { readonly kind: 'no-os' }
+  | { readonly kind: 'no-quickhacks'; readonly os: Cyberware; readonly tier: Tier }
+  | {
+      readonly kind: 'cyberdeck';
+      readonly os: Cyberware;
+      readonly tier: Tier;
+      readonly slots: number;
+    };
+
 export type SlottedQuickhack = {
   readonly quickhack: Quickhack;
   readonly tier: QuickhackTier;
@@ -109,6 +121,15 @@ export class Loadout {
     this.#items.clear();
   }
 
+  clearWeaponsAndItems(): void {
+    this.#weapons.clear();
+    this.#items.clear();
+  }
+
+  clearQuickhacks(): void {
+    this.#quickhacks.clear();
+  }
+
   // --- Weapons
 
   weapon(slot: WeaponSlot): EquippedWeapon | null {
@@ -148,6 +169,18 @@ export class Loadout {
       const type = this.#socketType(equipped, id);
       return type === null ? [] : [{ id, type }];
     });
+  }
+
+  // The lowest of the weapon's tiers that opens a socket closed at its tier now, or null when the
+  // socket is open already or no tier of the weapon has it.
+  modSocketOpensAt(slot: WeaponSlot, socket: ModSocketId): WeaponTier | null {
+    const equipped = this.weapon(slot);
+    if (equipped === null || this.#socketType(equipped, socket) !== null) return null;
+    return (
+      equipped.weapon.tierList.find(
+        (tier) => this.#socketType({ ...equipped, tier }, socket) !== null,
+      ) ?? null
+    );
   }
 
   // What keeps the mod out of the socket, or null when it fits. The mod there now makes room for it.
@@ -195,11 +228,19 @@ export class Loadout {
 
   // --- Quickhacks
 
+  cyberdeck(): Cyberdeck {
+    const os = this.#cyberware.operatingSystem();
+    if (os === null) return { kind: 'no-os' };
+    const slots = os.item.quickhackSlots?.[os.item.tierList.indexOf(os.tier)];
+    return slots === undefined
+      ? { kind: 'no-quickhacks', os: os.item, tier: os.tier }
+      : { kind: 'cyberdeck', os: os.item, tier: os.tier, slots };
+  }
+
   // The cyberdeck's slots at its tier, 0 without a cyberdeck.
   quickhackSlots(): number {
-    const os = this.#cyberware.operatingSystem();
-    if (os === null) return 0;
-    return os.item.quickhackSlots?.[os.item.tierList.indexOf(os.tier)] ?? 0;
+    const deck = this.cyberdeck();
+    return deck.kind === 'cyberdeck' ? deck.slots : 0;
   }
 
   quickhack(index: number): SlottedQuickhack | null {
