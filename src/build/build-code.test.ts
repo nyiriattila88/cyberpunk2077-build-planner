@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
+import type { CyberwareId } from '../data/cyberware';
+import type { SlotId } from '../data/cyberware-slots';
+import type { PerkId } from '../data/perks';
 import { SKILLS } from '../data/skills';
 import type { AttributeId } from '../data/trees';
 import { Build } from './build';
@@ -7,6 +10,8 @@ import { createBuildCodec } from './build-code';
 
 const catalog = createGameCatalog();
 const codec = createBuildCodec(catalog);
+const slot = (id: SlotId) => catalog.cyberware.slot(id);
+const item = (id: CyberwareId) => catalog.cyberware.item(id);
 
 const ATTRIBUTES: readonly AttributeId[] = [
   'body',
@@ -42,6 +47,54 @@ const randomBuild = (seed: number): Build => {
   for (let step = 0; step < 70; step++) build.raise(pick(roll, ATTRIBUTES));
   for (let step = 0; step < 400; step++) build.addLevel(pick(roll, catalog.perks));
   for (let step = 0; step < 5; step++) build.removeLevel(pick(roll, catalog.perks));
+  for (const cyberwareSlot of catalog.cyberware.slots) {
+    if (roll(2) === 0) continue;
+    build.install(cyberwareSlot, pick(roll, catalog.cyberware.system(cyberwareSlot.system).items));
+    const tiers = build.installed(cyberwareSlot)?.item.tierList ?? [];
+    if (tiers.length > 0 && roll(2) === 0) build.setTier(cyberwareSlot, pick(roll, tiers));
+  }
+  return build;
+};
+
+// Every slot open and filled: Technical Ability 20 with the perks that open the slots and the
+// Cellular Adapter, and a few items below their highest tier.
+const loadedBuild = (): Build => {
+  const build = new Build(catalog);
+  for (let level = 3; level < 20; level++) build.raise('technical-ability');
+  const maxPerk = (id: PerkId): void => {
+    const perk = catalog.perk(id);
+    for (const parent of perk.requires) maxPerk(parent.id);
+    while (build.canAddLevel(perk)) build.addLevel(perk);
+  };
+  for (const id of ['ambidextrous', 'built-different', 'edgerunner'] as const) maxPerk(id);
+  const loadout: readonly (readonly [SlotId, CyberwareId])[] = [
+    ['operating-system-1', 'chrome-compressor'],
+    ['frontal-cortex-1', 'ram-upgrade'],
+    ['frontal-cortex-2', 'mechatronic-core'],
+    ['frontal-cortex-3', 'self-ice'],
+    ['arms-1', 'toxic-projectile-launch-system'],
+    ['skeleton-1', 'bionic-joints'],
+    ['skeleton-2', 'titanium-bones'],
+    ['skeleton-3', 'universal-booster'],
+    ['nervous-system-1', 'kerenzikov'],
+    ['nervous-system-2', 'reflex-tuner'],
+    ['nervous-system-3', 'visual-cortex-support'],
+    ['integumentary-system-1', 'cellular-adapter'],
+    ['integumentary-system-2', 'subdermal-armor'],
+    ['integumentary-system-3', 'optical-camo'],
+    ['face-1', 'kiroshi-the-oracle-optics'],
+    ['face-2', 'behavioral-imprint-synced-faceplate'],
+    ['hands-1', 'smart-link'],
+    ['hands-2', 'tattoo-together-forever'],
+    ['circulatory-system-1', 'biomonitor'],
+    ['circulatory-system-2', 'blood-pump'],
+    ['circulatory-system-3', 'second-heart'],
+    ['legs-1', 'reinforced-tendons'],
+  ];
+  for (const [id, cyberware] of loadout) build.install(slot(id), item(cyberware));
+  build.setTier(slot('operating-system-1'), 'T3+');
+  build.setTier(slot('nervous-system-1'), 'T2');
+  build.setTier(slot('legs-1'), 'T4');
   return build;
 };
 
@@ -98,6 +151,12 @@ const FIRST_SKILL_DIGIT = catalog.perks.reduce(
   (weight, perk) => weight * BigInt(perk.levels + 1),
   18n ** 5n,
 );
+// The first slot's item digit comes after the five skills, the perk shards and the shard capacity.
+// Each slot then has an item digit of 32 values and a tier digit of 11.
+const FIRST_SLOT_DIGIT = FIRST_SKILL_DIGIT * 60n ** 5n * 15n * 75n;
+const itemDigit = (id: SlotId): bigint =>
+  FIRST_SLOT_DIGIT * 352n ** BigInt(catalog.cyberware.slots.indexOf(slot(id)));
+const tierDigit = (id: SlotId): bigint => itemDigit(id) * 32n;
 
 describe('createBuildCodec', () => {
   it('writes an empty build as .A', () => {
@@ -177,6 +236,60 @@ describe('createBuildCodec', () => {
 
     expect(codec.decode(code)?.perkPointsLeft()).toBe(0);
     expect(codec.decode(lowerHeadhunter)).toBeNull();
+  });
+
+  it('reads every code written before the cyberware with every slot empty', () => {
+    const codes = [
+      '.QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+      '.r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
+    ];
+
+    const slots = codes.map((code) => {
+      const decoded = codec.decode(code);
+      return catalog.cyberware.slots.filter((cyberwareSlot) => decoded?.installed(cyberwareSlot));
+    });
+
+    expect(slots).toEqual([[], []]);
+  });
+
+  it('reads back a build with every slot filled and some tiers lowered', () => {
+    const build = loadedBuild();
+
+    const code = codec.encode(build);
+    const decoded = codec.decode(code);
+
+    expect(catalog.cyberware.slots.filter((s) => build.installed(s) === null)).toEqual([]);
+    expect(decoded?.installed(slot('nervous-system-1'))?.tier).toBe('T2');
+    expect(decoded?.installed(slot('operating-system-1'))?.tier).toBe('T3+');
+    expect(decoded && codec.encode(decoded)).toBe(code);
+    expect(code.length).toBeLessThan(140);
+  });
+
+  it('rejects a code with a tier the item does not have', () => {
+    const build = new Build(catalog);
+    build.install(slot('nervous-system-1'), item('kerenzikov'));
+    const code = codec.encode(build);
+    // Kerenzikov has nine tiers, T2 to T5++, so its tier digit stops at 8.
+    const lowest = codeOf(valueOf(code) + 8n * tierDigit('nervous-system-1'));
+    const belowLowest = codeOf(valueOf(code) + 9n * tierDigit('nervous-system-1'));
+
+    expect(codec.decode(lowest)?.installed(slot('nervous-system-1'))?.tier).toBe('T2');
+    expect(codec.decode(belowLowest)).toBeNull();
+  });
+
+  it('rejects a code with an item in a slot the build has not opened', () => {
+    // Smart Link, the sixth Hands item, in the second Hands slot without Ambidextrous.
+    const code = codeOf(6n * itemDigit('hands-2'));
+
+    expect(catalog.cyberware.system('hands').items.indexOf(item('smart-link'))).toBe(5);
+    expect(codec.decode(code)).toBeNull();
+  });
+
+  it('rejects a code with an item past the end of its system', () => {
+    const legs = catalog.cyberware.system('legs').items.length;
+
+    expect(codec.decode(codeOf(BigInt(legs) * itemDigit('legs-1')))).not.toBeNull();
+    expect(codec.decode(codeOf(BigInt(legs + 1) * itemDigit('legs-1')))).toBeNull();
   });
 
   it('reads back a named build, accents and an emoji included', () => {

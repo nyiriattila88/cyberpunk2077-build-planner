@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog/catalog';
 import { ATTRIBUTE_RANGE, PERK_SHARDS } from '../data/character';
+import { TIERS } from '../data/cyberware';
 import { CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
 import { SKILL_LEVELS, SKILLS } from '../data/skills';
 import { isAttribute, type AttributeId } from '../data/trees';
@@ -19,6 +20,9 @@ const BASE = BigInt(ALPHABET.length);
 const LONGEST = 120;
 // The base64url of the longest name: four UTF-8 bytes for every code point at most.
 const LONGEST_NAME = Math.ceil((NAME_LENGTH * 4 * 8) / 6);
+// A slot's item digit: 0 for empty, then the place of the item in its system. Fixed rather than the
+// system's item count plus one, so an item added to a system does not move every later digit.
+const ITEM_RADIX = 32;
 
 // One digit of the build: its radix, how to read it from a build and how to write it into one.
 type Field = {
@@ -44,9 +48,49 @@ const fromTop = (
   },
 });
 
+// Per slot in slot order, the item's place in its system and its tier counted down from the item's
+// highest, so 0 is an empty slot or the highest tier. Installing goes through the rules, so a code
+// with an item the build cannot take, or a tier the item does not have, reads back differently and is
+// refused.
+function cyberwareFields(catalog: Catalog): readonly Field[] {
+  return catalog.cyberware.slots.flatMap((slot): readonly Field[] => {
+    const { items } = catalog.cyberware.system(slot.system);
+    if (items.length >= ITEM_RADIX) {
+      throw new Error(`The ${slot.system} has more items than a build code digit can hold`);
+    }
+    const item: Field = {
+      radix: ITEM_RADIX,
+      read: (build) => {
+        const installed = build.installed(slot);
+        return installed === null ? 0 : items.indexOf(installed.item) + 1;
+      },
+      write: (build, digit) => {
+        const chosen = items[digit - 1];
+        if (chosen !== undefined) build.install(slot, chosen);
+      },
+    };
+    const tier: Field = {
+      radix: TIERS.length,
+      read: (build) => {
+        const installed = build.installed(slot);
+        if (installed === null) return 0;
+        const { tierList } = installed.item;
+        return tierList.length - 1 - tierList.indexOf(installed.tier);
+      },
+      write: (build, digit) => {
+        const installed = build.installed(slot);
+        const chosen = installed?.item.tierList.at(-1 - digit);
+        if (digit > 0 && chosen !== undefined) build.setTier(slot, chosen);
+      },
+    };
+    return [item, tier];
+  });
+}
+
 // The fields in the order a code walks them: the attributes first, which the perks' rows wait for,
 // then every perk in data order, which puts a parent before the perks that require it, then the
-// skills and shards, added later and counted down from their top.
+// skills and shards, added later and counted down from their top, then the cyberware, whose slots
+// and capacity the earlier fields decide.
 function fields(catalog: Catalog): readonly Field[] {
   const attributes = catalog.trees
     .map((tree) => tree.id)
@@ -92,7 +136,14 @@ function fields(catalog: Catalog): readonly Field[] {
       build.setShardCapacity(points);
     },
   );
-  return [...attributes, ...perks, ...skills, perkShards, shardCapacity];
+  return [
+    ...attributes,
+    ...perks,
+    ...skills,
+    perkShards,
+    shardCapacity,
+    ...cyberwareFields(catalog),
+  ];
 }
 
 const toText = (value: bigint): string => {

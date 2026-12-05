@@ -24,6 +24,14 @@ describe('readOfficialPlannerLink', () => {
     expect(result?.build.name()).toBe('');
   });
 
+  it('reads no cyberware, which the official planner does not have', () => {
+    const result = read('a=3456f&t=11111');
+
+    expect(catalog.cyberware.slots.map((slot) => result?.build.installed(slot))).toEqual(
+      catalog.cyberware.slots.map(() => null),
+    );
+  });
+
   // The order of a, and the place of each perk in its tree's digits, as the official planner writes them.
   it('reads the attributes in its order and the Cool perks by their place', () => {
     const result = read('a=3456f&c=0100000000000020000000000000003');
