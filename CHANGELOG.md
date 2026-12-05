@@ -23,3 +23,6 @@
   Adapter's perk are checked, and so is the capacity, with All Things Cyber, Chrome Compressor and
   Edgerunner's overrun at a cost in max health. The capacity shards can be set here, the armor from
   cyberware is shown, and Summary lists the cyberware. Older codes read with every slot empty.
+- The Cyberware tab looks like the game's cyberware screen: slot tiles with the items' pictures and
+  their rarity around the game's body render, a capacity bar with Edgerunner's overrun on the left and
+  an armor bar on the right. A tile opens its items in place of the body.

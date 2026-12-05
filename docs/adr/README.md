@@ -20,6 +20,7 @@ file names read as a list of them.
 | [0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)                | A build name travels as a second segment of the build code                |
 | [0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md) | Cyberware is installed per slot in the build and written after the shards |
 | [0015](0015-cyberware-pictures-are-the-wikis-images-scaled-to-128-pixels.md)              | Cyberware pictures are the wiki's images scaled to 128 pixels             |
+| [0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md)           | The cyberware screen is slot tiles around the game's body render          |
 
 ## How to write one
 

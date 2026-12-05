@@ -92,10 +92,12 @@ the name.
   shards and the tree's reset below it.
 - **Skills:** what the skills add to the perk points and the capacity, Max all, and a row per skill
   with its level, a bar of its rewards and the full list when the row is opened.
-- **Cyberware:** the capacity with the Edgerunner overrun, the capacity shards and the armor on top,
-  then the systems in two columns around a figure. A slot opens its system's items in the middle, or
-  under the system on a narrow screen, where one click installs or removes an item, and the selected
-  slot carries the item's tier chips. Summary lists the installed cyberware with a way into the tab.
+- **Cyberware:** laid out like the game's cyberware screen: the capacity bar with the Edgerunner
+  overrun and the capacity shards on the far left, the systems as rows of slot tiles on both sides of
+  the game's body render, and the armor bar on the far right. A tile opens its system's items in place
+  of the body, or under the system on a narrow screen, where one click installs or removes an item, and
+  the installed item's tier chips sit above the list. Summary lists the installed cyberware with a way
+  into the tab.
 
 Which tab and which tree are open is not part of the address.
 
