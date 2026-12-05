@@ -41,7 +41,7 @@ components get a `BuildView`, which leaves the commands out.
 
 ## The build code
 
-The build is one mixed-radix number written in base64url: the five attributes first, each a digit of
+The build is a `.` and one mixed-radix number written in base64url: the five attributes first, each a digit of
 radix 18, then every perk in data order, each a digit of radix levels plus one. Decoding rebuilds the
 build through the commands of `Build`, so a code the rules would not allow is turned away, and it
 accepts a code only in its one spelling. A field added after the last one reads as zero in every older

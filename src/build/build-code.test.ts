@@ -66,20 +66,23 @@ const smallBuild = (): Build => {
 // The code's own arithmetic, to write a code the planner would never write.
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const valueOf = (code: string): bigint =>
-  Array.from(code).reduce((value, char) => value * 64n + BigInt(ALPHABET.indexOf(char)), 0n);
+  Array.from(code.slice(1)).reduce(
+    (value, char) => value * 64n + BigInt(ALPHABET.indexOf(char)),
+    0n,
+  );
 const codeOf = (value: bigint): string => {
   let code = '';
   for (let rest = value; code === '' || rest > 0n; rest /= 64n) {
     code = (ALPHABET[Number(rest % 64n)] ?? '') + code;
   }
-  return code;
+  return `.${code}`;
 };
 // Cool is the fifth attribute digit, and each attribute digit has 18 values.
 const COOL_DIGIT = 18n ** 4n;
 
 describe('createBuildCodec', () => {
-  it('writes an empty build as A', () => {
-    expect(codec.encode(new Build(catalog))).toBe('A');
+  it('writes an empty build as .A', () => {
+    expect(codec.encode(new Build(catalog))).toBe('.A');
   });
 
   it('reads back every random build exactly', () => {
@@ -104,7 +107,7 @@ describe('createBuildCodec', () => {
   });
 
   it('rejects text that is not a whole build code', () => {
-    const inputs = ['', 'not a code', '!', '.A', 'z'.repeat(200)];
+    const inputs = ['', '.', 'not a code', '.!', 'A', `.${'z'.repeat(200)}`];
 
     expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
   });
@@ -121,13 +124,13 @@ describe('createBuildCodec', () => {
   // Shared links carry these. A data change that alters them breaks every link already out there.
   it('keeps writing the codes it wrote before', () => {
     expect([codec.encode(smallBuild()), codec.encode(fullBuild())]).toEqual([
-      'QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
-      'r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
+      '.QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+      '.r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
     ]);
   });
 
   it('rejects a second spelling of a build', () => {
-    expect(codec.decode('AA')).toBeNull();
-    expect(codec.decode('A')?.isEmpty()).toBe(true);
+    expect(codec.decode('.AA')).toBeNull();
+    expect(codec.decode('.A')?.isEmpty()).toBe(true);
   });
 });

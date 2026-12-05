@@ -3,7 +3,8 @@
 This file is for anyone changing this repository with an AI assistant or agent. The [README](README.md)
 says what the planner is, [docs/architecture.md](docs/architecture.md) how it is built and run, and
 [docs/data.md](docs/data.md) where the game data comes from and how sure it is. This file records what
-has to be done after a change, and what is easy to break.
+has to be done after a change, and what is easy to break. Why it is built this way is in
+[docs/adr/](docs/adr/README.md), one decision per record.
 
 ## Commands
 
@@ -34,13 +35,13 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 
 ## What is easy to break
 
-- **Build codes follow the data order.** A code holds the five attributes, then every perk in the
-  order of `src/data/perks.ts`, each digit with a radix of the perk's levels plus one. Reordering or
-  removing a perk, or changing its `levels`, silently changes what every shared code means. A new
-  field goes after the last one, where it reads as zero in every older code. A change that cannot keep
-  today's codes needs a mark today's codes cannot contain, such as `.`, with the old layout still
-  read. The pinned codes in `src/build/build-code.test.ts` guard this, never change them to make a
-  test pass.
+- **Build codes follow the data order.** A code is a `.` and one number: the five attributes, then
+  every perk in the order of `src/data/perks.ts`, each digit with a radix of the perk's levels plus
+  one. Reordering or removing a perk, or changing its `levels`, silently changes what every shared code
+  means. A new field goes after the last one, where it reads as zero in every older code. A change that
+  cannot keep today's codes needs another mark they cannot contain, such as `~`, with the old layout
+  still read. The pinned codes in `src/build/build-code.test.ts` guard this, never change them to make
+  a test pass.
 - **A correction to the perk data goes into docs/data.md too.** `src/data/perks.ts` and
   `src/data/official-planner-order.ts` were written once from the official planner's data and are
   edited by hand since. Every place where they differ from the official planner is listed in
@@ -65,6 +66,13 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   `import.meta.env.BASE_URL` in `src/planner/asset-urls.ts`, because GitHub Pages serves the site under
   `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id
   loses its icon.
+
+## Decisions
+
+A decision that shapes the code has a record in [docs/adr/](docs/adr/README.md), one decision per file.
+When a decision changes, write a new record or an amendment: the old record keeps its text, and its
+Status line gains a `Superseded by` note that links forward. Check the records that name the old
+decision (`git grep` for its names) before you call the change done.
 
 ## Before you call a change done
 

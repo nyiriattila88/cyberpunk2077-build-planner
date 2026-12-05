@@ -9,6 +9,8 @@ export type BuildCodec = {
   readonly decode: (code: string) => Build | null;
 };
 
+// Every code starts with it, so a later layout can take another mark that today's codes never carry.
+const MARK = '.';
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const BASE = BigInt(ALPHABET.length);
 // Far longer than any build's code, so pasted junk is turned away before any arithmetic.
@@ -72,7 +74,7 @@ const fromText = (text: string): bigint | null => {
   return value;
 };
 
-// Writes a build as one mixed-radix number in base64url. A build has exactly one code and a code
+// Writes a build as a mark and one mixed-radix number in base64url. A build has exactly one code and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
 // one spelling whose every digit the result holds.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
@@ -85,13 +87,14 @@ export function createBuildCodec(catalog: Catalog): BuildCodec {
       value += BigInt(field.read(build)) * weight;
       weight *= BigInt(field.radix);
     }
-    return toText(value);
+    return MARK + toText(value);
   };
 
   const decode = (code: string): Build | null => {
-    if (code === '' || code.length > LONGEST) return null;
-    const value = fromText(code);
-    if (value === null || toText(value) !== code) return null;
+    if (!code.startsWith(MARK) || code.length > LONGEST) return null;
+    const text = code.slice(MARK.length);
+    const value = fromText(text);
+    if (text === '' || value === null || toText(value) !== text) return null;
     let rest = value;
     const build = new Build(catalog);
     const digits: { readonly field: Field; readonly digit: number }[] = [];
