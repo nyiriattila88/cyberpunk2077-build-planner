@@ -1,0 +1,20 @@
+{
+  "name": "Cyberpunk 2077 Build Planner",
+  "short_name": "CP2077 Planner",
+  "description": "Plan a build for Cyberpunk 2077: attributes, perks and the Relic.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "icons": [
+    { "src": "images/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "images/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "images/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
