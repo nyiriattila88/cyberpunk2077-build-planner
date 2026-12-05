@@ -9,9 +9,10 @@ import { QUICKHACK_EFFECTS } from '../data/quickhack-effects';
 import { QUICKHACKS, type QuickhackData } from '../data/quickhacks';
 import { TREES } from '../data/trees';
 import { WEAPON_LIMITS, type WeaponLimitData } from '../data/weapon-limits';
-import { WEAPON_MODS } from '../data/weapon-mods';
+import { WEAPON_MODS, type WeaponModData } from '../data/weapon-mods';
 import { WEAPONS, type WeaponData } from '../data/weapons';
 import { createCatalog } from './catalog';
+import { effectsAt, type EffectLine } from './effect-lines';
 import { createGameCatalog } from './game-catalog';
 import type { InventorySources } from './inventory-catalog';
 
@@ -51,6 +52,18 @@ const withChange =
 
 const weaponsWith = (id: string, change: Partial<WeaponData>): readonly WeaponData[] =>
   WEAPONS.map((weapon): WeaponData => (weapon.id === id ? { ...weapon, ...change } : weapon));
+
+// An effect line as text, a skipped tier as its two neighbours.
+const lineText = (line: EffectLine): string =>
+  line
+    .map((part) => {
+      if (part.kind === 'text') return part.text;
+      return part.kind === 'value' ? String(part.value) : `${part.low} to ${part.high}`;
+    })
+    .join('');
+
+const modsWith = (id: string, change: Partial<WeaponModData>): readonly WeaponModData[] =>
+  WEAPON_MODS.map((mod): WeaponModData => (mod.id === id ? { ...mod, ...change } : mod));
 
 const quickhacksWith = (id: string, change: Partial<QuickhackData>): readonly QuickhackData[] =>
   QUICKHACKS.map((hack): QuickhackData => (hack.id === id ? { ...hack, ...change } : hack));
@@ -113,6 +126,72 @@ describe('createGameCatalog inventory', () => {
     const weapons = weaponsWith('overture', { tiers: { min: '5', max: '2' } });
 
     expect(withChange({ inventory: { weapons } })).toThrow('tiers the wrong way round');
+  });
+
+  it('gives a mod its tiers, its lines at each tier and the weapons it comes installed on', () => {
+    const kanetsugu = catalog.inventory.mod('kanetsugu');
+    const lines = (tier: '4' | '5') => effectsAt(kanetsugu, tier).map(lineText);
+
+    expect(kanetsugu.tierList).toEqual(['4', '5']);
+    expect(lines('4')).toEqual(['Zoom +0.3', 'Effective range +10%', 'Crit Chance +3%']);
+    expect(lines('5')).toEqual([
+      'Zoom +0.35',
+      'Effective range +12.5%',
+      'Crit Chance +5%',
+      'Crit Damage +10%',
+    ]);
+    expect(kanetsugu.preinstalledOn.map((weapon) => weapon.id)).toEqual([
+      'achilles-x-mod2',
+      'the-headsman',
+    ]);
+  });
+
+  it('gives an iconic mod no tier and no lines by tier', () => {
+    const firecracker = catalog.inventory.mod('firecracker');
+
+    expect([firecracker.tierList, firecracker.effects.size, firecracker.lines.length]).toEqual([
+      [],
+      0,
+      2,
+    ]);
+  });
+
+  it('refuses a mod whose type belongs to another slot', () => {
+    const mods = modsWith('jue', { type: 'silencer' });
+
+    expect(withChange({ inventory: { mods } })).toThrow('a type of another slot');
+  });
+
+  it('refuses an iconic mod with a tier and a plain mod without one', () => {
+    const iconic = modsWith('firecracker', { minTier: '1', maxTier: '5' });
+    const plain = modsWith('jue', { maxTier: null });
+
+    expect(withChange({ inventory: { mods: iconic } })).toThrow('a tier when iconic or none');
+    expect(withChange({ inventory: { mods: plain } })).toThrow('a tier when iconic or none');
+  });
+
+  it('refuses an iconic mod line with numbers by tier', () => {
+    const mods = modsWith('severance', { lines: [{ text: 'Hits {x}', values: { x: [1] } }] });
+
+    expect(withChange({ inventory: { mods } })).toThrow('is iconic but has a line by tier');
+  });
+
+  it('refuses a mod line with a value for each tier but one', () => {
+    const mods = modsWith('jue', { lines: [{ text: 'Zoom +{zoom}', values: { zoom: [1.1] } }] });
+
+    expect(withChange({ inventory: { mods } })).toThrow('1 values of {zoom} for 2 tiers');
+  });
+
+  it('refuses a mod installed on a weapon that does not exist', () => {
+    const mods = modsWith('jue', { preinstalledOn: ['no-such-weapon'] });
+
+    expect(withChange({ inventory: { mods } })).toThrow('No weapon "no-such-weapon"');
+  });
+
+  it('refuses a mod stat range upside down', () => {
+    const mods = modsWith('jue', { stats: { critChance: [5, 3] } });
+
+    expect(withChange({ inventory: { mods } })).toThrow('its critChance upside down');
   });
 
   it('refuses a quickhack with a RAM cost for a tier it does not come in', () => {

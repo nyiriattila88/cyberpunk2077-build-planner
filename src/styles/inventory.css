@@ -362,6 +362,59 @@
   margin: 0 0 4px;
 }
 
+/* A scope, muzzle or mod by tier: in the picker's details and under the weapon. */
+.inv-mod h4 {
+  margin: 0 0 4px;
+  color: var(--bright);
+}
+
+.inv-mod p {
+  margin: 0 0 4px;
+}
+
+.inv-mod .cw-tiers {
+  margin: 4px 0 8px;
+}
+
+.inv-mod h5 {
+  margin: 0 0 4px;
+  color: var(--red);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.inv-mod dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.inv-mod dl div {
+  display: contents;
+}
+
+.inv-mod dt {
+  color: var(--muted);
+}
+
+.inv-mod dd {
+  margin: 0;
+}
+
+.inv-fitted {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.inv-fitted .inv-mod {
+  padding: 8px 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
 /* The Cyberdeck tab: the operating system over the quickhack slots. */
 .cd-board {
   display: grid;

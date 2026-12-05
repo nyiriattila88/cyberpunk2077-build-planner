@@ -119,6 +119,41 @@ describe('App inventory', () => {
     expect(clearVue).toHaveTextContent('Needs a T3 weapon');
   });
 
+  it('shows a mod at the highest tier the weapon takes and at any tier its chips pick', async () => {
+    const build = new Build(catalog);
+    const slot = inventory.weaponSlot('weapon-1');
+    build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
+    build.setWeaponTier(slot, '4+');
+    const { user } = await openTab('Inventory', codec.encode(build));
+
+    await user.click(tile(/^Scope: empty/));
+    const mods = picker(/^Mods for /);
+    await user.hover(within(mods).getByRole('button', { name: /^Jue/ }));
+    const details = within(mods).getByText('At T4').closest('.inv-mod');
+    if (!(details instanceof HTMLElement)) throw new Error('No mod details');
+    const atFour = details.textContent;
+    await user.click(within(details).getByRole('button', { name: 'T5' }));
+
+    expect(atFour).toContain('Zoom +1.1');
+    expect(details).toHaveTextContent('At T5, needs a T5 weapon');
+    expect(details).toHaveTextContent('Zoom +1.3');
+    expect(details).toHaveTextContent('Long scope · T4 to T5');
+  });
+
+  it('lists the fitted mods under the weapon with their lines', async () => {
+    const build = new Build(catalog);
+    const slot = inventory.weaponSlot('weapon-1');
+    build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
+    build.fitMod(slot, 'muzzle', inventory.mod('xc-10-strix'));
+    await openTab('Inventory', codec.encode(build));
+
+    const detail = screen.getByRole('region', { name: 'Weapon 1 detail' });
+
+    expect(within(detail).getByText('Fitted mods')).toBeInTheDocument();
+    expect(detail).toHaveTextContent('Base damage -10%');
+    expect(detail).toHaveTextContent('Installed on');
+  });
+
   it('equips both quick access items, and a reload of the link restores them', async () => {
     const { user, shown } = await openTab('Inventory');
 

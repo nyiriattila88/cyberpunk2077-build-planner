@@ -7,6 +7,7 @@ import type { WeaponClass } from '../data/weapons';
 import { modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import {
   modBlockReason,
+  modTiersText,
   modTypeLabel,
   quickItemBlockReason,
   socketLabel,
@@ -17,6 +18,7 @@ import {
   weaponTierRange,
 } from './inventory-wording';
 import { ListPicker, type PickerEntry } from './list-picker';
+import { ModDetails } from './mod-details';
 import { TierChips } from './tier-chips';
 
 type Change = (change: (draft: Build) => void) => void;
@@ -167,19 +169,10 @@ export function ModPicker({
         key: mod.id,
         name: mod.name,
         picture: modIconUrl(mod.id),
-        note: mod.minTier === null ? 'Any tier' : `From ${weaponTierLabel(mod.minTier)}`,
+        note: modTiersText(mod),
         reason: block === null ? null : modBlockReason(block),
         current,
-        details: (
-          <>
-            <h4>{mod.name}</h4>
-            <p>{mod.effect}</p>
-            <p className="hint">
-              {modTypeLabel(mod.slot)}
-              {mod.iconic && ', iconic'}
-            </p>
-          </>
-        ),
+        details: <ModDetails key={mod.id} mod={mod} weaponTop={build.modTier(slot, mod)} />,
         onPick: () => {
           onChange((draft) => {
             if (current) draft.removeMod(slot, socket);

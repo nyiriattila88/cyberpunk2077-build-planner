@@ -18,9 +18,10 @@ import {
   type WeaponSlotId,
 } from '../data/inventory-slots';
 import type { QuickhackTier } from '../data/quickhacks';
-import type { ModSlotType } from '../data/weapon-mods';
+import type { ModSlotType, ModTier } from '../data/weapon-mods';
 import type { WeaponLimitData } from '../data/weapon-limits';
 import { WEAPON_TIERS, type WeaponTier } from '../data/weapons';
+import { topModTier } from './mod-effects';
 
 export type EquippedWeapon = {
   readonly weapon: Weapon;
@@ -195,6 +196,13 @@ export class Loadout {
       return { kind: 'tier', minTier: mod.minTier };
     }
     return null;
+  }
+
+  // The highest tier of the mod the weapon in the slot takes, since a mod's tier cannot pass the
+  // weapon's. Null without a weapon, for an iconic mod, or when the weapon's tier is below the mod's.
+  modTier(slot: WeaponSlot, mod: WeaponMod): ModTier | null {
+    const equipped = this.weapon(slot);
+    return equipped === null ? null : topModTier(mod, equipped.tier);
   }
 
   fitMod(slot: WeaponSlot, socket: ModSocketId, mod: WeaponMod): void {

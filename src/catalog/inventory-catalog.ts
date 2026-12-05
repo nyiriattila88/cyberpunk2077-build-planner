@@ -16,7 +16,14 @@ import {
   type QuickhackId,
   type QuickhackTier,
 } from '../data/quickhacks';
-import type { WeaponModData, WeaponModId } from '../data/weapon-mods';
+import {
+  MOD_TIERS,
+  type ModSlotType,
+  type ModTier,
+  type ModType,
+  type WeaponModData,
+  type WeaponModId,
+} from '../data/weapon-mods';
 import { WEAPON_TIERS, type WeaponData, type WeaponId, type WeaponTier } from '../data/weapons';
 import type { Cyberware, CyberwareCatalog } from './cyberware-catalog';
 import { resolveEffects, type TierEffects } from './effect-lines';
@@ -27,7 +34,14 @@ export type Weapon = Omit<WeaponData, 'id'> & {
   readonly tierList: readonly WeaponTier[];
 };
 
-export type WeaponMod = Omit<WeaponModData, 'id'> & { readonly id: WeaponModId };
+export type WeaponMod = Omit<WeaponModData, 'id' | 'preinstalledOn'> & {
+  readonly id: WeaponModId;
+  // Every tier the mod comes in, lowest first, none for an iconic mod.
+  readonly tierList: readonly ModTier[];
+  // The effect lines at each tier, empty for an iconic mod, whose lines have no tier.
+  readonly effects: TierEffects<ModTier>;
+  readonly preinstalledOn: readonly Weapon[];
+};
 
 // A quickhack's upload time and duration in seconds at one tier, null where the wiki gives none.
 type QuickhackTiming = {
@@ -153,6 +167,66 @@ const timingOf = (
   );
 };
 
+// The slot each mod type goes into.
+const MOD_TYPE_SLOTS: Readonly<Record<ModType, ModSlotType>> = {
+  'short-scope': 'scope',
+  'long-scope': 'scope',
+  'power-sniper-scope': 'sniper-scope',
+  'tech-sniper-scope': 'sniper-scope',
+  silencer: 'muzzle',
+  'handgun-muzzle-brake': 'muzzle',
+  'rifle-muzzle-brake': 'muzzle',
+  general: 'weapon-mod',
+  ranged: 'weapon-mod',
+  melee: 'weapon-mod',
+  power: 'weapon-mod',
+  smart: 'weapon-mod',
+  tech: 'weapon-mod',
+  blade: 'weapon-mod',
+  blunt: 'weapon-mod',
+  throwable: 'weapon-mod',
+  rifle: 'weapon-mod',
+  handgun: 'weapon-mod',
+  shotgun: 'weapon-mod',
+  sniper: 'weapon-mod',
+};
+
+// The mod's tiers, its effect lines at each and the weapons it comes installed on, refusing a type
+// in the wrong slot, an iconic mod with a tier or a non-iconic one without, a tier range that runs
+// backwards, an iconic line with numbers, a line that does not fit the tiers (resolveEffects), and a
+// stat range upside down.
+const modOf = (data: WeaponModData, weapon: (id: WeaponId) => Weapon): WeaponMod => {
+  const owner = `mod "${data.id}"`;
+  if (MOD_TYPE_SLOTS[data.type] !== data.slot) {
+    throw new Error(`The ${owner} has a type of another slot`);
+  }
+  if (data.iconic !== (data.minTier === null) || data.iconic !== (data.maxTier === null)) {
+    throw new Error(`The ${owner} has a tier when iconic or none when not`);
+  }
+  const tierList =
+    data.minTier === null || data.maxTier === null
+      ? []
+      : range(MOD_TIERS, data.minTier, data.maxTier, owner);
+  if (data.lines.length === 0) throw new Error(`The ${owner} has no effect line`);
+  const tierless = data.lines.find(
+    (line) => line.values !== undefined || line.from !== undefined || line.to !== undefined,
+  );
+  if (data.iconic && tierless !== undefined) {
+    throw new Error(`The ${owner} is iconic but has a line by tier: ${tierless.text}`);
+  }
+  const upsideDown = Object.entries(data.stats).find(([, [low, high]]) => low > high);
+  if (upsideDown !== undefined) {
+    throw new Error(`The ${owner} has its ${upsideDown[0]} upside down`);
+  }
+  return {
+    ...data,
+    id: data.id as WeaponModId,
+    tierList,
+    effects: data.iconic ? new Map() : resolveEffects(tierList, data.lines, `the ${owner}`),
+    preinstalledOn: data.preinstalledOn.map((id) => weapon(id as WeaponId)),
+  };
+};
+
 // The quickhack's tiers, refusing a RAM cost table that does not list exactly those tiers.
 const quickhackOf = (
   data: QuickhackData,
@@ -192,7 +266,8 @@ export function createInventoryCatalog(
   cyberware: CyberwareCatalog,
 ): InventoryCatalog {
   const weapons = sources.weapons.map(weaponOf);
-  const mods = sources.mods.map((data): WeaponMod => ({ ...data, id: data.id as WeaponModId }));
+  const weapon = lookup(weapons, 'weapon');
+  const mods = sources.mods.map((data) => modOf(data, weapon));
   const quickhackIds = new Set(sources.quickhacks.map((data) => data.id));
   const stray = Object.keys(sources.quickhackEffects).find((id) => !quickhackIds.has(id));
   if (stray !== undefined) throw new Error(`Effect lines for "${stray}", which is no quickhack`);
@@ -230,7 +305,7 @@ export function createInventoryCatalog(
     weaponSlots,
     quickAccessSlots,
     gadgetCyberware: sources.gadgetCyberware.map((id) => cyberware.item(id)),
-    weapon: lookup(weapons, 'weapon'),
+    weapon,
     mod: lookup(mods, 'weapon mod'),
     quickhack: lookup(quickhacks, 'quickhack'),
     weaponSlot: lookup(weaponSlots, 'weapon slot'),

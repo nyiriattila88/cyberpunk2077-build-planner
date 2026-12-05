@@ -410,6 +410,187 @@ The pages, all read through the API (`action=parse`, `prop=wikitext|revid`) on 2
 
 </details>
 
+### Scopes, muzzles and mods
+
+Every entry of `src/data/weapon-mods.ts` carries its effect lines in the same shape, inside the entry
+(`lines`), with its `type`, its tier range (`minTier`, `maxTier`), `phantomLiberty`, the weapons it comes
+installed on (`preinstalledOn`) and a `note` where the wiki adds something a line cannot hold
+([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)). The order of
+the entries did not change, and none was added: the wiki's two categories (30 attachments, 42
+modifications) and its Attachments and Modifications tables name exactly the 72 the data has.
+
+How the mod pages read:
+
+- **The infobox ties a value to a tier** with `{{Q|T3|5}}`, and a `/` between two such values is a step:
+  the earlier value holds until the tier of the next one. Two values joined by a hyphen are a range,
+  read as for cyberware.
+- **A mod's tiers.** An attachment runs from its infobox `quality` up to T5 when one of its base ids ends
+  in `_legendary`, and up to T4 otherwise. A weapon mod's tiers are the rarities in its base ids (Common
+  T1 to Legendary T5). The top of an attachment without a `_legendary` id is our reading: no page states
+  it.
+- **A mod goes onto a weapon of its tier or higher**, comparing the tier number without its plus signs
+  (Weapons page, Quality section). The Weapons page exempts the four Phantom Liberty iconic mods.
+  Disjunctor is iconic and has no tier either, so it is treated the same.
+- **The five iconic mods** have no tier, and their lines carry their numbers in the text.
+
+What the data holds: 67 of the 72 entries have numbers by tier, the five iconic mods have lines with
+fixed numbers. Every `minTier` matches the wiki. The `stats` ranges the Stats tab uses changed for seven
+entries, pinned in `src/data/inventory-data.test.ts`:
+
+| Entry        | Before               | Now                 | Why                                                    |
+| ------------ | -------------------- | ------------------- | ------------------------------------------------------ |
+| XC-10 Strix  | none                 | damage -20 to -10   | The Overview says it lowers base damage, so a minus    |
+| Pax          | none                 | damage -10 to 0     | Its in-combat penalty, gone at T5                      |
+| Condenser    | none                 | damage -20 to -10   | Its damage penalty                                     |
+| TSX Tocororo | crit chance 10       | crit chance 0 to 10 | The crit chance comes only at T4                       |
+| Kanetsugu    | crit damage 10       | crit damage 0 to 10 | The crit damage comes only at T5                       |
+| SO-21 Saika  | crit damage 5        | crit damage 0 to 5  | At T5 the Overview swaps its ADS bonus for crit damage |
+| Silencio     | crit damage 25 to 50 | crit damage 0 to 50 | The crit damage starts at T4                           |
+
+The short `effect` of twelve entries was reworded to match the lines: Kanetsugu, SO-21 Saika, Handyman,
+XC-10 Strix, TSX Tocororo, Ready Steady, Silencio, Barbarian and Parallax (now in percent), Gaki, E305
+Prospecta and Headtoll.
+
+Where the wiki is unclear or contradicts itself, and what the planner took:
+
+| Entry                     | What the wiki says                                                                                       | Taken                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------- |
+| E255 Percipient           | Infobox: range +25 to 40%, the Overview: 25 to 35%                                                       | The infobox            |
+| ClearVue Mk.8             | Infobox: ADS time -10%, the Overview: -5%                                                                | The infobox            |
+| RC-7 Zaar                 | Infobox: recoil angle tops out at 15% at T4, the Overview: 15% at T5, and it has no `_legendary` base id | T4                     |
+| RC-7 Dybbuk               | Infobox: its crit chance penalty from T3, the Overview: from T1                                          | T1                     |
+| RC-7 Babaroga             | Infobox: its crit chance from T1, the Overview: from T3                                                  | T1, the infobox        |
+| RC-7 Varkolak             | Infobox: its crit chance from T1, though the mod starts at T3                                            | T3                     |
+| XC-10 Strix               | Infobox: "20 to 10% damage reduction", the Overview: lowers base damage                                  | -20 to -10%            |
+| SO-21 Saika               | Infobox: ADS time at every tier, the Overview: replaced by +5% crit damage at T5                         | The Overview           |
+| TSX Tocororo, XC-10 Cetus | Crit chance only at T4, in both                                                                          | T4 only                |
+| Kanetsugu, Handyman       | Crit damage and headshot crit only at T5                                                                 | T5 only                |
+| Silencio, Ready Steady    | Crit damage, and no horizontal recoil, from T4                                                           | From T4                |
+| Pax                       | Infobox: in-combat penalty 10% at T1, the Overview adds 2.5% at T4                                       | Both, a range between  |
+| Cyclone                   | The Overview gives an attack speed ceiling of 10 to 35%                                                  | A value of its line    |
+| Barbarian, Parallax       | Infobox: no percent sign, the Overview: percent                                                          | Percent                |
+| Gambiteer                 | Infobox: homing -20%, the Overview: homing raised by 20%                                                 | -20%, the infobox      |
+| RC-7 Strigoi              | The Overview: a hidden 10% spread cut at T5 the tooltip does not show                                    | A T5 line              |
+| E305 Prospecta, Gaki      | Only the Overview: 25% less charge at T5, and the charge time halved at T5                               | T5 lines               |
+| Supercharger              | Bugs section: the tooltip says reload speed                                                              | A `note`               |
+| Kneel!                    | Bugs section: the chance rolls per pellet                                                                | A `note`               |
+| Disjunctor                | Came with Update 2.5 and the Clampdown quest, not with Phantom Liberty                                   | `phantomLiberty` false |
+| Tech Weapon Mods          | The Attachments and Modifications page links that section to the Power weapons page                      | Recorded only          |
+
+Fixed scopes, not slots: Achilles x-MOD2 (a precision rifle) comes with a short scope, Borzaya (a sniper
+rifle) and MA70 HB x-MOD2 (an LMG) with a long scope. Midnight Arms SOR-22's page confirms long scopes on
+precision rifles. No page says a long scope fits an assault rifle, so that `accepts` stays an assumption.
+Silencio's note says it does not act on throws, which hints that melee mods may fit throwing weapons, the
+data does not let them.
+
+Not settled by these pages, and not part of this work: questions 9 (the second mod slot) and 11 (two of
+the same mod on one weapon) below. The mod pages are silent on both.
+
+The pages, all read through the API (`action=parse`, `prop=wikitext|revid`, the overview pages also
+`prop=text|revid`) on 2026-12-05:
+
+<details>
+<summary>The 89 pages and their revisions</summary>
+
+| Page                                                                                                                           | Revision |
+| ------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| [Cyberpunk 2077 Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications) | 314468   |
+| [Cyberpunk 2077 Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons)                                             | 312404   |
+| [Template:Navbox Cyberpunk 2077 Modifications](https://cyberpunk.fandom.com/wiki/Template:Navbox_Cyberpunk_2077_Modifications) | 309403   |
+| [x-MOD2](https://cyberpunk.fandom.com/wiki/X-MOD2)                                                                             | 313576   |
+| [Ambition](https://cyberpunk.fandom.com/wiki/Ambition)                                                                         | 313579   |
+| [Achilles x-MOD2](https://cyberpunk.fandom.com/wiki/Achilles_x-MOD2)                                                           | 313613   |
+| [The Headsman](https://cyberpunk.fandom.com/wiki/The_Headsman)                                                                 | 312511   |
+| [Borzaya](https://cyberpunk.fandom.com/wiki/Borzaya)                                                                           | 313515   |
+| [MA70 HB x-MOD2](https://cyberpunk.fandom.com/wiki/MA70_HB_x-MOD2)                                                             | 313611   |
+| [Breakthrough](https://cyberpunk.fandom.com/wiki/Breakthrough)                                                                 | 312570   |
+| [Lexington x-MOD2](https://cyberpunk.fandom.com/wiki/Lexington_x-MOD2)                                                         | 313383   |
+| [Ol' Reliable](https://cyberpunk.fandom.com/wiki/Ol'_Reliable)                                                                 | 313578   |
+| [Overwatch](https://cyberpunk.fandom.com/wiki/Overwatch)                                                                       | 312435   |
+| [Techtronika SPT32 Grad](https://cyberpunk.fandom.com/wiki/Techtronika_SPT32_Grad)                                             | 312457   |
+| [Rook](https://cyberpunk.fandom.com/wiki/Rook)                                                                                 | 313552   |
+| [Tsunami Nekomata](https://cyberpunk.fandom.com/wiki/Tsunami_Nekomata)                                                         | 312363   |
+| [Midnight Arms SOR-22](https://cyberpunk.fandom.com/wiki/Midnight_Arms_SOR-22)                                                 | 277756   |
+| [Mk.2x Grandstand](https://cyberpunk.fandom.com/wiki/Mk.2x_Grandstand)                                                         | 312884   |
+| [E255 Percipient](https://cyberpunk.fandom.com/wiki/E255_Percipient)                                                           | 312885   |
+| [ClearVue Mk.8](https://cyberpunk.fandom.com/wiki/ClearVue_Mk.8)                                                               | 312886   |
+| [SO-21 Saika](https://cyberpunk.fandom.com/wiki/SO-21_Saika)                                                                   | 312887   |
+| [Jue](https://cyberpunk.fandom.com/wiki/Jue)                                                                                   | 313075   |
+| [Kairo SA-1](https://cyberpunk.fandom.com/wiki/Kairo_SA-1)                                                                     | 313474   |
+| [OS-1 GimletEye](https://cyberpunk.fandom.com/wiki/OS-1_GimletEye)                                                             | 312881   |
+| [Hyakume](https://cyberpunk.fandom.com/wiki/Hyakume)                                                                           | 312659   |
+| [Add-Vantage](https://cyberpunk.fandom.com/wiki/Add-Vantage)                                                                   | 312880   |
+| [CQO Kanone MINI Mk.72](https://cyberpunk.fandom.com/wiki/CQO_Kanone_MINI_Mk.72)                                               | 312882   |
+| [Type 2067](https://cyberpunk.fandom.com/wiki/Type_2067)                                                                       | 312883   |
+| [Handyman](https://cyberpunk.fandom.com/wiki/Handyman)                                                                         | 313076   |
+| [Kanetsugu](https://cyberpunk.fandom.com/wiki/Kanetsugu)                                                                       | 313078   |
+| [HPO Kanone MAX Mk.77](https://cyberpunk.fandom.com/wiki/HPO_Kanone_MAX_Mk.77)                                                 | 312567   |
+| [E305 Prospecta](https://cyberpunk.fandom.com/wiki/E305_Prospecta)                                                             | 312888   |
+| [Gaki](https://cyberpunk.fandom.com/wiki/Gaki)                                                                                 | 313079   |
+| [RC-7 Strigoi](https://cyberpunk.fandom.com/wiki/RC-7_Strigoi)                                                                 | 313065   |
+| [RC-7 Zaar](https://cyberpunk.fandom.com/wiki/RC-7_Zaar)                                                                       | 313066   |
+| [RC-7 Varkolak](https://cyberpunk.fandom.com/wiki/RC-7_Varkolak)                                                               | 313067   |
+| [RC-7 Aswang](https://cyberpunk.fandom.com/wiki/RC-7_Aswang)                                                                   | 313068   |
+| [RC-7 Ifrit](https://cyberpunk.fandom.com/wiki/RC-7_Ifrit)                                                                     | 313070   |
+| [RC-7 Yokai](https://cyberpunk.fandom.com/wiki/RC-7_Yokai)                                                                     | 313069   |
+| [RC-7 Kutrub](https://cyberpunk.fandom.com/wiki/RC-7_Kutrub)                                                                   | 313071   |
+| [RC-7 Dybbuk](https://cyberpunk.fandom.com/wiki/RC-7_Dybbuk)                                                                   | 313072   |
+| [RC-7 Babaroga](https://cyberpunk.fandom.com/wiki/RC-7_Babaroga)                                                               | 313073   |
+| [RC-7 Liger](https://cyberpunk.fandom.com/wiki/RC-7_Liger)                                                                     | 313074   |
+| [CS-1 Taipan](https://cyberpunk.fandom.com/wiki/CS-1_Taipan)                                                                   | 312849   |
+| [XC-10 Strix](https://cyberpunk.fandom.com/wiki/XC-10_Strix)                                                                   | 312850   |
+| [XC-10 Cetus](https://cyberpunk.fandom.com/wiki/XC-10_Cetus)                                                                   | 312852   |
+| [TSX Tocororo](https://cyberpunk.fandom.com/wiki/TSX_Tocororo)                                                                 | 312851   |
+| [Big Mag](https://cyberpunk.fandom.com/wiki/Big_Mag)                                                                           | 313356   |
+| [Ready Steady](https://cyberpunk.fandom.com/wiki/Ready_Steady)                                                                 | 313357   |
+| [Focus Fire](https://cyberpunk.fandom.com/wiki/Focus_Fire)                                                                     | 313358   |
+| [Bleedout](https://cyberpunk.fandom.com/wiki/Bleedout)                                                                         | 313371   |
+| [Slice 'Em Up](https://cyberpunk.fandom.com/wiki/Slice_'Em_Up)                                                                 | 313373   |
+| [Haemocide](https://cyberpunk.fandom.com/wiki/Haemocide)                                                                       | 313372   |
+| [K.O.](https://cyberpunk.fandom.com/wiki/K.O.)                                                                                 | 313374   |
+| [Bloodbruiser](https://cyberpunk.fandom.com/wiki/Bloodbruiser)                                                                 | 313375   |
+| [Barbarian](https://cyberpunk.fandom.com/wiki/Barbarian)                                                                       | 313376   |
+| [Firecracker](https://cyberpunk.fandom.com/wiki/Firecracker)                                                                   | 313477   |
+| [Hackatomy](https://cyberpunk.fandom.com/wiki/Hackatomy)                                                                       | 313479   |
+| [Wallpuncher](https://cyberpunk.fandom.com/wiki/Wallpuncher)                                                                   | 313478   |
+| [Disjunctor](https://cyberpunk.fandom.com/wiki/Disjunctor)                                                                     | 313718   |
+| [Pax](https://cyberpunk.fandom.com/wiki/Pax)                                                                                   | 312926   |
+| [Pinpoint](https://cyberpunk.fandom.com/wiki/Pinpoint)                                                                         | 313359   |
+| [Zenith](https://cyberpunk.fandom.com/wiki/Zenith)                                                                             | 313360   |
+| [Parallax](https://cyberpunk.fandom.com/wiki/Parallax)                                                                         | 313361   |
+| [Severance](https://cyberpunk.fandom.com/wiki/Severance)                                                                       | 313480   |
+| [Airstrike](https://cyberpunk.fandom.com/wiki/Airstrike)                                                                       | 313368   |
+| [Cyclone](https://cyberpunk.fandom.com/wiki/Cyclone)                                                                           | 313369   |
+| [Silencio](https://cyberpunk.fandom.com/wiki/Silencio)                                                                         | 313370   |
+| [Pyro](https://cyberpunk.fandom.com/wiki/Pyro)                                                                                 | 313347   |
+| [Swiss Cheese](https://cyberpunk.fandom.com/wiki/Swiss_Cheese)                                                                 | 313348   |
+| [Critochet](https://cyberpunk.fandom.com/wiki/Critochet)                                                                       | 313349   |
+| [Stabilizer](https://cyberpunk.fandom.com/wiki/Stabilizer)                                                                     | 313363   |
+| [Headtoll](https://cyberpunk.fandom.com/wiki/Headtoll)                                                                         | 313364   |
+| [Fleetshot](https://cyberpunk.fandom.com/wiki/Fleetshot)                                                                       | 313362   |
+| [Better Half](https://cyberpunk.fandom.com/wiki/Better_Half)                                                                   | 313344   |
+| [Shuffler](https://cyberpunk.fandom.com/wiki/Shuffler)                                                                         | 313345   |
+| [Equalizer](https://cyberpunk.fandom.com/wiki/Equalizer)                                                                       | 313346   |
+| [Vivisector](https://cyberpunk.fandom.com/wiki/Vivisector)                                                                     | 313367   |
+| [Kneel!](https://cyberpunk.fandom.com/wiki/Kneel!)                                                                             | 313366   |
+| [Condenser](https://cyberpunk.fandom.com/wiki/Condenser)                                                                       | 313365   |
+| [Headhopper](https://cyberpunk.fandom.com/wiki/Headhopper)                                                                     | 313353   |
+| [Gambiteer](https://cyberpunk.fandom.com/wiki/Gambiteer)                                                                       | 313354   |
+| [Panorama](https://cyberpunk.fandom.com/wiki/Panorama)                                                                         | 313355   |
+| [Spinetickler](https://cyberpunk.fandom.com/wiki/Spinetickler)                                                                 | 313351   |
+| [C-Thru](https://cyberpunk.fandom.com/wiki/C-Thru)                                                                             | 313350   |
+| [Supercharger](https://cyberpunk.fandom.com/wiki/Supercharger)                                                                 | 313352   |
+| [Boomerang](https://cyberpunk.fandom.com/wiki/Boomerang)                                                                       | 313379   |
+| [Zero-G](https://cyberpunk.fandom.com/wiki/Zero-G)                                                                             | 313377   |
+| [Javelin](https://cyberpunk.fandom.com/wiki/Javelin)                                                                           | 313378   |
+
+</details>
+
+The two categories, [Weapon Attachments](https://cyberpunk.fandom.com/wiki/Category:Cyberpunk_2077_Weapon_Attachments)
+and [Modifications](https://cyberpunk.fandom.com/wiki/Category:Cyberpunk_2077_Modifications), were listed
+through `list=categorymembers` the same day. The 198 weapon pages of the Weapons tables were read for the
+attachments each comes with, the 13 above gave a fact.
+
 ## Stats
 
 `src/data/stats.ts` holds what feeds each stat of the Stats tab, every value with how sure it is:

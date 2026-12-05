@@ -168,6 +168,22 @@ describe('Build weapons', () => {
     expect(modsOf(build, 'weapon-1')).toEqual({ 'mod-1': 'disjunctor' });
   });
 
+  it('gives the highest mod tier the weapon takes, capped by the mod and by the weapon', () => {
+    const build = armed('m251s-ajax');
+    const slot = weaponSlot('weapon-1');
+    const atTier = (tier: '5++' | '4+' | '3') => {
+      build.setWeaponTier(slot, tier);
+      return [mod('handyman'), mod('jue'), mod('mk-2x-grandstand'), mod('firecracker')].map(
+        (each) => build.modTier(slot, each),
+      );
+    };
+
+    expect(atTier('5++')).toEqual(['5', '5', '4', null]);
+    expect(atTier('4+')).toEqual(['4', '4', '4', null]);
+    expect(atTier('3')).toEqual(['3', null, '3', null]);
+    expect(new Build(catalog).modTier(slot, mod('jue'))).toBeNull();
+  });
+
   it('takes out the mods a lower tier no longer holds and keeps the rest', () => {
     const build = armed('m251s-ajax');
     const slot = weaponSlot('weapon-1');
