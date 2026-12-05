@@ -1,0 +1,108 @@
+# ADR 0022: The Inventory and Cyberdeck screens pick inline from slot tiles
+
+- Status: Accepted (2026-12-05)
+- Date: 2026-12-05
+
+## Context
+
+The loadout has been in the build and its code since
+[ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md): six weapon slots
+with tiers and mods, the cyberdeck's quickhack slots and two quick access slots. The page had no way to
+fill them. gamestegy's planner, whose pictures the owner chose as the planner's art
+(`assets/gamestegy/README.md`), shows them on one weapons screen and picks every item in a modal. The
+redesigned Cyberware tab ([ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md))
+set the tile language: a `SlotTile` per slot, the items listed in place on one click. The owner asked
+for the weapons screen and, while it was built, for the quickhacks on a tab of their own, since in the
+game they belong to the cyberdeck, not to the weapons.
+
+## Decision
+
+**Two tabs.** The tabs read Summary, Attributes and Perks, Skills, Cyberware, Cyberdeck, Inventory and
+Stats (`src/app/app.tsx:34@9aeab5f`).
+
+**Inventory.** The left column holds the three equipped weapons and the three alternatives as wide
+tiles with the weapon's name, tier and mod count beside each, then the health item and grenade tiles
+(`src/planner/inventory-tab.tsx@9aeab5f`). Beside them stands the selected slot's weapon: its picture,
+name in its tier's rarity colour, class and kind, a chip for each tier the weapon comes in, the
+infobox numbers, and its mod sockets as tiles in code order, scope, muzzle and the mod slots
+(`src/planner/weapon-detail.tsx@9aeab5f`). A mod slot the weapon opens only at a higher tier is a locked
+tile that says the tier, from `Loadout.modSocketOpensAt` (`src/build/loadout.ts:176@df9d23e`). A socket no
+tier of the weapon has is left out.
+
+**Cyberdeck.** An Operating System card shows the operating system of the build's cyberware with its
+picture, tier, effect and quickhack slots, then the deck's slots as tiles with each quickhack's tier
+and RAM (`src/planner/cyberdeck-tab.tsx@9aeab5f`). Whether there are slots at all comes from
+`Loadout.cyberdeck()`, which tells a missing operating system, one that holds no quickhacks (a
+Sandevistan or a Berserk) and a cyberdeck with its slots apart (`src/build/loadout.ts:231@df9d23e`). Without
+a cyberdeck the card says why in words and links to the Cyberware tab. The RAM of a deck is not in the
+data ([ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md)),
+so the card shows none.
+
+**Picking, inline and with one click.** A tile opens a list in the place of the detail, never a modal:
+`ListPicker`, built beside the Cyberware tab's picker for the new tabs (`src/planner/list-picker.tsx@9aeab5f`).
+One click puts an item in at its highest tier, one click on the item the slot holds takes it out, and
+hovering or focusing an item shows its effect under the list. The weapon list filters by class and
+name, the mod list shows the mods of the socket's kind that the weapon accepts, the quickhack list
+shows each quickhack's RAM at the tier it has or would go in at. A weapon or a mod closes the list and
+shows the weapon again, a quickhack or a quick access item keeps it open for its tier chips. Escape and
+the close control put the focus back on the control that opened the list.
+
+**The model decides, the planner words.** Every reason beside an item comes from a `*Block` method of
+`Loadout`, worded in `src/planner/inventory-wording.ts@9aeab5f` and `src/planner/cyberdeck-wording.ts@9aeab5f`.
+Two rules the screens needed went into the model with tests in `src/build/build-inventory.test.ts`:
+the tier that opens a closed mod slot and the state of the operating system. The Inventory tab's
+Remove all takes out the weapons and items and keeps the quickhacks, the Cyberdeck tab's the
+quickhacks only (`src/build/build.ts:511@df9d23e`).
+
+**Pictures.** gamestegy's weapon, mod, quickhack and item pictures replace the wiki's, mapped by name
+(`docs/data.md`, section Inventory). The weapons keep gamestegy's own 320 x 160, so a weapon fills its
+wide tile and the detail at about its own size. The mods, quickhacks and items are fit into 128 pixel
+squares like the cyberware.
+
+**Summary.** The Summary tab lists the quickhacks under their own heading with tier and RAM, and the
+inventory under another, each weapon with its slot, tier and mods, then the quick access items, each
+section with a way into its tab (`src/planner/loadout-summary.tsx@9aeab5f`).
+
+**State.** The selected weapon slot and the open list are component state, the address holds only the
+build ([ADR 0001](0001-the-build-lives-in-the-page-address-and-nowhere-else.md)).
+
+## Considered
+
+- **A modal, as gamestegy does.** It hides the slots while picking and needs a second click to close.
+  The inline list keeps the slot and its neighbours in view, as on the Cyberware tab.
+- **The quickhacks on the Inventory tab, as gamestegy's weapons screen has them.** The owner moved them
+  to their own tab: they follow the operating system, which is cyberware, not the weapons.
+- **Hiding closed mod slots.** A plain weapon at tier 1 would show no mod slot and give no hint that
+  tier 2 opens one. The locked tile says when it opens, as a locked cyberware slot names its perk.
+- **Listing every mod with "Not for this weapon".** Of 42 weapon mods most fit no given weapon, so the
+  list would be mostly disabled rows. The list hides the mods of another socket kind or weapon and
+  keeps the ones the tier is too low for, with the tier they need.
+- **A class filter as a row of chips.** Nineteen chips take three rows in the picker and do not fit a
+  phone, a select does.
+- **Refactoring the Cyberware tab's picker and tier chips into the shared ones.** Another branch works
+  on that tab, so the new components stand beside it and the Cyberware tab is unchanged.
+
+## Consequences
+
+- Every loadout field of the build code can now be set on the page, and the pinned codes did not
+  change.
+- Two small generic components, `ListPicker` and `TierChips`, and the rarity of a tier
+  (`src/planner/tile-rarity.ts@9aeab5f`) serve the new tabs. The Cyberware tab still has its own picker and
+  rarity table until a later change folds them together.
+- The weapon pictures are larger than the wiki's: 1.36 MB for 189 weapons instead of 1.11 MB, loaded
+  lazily in the list.
+
+Not verified in the game: the order of the slots on the game's own screens, that a closed mod slot
+opens exactly at the tier the data gives (ADR 0016 lists that as our reading), and how the four
+weapons with the wiki's picture look next to gamestegy's.
+
+## Sources
+
+- `src/app/app.tsx:34@9aeab5f`
+- `src/planner/inventory-tab.tsx@9aeab5f`, `src/planner/weapon-detail.tsx@9aeab5f`,
+  `src/planner/inventory-pickers.tsx@9aeab5f`, `src/planner/cyberdeck-tab.tsx@9aeab5f`,
+  `src/planner/list-picker.tsx@9aeab5f`, `src/planner/loadout-summary.tsx@9aeab5f`
+- `src/planner/inventory-wording.ts@9aeab5f`, `src/planner/cyberdeck-wording.ts@9aeab5f`
+- `src/build/loadout.ts:176,231@df9d23e`, `src/build/build.ts:511@df9d23e`
+- gamestegy's build planner, its weapons screen, as the owner described it on 2026-12-05
+- [docs/data.md](../data.md), section Inventory, for the picture mapping

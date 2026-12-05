@@ -146,6 +146,30 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
 - **Combat gadget slot.** Optical Camo and all four Projectile Launch Systems take it, so a build with
   one of them has no grenade.
 - **Blackwall Gateway** needs the Militech Canto.
+- **Pictures** are gamestegy's, converted on 2026-12-05 from `assets/gamestegy/` by matching each item
+  to a file named after its id, then after its name in gamestegy's spelling (lower case, every run of
+  other characters a hyphen), then by hand. They replace the wiki's pictures.
+  - **Weapons:** 185 of 189 have one: 159 by id, 6 by name (Caretaker's Spade, Chef's Knife, Comrade's
+    Hammer, Murphy's Law, O'Five, Sasquatch's Hammer) and 20 by hand: 3516 (`malorian-arms-3516`),
+    A-22B Chao (`chao`), Bunker Crowbar (`crowbar-bunker`), Butcher's Cleaver
+    (`butcher-s-cleaver-iconic`), DB-4 Igla (`igla`), DB-4 Palica (`palica`), DR-5 Nova (`dr5-nova`),
+    DS1 Pulsar (`pulsar`), HA-7 Warden (`warden`), Hercules 3AX (`hercules-3ax-prototype`), HJSH-18
+    Masamune (`masamune`), JKE-X2 Kenshin (`kenshin`), M-10AF Lexington (`lexington`), M-76e Omaha
+    (`omaha`), M251s Ajax (`ajax`), Neurotoxin Knife (`neurotoxin-knife-v2`), Osprey
+    (`ndi-osprey-prototype`), Rasetsu (`rasetsu-prototype`), Ticon (`militech-ticon`) and Tinker Bell
+    (`tinker-bell-v2`). gamestegy's files are at most 320 x 160, so each is centred as it is on a
+    transparent 320 x 160 canvas, none needed scaling. Four weapons have no gamestegy picture and keep
+    the wiki's 256 x 128 one: Mk. 31 HMG, Nowaki, Shigure and Slaught-O-Matic. gamestegy's Krausser and
+    Arasaka 2077 variants and its Knuckles have no weapon in the data and are left out.
+  - **Scopes, muzzles and mods:** all 72, 71 by id and Pyro by hand (`pyrotechnics`), the one file and
+    the one mod left over. They had no pictures before and are saved under `public/images/mods/`.
+  - **Quickhacks:** all 18 by id. gamestegy's four vehicle hacks (Emergency Brake, Floor It, Self
+    Destruct, Take Control) are not in the data.
+  - **Health items and grenades:** all 11, ten by id and Ozob's Nose by name (`ozob-s-nose`).
+
+  Mods, quickhacks and items are scaled with Lanczos to 104 pixels on the longer side and centred in a
+  transparent 128 pixel square, as the cyberware pictures are. All are lossy WebP with full alpha
+  (quality 90).
 
 ## Stats
 
@@ -193,10 +217,62 @@ combining is not verified shows as estimated
   with the other measurements: Crit Chance and Crit Damage per point, Carrying Capacity by Solo, RAM by
   Intelligence with Militech Paraline (10 at 4 up to 14 at 20) and Subdermal Armor's 55 and its
   attunement.
-- **Not in the tab yet:** weapon damage per second and anything else that comes with the weapon (the
-  weapon's own headshot multiplier is named as coming with it), clothing armor, the stat modifiers a
-  ripperdoc rolls, Health Regen, whose base rate no source gives, and Biotech Σ's RAM. Bonus Damage
-  Against High-Threat Enemies has no source in the build at all.
+- **Weapon limits:** a perk or cyberware part that holds only for some weapons (Focus for pistols,
+  revolvers, precision and sniper rifles, Stabber for blades and throwables, Smart Link for Smart weapons) has a `weapons` field in
+  `src/data/stats.ts`. It stays out of V's own total, is listed as situational with the weapons named,
+  and counts in the DPS of a weapon it reaches.
+- **Not in the tab yet:** clothing armor, the stat modifiers a ripperdoc rolls, Health Regen, whose base
+  rate no source gives, and Biotech Σ's RAM. Bonus Damage Against High-Threat Enemies has no source in
+  the build at all.
+
+## Weapon damage per second
+
+The model works out the DPS of each weapon in the three equipped slots for the Stats tab
+([ADR 0020](adr/0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md)). Every
+number carries a confidence: **verified** when the wiki or two sources state it, **likely** from one
+source, **guessed** when inferred. The page marks anything below verified as estimated.
+
+- **Base DPS per tier** (`src/data/weapon-base-dps.ts`): gamestegy's catalog,
+  `weaponById.additional_data.summaryByTier.baseDps`, read on 2026-12-05. We keep each weapon's tier 1
+  figure, and every tier is that figure times 1, 1.3, 1.85, 2.57, 3.4, 3.8488 and 4.2976 for tiers 1, 2,
+  3, 4, 5, 5+ and 5++, which reproduces gamestegy's tiers (Ajax 58 to 249.26, Overture 40 to 171.9).
+  Likely. gamestegy has no 1+ to 4+: those take the geometric mean of the factors around them, a guess.
+  Crit is left out of the base, as gamestegy shows it.
+- **Matched by name:** 182 of our weapons have a gamestegy row of the same name. Five are paired by hand:
+  `3516` with "Malorian Arms 3516", `ticon` with "Militech Ticon", `ha-7-warden` with "Warden",
+  `osprey` with "NDI Osprey" and `bunker-crowbar` with "Crowbar (Bunker)".
+- **No gamestegy row:** Slaught-o-matic and the Mk. 31 HMG. They show no base and no total.
+- **gamestegy rows we do not use:** the Barghest variants (Crusher, D5 Copperhead, HA-4 Grit, Kyubi,
+  M-10AF Lexington, M2038 Tactician, M221 Saratoga, M251s Ajax, M-76e Omaha, Nekomata, Warden) and
+  Knuckles (Fists), none of which is a weapon of `src/data/weapons.ts`.
+- **Damage and attack speed bonuses** (`src/data/weapon-damage-bonuses.ts`): 22 perk lines and 3 skill
+  rewards, each with the weapons it reaches (by class or kind, as the perk's `affects` words it), its
+  condition and its confidence. Perk amounts are the official planner's texts, skill rewards the wiki's
+  skill tables. Two are always on, Quake and Finisher: Bladerunner at level 2 (+20% attack speed for
+  blunt weapons and blades). Two are likely, not verified: Salt in the Wound read as +100% averaged over
+  each run of seven hits, and Shinobi 45's fast attacks read as melee only.
+- **Attunement** that reaches a weapon (`ATTUNEMENT_WEAPON_BONUSES`): damage for every weapon and Smart
+  or Tech damage for those kinds (likely), ricochet damage for Power weapons on ricochet hits and
+  Berserk's damage while it runs. Crit and headshot attunement are stats in `src/data/stats.ts`.
+- **Crit and headshot:** the crit row takes the Stats tab's Crit Chance and Crit Damage plus the
+  always-on parts limited to the weapon, and applies last, as `chance x damage / 100` percent. The
+  weapon's own headshot multiplier and V's Headshot Damage are listed as situational.
+- **Left out:** bonuses for fists, Gorilla Arms and other arm cyberware (Solo 20), quickhacks
+  (Bioconductor, COX-2), explosions (Pyromania), vehicle weapons (Gearhead) and deflected bullets
+  (Bullet Time), none of which is a weapon of `src/data/weapons.ts`.
+
+Questions still open for the DPS:
+
+1. Does gamestegy's base match the game? One in-game reading per weapon class settles it.
+2. Where do the plus tiers 1+ to 4+ really sit?
+3. Does the game multiply the damage and attack speed percentages in turn, as ADR 0019 assumes, or add
+   them?
+4. No source gives a number for Die! Die! Die! level 2 (fire rate at low Stamina), Microrotors (melee
+   attack speed), Militech Falcon's damage or BioDyne Berserk's attack speed, so they are not in the
+   data.
+5. How the weapon's headshot multiplier and the character's combine: gamestegy adds them (1 + 200% +
+   the character's), which the model lists but does not add to the DPS.
+6. Charge weapons, shotgun pellets and dual wield are not in the DPS yet.
 
 ## A perk opens when
 

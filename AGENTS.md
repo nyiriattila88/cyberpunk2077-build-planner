@@ -19,6 +19,10 @@ pnpm build            # the static site in dist/, what GitHub Pages serves
 On a machine short of free memory knip stops with `Array buffer allocation failed`: its parser asks
 for a buffer of about 6 GiB. `KNIP_DISABLE_RAW_TRANSFER=1 pnpm check` runs the same checks without it.
 
+Agent worktrees live under `.claude/worktrees/`, inside this folder, and are other checkouts of the
+repository. ESLint and Prettier skip them by their ignore lists, so a half-done branch there does not
+fail `pnpm check` here. A new tool that walks the folder needs the same ignore.
+
 ## How the code is split
 
 Each layer only imports from the layers above it in this list. The model knows nothing about React.
@@ -97,6 +101,12 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   `Build` owns and passes through, with a test in `src/build/build-inventory.test.ts`. A cyberware
   change ends in `Loadout.normalize`, which takes out the quickhacks and the grenade the new cyberware
   leaves no place for.
+- **The Inventory and Cyberdeck tabs word what `Loadout` decides.** The reason beside an item comes from
+  a `*Block` method and is worded in `src/planner/inventory-wording.ts` or
+  `src/planner/cyberdeck-wording.ts`, and whether the operating system has quickhack slots comes from
+  `Loadout.cyberdeck()`. A component that filters a list does so by a block's kind, never by a rule of
+  its own. The Inventory tab's Remove all keeps the quickhacks: `removeAllInventory` would take them
+  too.
 - **A stat number goes into `src/data/stats.ts` with its confidence**, never into a component or
   `stats-wording.ts`. `src/build/stat-breakdown.ts` turns the data into rows, and its tests pin the
   owner's gamestegy build (Health 430.5 before the percentages, 381.20775 after) and the measurements
@@ -106,8 +116,9 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   `import.meta.env.BASE_URL` in `src/planner/asset-urls.ts`, because GitHub Pages serves the site under
   `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id
   loses its icon. A cyberware item needs its picture in `public/images/cyberware/<id>.webp`, a weapon in
-  `public/images/weapons/`, a quickhack in `public/images/quickhacks/` and a quick access item in
-  `public/images/items/`.
+  `public/images/weapons/`, a scope, muzzle or mod in `public/images/mods/`, a quickhack in
+  `public/images/quickhacks/` and a quick access item in `public/images/items/`.
+  `src/data/inventory-data.test.ts` fails on a missing or extra picture.
 - **A perk's "Only affects" line needs its row in `src/data/weapon-limits.ts`.** The catalog stops on a
   line it does not know, so a new or reworded perk text from the official planner fails the tests
   until its weapon classes are added.

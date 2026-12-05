@@ -107,6 +107,20 @@ describe('Build weapons', () => {
     ]);
   });
 
+  it('names the tier that opens a closed mod slot, and none for an open or a missing one', () => {
+    const build = armed('m251s-ajax');
+    const slot = weaponSlot('weapon-1');
+    build.setWeaponTier(slot, '1');
+    const atTier1 = build.modSocketOpensAt(slot, 'mod-1');
+    build.setWeaponTier(slot, '2');
+
+    expect(atTier1).toBe('2');
+    expect(build.modSocketOpensAt(slot, 'mod-1')).toBeNull();
+    expect(build.modSocketOpensAt(slot, 'mod-2')).toBe('4');
+    expect(build.modSocketOpensAt(slot, 'mod-3')).toBeNull();
+    expect(build.modSocketOpensAt(weaponSlot('weapon-2'), 'mod-1')).toBeNull();
+  });
+
   it('says why a mod does not fit the weapon', () => {
     const build = armed('m251s-ajax');
     build.setWeaponTier(weaponSlot('weapon-1'), '2');
@@ -178,14 +192,6 @@ describe('Build weapons', () => {
     expect(modsOf(build, 'weapon-1')).toEqual({});
   });
 
-  it('gives the infobox damage per second of the weapon, not scaled by its tier', () => {
-    const build = armed('m251s-ajax');
-    build.setWeaponTier(weaponSlot('weapon-1'), '1');
-
-    expect(build.weaponDps(weaponSlot('weapon-1'))).toBeCloseTo(51 * 7.5);
-    expect(build.weaponDps(weaponSlot('weapon-2'))).toBeNull();
-  });
-
   it('takes a weapon out of its slot and every weapon with Remove all', () => {
     const build = armed('m251s-ajax');
     build.equipWeapon(weaponSlot('alternative-1'), weapon('guts'));
@@ -205,6 +211,22 @@ describe('Build quickhacks', () => {
 
     expect(builds.map((build) => build.quickhackSlots())).toEqual([0, 0]);
     expect(builds[1]?.quickhackBlock(0, quickhack('overheat'))).toEqual({ kind: 'no-deck' });
+  });
+
+  it('says whether the operating system is missing, holds no quickhacks or is a cyberdeck', () => {
+    const builds = [
+      new Build(catalog),
+      running('dynalar-sandevistan'),
+      running('militech-berserk'),
+      running('arasaka-shadow'),
+    ];
+
+    expect(builds.map((build) => build.cyberdeck())).toEqual([
+      { kind: 'no-os' },
+      { kind: 'no-quickhacks', os: catalog.cyberware.item('dynalar-sandevistan'), tier: 'T5++' },
+      { kind: 'no-quickhacks', os: catalog.cyberware.item('militech-berserk'), tier: 'T5++' },
+      { kind: 'cyberdeck', os: catalog.cyberware.item('arasaka-shadow'), tier: 'T5++', slots: 8 },
+    ]);
   });
 
   it('gives a cyberdeck its slots at its tier', () => {
@@ -347,6 +369,27 @@ describe('Build quick access', () => {
 
     expect(whileInstalled).toBeNull();
     expect(build.quickItem(quickSlot('grenade'))?.item).toBe(frag);
+  });
+});
+
+describe('Build partial clears', () => {
+  it('removes the weapons and items and keeps the quickhacks, or the other way round', () => {
+    const build = running('arasaka-shadow');
+    build.equipWeapon(weaponSlot('weapon-1'), weapon('guts'));
+    build.equipQuickItem(quickSlot('health'), quickItem('health', 'maxdoc'));
+    build.slotQuickhack(0, quickhack('overheat'));
+    const other = build.clone();
+
+    build.removeAllWeaponsAndItems();
+    other.removeAllQuickhacks();
+
+    expect([build.weapon(weaponSlot('weapon-1')), build.quickItem(quickSlot('health'))]).toEqual([
+      null,
+      null,
+    ]);
+    expect(slottedIds(build)[0]).toBe('overheat');
+    expect(slottedIds(other)[0]).toBeNull();
+    expect(other.weapon(weaponSlot('weapon-1'))?.weapon.id).toBe('guts');
   });
 });
 

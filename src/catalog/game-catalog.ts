@@ -7,6 +7,7 @@ import { COMBAT_GADGET_CYBERWARE, QUICK_ACCESS_ITEMS } from '../data/quick-acces
 import { QUICKHACK_EFFECTS } from '../data/quickhack-effects';
 import { QUICKHACKS } from '../data/quickhacks';
 import { TREES } from '../data/trees';
+import { WEAPON_DAMAGE_BONUSES } from '../data/weapon-damage-bonuses';
 import { WEAPON_LIMITS } from '../data/weapon-limits';
 import { WEAPON_MODS } from '../data/weapon-mods';
 import { WEAPONS } from '../data/weapons';
@@ -33,4 +34,5 @@ export const createGameCatalog = (): Catalog =>
       quickhackEffects: QUICKHACK_EFFECTS,
     },
     weaponLimits: WEAPON_LIMITS,
+    weaponDamageBonuses: WEAPON_DAMAGE_BONUSES,
   });

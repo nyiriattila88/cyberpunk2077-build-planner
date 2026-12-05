@@ -1,6 +1,8 @@
 # ADR 0016: The loadout lives in the build and is written after the cyberware
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by
+  [ADR 0020](0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md) on
+  2026-12-05: `weaponDps` is gone, a weapon's DPS comes from `weaponDpsBreakdowns`
 - Date: 2026-12-05
 
 ## Context

@@ -18,6 +18,7 @@ import {
   type StatId,
 } from '../data/stats';
 import type { AttributeId } from '../data/trees';
+import type { WeaponLimitData } from '../data/weapon-limits';
 import type { BuildView, InstalledCyberware } from './build';
 
 // A skill reward the stat counts: the skill level that gives it and how much.
@@ -76,15 +77,21 @@ export type StatRow = {
   readonly confidence: Confidence;
 };
 
-// A source that counts only in some situations. Never added to the total.
+// A source that counts only in some situations or with some weapons. Never added to the total.
 export type SituationalRow = {
   readonly source: StatSource;
   // null where the sources give no number.
   readonly amount: number | null;
   readonly percent: boolean;
-  readonly when: string;
+  // null for a source whose only limit is the weapons.
+  readonly when: string | null;
+  readonly weapons: WeaponLimitData | null;
   readonly confidence: Confidence;
 };
+
+// Whether a stat entry counts at all times, rather than in a situation or with some weapons.
+const always = (data: { readonly when?: string; readonly weapons?: WeaponLimitData }): boolean =>
+  data.when === undefined && data.weapons === undefined;
 
 export type StatBreakdown = {
   readonly stat: StatData;
@@ -150,24 +157,25 @@ export function statBreakdowns(build: BuildView, catalog: Catalog): readonly Sta
     const skillData = SKILL_STATS.filter((entry) => entry.stat === stat.id);
     for (const skill of new Set(skillData.map((entry) => entry.skill))) {
       const level = build.skill(skill);
-      const always = skillData.filter((entry) => entry.skill === skill && entry.when === undefined);
-      if (always.length > 0) {
-        const steps = always.map((entry) => ({ level: entry.level, amount: entry.amount ?? 0 }));
+      const counted = skillData.filter((entry) => entry.skill === skill && always(entry));
+      if (counted.length > 0) {
+        const steps = counted.map((entry) => ({ level: entry.level, amount: entry.amount ?? 0 }));
         rows.push({
           source: { kind: 'skill', skill, level, steps },
           amount: steps
             .filter((step) => step.level <= level)
             .reduce((total, step) => total + step.amount, 0),
-          confidence: weakest(...always.map((entry) => entry.confidence)),
+          confidence: weakest(...counted.map((entry) => entry.confidence)),
         });
       }
       for (const entry of skillData) {
-        if (entry.skill !== skill || entry.when === undefined || entry.level > level) continue;
+        if (entry.skill !== skill || always(entry) || entry.level > level) continue;
         situational.push({
           source: { kind: 'skill', skill, level, steps: [] },
           amount: entry.amount,
           percent: false,
-          when: entry.when,
+          when: entry.when ?? null,
+          weapons: entry.weapons ?? null,
           confidence: entry.confidence,
         });
       }
@@ -178,7 +186,7 @@ export function statBreakdowns(build: BuildView, catalog: Catalog): readonly Sta
       const perk = catalog.perk(data.perk);
       const level = build.level(perk);
       const amount = data.amount ?? 0;
-      if (data.when === undefined) {
+      if (always(data)) {
         rows.push({
           source: { kind: 'perk', perk, level, rule: { kind: 'level', needs: data.level, amount } },
           amount: level >= data.level ? amount : 0,
@@ -189,7 +197,8 @@ export function statBreakdowns(build: BuildView, catalog: Catalog): readonly Sta
           source: { kind: 'perk', perk, level, rule: { kind: 'level', needs: data.level, amount } },
           amount: data.amount,
           percent: false,
-          when: data.when,
+          when: data.when ?? null,
+          weapons: data.weapons ?? null,
           confidence: data.confidence,
         });
       }
@@ -219,6 +228,7 @@ export function statBreakdowns(build: BuildView, catalog: Catalog): readonly Sta
           amount,
           percent: false,
           when: feeds.when,
+          weapons: null,
           confidence: 'verified',
         });
       }
@@ -249,8 +259,9 @@ export function statBreakdowns(build: BuildView, catalog: Catalog): readonly Sta
         const amount = boost ? value * SKELETON_BOOST.factor : value;
         const sure = boost ? weakest(confidence, SKELETON_BOOST.confidence) : confidence;
         const percent = data.percent === true;
-        if (data.when !== undefined) {
-          situational.push({ source, amount, percent, when: data.when, confidence: sure });
+        if (!always(data)) {
+          const { when = null, weapons = null } = data;
+          situational.push({ source, amount, percent, when, weapons, confidence: sure });
         } else {
           (percent ? percentages : rows).push({ source, amount, confidence: sure });
         }

@@ -21,6 +21,7 @@ import type { WeaponLimitData } from '../data/weapon-limits';
 import type { WeaponTier } from '../data/weapons';
 import {
   Loadout,
+  type Cyberdeck,
   type EquippedItem,
   type EquippedWeapon,
   type ModBlock,
@@ -411,6 +412,10 @@ export class Build {
     return this.#loadout.modSockets(slot);
   }
 
+  modSocketOpensAt(slot: WeaponSlot, socket: ModSocketId): WeaponTier | null {
+    return this.#loadout.modSocketOpensAt(slot, socket);
+  }
+
   modBlock(slot: WeaponSlot, socket: ModSocketId, mod: WeaponMod): ModBlock | null {
     return this.#loadout.modBlock(slot, socket, mod);
   }
@@ -423,10 +428,6 @@ export class Build {
     this.#loadout.removeMod(slot, socket);
   }
 
-  weaponDps(slot: WeaponSlot): number | null {
-    return this.#loadout.weaponDps(slot);
-  }
-
   // The perk's weapon limit when the build has the perk and no weapon, equipped or alternative, it
   // works with. Null for a perk without a limit, one the build does not have, or one it can use.
   weaponGap(perk: Perk): WeaponLimitData | null {
@@ -436,6 +437,10 @@ export class Build {
   }
 
   // --- Quickhacks
+
+  cyberdeck(): Cyberdeck {
+    return this.#loadout.cyberdeck();
+  }
 
   quickhackSlots(): number {
     return this.#loadout.quickhackSlots();
@@ -501,6 +506,15 @@ export class Build {
 
   removeAllInventory(): void {
     this.#loadout.clear();
+  }
+
+  // The Inventory tab's Remove all, which leaves the quickhacks in the cyberdeck.
+  removeAllWeaponsAndItems(): void {
+    this.#loadout.clearWeaponsAndItems();
+  }
+
+  removeAllQuickhacks(): void {
+    this.#loadout.clearQuickhacks();
   }
 
   // --- Points

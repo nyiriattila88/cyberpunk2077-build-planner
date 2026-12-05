@@ -11,7 +11,9 @@ import {
 } from './inventory-catalog';
 import type { PerkData, PerkId } from '../data/perks';
 import { isAttribute, type TreeData, type TreeId } from '../data/trees';
+import type { WeaponDamageBonusData } from '../data/weapon-damage-bonuses';
 import type { WeaponLimitData } from '../data/weapon-limits';
+import { createWeaponDamageBonuses, type WeaponDamageBonus } from './weapon-damage-bonus-catalog';
 
 export type Perk = Omit<PerkData, 'id' | 'requires'> & {
   readonly id: PerkId;
@@ -30,6 +32,7 @@ export type Catalog = {
   readonly perk: (id: PerkId) => Perk;
   readonly cyberware: CyberwareCatalog;
   readonly inventory: InventoryCatalog;
+  readonly weaponDamageBonuses: readonly WeaponDamageBonus[];
 };
 
 export type CatalogSources = {
@@ -40,6 +43,7 @@ export type CatalogSources = {
   readonly inventory?: InventorySources;
   // The weapons each perk's "Only affects" line names. Left out, no perk is limited.
   readonly weaponLimits?: Readonly<Record<string, WeaponLimitData>>;
+  readonly weaponDamageBonuses?: readonly WeaponDamageBonusData[];
 };
 
 const NO_CYBERWARE: CyberwareSources = { systems: [], slots: [], items: [], effects: {} };
@@ -148,5 +152,6 @@ export function createCatalog(sources: CatalogSources): Catalog {
     perk,
     cyberware,
     inventory: createInventoryCatalog(inventorySources, cyberware),
+    weaponDamageBonuses: createWeaponDamageBonuses(sources.weaponDamageBonuses ?? [], perk),
   };
 }
