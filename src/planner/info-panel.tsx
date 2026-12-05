@@ -8,6 +8,7 @@ import type { InfoTarget } from './info-target';
 import { PerkGlyph } from './perk-glyph';
 import { tileArt } from './tile-art';
 import { tileState } from './tile-state';
+import { weaponGapText } from './weapon-limit-wording';
 
 type InfoPanelProps = {
   readonly target: InfoTarget;
@@ -36,6 +37,7 @@ function PerkInfo({
   readonly catalog: Catalog;
 }): JSX.Element {
   const level = build.level(perk);
+  const gap = build.weaponGap(perk);
   const lock = build.lock(perk);
   const state = tileState(build, perk);
   const tree = catalog.tree(perk.tree);
@@ -68,6 +70,7 @@ function PerkInfo({
         </span>
       </header>
       {perk.affects !== null && <p className="info-affects">{perk.affects}</p>}
+      {gap !== null && <p className="info-warning">{weaponGapText(gap)}</p>}
       <p className="info-text">{perk.description}</p>
       <Notes notes={notes} />
     </>
