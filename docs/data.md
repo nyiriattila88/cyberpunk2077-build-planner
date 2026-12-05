@@ -488,8 +488,13 @@ source, **guessed** when inferred. The page marks anything below verified as est
   rewards, each with the weapons it reaches (by class or kind, as the perk's `affects` words it), its
   condition and its confidence. Perk amounts are the official planner's texts, skill rewards the wiki's
   skill tables. Two are always on, Quake and Finisher: Bladerunner at level 2 (+20% attack speed for
-  blunt weapons and blades). Two are likely, not verified: Salt in the Wound read as +100% averaged over
-  each run of seven hits, and Shinobi 45's fast attacks read as melee only.
+  blunt weapons and blades). Three are likely, not verified: Salt in the Wound read as +100% averaged
+  over each run of seven hits, and the two melee skill rewards, which the skill table words by attack,
+  not by weapon. Shinobi 45 (fast attacks) and Solo 45 (strong attacks and quick melee attacks) reach
+  the melee weapons, which the wiki's Weapons page divides into Blades, Blunt Weapons and throwable
+  weapons (rev 312404). A quick melee attack is the bash of a gun, which the gun's DPS from its shots
+  does not contain, so neither reward is listed on a gun
+  ([Skills](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills), rev 304739).
 - **Attunement** that reaches a weapon (`ATTUNEMENT_WEAPON_BONUSES`): damage for every weapon and Smart
   or Tech damage for those kinds (likely), ricochet damage for Power weapons on ricochet hits and
   Berserk's damage while it runs. Crit and headshot attunement are stats in `src/data/stats.ts`.

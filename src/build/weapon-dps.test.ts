@@ -137,6 +137,31 @@ describe('weaponDpsBreakdowns', () => {
     expect(breakdown.percentages.map((row) => row.kind)).toEqual(['crit']);
   });
 
+  // Every skill sits at 60 in a new build, so Solo 45 and Shinobi 45 are there.
+  it('lists the melee skill rewards on a melee weapon and leaves them off a gun', () => {
+    const melee = (id: WeaponId) =>
+      first(armed(id))
+        .situational.filter((row) => row.kind === 'bonus' && row.source.kind === 'skill')
+        .map((row) => (row.kind === 'bonus' ? row.when : null));
+
+    const byWeapon = [melee('black-unicorn'), melee('knife'), melee('overture')];
+
+    expect(byWeapon).toEqual([
+      ['fast melee attacks', 'strong attacks'],
+      ['fast melee attacks', 'strong attacks'],
+      [],
+    ]);
+  });
+
+  it('keeps a Blades perk off a thrown knife, which is a throwable weapon', () => {
+    const build = armed('knife');
+    maxWithParents(build, catalog.perk('finisher-bladerunner'));
+
+    const breakdown = first(build);
+
+    expect(breakdown.percentages.map((row) => row.kind)).toEqual(['crit']);
+  });
+
   it('adds a crit bonus limited to the weapon class into its crit chance', () => {
     const build = armed('black-unicorn', '5');
     install(build, 'nervous-system-1', 'stabber');
