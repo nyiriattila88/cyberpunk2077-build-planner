@@ -3,7 +3,7 @@ import { ATTRIBUTE_RANGE, PERK_SHARDS } from '../data/character';
 import { CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
 import { SKILL_LEVELS, SKILLS } from '../data/skills';
 import { isAttribute, type AttributeId } from '../data/trees';
-import { Build, type BuildView } from './build';
+import { Build, NAME_LENGTH, normalizeName, type BuildView } from './build';
 
 export type BuildCodec = {
   readonly encode: (build: BuildView) => string;
@@ -15,8 +15,10 @@ export type BuildCodec = {
 const MARK = '.';
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const BASE = BigInt(ALPHABET.length);
-// Far longer than any build's code, so pasted junk is turned away before any arithmetic.
+// Far longer than any build's number, so pasted junk is turned away before any arithmetic.
 const LONGEST = 120;
+// The base64url of the longest name: four UTF-8 bytes for every code point at most.
+const LONGEST_NAME = Math.ceil((NAME_LENGTH * 4 * 8) / 6);
 
 // One digit of the build: its radix, how to read it from a build and how to write it into one.
 type Field = {
@@ -113,7 +115,51 @@ const fromText = (text: string): bigint | null => {
   return value;
 };
 
-// Writes a build as a mark and one mixed-radix number in base64url. A build has exactly one code and a code
+// A name's UTF-8 bytes in base64url without padding.
+const nameToText = (name: string): string => {
+  let text = '';
+  let bits = 0;
+  let pending = 0;
+  for (const byte of new TextEncoder().encode(name)) {
+    pending = (pending << 8) | byte;
+    bits += 8;
+    while (bits >= 6) {
+      bits -= 6;
+      text += ALPHABET[(pending >> bits) & 63] ?? '';
+    }
+    pending &= (1 << bits) - 1;
+  }
+  return bits > 0 ? text + (ALPHABET[(pending << (6 - bits)) & 63] ?? '') : text;
+};
+
+// The name a segment spells, or null unless it is a name in its one spelling written the one way.
+const nameFromText = (text: string): string | null => {
+  if (text === '' || text.length > LONGEST_NAME) return null;
+  const bytes: number[] = [];
+  let bits = 0;
+  let pending = 0;
+  for (const char of text) {
+    const digit = ALPHABET.indexOf(char);
+    if (digit < 0) return null;
+    pending = (pending << 6) | digit;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((pending >> bits) & 255);
+      pending &= (1 << bits) - 1;
+    }
+  }
+  let name: string;
+  try {
+    name = new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes));
+  } catch {
+    return null;
+  }
+  return name !== '' && normalizeName(name) === name && nameToText(name) === text ? name : null;
+};
+
+// Writes a build as a mark and one mixed-radix number in base64url, and a named build adds a second
+// mark and the name's UTF-8 in base64url. A build has exactly one code and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
 // one spelling whose every digit the result holds.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
@@ -126,16 +172,20 @@ export function createBuildCodec(catalog: Catalog): BuildCodec {
       value += BigInt(field.read(build)) * weight;
       weight *= BigInt(field.radix);
     }
-    return MARK + toText(value);
+    const name = build.name();
+    return MARK + toText(value) + (name === '' ? '' : MARK + nameToText(name));
   };
 
   const decode = (code: string): Build | null => {
-    if (!code.startsWith(MARK) || code.length > LONGEST) return null;
-    const text = code.slice(MARK.length);
+    const [mark, text, nameText, ...more] = code.split(MARK);
+    if (mark !== '' || text === undefined || more.length > 0 || text.length > LONGEST) return null;
     const value = fromText(text);
     if (text === '' || value === null || toText(value) !== text) return null;
+    const name = nameText === undefined ? '' : nameFromText(nameText);
+    if (name === null) return null;
     let rest = value;
     const build = new Build(catalog);
+    build.rename(name);
     const digits: { readonly field: Field; readonly digit: number }[] = [];
     for (const field of walk) {
       const radix = BigInt(field.radix);

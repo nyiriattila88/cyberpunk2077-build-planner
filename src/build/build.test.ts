@@ -355,3 +355,41 @@ describe('Build capacity', () => {
     expect(build.capacity()).toBe(236);
   });
 });
+
+describe('Build name', () => {
+  it('starts without a name, and an empty build stays empty only without one', () => {
+    const build = new Build(catalog);
+    const before = [build.name(), build.isEmpty()];
+
+    build.rename('Netrunner');
+
+    expect(before).toEqual(['', true]);
+    expect([build.name(), build.isEmpty()]).toEqual(['Netrunner', false]);
+  });
+
+  it('trims the name, drops control characters and runs whitespace together', () => {
+    const build = new Build(catalog);
+
+    build.rename('  Silent\t\tbut\u0000 \n deadly  ');
+
+    expect(build.name()).toBe('Silent but deadly');
+  });
+
+  it('caps the name at 60 code points without splitting one', () => {
+    const build = new Build(catalog);
+
+    build.rename(`${'a'.repeat(59)}\u{1F916}\u{1F916}`);
+
+    expect(Array.from(build.name())).toHaveLength(60);
+    expect(build.name().endsWith('\u{1F916}')).toBe(true);
+  });
+
+  it('treats a name of only whitespace as no name', () => {
+    const build = new Build(catalog);
+    build.rename('Solo');
+
+    build.rename(' \t ');
+
+    expect(build.name()).toBe('');
+  });
+});

@@ -34,6 +34,22 @@ const LIMIT = BUDGETS.phantomLiberty;
 const sum = (values: Readonly<Record<string, number>>): number =>
   Object.values(values).reduce((total, value) => total + value, 0);
 
+// The longest build name, in code points, so a name is never cut inside a character.
+export const NAME_LENGTH = 60;
+
+// A name in its one spelling: whitespace runs as one space, no control characters, trimmed, capped.
+export const normalizeName = (name: string): string =>
+  Array.from(
+    name
+      .replace(/\s+/gu, ' ')
+      .replace(/\p{Cc}/gu, '')
+      .replace(/ {2,}/gu, ' ')
+      .trim(),
+  )
+    .slice(0, NAME_LENGTH)
+    .join('')
+    .trimEnd();
+
 const clamp = (value: number, range: { readonly min: number; readonly max: number }): number =>
   Math.min(range.max, Math.max(range.min, Math.trunc(value)));
 
@@ -47,6 +63,7 @@ export class Build {
   readonly #skills = new Map<SkillId, number>();
   #perkShards: number = PERK_SHARDS.max;
   #shardCapacity: number = CYBERWARE_CAPACITY.shards.max;
+  #name = '';
 
   constructor(catalog: Catalog) {
     this.#catalog = catalog;
@@ -59,7 +76,19 @@ export class Build {
     for (const [id, level] of this.#skills) copy.#skills.set(id, level);
     copy.#perkShards = this.#perkShards;
     copy.#shardCapacity = this.#shardCapacity;
+    copy.#name = this.#name;
     return copy;
+  }
+
+  // --- Name
+
+  // The build's name, or an empty string for a build without one.
+  name(): string {
+    return this.#name;
+  }
+
+  rename(name: string): void {
+    this.#name = normalizeName(name);
   }
 
   // --- Attributes
@@ -263,9 +292,11 @@ export class Build {
     );
   }
 
-  // Nothing planned: every attribute at its start, no perk, every skill at its top and every shard.
+  // Nothing planned: no name, every attribute at its start, no perk, every skill at its top and every
+  // shard.
   isEmpty(): boolean {
     return (
+      this.#name === '' &&
       this.#attributes.size === 0 &&
       this.#levels.size === 0 &&
       this.#skills.size === 0 &&

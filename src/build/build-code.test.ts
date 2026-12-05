@@ -179,6 +179,61 @@ describe('createBuildCodec', () => {
     expect(codec.decode(lowerHeadhunter)).toBeNull();
   });
 
+  it('reads back a named build, accents and an emoji included', () => {
+    const build = smallBuild();
+    build.rename('Árvíztűrő ninja \u{1F977}');
+
+    const code = codec.encode(build);
+    const decoded = codec.decode(code);
+
+    expect(code.split('.')).toHaveLength(3);
+    expect(code.startsWith(codec.encode(smallBuild()))).toBe(true);
+    expect(decoded?.name()).toBe('Árvíztűrő ninja \u{1F977}');
+    expect(decoded && codec.encode(decoded)).toBe(code);
+  });
+
+  it('reads a code with one mark as a build without a name', () => {
+    expect(codec.decode('.QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA')?.name()).toBe('');
+  });
+
+  it('reads back a name of 60 code points', () => {
+    const build = new Build(catalog);
+    build.rename('\u{1F916}'.repeat(60));
+
+    const decoded = codec.decode(codec.encode(build));
+
+    expect(decoded?.name()).toBe('\u{1F916}'.repeat(60));
+  });
+
+  it('rejects a name segment that is not one name written the one way', () => {
+    const number = codec.encode(smallBuild());
+    const named = (name: string): string => {
+      const build = smallBuild();
+      build.rename(name);
+      return codec.encode(build);
+    };
+    const segment = (name: string): string => named(name).split('.')[2] ?? '';
+    const inputs = [
+      // empty
+      `${number}.`,
+      // not base64url
+      `${number}.Ab+c`,
+      // the same bytes with padding, and with stray low bits in the last character
+      `${number}.${segment('Ab')}=`,
+      `${number}.QWJ`,
+      // not UTF-8: a lone continuation byte
+      `${number}.gA`,
+      // "a  b", a name that is not in its one spelling
+      `${number}.YSAgYg`,
+      // 61 code points
+      `${number}.${segment('a'.repeat(60))}YQ`,
+      // a third mark
+      `${named('Solo')}.${segment('Solo')}`,
+    ];
+
+    expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
+  });
+
   it('rejects a second spelling of a build', () => {
     expect(codec.decode('.AA')).toBeNull();
     expect(codec.decode('.A')?.isEmpty()).toBe(true);

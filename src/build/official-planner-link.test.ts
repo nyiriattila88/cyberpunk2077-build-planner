@@ -21,6 +21,7 @@ describe('readOfficialPlannerLink', () => {
 
     expect([result?.build.skill('engineer'), result?.build.perkShards()]).toEqual([60, 14]);
     expect(result?.build.shardCapacity()).toBe(74);
+    expect(result?.build.name()).toBe('');
   });
 
   // The order of a, and the place of each perk in its tree's digits, as the official planner writes them.
