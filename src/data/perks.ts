@@ -2291,8 +2291,8 @@ export const PERKS = [
     description:
       'Level 1: –15% recovery time for throwable weapons.\nLevel 2: Critical hits, headshots and hits to weak spots with throwable weapons apply poison for 5 sec.',
     affects: 'Only affects throwable weapons',
-    requires: [],
-    cables: [],
+    requires: ['killer-instinct'],
+    cables: [{ name: 'l_s_3', x: 3038, y: 1319 }],
     position: [3056, 1214],
   },
   {

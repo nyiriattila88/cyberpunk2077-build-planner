@@ -1,8 +1,8 @@
-import type { WeaponId, WeaponTier } from './weapons';
+import type { WeaponClass, WeaponId, WeaponTier } from './weapons';
 
 // gamestegy's base DPS of each weapon at tier 1, crit left out, read from its planner's catalog
-// (summaryByTier.baseDps) on 2026-12-05. Slaught-O-Matic and the Mk. 31 HMG have no row there, the
-// names that differ from ours are in docs/data.md.
+// (summaryByTier.baseDps) on 2026-12-05. Slaught-O-Matic and the Mk. 31 HMG have no row there and
+// take an estimate below, the names that differ from ours are in docs/data.md.
 export const WEAPON_BASE_DPS: Readonly<Partial<Record<WeaponId, number>>> = {
   '3516': 64,
   'a-22b-chao': 20,
@@ -191,6 +191,16 @@ export const WEAPON_BASE_DPS: Readonly<Partial<Record<WeaponId, number>>> = {
   claw: 76,
   'claw-x-mod2': 76,
   tomahawk: 76,
+};
+
+// A tier 1 estimate for a weapon gamestegy does not list: the wiki's damage per hit times attacks per
+// second, scaled by the median ratio of gamestegy's base to that product among the weapons of the
+// class named. No HMG has gamestegy's figure, so the Mk. 31 HMG is scaled like the LMGs.
+export const ESTIMATED_BASE_DPS: Readonly<
+  Partial<Record<WeaponId, { readonly amount: number; readonly calibration: WeaponClass }>>
+> = {
+  'slaught-o-matic': { amount: 10.36, calibration: 'pistol' },
+  'mk-31-hmg': { amount: 105.23, calibration: 'lmg' },
 };
 
 // What a tier multiplies the tier 1 DPS by, the same for all 199 weapons gamestegy lists. gamestegy

@@ -480,7 +480,19 @@ source, **guessed** when inferred. The page marks anything below verified as est
 - **Matched by name:** 182 of our weapons have a gamestegy row of the same name. Five are paired by hand:
   `3516` with "Malorian Arms 3516", `ticon` with "Militech Ticon", `ha-7-warden` with "Warden",
   `osprey` with "NDI Osprey" and `bunker-crowbar` with "Crowbar (Bunker)".
-- **No gamestegy row:** Slaught-o-matic and the Mk. 31 HMG. They show no base and no total.
+- **No gamestegy row:** Slaught-O-Matic and the Mk. 31 HMG. Each takes an estimated base, guessed: the
+  wiki's damage per hit times attacks per second, times the median ratio of gamestegy's base to that
+  product among the weapons of one class
+  ([ADR 0024](adr/0024-a-weapon-gamestegy-does-not-list-gets-a-base-calibrated-from-the-wiki.md)).
+
+  | Weapon          | Wiki: damage x attacks per second | Calibrated on               | Median ratio | Tier 1 base | Spread of the class |
+  | --------------- | --------------------------------- | --------------------------- | ------------ | ----------- | ------------------- |
+  | Slaught-O-Matic | 11 x 6.0 = 66 (rev 303704)        | 37 pistols                  | 0.157        | 10.36       | 7.0 to 13.5         |
+  | Mk. 31 HMG      | 95 x 6.7 = 636.5 (rev 311564)     | 4 LMGs, no HMG has a figure | 0.165        | 105.23      | 93.6 to 121.8       |
+
+  The spread is the class's lowest and highest ratio applied to the weapon. The LMGs are the nearest
+  class to the HMG: Body, Power and automatic fire.
+
 - **gamestegy rows we do not use:** the Barghest variants (Crusher, D5 Copperhead, HA-4 Grit, Kyubi,
   M-10AF Lexington, M2038 Tactician, M221 Saratoga, M251s Ajax, M-76e Omaha, Nekomata, Warden) and
   Knuckles (Fists), none of which is a weapon of `src/data/weapons.ts`.
@@ -488,8 +500,13 @@ source, **guessed** when inferred. The page marks anything below verified as est
   rewards, each with the weapons it reaches (by class or kind, as the perk's `affects` words it), its
   condition and its confidence. Perk amounts are the official planner's texts, skill rewards the wiki's
   skill tables. Two are always on, Quake and Finisher: Bladerunner at level 2 (+20% attack speed for
-  blunt weapons and blades). Two are likely, not verified: Salt in the Wound read as +100% averaged over
-  each run of seven hits, and Shinobi 45's fast attacks read as melee only.
+  blunt weapons and blades). Three are likely, not verified: Salt in the Wound read as +100% averaged
+  over each run of seven hits, and the two melee skill rewards, which the skill table words by attack,
+  not by weapon. Shinobi 45 (fast attacks) and Solo 45 (strong attacks and quick melee attacks) reach
+  the melee weapons, which the wiki's Weapons page divides into Blades, Blunt Weapons and throwable
+  weapons (rev 312404). A quick melee attack is the bash of a gun, which the gun's DPS from its shots
+  does not contain, so neither reward is listed on a gun
+  ([Skills](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills), rev 304739).
 - **Attunement** that reaches a weapon (`ATTUNEMENT_WEAPON_BONUSES`): damage for every weapon and Smart
   or Tech damage for those kinds (likely), ricochet damage for Power weapons on ricochet hits and
   Berserk's damage while it runs. Crit and headshot attunement are stats in `src/data/stats.ts`.
@@ -503,7 +520,9 @@ source, **guessed** when inferred. The page marks anything below verified as est
 Questions still open for the DPS:
 
 1. Does gamestegy's base match the game? One in-game reading per weapon class settles it.
-2. Where do the plus tiers 1+ to 4+ really sit?
+2. Where do the plus tiers 1+ to 4+ really sit? The wiki does not say: each of the 189 weapon pages
+   gives one damage per hit with no tier, and the tier tabs some of them have list crafting components
+   only (checked on 2026-12-05, Overture rev 312436, Kongou rev 312419).
 3. Does the game multiply the damage and attack speed percentages in turn, as ADR 0019 assumes, or add
    them?
 4. No source gives a number for Die! Die! Die! level 2 (fire rate at low Stamina), Microrotors (melee
@@ -528,13 +547,16 @@ Where the sources disagree about a line between two perks, they count in this or
 3. the wiki's perk page and its changelog,
 4. the official planner's data.
 
-| Perk           | Official planner            | Planner        | Why                                                                                    |
-| -------------- | --------------------------- | -------------- | -------------------------------------------------------------------------------------- |
-| Ninjutsu       | requires Feline Footwork    | no requirement | The wiki's changelog: Update 2.5 dropped the requirement. An in-game screenshot agrees |
-| Double Trouble | a line from Feline Footwork | no requirement | The same screenshot. The official planner draws the line, its data has no requirement  |
+| Perk           | Official planner            | Planner                  | Why                                                                                                 |
+| -------------- | --------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------- |
+| Ninjutsu       | requires Feline Footwork    | no requirement           | The wiki's changelog: Update 2.5 dropped the requirement. An in-game screenshot agrees              |
+| Double Trouble | a line from Feline Footwork | no requirement           | The same screenshot. The official planner draws the line, its data has no requirement               |
+| Scorpion Sting | no requirement              | requires Killer Instinct | The wiki's perk page names Killer Instinct (rev 285651). Its cable is drawn like Slippery's to Dash |
 
-A requirement the planner drops takes its cable with it, so Ninjutsu has no cable. The official
-planner's long cable from Feline Footwork to Ninjutsu is the line it draws under Double Trouble.
+A requirement the planner adds brings a cable of the official planner's art, placed as the same
+step is placed elsewhere in the trees. A requirement the planner drops takes its cable with it, so
+Ninjutsu has no cable. The official planner's long cable from Feline Footwork to Ninjutsu is the line
+it draws under Double Trouble.
 
 Kept as the official planner has them, after a check against the wiki:
 
@@ -547,28 +569,24 @@ Kept as the official planner has them, after a check against the wiki:
 
 ## Questions still open
 
-An in-game screenshot settles each of these:
+An in-game screenshot settles each of these. Each keeps the number it had when the list was made, a
+missing number is a question the wiki settled, see
+[Questions the wiki settled](#questions-the-wiki-settled). Questions 1 and 2 are settled.
 
-1. Does a perk open once the perk it hangs from has one level, or only at its last level? The planner
-   follows the official planner: at its last level.
-2. Does Scorpion Sting require Killer Instinct? The official planner says no.
-3. Does Acquisition Specialist open at Intelligence 9 or 15? The official planner puts it at 9.
-4. Which of these vertical lines are real requirements in Update 2.5? The planner keeps them all, as
-   the official planner has them:
-   - Body: Die! Die! Die! to Spontaneous Obliteration, Painkiller to Adrenaline Rush, Wrecking Ball to
-     Quake
-   - Reflexes: Slippery to Dash and to Lead and Steel, RRR to Sharpshooter, Dash to Air Dash, Lead and
-     Steel to Finisher: Bladerunner
-   - Intelligence: Eye in the Sky to Hack Queue to Queue Acceleration, Optimization to Embedded
-     Exploit to Overclock, Acquisition Specialist to Target Lock Transfer
-   - Technical Ability: Glutton for War to Health Freak to Pyromania, All Things Cyber to License to
-     Chrome
-   - Cool: Focus to Deadeye, Scorpion Sting to Juggler
+3. Does Acquisition Specialist open at Intelligence 9 or 15? The wiki's perk page says 15 (rev
+   278769), the official planner puts it at 9 and draws its tile in the row of 9. Moving it is a change
+   of its row, which would turn away every shared build that has it below Intelligence 15, so it is not
+   applied: the planner keeps 9 until the owner decides.
+4. Is the line from Die! Die! Die! to Spontaneous Obliteration a real requirement in Update 2.5? The
+   wiki's page names none (rev 286083), and an empty field does not show that there is none, so the
+   planner keeps it. The other vertical lines this question listed are settled.
 
 Cyberware, settled by an in-game check:
 
 5. Is the first Skeleton slot locked in a new game? gamestegy shows it locked in an empty build (every
-   attribute at 3, level 1). No source names what opens it, so the planner leaves it open.
+   attribute at 3, level 1). No source names what opens it, so the planner leaves it open. The wiki
+   gives the Skeleton two slots and a third with License To Chrome, and says nothing of a locked one
+   ([Cyberware](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware), rev 312397).
 6. The lowest tier of Chitin, Deep-field Visual Interface, Para Bellum, Rara Avis, Spring Joints and
    Universal Booster: the wiki's infobox, its base ids and gamestegy do not agree. The planner follows
    the infobox (Rara Avis T3, while its base id says T4). The wiki does not settle it, its two sources
@@ -578,40 +596,109 @@ Cyberware, settled by an in-game check:
    is settled: its infobox and its first base id both say T2, as the data has (312503).
 7. The armor figures in the table above, and the rounding of All Things Cyber's cut. The item pages
    give armor at the lowest and the highest tier only, so they cannot settle a figure between.
-8. Can one item sit in two slots of a system? gamestegy refuses it and so does the planner.
+8. Can one item sit in two slots of a system? gamestegy refuses it and so does the planner. The wiki
+   does not say: neither the Cyberware page (rev 312397) nor the 17 item pages of the three-slot
+   systems and the Skeleton read on 2026-12-05 mention it.
 
 Inventory, settled by an in-game check:
 
-9. At which tier does a plain weapon's second mod slot open? The planner says tier 4.
+9. At which tier does a plain weapon's second mod slot open? The planner says tier 4. The wiki gives a
+   chance, not a tier: the first slot opens at T2 and higher qualities are more likely to carry one more
+   ([Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons), rev 312404), and the
+   [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications)
+   page (rev 314468) says nothing of slot counts. If the planner shows what a weapon can have, the second slot opens from
+   T2+. That only loosens a rule and no shared code changes meaning, but it is a reading as much as tier
+   4 is, so it is not applied.
 10. How many quickhack slots does a cyberdeck have at its plus tiers, and the Militech Canto at its
     lower tiers? The wiki does not say: each deck's infobox gives the slots at its lowest and highest
     tier, the Canto's only at T5 (4), while its base ids start at Rare, which is T3 (rev 313401).
 11. Can one quickhack sit in two cyberdeck slots? The planner refuses it. Can one weapon carry two of
-    the same mod? The planner allows it.
-12. Does the Projectile Launch System take the grenade's slot, as Optical Camo does?
-13. Does a perk for Blades reach a thrown knife, and a perk for throwable weapons a grenade? The
-    planner says no to both.
+    the same mod? The planner allows it. The wiki does not say: the Attachments and Modifications page
+    (rev 314468) only says two identical mods of one quality craft into one of the next, and the
+    Quickhacks (rev 310840) and Cyberdeck (rev 301139) pages and eight mod and four quickhack pages
+    read on 2026-12-05 are silent on a second copy.
+
+Questions 12 and 13 are settled.
 
 Stats, each marked estimated in the tab until an in-game check settles it:
 
-14. Health per level: is it 100 + 5 a level (gamestegy, the wiki's text) or a flat 100?
+Question 14 is settled.
+
 15. Do the percentages of one stat multiply, as gamestegy counts them, or add? The owner's build gives
     381.2 one way and 396 the other.
 16. How much does License to Chrome level 3 raise skeleton cyberware, and does it raise their armor?
+    The wiki's perk page says only that skeleton cyberware gets boosted stats, with no number (rev
+    283291).
 17. Do Para Bellum's and Rara Avis's armor percentages apply to the item's own armor or to all of it?
     The wiki does not say: both pages only say the implant increases Armor by a share (revs 313427,
     313428).
-18. Is Intelligence's RAM floor(Intelligence / 4)? gamestegy's numbers fit it from 4 to 20.
-19. The base Crit Chance (5%), Crit Damage (50%), Carrying Capacity (200), RAM Recovery Rate (15%) and
-    Health Item Effectiveness (100%): gamestegy's and older guides' figures, not the game's.
-20. Do Engineer 50, All Things Cyber and License to Chrome level 1 raise attunement, or only the rolled
-    stat modifiers? gamestegy shows Engineer 60 leaving Subdermal Armor's attunement alone.
+
+Question 18 is settled.
+
+19. The base Crit Chance (5%), Carrying Capacity (200), RAM Recovery Rate (15%) and Health Item
+    Effectiveness (100%): gamestegy's and older guides' figures, not the game's. The wiki's
+    [Stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats) page (rev 314131) gives Crit
+    Damage's 50%, settled below, but none of these four, and neither do the Carrying Capacity Shard,
+    Capacity Booster or RAM recovery perk pages.
+
+Question 20 is settled.
+
 21. The decks' RAM at the tiers between their lowest and highest, and whether a straight line between
     an item's lowest and highest tier holds at all. The wiki gives a deck's RAM at its two ends only, and
     its [Cyberdeck](https://cyberpunk.fandom.com/wiki/Cyberdeck) page (rev 301139) has no table per
     tier. Biotech Σ's RAM is settled, see [Cyberware](#cyberware). The Militech Apogee's 17 at
     T5+, where a line gives 17.5, says it does not always, see [Effects per tier](#effects-per-tier).
-22. Shinobi 40's mitigation chance: no source gives a number.
+
+## Questions the wiki settled
+
+Read on 2026-12-05 from the wiki's pages, each fact in our own words. A value the wiki gives stays below
+`verified`, which waits for an in-game check. The number is the question's number in the open list.
+
+- **1. When does a perk open?** Once the perk it hangs from is at its last level. The Body pages say
+  their perks open after the one below is fully unlocked, Spontaneous Obliteration's three levels
+  included ([Kinetic Absorption](https://cyberpunk.fandom.com/wiki/Kinetic_Absorption) rev 283111, [Rush
+  Of Blood](https://cyberpunk.fandom.com/wiki/Rush_Of_Blood) rev 285468). The planner already does this.
+- **2. Does Scorpion Sting require Killer Instinct?** Yes ([Scorpion
+  Sting](https://cyberpunk.fandom.com/wiki/Scorpion_Sting), rev 285651). The requirement and its cable
+  are added, see the table above.
+- **4. Which vertical lines are real?** Every line the question listed but Die! Die! Die! to Spontaneous
+  Obliteration, which stays open: the child's page names the parent in its requirement field or its
+  overview. Revisions: Adrenaline Rush 278791, Quake 285030, Dash 281170, Lead And Steel 283245,
+  Sharpshooter 285748, Air Dash 278829, Finisher: Bladerunner 281847, Hack Queue 282352, Queue
+  Acceleration 285037, Embedded Exploit 281631, Overclock 284592, Target Lock Transfer 286400, Health
+  Freak 282453, Pyromania 313334, License To Chrome 283291, Deadeye 281219, Juggler 282970. No change.
+- **12. Does the Projectile Launch System take the grenade's slot?** Yes: Optical Camo, the Projectile
+  Launch System and a grenade share one slot ([Optical
+  Camo](https://cyberpunk.fandom.com/wiki/Optical_Camo), rev 313456). The planner already does this.
+- **13. Do Blades perks reach a thrown knife, and throwable perks a grenade?** No to both. Blade, Blunt
+  and Throwable are three classes of melee weapon, and the Blades are katanas, machetes and Mantis
+  Blades ([Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons), rev 312404). The
+  throwable perks name knives and axes ([Scorpion
+  Sting](https://cyberpunk.fandom.com/wiki/Scorpion_Sting) rev 285651,
+  [Juggler](https://cyberpunk.fandom.com/wiki/Juggler) rev 282970), and grenades are a section of their
+  own. A test now pins the knife.
+- **14. Health per level:** 100 at the start and 5 more each level
+  ([Stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats), rev 314131), as gamestegy has it. No
+  change, it stays likely.
+- **18. Intelligence's RAM:** 1 RAM for every 4 points
+  ([Intelligence](https://cyberpunk.fandom.com/wiki/Intelligence), rev 278325). The other attributes
+  agree with the data too: Body 2 health, Reflexes 0.5% crit chance, Technical Ability 2 armor and Cool
+  1.25% crit damage a point (revs 278323, 278327, 278333, 278334). No change, they stay likely.
+- **19, in part. The base Crit Damage:** 50%
+  ([Stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats), rev 314131). No change, it stays
+  likely. The other four bases are open.
+- **20. What do Engineer 50, All Things Cyber and License to Chrome level 1 raise?** The cyberware stat
+  modifiers, the bonuses a ripperdoc rolls on an item, not its attunement ([All Things
+  Cyber](https://cyberpunk.fandom.com/wiki/All_Things_Cyber) rev 303493, [License To
+  Chrome](https://cyberpunk.fandom.com/wiki/License_To_Chrome) rev 283291,
+  [Skills](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills) rev 304739, and the Cyberware page's
+  stat bonuses, rev 312397). No change: the planner stores no rolled modifiers.
+- **22. Shinobi 40's mitigation chance:** up to 10%, more the faster V moves
+  ([Skills](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills), rev 304739). It is 10 now, likely,
+  and still situational.
+- **DPS: which weapons the melee skill rewards reach,** and **a base for Slaught-O-Matic and the Mk. 31
+  HMG:** see [Weapon damage per second](#weapon-damage-per-second). Solo 45 and Shinobi 45 reach the
+  melee weapons only, and the two weapons take an estimated base, guessed (ADR 0024).
 
 ## Links of the official planner
 

@@ -1,8 +1,8 @@
 import type { StatSource } from '../build/stat-breakdown';
-import type { DpsPercentRow, DpsSituation, DpsStat } from '../build/weapon-dps';
+import type { BaseDps, DpsPercentRow, DpsSituation, DpsStat } from '../build/weapon-dps';
 import type { Catalog } from '../catalog/catalog';
 import { SKILLS } from '../data/skills';
-import type { Confidence, StatGroup, StatId } from '../data/stats';
+import type { StatGroup, StatId } from '../data/stats';
 import type { WeaponLimitData } from '../data/weapon-limits';
 import type { WeaponTier } from '../data/weapons';
 import { weaponNames } from './weapon-limit-wording';
@@ -166,10 +166,19 @@ const DPS_STAT_NAMES: Readonly<Record<DpsStat, string>> = {
 };
 
 // The second line of a weapon's base DPS row.
-export const dpsBaseRule = (tier: WeaponTier, confidence: Confidence): string =>
-  confidence === 'guessed'
-    ? `Tier ${tier}, which gamestegy lacks, halfway between the tiers around it`
-    : `Tier ${tier}, gamestegy's DPS before any bonus or crit`;
+export function dpsBaseRule(
+  tier: WeaponTier,
+  base: Pick<BaseDps, 'origin' | 'betweenTiers'>,
+): string {
+  const between = base.betweenTiers ? ', halfway between the tiers gamestegy has' : '';
+  if (base.origin.kind === 'gamestegy') {
+    return base.betweenTiers
+      ? `Tier ${tier}, which gamestegy lacks, halfway between the tiers around it`
+      : `Tier ${tier}, gamestegy's DPS before any bonus or crit`;
+  }
+  const [peers = 'weapon'] = weaponNames({ classes: [base.origin.against], kinds: [] });
+  return `Tier ${tier}, estimated from the wiki's damage and attack speed, calibrated on gamestegy's ${peers}s${between}`;
+}
 
 // The first and second line of a row that multiplies a weapon's DPS.
 export function dpsPercentWords(catalog: Catalog, row: DpsPercentRow): readonly [string, string] {

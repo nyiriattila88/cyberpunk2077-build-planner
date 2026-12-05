@@ -1,6 +1,8 @@
 # ADR 0020: Weapon DPS starts from gamestegy's base and applies percentages in turn
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by
+  [ADR 0024](0024-a-weapon-gamestegy-does-not-list-gets-a-base-calibrated-from-the-wiki.md) on
+  2026-12-05: a weapon gamestegy does not list gets a base calibrated from the wiki's figures
 - Date: 2026-12-05
 
 ## Context

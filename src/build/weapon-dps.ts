@@ -2,14 +2,26 @@ import type { Catalog } from '../catalog/catalog';
 import type { WeaponDamageBonus } from '../catalog/weapon-damage-bonus-catalog';
 import type { Weapon, WeaponSlot } from '../catalog/inventory-catalog';
 import type { Confidence, StatId } from '../data/stats';
-import { BASE_DPS_TIER_FACTORS, WEAPON_BASE_DPS } from '../data/weapon-base-dps';
+import {
+  BASE_DPS_TIER_FACTORS,
+  ESTIMATED_BASE_DPS,
+  WEAPON_BASE_DPS,
+} from '../data/weapon-base-dps';
 import { ATTUNEMENT_WEAPON_BONUSES, type WeaponBonusStat } from '../data/weapon-damage-bonuses';
 import type { WeaponLimitData } from '../data/weapon-limits';
-import { WEAPON_TIERS, type WeaponTier } from '../data/weapons';
+import { WEAPON_TIERS, type WeaponClass, type WeaponTier } from '../data/weapons';
 import type { BuildView, InstalledCyberware } from './build';
 import { statBreakdowns, type StatBreakdown, type StatSource } from './stat-breakdown';
 
 type Measured = { readonly amount: number; readonly confidence: Confidence };
+
+// A weapon's base DPS at its tier: gamestegy's figure, or an estimate scaled like gamestegy's weapons
+// of a class. betweenTiers marks a plus tier gamestegy lacks, placed between its neighbours.
+export type BaseDps = Measured & {
+  readonly origin:
+    { readonly kind: 'gamestegy' } | { readonly kind: 'calibrated'; readonly against: WeaponClass };
+  readonly betweenTiers: boolean;
+};
 
 export type DpsStat = WeaponBonusStat | 'crit-chance' | 'crit-damage' | 'headshot-damage';
 
@@ -52,8 +64,8 @@ export type WeaponDpsBreakdown = {
   readonly slot: WeaponSlot;
   readonly weapon: Weapon;
   readonly tier: WeaponTier;
-  // gamestegy's base DPS at the tier, crit left out, or null for a weapon it does not list.
-  readonly base: Measured | null;
+  // The base DPS at the tier, crit left out, or null for a weapon with neither figure.
+  readonly base: BaseDps | null;
   readonly percentages: readonly DpsPercentRow[];
   // Unrounded, null without a base.
   readonly total: number | null;
@@ -84,22 +96,39 @@ const sureOf = (breakdown: StatBreakdown): Confidence =>
     ...[...breakdown.rows, ...breakdown.percentages].map((row) => row.confidence),
   );
 
-// gamestegy's base DPS of the weapon at a tier: its tier 1 figure times the tier's factor. gamestegy
-// has no 1+ to 4+, those sit halfway, by ratio, between the tiers around them and are a guess.
-export function weaponBaseDps(weapon: Pick<Weapon, 'id'>, tier: WeaponTier): Measured | null {
-  const first = WEAPON_BASE_DPS[weapon.id];
-  if (first === undefined) return null;
+// What a tier multiplies the tier 1 DPS by. gamestegy has no 1+ to 4+, those sit halfway, by ratio,
+// between the tiers around them.
+function tierFactor(tier: WeaponTier): { readonly factor: number; readonly betweenTiers: boolean } {
   const factor = BASE_DPS_TIER_FACTORS[tier];
-  if (factor !== undefined) return { amount: first * factor, confidence: 'likely' };
+  if (factor !== undefined) return { factor, betweenTiers: false };
   const index = WEAPON_TIERS.indexOf(tier);
   const below = BASE_DPS_TIER_FACTORS[WEAPON_TIERS[index - 1] ?? tier];
   const above = BASE_DPS_TIER_FACTORS[WEAPON_TIERS[index + 1] ?? tier];
   if (below === undefined || above === undefined) throw new Error(`No DPS factor for tier ${tier}`);
-  return { amount: first * Math.sqrt(below * above), confidence: 'guessed' };
+  return { factor: Math.sqrt(below * above), betweenTiers: true };
+}
+
+// The weapon's base DPS at a tier: its tier 1 figure times the tier's factor. gamestegy's figure is
+// likely, an estimate or a tier between gamestegy's is a guess.
+export function weaponBaseDps(weapon: Pick<Weapon, 'id'>, tier: WeaponTier): BaseDps | null {
+  const listed = WEAPON_BASE_DPS[weapon.id];
+  const estimated = ESTIMATED_BASE_DPS[weapon.id];
+  const { factor, betweenTiers } = tierFactor(tier);
+  if (listed !== undefined) {
+    const confidence = betweenTiers ? 'guessed' : 'likely';
+    return { amount: listed * factor, confidence, origin: { kind: 'gamestegy' }, betweenTiers };
+  }
+  if (estimated === undefined) return null;
+  return {
+    amount: estimated.amount * factor,
+    confidence: 'guessed',
+    origin: { kind: 'calibrated', against: estimated.calibration },
+    betweenTiers,
+  };
 }
 
 // The damage per second of every weapon in the three equipped slots, with its sources. The base is
-// gamestegy's, the damage and attack speed percentages apply in turn as on every stat (ADR 0019),
+// gamestegy's or an estimate calibrated on it, the damage and attack speed percentages apply in turn as on every stat (ADR 0019),
 // then the crit expectation: crit chance times crit damage. Situational bonuses and headshots are
 // listed apart and never added.
 export function weaponDpsBreakdowns(

@@ -33,7 +33,8 @@ const REVOLVERS_TO_SNIPERS: WeaponLimitData = {
 const DUAL_WIELDABLE: WeaponLimitData = { classes: ['pistol', 'revolver'], kinds: [] };
 const BLADES: WeaponLimitData = { classes: [], kinds: ['blade'] };
 const BLUNT: WeaponLimitData = { classes: [], kinds: ['blunt'] };
-const MELEE: WeaponLimitData = { classes: [], kinds: ['blade', 'blunt'] };
+// The wiki's melee weapons: Blades, Blunt Weapons and throwable weapons, which also strike in melee.
+const MELEE: WeaponLimitData = { classes: [], kinds: ['blade', 'blunt', 'throwable'] };
 const THROWABLE: WeaponLimitData = { classes: [], kinds: ['throwable'] };
 const TECH: WeaponLimitData = { classes: [], kinds: ['tech'] };
 const SMART: WeaponLimitData = { classes: [], kinds: ['smart'] };
@@ -284,15 +285,16 @@ export const WEAPON_DAMAGE_BONUSES = [
     condition: 'fast melee attacks',
     confidence: 'likely',
   },
+  // A quick melee attack is a gun's bash, which the gun's DPS from its shots leaves out.
   {
     source: 'skill',
     skill: 'solo',
     level: 45,
     stat: 'damage',
     amount: 25,
-    weapons: null,
-    condition: 'strong and quick melee attacks',
-    confidence: 'verified',
+    weapons: MELEE,
+    condition: 'strong attacks',
+    confidence: 'likely',
   },
   {
     source: 'skill',

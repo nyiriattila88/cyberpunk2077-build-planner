@@ -10,7 +10,7 @@ import {
   statValue,
 } from './stats-wording';
 
-// Where one equipped weapon's DPS comes from: gamestegy's base, the percentages in turn, and the
+// Where one equipped weapon's DPS comes from: its base, the percentages in turn, and the
 // rows that never count.
 export function WeaponDpsBreakdown({
   catalog,
@@ -31,14 +31,14 @@ export function WeaponDpsBreakdown({
     >
       <p className="st-measures">Damage per second against one target, from body shots.</p>
       {base === null || total === null ? (
-        <p className="st-note">gamestegy lists no DPS for {weapon.name}, so there is no total.</p>
+        <p className="st-note">No source gives a DPS for {weapon.name}, so there is no total.</p>
       ) : (
         <>
           <ol className="st-rows">
             <li className="st-row">
               <span className="st-source">
                 Base DPS
-                <small>{dpsBaseRule(tier, base.confidence)}</small>
+                <small>{dpsBaseRule(tier, base)}</small>
               </span>
               <span className="st-amount">
                 {statValue(base.amount, '')}
