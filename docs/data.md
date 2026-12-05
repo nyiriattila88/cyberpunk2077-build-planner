@@ -111,6 +111,51 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
 - **Not stored:** the operating systems' RAM per tier, which no source gives per tier, and the stat
   modifiers a ripperdoc rolls.
 
+## Weapon damage per second
+
+The model works out a weapon's DPS for the Stats tab
+([ADR 0020](adr/0020-weapon-dps-adds-the-percentages-of-a-stat-and-multiplies-the-stats.md)). Every
+number carries a confidence: **verified** when the wiki or two sources state it, **likely** from one
+source or a source's table checked against its data points, **guessed** when inferred. The page marks
+anything below verified as estimated.
+
+- **Weapon DPS per tier:** the wiki's damage per hit times attacks per second, times a tier factor from
+  gamestegy's Overture readings (`src/data/weapon-tier-scaling.ts`): 40 at tier 1, 74 at 3, 136 at 5
+  and 171.9 at 5++, against a wiki DPS of 320. That is 0.125, 0.23125, 0.425 and 0.5371875, about x1.36
+  a tier up to 5 and x1.12 a plus above it. The tiers between are geometric steps. Likely for Overture
+  at the four read tiers, guessed for every other weapon and tier.
+- **Bonuses** (`src/data/weapon-damage-bonuses.ts`): 37 perk lines, 7 skill rewards and 17 cyberware
+  effects that change damage, attack speed, crit chance, crit damage or headshot damage, each with the
+  weapons it reaches (by class or kind, as `affects` words it), its condition and its confidence.
+  Perk amounts are the official planner's texts, skill rewards the wiki's skill tables, cyberware
+  ranges the wiki's item pages at their lowest and highest tier. Ten are always on: Quake and Finisher:
+  Bladerunner at level 2, Focus and Deadeye at level 1, Juggler at level 2, Headhunter 10 and 30,
+  Stabber, Kiroshi Cockatrice Optics and Smart Link. Two are likely, not verified: Salt in the Wound
+  read as +100% averaged over each run of seven hits, and Shinobi 45's fast attacks read as melee
+  only.
+- **Attunement** that reaches a weapon (`ATTUNEMENT_WEAPON_BONUSES`): crit chance, crit damage and
+  headshot damage for every weapon (verified), damage for every weapon and Smart or Tech damage for
+  those kinds (likely), ricochet damage for Power weapons on ricochet hits and Berserk's damage and crit
+  chance while it runs.
+- **Left out:** bonuses for fists, Gorilla Arms and other arm cyberware (Solo 20), quickhacks
+  (Bioconductor, COX-2), explosions (Pyromania), vehicle weapons (Gearhead) and deflected bullets
+  (Bullet Time), none of which is a weapon of `src/data/weapons.ts`.
+
+Questions still open for the DPS:
+
+1. Does the game add the percentages of one stat, as gamestegy's crit examples do, or multiply them,
+   as its Health example does?
+2. Do all weapons share Overture's tier factors? One more gamestegy reading of a weapon of another
+   class settles it.
+3. No source gives a number for Die! Die! Die! level 2 (fire rate at low Stamina), Microrotors (melee
+   attack speed), Militech Falcon's damage or BioDyne Berserk's attack speed, so they are not in the
+   data.
+4. The cyberware ranges are given at the lowest and highest tier only, the tiers between are equal
+   steps.
+5. How the weapon's headshot multiplier and the character's combine: gamestegy adds them (1 + 200% +
+   the character's), which the model lists but does not add to the DPS.
+6. Charge weapons, shotgun pellets and dual wield are not in the DPS yet.
+
 ## A perk opens when
 
 - its attribute has reached the perk's row, and

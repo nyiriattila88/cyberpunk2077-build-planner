@@ -23,3 +23,6 @@
   Adapter's perk are checked, and so is the capacity, with All Things Cyber, Chrome Compressor and
   Edgerunner's overrun at a cost in max health. The capacity shards can be set here, the armor from
   cyberware is shown, and Summary lists the cyberware. Older codes read with every slot empty.
+- The damage per second of a weapon at its tier, worked out from its damage, its attack speed, the
+  crit expectation and every perk, skill reward and cyberware that raises them, each on its own row
+  with how sure it is. Not shown on the page yet.
