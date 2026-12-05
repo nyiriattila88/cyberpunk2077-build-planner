@@ -1,0 +1,52 @@
+# Cyberpunk 2077 Build Planner
+
+[![CI](https://github.com/nyiriattila88/cyberpunk2077-build-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/nyiriattila88/cyberpunk2077-build-planner/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+![Vitest](https://img.shields.io/badge/tested%20with-Vitest-6e9f18?logo=vitest&logoColor=white)
+
+Plan V's build for **Cyberpunk 2077** with Phantom Liberty, as the game stands after Update 2.5: the
+five attributes, their perk trees and the Relic tree. The whole build fits in a short code in the page
+address, so a link opens exactly the build it was copied from.
+
+**Open it at <https://nyiriattila88.github.io/cyberpunk2077-build-planner/>** once it is released.
+
+## What it plans
+
+- **Attributes.** Each of Body, Reflexes, Technical Ability, Intelligence and Cool runs from 3 to 20,
+  with 66 attribute points to spend at level 60.
+- **Perks.** Click a perk to buy a level, right-click to take it back. A row opens at its attribute
+  level (4, 9, 15 and 20), and a perk on a line opens once the perk it hangs from is at its last level.
+  Lowering an attribute or taking a level back takes back every perk that no longer opens. 80 perk
+  points at level 60.
+- **The Relic tree.** Phantom Liberty's tree, paid for with its own 15 Relic points.
+- **Base game or Phantom Liberty.** The planner says whether a build fits the base game at level 50
+  (56 attribute and 70 perk points, no Relic) or needs the expansion.
+- **The info panel.** What a perk does, in the official planner's words, which weapons it is limited
+  to, and what it waits for.
+- **Links of the official planner.** Paste a link of the
+  [build planner at cyberpunk.net](https://www.cyberpunk.net/en/build-planner) into the code field and
+  it opens here. Levels the game's rules do not let in are left out and counted.
+
+Weapons with their mods and cyberware are planned next.
+
+## How sure the data is
+
+The perk texts, icons and tree layout come from the official build planner, the requirements are
+checked against the [Cyberpunk Wiki](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills) and its
+changelogs, and where they disagree an in-game screenshot decides. The official planner
+draws a line through Feline Footwork, Double Trouble and Ninjutsu, yet in the game neither of the
+upper two waits for the one below, so the planner opens them on their attribute level alone.
+[docs/data.md](docs/data.md) lists every source, every correction and the questions still open.
+
+## Behind it
+
+React and TypeScript, with every game rule in one model that knows nothing about React and a test
+suite around it. How it is built is in [docs/architecture.md](docs/architecture.md), and
+[AGENTS.md](AGENTS.md) holds the instructions for working on it with an AI assistant.
+
+A fan-made planner, not affiliated with CD PROJEKT RED. The game's names, texts and icons belong to
+their owners. The code is under the [MIT licence](LICENSE).

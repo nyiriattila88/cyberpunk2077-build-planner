@@ -1,0 +1,91 @@
+# Instructions for AI agents
+
+This file is for anyone changing this repository with an AI assistant or agent. The [README](README.md)
+says what the planner is, [docs/architecture.md](docs/architecture.md) how it is built and run, and
+[docs/data.md](docs/data.md) where the game data comes from and how sure it is. This file records what
+has to be done after a change, and what is easy to break.
+
+## Commands
+
+```bash
+pnpm install          # pnpm only, the version is pinned in package.json
+pnpm dev              # http://localhost:5173/cyberpunk2077-build-planner/
+pnpm check            # typecheck, type-aware ESLint, Prettier and knip
+pnpm test             # Vitest, the tests sit next to the code they test
+pnpm build            # the static site in dist/, what GitHub Pages serves
+```
+
+On a machine short of free memory knip stops with `Array buffer allocation failed`: its parser asks
+for a buffer of about 6 GiB. `KNIP_DISABLE_RAW_TRANSFER=1 pnpm check` runs the same checks without it.
+
+## How the code is split
+
+Each layer only imports from the layers above it in this list. The model knows nothing about React.
+ESLint checks both, so a wrong import fails `pnpm check`.
+
+| Folder         | Role                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `src/data/`    | The game data: trees, perks, budgets, the official planner's perk order. Plain values.   |
+| `src/catalog/` | Joins the data into lookups and checks every reference once. Fails fast on a broken one. |
+| `src/build/`   | The `Build` model with every game rule, the build code and the official link reader.     |
+| `src/planner/` | React components and the pure UI logic beside them (geometry, tile state, asset URLs).   |
+| `src/app/`     | State, the address bar and the page layout: `useBuild`, `App`.                           |
+| `src/main.tsx` | The composition root: builds the catalog, codec and address and renders `App`.           |
+
+## What is easy to break
+
+- **Build codes follow the data order.** A code holds the five attributes, then every perk in the
+  order of `src/data/perks.ts`, each digit with a radix of the perk's levels plus one. Reordering or
+  removing a perk, or changing its `levels`, silently changes what every shared code means. A new
+  field goes after the last one, where it reads as zero in every older code. A change that cannot keep
+  today's codes needs a mark today's codes cannot contain, such as `.`, with the old layout still
+  read. The pinned codes in `src/build/build-code.test.ts` guard this, never change them to make a
+  test pass.
+- **A correction to the perk data goes into docs/data.md too.** `src/data/perks.ts` and
+  `src/data/official-planner-order.ts` were written once from the official planner's data and are
+  edited by hand since. Every place where they differ from the official planner is listed in
+  docs/data.md with its source, so the next comparison does not undo it.
+- **A perk comes after the perk it requires.** Decoding adds levels in data order, so a parent must
+  come first. The catalog refuses data that breaks this.
+- **Double Trouble and Ninjutsu require nothing.** The official planner draws a line under both, the
+  game does not wait for it. `src/catalog/catalog.test.ts` pins this.
+- **The official link reader follows the official planner's order.** Its `a` parameter lists Body,
+  Reflexes, Intelligence, Technical Ability and Cool, and each tree's digits follow
+  `OFFICIAL_PLANNER_ORDER`, not our data order.
+- **`GAME_VERSION`** in `src/data/game-version.ts` names the update the data follows. Raise it only
+  when the data has been checked against that update's patch notes.
+- **The address is the only state.** The build lives in the `build` parameter of the page address
+  (`src/app/build-address.ts`), nothing is stored in the browser.
+- **Every rule lives in `Build`.** Components call its commands and never decide what is allowed. Every
+  command leaves the build valid (`#normalize`), so a new rule goes into the model with a test, not
+  into a component. Components get a `BuildView`, which leaves the commands out.
+- **The tree pane keeps the official planner's pixels.** Positions are the centres of the tiles on its
+  canvas (`src/planner/geometry.ts`), and `FitToWidth` scales the pane down on a narrow screen.
+- **Assets are served under the base path.** `public/images/` is referenced through
+  `import.meta.env.BASE_URL` in `src/planner/asset-urls.ts`, because GitHub Pages serves the site under
+  `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id
+  loses its icon.
+
+## Before you call a change done
+
+```bash
+pnpm check
+pnpm test
+pnpm build
+```
+
+A release raises the version in `package.json` and adds a `CHANGELOG.md` entry, the `/release` skill
+walks through it. Pushing `main` only runs CI, the version goes live when its `v<version>` tag is pushed:
+the Release workflow deploys it and publishes the GitHub release. The page footer shows the version and
+the deployed commit, so what is live is never a guess.
+
+## Language and style
+
+- Code, comments and documentation are in English.
+- No em dash anywhere, a plain hyphen instead: `git diff | grep -cP '\xe2\x80\x94'` must print 0.
+- Named exports only, `type` rather than `interface`, no `utils` or `helpers` modules: a module is
+  named after the one concept it holds.
+- Tests are named for what, under which condition and what is expected, and follow arrange, act,
+  assert.
+- Commit messages are one line, at most 70 characters, with no AI attribution.
+- Wiki prose is CC BY-SA: take facts from it, never its sentences.
