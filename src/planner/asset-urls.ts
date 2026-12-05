@@ -12,3 +12,6 @@ export const treeIconUrl = (id: string): string => assetUrl(`images/attributes/$
 
 // The official planner's tile, cable, hub and background art, by its path under images/planner/.
 export const plannerArtUrl = (path: string): string => assetUrl(`images/planner/${path}`);
+
+// The wiki's item pictures, scaled to 128 pixels by its image server, one per cyberware id.
+export const cyberwareIconUrl = (id: string): string => assetUrl(`images/cyberware/${id}.webp`);
