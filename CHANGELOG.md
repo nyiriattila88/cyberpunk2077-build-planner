@@ -31,3 +31,6 @@
   takes the grenade's slot. Older codes read with an empty loadout. The Inventory tab comes next.
 - A perk limited to some weapons carries a red mark, and the info panel a line, when the build has the
   perk and no weapon it works with.
+- The Cyberware tab looks like the game's cyberware screen: slot tiles with the items' pictures and
+  their rarity around the game's body render, a capacity bar with Edgerunner's overrun on the left and
+  an armor bar on the right. A tile opens its items in place of the body.

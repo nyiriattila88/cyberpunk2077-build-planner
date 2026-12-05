@@ -30,10 +30,12 @@ fits in a short code in the page address, so a link opens exactly the build it w
   perk points and Engineer's cyberware capacity count in the totals, and fewer perk shards or lower
   skills take back the last perks bought when the points run short.
 - **The Relic tree.** Phantom Liberty's tree, paid for with its own 15 Relic points.
-- **Cyberware.** Every cyberware of Update 2.5 and Phantom Liberty in its 22 slots, with pictures.
-  Click a slot to see what it takes, click an item to install it at its highest tier or take it out,
-  and pick a lower tier on the slot. The slots that perks open and the capacity are checked, with
-  Chrome Compressor, All Things Cyber and Edgerunner's overrun at a cost in max health.
+- **Cyberware.** Every cyberware of Update 2.5 and Phantom Liberty in its 22 slots, laid out like the
+  game's cyberware screen: tiles with the items' pictures around the game's body, the capacity bar on
+  the left and the armor bar on the right. Click a tile to see what it takes in place of the body,
+  click an item to install it at its highest tier or take it out, and pick a lower tier there. The
+  slots that perks open and the capacity are checked, with Chrome Compressor, All Things Cyber and
+  Edgerunner's overrun at a cost in max health.
 - **Base game or Phantom Liberty.** The planner says whether a build fits the base game at level 50
   (56 attribute and 70 perk points, no Relic) or needs the expansion.
 - **The info panel.** What a perk does, in the official planner's words, which weapons it is limited

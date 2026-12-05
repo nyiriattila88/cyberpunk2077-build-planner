@@ -100,12 +100,13 @@ describe('App cyberware', () => {
 
   it('shows why a locked slot is locked and opens no list for it', async () => {
     const { user } = await openCyberware();
-    const locked = slotButton(/^Hands slot 2: empty/);
+    const locked = slotButton(/^Hands slot 2: locked/);
 
     await user.click(locked);
 
     expect(locked).toHaveAttribute('aria-disabled', 'true');
-    expect(locked).toHaveTextContent('Needs Ambidextrous');
+    expect(locked).toHaveAccessibleName('Hands slot 2: locked, needs Ambidextrous');
+    expect(screen.getByRole('region', { name: 'Hands' })).toHaveTextContent('Needs Ambidextrous');
     expect(screen.queryByRole('region', { name: /^Cyberware for / })).not.toBeInTheDocument();
   });
 

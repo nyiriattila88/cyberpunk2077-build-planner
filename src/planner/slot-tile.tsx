@@ -1,0 +1,105 @@
+import type { JSX } from 'react';
+
+// The game's item rarity colours, which the tile's edge bar takes.
+export type TileRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+
+export type TileContent =
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'locked' }
+  | {
+      readonly kind: 'filled';
+      readonly picture: string;
+      readonly rarity: TileRarity;
+      readonly badge: string;
+    };
+
+type SlotTileProps = {
+  readonly id: string;
+  // The button's accessible name: the slot and what it holds, or why it is locked.
+  readonly label: string;
+  readonly content: TileContent;
+  readonly selected?: boolean;
+  readonly controls?: string | undefined;
+  readonly title?: string | undefined;
+  readonly onOpen: () => void;
+  readonly remove?: { readonly label: string; readonly run: () => void } | undefined;
+};
+
+export function Padlock(): JSX.Element {
+  return (
+    <svg className="slot-tile-padlock" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 10V7a5 5 0 0 1 10 0v3" />
+      <rect x="4.5" y="10" width="15" height="11" rx="1.5" />
+      <path d="M12 14v3" />
+    </svg>
+  );
+}
+
+// A generic implant outline, so a locked tile reads as a slot and not as a broken picture.
+function Silhouette(): JSX.Element {
+  return (
+    <svg className="slot-tile-silhouette" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="12" y="12" width="24" height="24" rx="2" />
+      <path d="M18 12V6M24 12V6M30 12V6M18 42v-6M24 42v-6M30 42v-6M12 18H6M12 24H6M12 30H6M42 18h-6M42 24h-6M42 30h-6" />
+    </svg>
+  );
+}
+
+// A square slot of the game's equipment screens with a cut corner: empty, holding an item, or locked.
+export function SlotTile({
+  id,
+  label,
+  content,
+  selected = false,
+  controls,
+  title,
+  onOpen,
+  remove,
+}: SlotTileProps): JSX.Element {
+  const locked = content.kind === 'locked';
+  return (
+    <div className={`slot-tile ${content.kind}${selected ? ' selected' : ''}`}>
+      <button
+        id={id}
+        type="button"
+        className="slot-tile-button"
+        aria-label={label}
+        aria-disabled={locked || undefined}
+        aria-expanded={locked ? undefined : selected}
+        aria-controls={controls}
+        title={title}
+        onClick={() => {
+          if (!locked) onOpen();
+        }}
+      >
+        <span className="slot-tile-frame" aria-hidden="true">
+          {content.kind === 'empty' && <span className="slot-tile-plus">+</span>}
+          {content.kind === 'locked' && (
+            <>
+              <Silhouette />
+              <Padlock />
+            </>
+          )}
+          {content.kind === 'filled' && (
+            <>
+              <img src={content.picture} alt="" width="128" height="128" />
+              <span className={`slot-tile-rarity ${content.rarity}`} />
+              <span className="slot-tile-badge">{content.badge}</span>
+            </>
+          )}
+        </span>
+        {content.kind === 'filled' && <span className="slot-tile-mark" aria-hidden="true" />}
+      </button>
+      {remove !== undefined && (
+        <button
+          type="button"
+          className="slot-tile-remove"
+          aria-label={remove.label}
+          onClick={remove.run}
+        >
+          ×
+        </button>
+      )}
+    </div>
+  );
+}

@@ -15,3 +15,6 @@ export const plannerArtUrl = (path: string): string => assetUrl(`images/planner/
 
 // The wiki's item pictures, scaled to 128 pixels by its image server, one per cyberware id.
 export const cyberwareIconUrl = (id: string): string => assetUrl(`images/cyberware/${id}.webp`);
+
+// The body of the game's cyberware screen, its dark backdrop made transparent.
+export const cyberwareBodyUrl = (): string => assetUrl('images/cyberware-body.webp');

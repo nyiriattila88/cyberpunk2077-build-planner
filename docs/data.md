@@ -26,6 +26,7 @@ The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Upd
 | Weapons, mods, quickhacks, quick access items       | The wiki's pages, see [inventory-data.md](inventory-data.md) for each field and its source                          |
 | Cyberdeck quickhack slots per tier                  | The deck pages' lowest and highest, the steps between read from the tier number                                     |
 | Perk weapon limits                                  | The official build planner's "Only affects" lines, mapped to classes in `src/data/weapon-limits.ts`                 |
+| The body on the Cyberware tab                       | Supplied by the owner: the game's cyberware screen body, the render gamestegy shows too, backdrop made transparent  |
 | Cross-check of the totals                           | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its totals and item figures only         |
 
 The wiki's text is under CC BY-SA, so the planner takes facts from it and none of its sentences.
@@ -113,6 +114,10 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   Bones. Cellular Adapter has none, its whole effect is attunement.
 - **Not stored:** the operating systems' RAM per tier, which no source gives per tier, and the stat
   modifiers a ripperdoc rolls.
+- **The body render** in the middle of the tab was supplied by the owner. It is the body of the game's
+  cyberware screen, the same render gamestegy shows, with its dark backdrop made transparent
+  (`public/images/cyberware-body.webp`). It is the game's art, used on the same terms as the official
+  planner art in ADR 0010, see ADR 0021.
 
 ## Inventory
 

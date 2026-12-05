@@ -22,6 +22,7 @@ file names read as a list of them.
 | [0015](0015-cyberware-pictures-are-the-wikis-images-scaled-to-128-pixels.md)              | Cyberware pictures are the wiki's images scaled to 128 pixels             |
 | [0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md)         | The loadout lives in the build and is written after the cyberware         |
 | [0017](0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)        | A perk limited to weapon classes warns when the build carries none        |
+| [0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md)           | The cyberware screen is slot tiles around the game's body render          |
 
 ## How to write one
 
