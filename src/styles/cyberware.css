@@ -1,0 +1,449 @@
+/* The Cyberware tab: the capacity on top, the systems in two columns around the figure or the items. */
+.cyberware {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.cw-capacity,
+.cw-armor {
+  padding: 8px 14px;
+  border: 1px solid var(--panel-border);
+  border-left: 2px solid var(--yellow);
+  background: var(--panel);
+}
+
+.cw-capacity {
+  display: flex;
+  flex: 3 1 360px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cw-capacity.over {
+  border-left-color: var(--red);
+}
+
+.cw-armor {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cw-capacity-line {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.cw-label {
+  color: #29ffff;
+  text-transform: uppercase;
+}
+
+.cw-value {
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+  font-size: 30px;
+}
+
+.cw-value small {
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.cw-left {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.cw-meter {
+  position: relative;
+  height: 10px;
+  border: 1px solid var(--field-border);
+  background: var(--field);
+}
+
+.cw-meter-fill {
+  max-width: 100%;
+  height: 100%;
+  background: var(--yellow);
+}
+
+.over .cw-meter-fill {
+  background: var(--red);
+}
+
+/* Where Edgerunner's overrun starts. */
+.cw-meter-overrun {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--red);
+}
+
+.cw-overrun {
+  margin: 0;
+  color: var(--red);
+  font-size: 14px;
+}
+
+.cw-shards {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cw-shards label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #29ffff;
+  text-transform: uppercase;
+}
+
+.cw-shards input {
+  width: 72px;
+  padding: 6px 8px;
+  border: 1px solid var(--field-border);
+  background: var(--field);
+  color: var(--bright);
+  font: inherit;
+}
+
+.cw-shards button {
+  padding: 6px 14px;
+}
+
+.cw-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.cw-system {
+  grid-column: var(--cw-column);
+  grid-row: var(--cw-row);
+  padding: 8px 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.cw-system h3 {
+  margin: 0 0 6px;
+  color: #29ffff;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.cw-system ul,
+.cw-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-slot-row {
+  display: flex;
+  gap: 4px;
+}
+
+.cw-slot-button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.cw-slot.selected .cw-slot-button {
+  border-color: var(--yellow);
+}
+
+.cw-slot.locked .cw-slot-button {
+  border-style: dashed;
+  color: var(--muted);
+  cursor: default;
+}
+
+.cw-slot-button img,
+.cw-item img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+}
+
+.cw-slot-empty {
+  display: grid;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1px dashed var(--field-border);
+  color: var(--muted);
+  font-size: 22px;
+}
+
+.cw-slot-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cw-slot-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cw-slot-text small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cw-slot.locked small {
+  color: var(--red);
+}
+
+.cw-remove,
+.cw-close {
+  flex: none;
+  padding: 0 12px;
+  color: var(--red);
+  font-size: 20px;
+}
+
+.cw-tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.cw-tier {
+  padding: 2px 8px;
+  font-size: 14px;
+}
+
+.cw-tier[aria-pressed='true'] {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.cw-middle {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+.cw-figure {
+  width: min(220px, 100%);
+  fill: rgba(111, 227, 245, 0.08);
+  stroke: var(--cyan-dim);
+  stroke-width: 2;
+}
+
+.cw-figure-line {
+  fill: none;
+}
+
+.cw-picker {
+  display: flex;
+  grid-column: 2;
+  grid-row: 1 / span 5;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--yellow);
+  background: var(--panel);
+}
+
+.cw-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cw-picker-head h3 {
+  margin: 0;
+  color: #29ffff;
+  font-size: 18px;
+  text-transform: uppercase;
+}
+
+.cw-search {
+  padding: 6px 8px;
+  border: 1px solid var(--field-border);
+  background: var(--field);
+  color: var(--bright);
+  font: inherit;
+}
+
+.cw-items {
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.cw-item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon name cost'
+    'icon reason reason';
+  column-gap: 10px;
+  align-items: center;
+  padding: 4px 8px;
+  text-align: left;
+}
+
+.cw-item img {
+  grid-area: icon;
+}
+
+.cw-item-name {
+  grid-area: name;
+}
+
+.cw-item-cost {
+  grid-area: cost;
+  color: var(--yellow);
+}
+
+.cw-item-reason {
+  grid-area: reason;
+  color: var(--red);
+  font-size: 13px;
+}
+
+.cw-item.installed {
+  border-color: var(--yellow);
+  background: linear-gradient(#2a2a10, #15160a);
+}
+
+.cw-item.blocked {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.cw-details {
+  padding-top: 6px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.cw-details h4 {
+  margin: 0 0 4px;
+  color: var(--bright);
+}
+
+.cw-details p {
+  margin: 0 0 6px;
+}
+
+.cw-details dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 0;
+}
+
+.cw-details dl div {
+  display: contents;
+}
+
+.cw-details dt {
+  color: var(--muted);
+}
+
+.cw-details dd {
+  margin: 0;
+}
+
+.cw-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* One column: the figure goes, the systems stack and the items open under their system. */
+@media (max-width: 820px) {
+  .cw-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cw-system,
+  .cw-picker {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .cw-middle {
+    display: none;
+  }
+
+  .cw-items {
+    max-height: 360px;
+  }
+}
+
+/* The cyberware on the Summary tab. */
+.summary-cyberware {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.summary-cyberware p {
+  margin: 0;
+}
+
+.summary-cyberware ul {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-cyberware li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-areas:
+    'icon name'
+    'icon slot';
+  column-gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.summary-cyberware li img {
+  grid-area: icon;
+}
+
+.summary-cyberware li small {
+  grid-area: slot;
+  color: var(--muted);
+}

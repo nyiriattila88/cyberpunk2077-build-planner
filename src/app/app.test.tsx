@@ -165,7 +165,7 @@ describe('App', () => {
       'Perk points1/83',
       'Relic0/15',
     ]);
-    expect(total('Capacity')).toBe('Capacity290 max');
+    expect(total('Capacity')).toBe('Capacity0/290');
     expect(screen.getByLabelText('Perk points sources')).toHaveTextContent(
       'Levels 2 to 6059Skills, at levels 15 and 3510Perk shards14Perk points83',
     );

@@ -1,17 +1,19 @@
 import type { JSX } from 'react';
 import type { BuildView } from '../build/build';
-import type { Tree } from '../catalog/catalog';
+import type { Catalog, Tree } from '../catalog/catalog';
 import { BUDGETS } from '../data/character';
 import { SKILLS } from '../data/skills';
 import { isAttribute } from '../data/trees';
-import { treeIconUrl } from './asset-urls';
+import { cyberwareIconUrl, treeIconUrl } from './asset-urls';
+import { slotName } from './cyberware-wording';
 import { CANVAS, toCanvas } from './geometry';
 import { tileState } from './tile-state';
 
 type SummaryPanelProps = {
-  readonly trees: readonly Tree[];
+  readonly catalog: Catalog;
   readonly build: BuildView;
   readonly onEdit: (tree: Tree) => void;
+  readonly onEditCyberware: () => void;
 };
 
 // A tile's side on the mini map, in the official planner's canvas pixels.
@@ -68,9 +70,56 @@ function TreeMiniMap({
   );
 }
 
-// The whole build at a glance: the attributes, the skills and every tree in small, each tree with a
-// way into it.
-export function SummaryPanel({ trees, build, onEdit }: SummaryPanelProps): JSX.Element {
+// The installed cyberware slot by slot, with the capacity it uses.
+function CyberwareSummary({
+  catalog,
+  build,
+  onEdit,
+}: {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly onEdit: () => void;
+}): JSX.Element {
+  const filled = catalog.cyberware.slots.flatMap((slot) => {
+    const installed = build.installed(slot);
+    return installed === null ? [] : [{ slot, installed }];
+  });
+  return (
+    <div className="summary-cyberware">
+      <p>
+        Capacity {build.capacityUsed()}/{build.capacity()}, armor {build.cyberwareArmor()}
+      </p>
+      {filled.length === 0 ? (
+        <p className="hint">No cyberware installed.</p>
+      ) : (
+        <ul>
+          {filled.map(({ slot, installed }) => (
+            <li key={slot.id}>
+              <img src={cyberwareIconUrl(installed.item.id)} alt="" width="40" height="40" />
+              <span className="summary-name">{installed.item.name}</span>
+              <small>
+                {slotName(catalog, slot)} · {installed.tier}
+              </small>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" onClick={onEdit}>
+        Edit cyberware
+      </button>
+    </div>
+  );
+}
+
+// The whole build at a glance: the attributes, the skills, every tree in small and the cyberware, each
+// with a way into it.
+export function SummaryPanel({
+  catalog,
+  build,
+  onEdit,
+  onEditCyberware,
+}: SummaryPanelProps): JSX.Element {
+  const { trees } = catalog;
   return (
     <section className="summary" aria-label="Summary">
       <h3 className="summary-title">Attributes</h3>
@@ -123,6 +172,8 @@ export function SummaryPanel({ trees, build, onEdit }: SummaryPanelProps): JSX.E
           );
         })}
       </ul>
+      <h3 className="summary-title">Cyberware</h3>
+      <CyberwareSummary catalog={catalog} build={build} onEdit={onEditCyberware} />
     </section>
   );
 }

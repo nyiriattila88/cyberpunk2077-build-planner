@@ -12,7 +12,7 @@ type StatBarProps = {
 type Stat = {
   readonly key: string;
   readonly label: string;
-  readonly used: number | null;
+  readonly used: number;
   readonly max: number;
   // Where the maximum comes from, line by line.
   readonly sources: readonly (readonly [string, number])[];
@@ -57,15 +57,15 @@ function statsOf(trees: readonly Tree[], build: BuildView): readonly Stat[] {
     {
       key: 'capacity',
       label: 'Capacity',
-      // Nothing uses capacity until the planner has cyberware.
-      used: null,
+      used: build.capacityUsed(),
       max: build.capacity(),
       sources: [
         [`Level ${LIMIT.levelCap}`, capacity.levels],
         ['Engineer skill', capacity.engineer],
         ['Renaissance Punk', capacity.renaissancePunk],
         ['Capacity shards', capacity.shards],
-        ['Edgerunner', capacity.edgerunner],
+        ['Chrome Compressor', capacity.chromeCompressor],
+        ['Edgerunner, at a cost in max health', capacity.edgerunner],
       ],
     },
   ];
@@ -97,16 +97,8 @@ export function StatBar({ trees, build }: StatBarProps): JSX.Element {
           >
             <span className="stat-label">{stat.label}</span>
             <span className="stat-value">
-              {stat.used === null ? (
-                <>
-                  {stat.max} <small>max</small>
-                </>
-              ) : (
-                <>
-                  {stat.used}
-                  <small>/{stat.max}</small>
-                </>
-              )}
+              {stat.used}
+              <small>/{stat.max}</small>
             </span>
           </button>
         ))}

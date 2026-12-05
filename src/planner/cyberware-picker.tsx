@@ -1,0 +1,141 @@
+import { useState, type JSX } from 'react';
+import type { BuildView } from '../build/build';
+import type { Catalog } from '../catalog/catalog';
+import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
+import { cyberwareIconUrl } from './asset-urls';
+import { attunementText, blockReason, slotName, tierRange } from './cyberware-wording';
+
+type CyberwarePickerProps = {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly slot: CyberwareSlot;
+  // Installs the item, or takes it out when the slot holds it already.
+  readonly onPick: (item: Cyberware) => void;
+  readonly onClose: () => void;
+};
+
+function ItemDetails({
+  catalog,
+  build,
+  item,
+}: {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly item: Cyberware;
+}): JSX.Element {
+  const attunement = attunementText(catalog, item);
+  const armor = item.armor?.at(-1);
+  return (
+    <div className="cw-details" aria-live="polite">
+      <h4>{item.name}</h4>
+      <p>{item.effect}</p>
+      <dl>
+        <div>
+          <dt>Cost</dt>
+          <dd>{build.cyberwareCost(item)}</dd>
+        </div>
+        <div>
+          <dt>Tiers</dt>
+          <dd>{tierRange(item)}</dd>
+        </div>
+        {armor !== undefined && (
+          <div>
+            <dt>Armor</dt>
+            <dd>{armor}</dd>
+          </div>
+        )}
+        {attunement !== null && (
+          <div>
+            <dt>Attunement</dt>
+            <dd>{attunement}</dd>
+          </div>
+        )}
+      </dl>
+    </div>
+  );
+}
+
+// The items a slot can take, beside the slot or under it on a narrow screen. One click installs an
+// item at its highest tier, one click on the installed item takes it out.
+export function CyberwarePicker({
+  catalog,
+  build,
+  slot,
+  onPick,
+  onClose,
+}: CyberwarePickerProps): JSX.Element {
+  const [query, setQuery] = useState('');
+  const [shown, setShown] = useState<Cyberware | null>(null);
+  const installed = build.installed(slot)?.item ?? null;
+  const name = slotName(catalog, slot);
+  const needle = query.trim().toLowerCase();
+  const items = catalog.cyberware
+    .system(slot.system)
+    .items.filter((item) => build.installBlock(slot, item)?.kind !== 'wrong-slot')
+    .filter((item) => item.name.toLowerCase().includes(needle));
+  const details = shown ?? installed ?? items[0] ?? null;
+  return (
+    <section
+      id="cw-picker"
+      className="cw-picker"
+      aria-label={`Cyberware for ${name}`}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        onClose();
+      }}
+    >
+      <div className="cw-picker-head">
+        <h3>{name}</h3>
+        <button type="button" className="cw-close" aria-label="Close" onClick={onClose}>
+          ×
+        </button>
+      </div>
+      <input
+        type="search"
+        className="cw-search"
+        placeholder="Search"
+        aria-label={`Search ${catalog.cyberware.system(slot.system).name} cyberware`}
+        value={query}
+        onChange={(event) => {
+          setQuery(event.target.value);
+        }}
+      />
+      <ul className="cw-items">
+        {items.map((item) => {
+          const here = item === installed;
+          const block = here ? null : build.installBlock(slot, item);
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                className={`cw-item${here ? ' installed' : ''}${block === null ? '' : ' blocked'}`}
+                aria-pressed={here}
+                aria-disabled={block !== null}
+                title={here ? 'Click to remove' : undefined}
+                onClick={() => {
+                  if (block === null) onPick(item);
+                }}
+                onMouseEnter={() => {
+                  setShown(item);
+                }}
+                onFocus={() => {
+                  setShown(item);
+                }}
+              >
+                <img src={cyberwareIconUrl(item.id)} alt="" loading="lazy" width="48" height="48" />
+                <span className="cw-item-name">{item.name}</span>
+                <span className="cw-item-cost">{build.cyberwareCost(item)}</span>
+                {block !== null && (
+                  <span className="cw-item-reason">{blockReason(catalog, block)}</span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+        {items.length === 0 && <li className="hint">Nothing matches.</li>}
+      </ul>
+      {details !== null && <ItemDetails catalog={catalog} build={build} item={details} />}
+    </section>
+  );
+}

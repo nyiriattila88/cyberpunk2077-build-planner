@@ -4,6 +4,7 @@ import type { Catalog, Tree } from '../catalog/catalog';
 import { GAME_VERSION } from '../data/game-version';
 import { plannerArtUrl } from '../planner/asset-urls';
 import { BuildNameField } from '../planner/build-name-field';
+import { CyberwareTab } from '../planner/cyberware-tab';
 import { PerksTab } from '../planner/perks-tab';
 import { ExpansionNote } from '../planner/points-summary';
 import { ShareButton } from '../planner/share-button';
@@ -25,13 +26,14 @@ type AppProps = {
 const REPOSITORY_URL = 'https://github.com/nyiriattila88/cyberpunk2077-build-planner';
 const TITLE = 'Cyberpunk 2077 Build Planner';
 
-type Tab = 'summary' | 'perks' | 'skills';
+type Tab = 'summary' | 'perks' | 'skills' | 'cyberware';
 
-// Only the tabs that work. Cyberware, Inventory and Stats join as they are built.
+// Only the tabs that work. Inventory and Stats join as they are built.
 const TABS: readonly TabItem<Tab>[] = [
   { key: 'summary', label: 'Summary' },
   { key: 'perks', label: 'Attributes and Perks' },
   { key: 'skills', label: 'Skills' },
+  { key: 'cyberware', label: 'Cyberware' },
 ];
 
 // The official planner's backdrop: its top and bottom shades over the dark red background.
@@ -94,7 +96,14 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
           <StatBar trees={catalog.trees} build={build} />
           <TabPanel tab={tab}>
             {tab === 'summary' && (
-              <SummaryPanel trees={catalog.trees} build={build} onEdit={editTree} />
+              <SummaryPanel
+                catalog={catalog}
+                build={build}
+                onEdit={editTree}
+                onEditCyberware={() => {
+                  setTab('cyberware');
+                }}
+              />
             )}
             {tab === 'perks' && (
               <PerksTab
@@ -106,6 +115,9 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
               />
             )}
             {tab === 'skills' && <SkillsPanel catalog={catalog} build={build} onChange={apply} />}
+            {tab === 'cyberware' && (
+              <CyberwareTab catalog={catalog} build={build} onChange={apply} />
+            )}
           </TabPanel>
         </main>
         <ExpansionNote build={build} />

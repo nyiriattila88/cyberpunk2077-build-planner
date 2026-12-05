@@ -1,0 +1,149 @@
+import { render, screen, within } from '@testing-library/react';
+import { userEvent, type UserEvent } from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { Build } from '../build/build';
+import { createBuildCodec } from '../build/build-code';
+import { createGameCatalog } from '../catalog/game-catalog';
+import { App } from './app';
+import type { BuildAddress } from './build-address';
+
+const catalog = createGameCatalog();
+const codec = createBuildCodec(catalog);
+
+type Planner = {
+  readonly user: UserEvent;
+  readonly shown: readonly (string | null)[];
+};
+
+// Opens the planner on the Cyberware tab, with the address bar kept in memory.
+const openCyberware = async (code = ''): Promise<Planner> => {
+  const user = userEvent.setup();
+  const shown: (string | null)[] = [];
+  const address: BuildAddress = {
+    code: () => code,
+    linkTo: (shared) => `https://planner.test/${shared === null ? '' : `?build=${shared}`}`,
+    show: (shared) => {
+      shown.push(shared);
+    },
+  };
+  render(<App catalog={catalog} codec={codec} address={address} />);
+  await user.click(screen.getByRole('tab', { name: 'Cyberware' }));
+  return { user, shown };
+};
+
+const slotButton = (name: RegExp): HTMLElement => screen.getByRole('button', { name });
+
+const picker = (): HTMLElement => screen.getByRole('region', { name: /^Cyberware for / });
+
+const decoded = (code: string | null | undefined) => (code ? codec.decode(code) : null);
+
+describe('App cyberware', () => {
+  it('installs an item at its highest tier from the slot it opens, and writes it into the link', async () => {
+    const { user, shown } = await openCyberware();
+
+    await user.click(slotButton(/^Nervous System slot 1: empty/));
+    await user.click(within(picker()).getByRole('button', { name: /^Kerenzikov/ }));
+
+    expect(slotButton(/^Nervous System slot 1: Kerenzikov T5\+\+/)).toBeInTheDocument();
+    expect(decoded(shown.at(-1))?.installed(catalog.cyberware.slot('nervous-system-1'))).toEqual({
+      item: catalog.cyberware.item('kerenzikov'),
+      tier: 'T5++',
+    });
+  });
+
+  it('takes the item out with a second click in the list and with the control on the slot', async () => {
+    const { user } = await openCyberware();
+    await user.click(slotButton(/^Arms: empty/));
+    await user.click(within(picker()).getByRole('button', { name: /^Mantis Blades/ }));
+
+    await user.click(within(picker()).getByRole('button', { name: /^Mantis Blades/ }));
+    const afterSecondClick = screen.queryByRole('button', { name: /^Arms: Mantis Blades/ });
+    await user.click(within(picker()).getByRole('button', { name: /^Gorilla Arms/ }));
+    await user.click(screen.getByRole('button', { name: 'Remove Gorilla Arms from Arms' }));
+
+    expect(afterSecondClick).not.toBeInTheDocument();
+    expect(slotButton(/^Arms: empty/)).toBeInTheDocument();
+  });
+
+  it('sets a lower tier from the chips on the selected slot', async () => {
+    const { user, shown } = await openCyberware();
+    await user.click(slotButton(/^Nervous System slot 1: empty/));
+    await user.click(within(picker()).getByRole('button', { name: /^Kerenzikov/ }));
+
+    const chips = screen.getByRole('group', { name: 'Kerenzikov tier' });
+    await user.click(within(chips).getByRole('button', { name: 'T3+' }));
+
+    expect(
+      within(chips)
+        .getAllByRole('button')
+        .map((chip) => chip.textContent),
+    ).toEqual(['T2', 'T2+', 'T3', 'T3+', 'T4', 'T4+', 'T5', 'T5+', 'T5++']);
+    expect(within(chips).getByRole('button', { name: 'T3+' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(decoded(shown.at(-1))?.installed(catalog.cyberware.slot('nervous-system-1'))?.tier).toBe(
+      'T3+',
+    );
+  });
+
+  it('closes the list with Escape and puts the focus back on the slot', async () => {
+    const { user } = await openCyberware();
+    await user.click(slotButton(/^Legs: empty/));
+    await user.click(within(picker()).getByRole('searchbox'));
+
+    await user.keyboard('{Escape}');
+
+    expect(screen.queryByRole('region', { name: /^Cyberware for / })).not.toBeInTheDocument();
+    expect(slotButton(/^Legs: empty/)).toHaveFocus();
+  });
+
+  it('shows why a locked slot is locked and opens no list for it', async () => {
+    const { user } = await openCyberware();
+    const locked = slotButton(/^Hands slot 2: empty/);
+
+    await user.click(locked);
+
+    expect(locked).toHaveAttribute('aria-disabled', 'true');
+    expect(locked).toHaveTextContent('Needs Ambidextrous');
+    expect(screen.queryByRole('region', { name: /^Cyberware for / })).not.toBeInTheDocument();
+  });
+
+  it('marks an item the capacity cannot take with how much is missing', async () => {
+    const build = new Build(catalog);
+    build.setShardCapacity(0);
+    for (const [slot, item] of [
+      ['frontal-cortex-1', 'axolotl'],
+      ['frontal-cortex-2', 'cox-2-cybersomatic-optimizer'],
+      ['frontal-cortex-3', 'quantum-tuner'],
+      ['skeleton-1', 'epimorphic-skeleton'],
+    ] as const) {
+      build.install(catalog.cyberware.slot(slot), catalog.cyberware.item(item));
+    }
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Skeleton slot 2: empty/));
+    const rareBird = within(picker()).getByRole('button', { name: /^Rara Avis/ });
+    await user.click(rareBird);
+
+    expect(rareBird).toHaveAttribute('aria-disabled', 'true');
+    expect(rareBird).toHaveTextContent('12 capacity short');
+    expect(screen.getByRole('meter', { name: 'Capacity used' })).toHaveAttribute(
+      'aria-valuenow',
+      '183',
+    );
+  });
+
+  it('lists the installed cyberware on the Summary tab and goes to it from there', async () => {
+    const build = new Build(catalog);
+    build.install(catalog.cyberware.slot('arms-1'), catalog.cyberware.item('monowire'));
+    const { user } = await openCyberware(codec.encode(build));
+    await user.click(screen.getByRole('tab', { name: 'Summary' }));
+
+    const listed = screen.getByRole('region', { name: 'Summary' }).textContent;
+    await user.click(screen.getByRole('button', { name: 'Edit cyberware' }));
+
+    expect(listed).toContain('MonowireArms · T5++');
+    expect(screen.getByRole('tab', { name: 'Cyberware' })).toHaveAttribute('aria-selected', 'true');
+  });
+});
