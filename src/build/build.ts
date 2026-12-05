@@ -312,6 +312,11 @@ export class Build {
     return this.installBlock(slot, item) === null;
   }
 
+  // The tier `install` puts the item in at, so the page can show what the item does there.
+  installTier(item: Cyberware): Tier {
+    return highestTier(item);
+  }
+
   // A new item goes in at its highest tier and takes the place of what the slot held. A new operating
   // system can take quickhacks back, Optical Camo or a Projectile Launch System the grenade.
   install(slot: CyberwareSlot, item: Cyberware): void {

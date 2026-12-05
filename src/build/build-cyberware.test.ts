@@ -43,6 +43,17 @@ describe('Build cyberware slots', () => {
     expect(build.isEmpty()).toBe(false);
   });
 
+  it('names the tier an install puts an item in at, the same for a one-tier tattoo', () => {
+    const build = new Build(catalog);
+
+    const tiers = [
+      build.installTier(item('axolotl')),
+      build.installTier(item('tattoo-johnnys-special')),
+    ];
+
+    expect(tiers).toEqual(['T5++', 'T1']);
+  });
+
   it('keeps an item out of a slot of another system', () => {
     const build = new Build(catalog);
 
