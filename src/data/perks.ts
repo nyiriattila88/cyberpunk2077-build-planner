@@ -2613,7 +2613,7 @@ export const PERKS = [
     affects: null,
     requires: [],
     cables: [],
-    position: [1468, 1302],
+    position: [1540, 1352],
   },
   {
     id: 'sensory-protocol',
@@ -2627,7 +2627,7 @@ export const PERKS = [
     affects: null,
     requires: ['emergency-cloaking'],
     cables: [{ name: 'bottom_left', x: 839, y: 1260 }],
-    position: [712, 1318],
+    position: [760, 1362],
   },
   {
     id: 'jailbreak',
@@ -2641,7 +2641,7 @@ export const PERKS = [
     affects: null,
     requires: [],
     cables: [],
-    position: [1848, 838],
+    position: [1920, 888],
   },
   {
     id: 'spatial-mapping',
@@ -2655,7 +2655,7 @@ export const PERKS = [
     affects: null,
     requires: ['jailbreak'],
     cables: [{ name: 'middle_left', x: 1066, y: 663 }],
-    position: [1060, 538],
+    position: [1108, 582],
   },
   {
     id: 'limiter-removal',
@@ -2669,7 +2669,7 @@ export const PERKS = [
     affects: null,
     requires: ['jailbreak'],
     cables: [{ name: 'top_left', x: 1678, y: 292 }],
-    position: [1564, 302],
+    position: [1612, 346],
   },
   {
     id: 'launch-capacity-override',
@@ -2682,7 +2682,7 @@ export const PERKS = [
     affects: null,
     requires: ['jailbreak'],
     cables: [{ name: 'top_right', x: 1956, y: 292 }],
-    position: [2180, 302],
+    position: [2228, 346],
   },
   {
     id: 'data-tunneling',
@@ -2696,7 +2696,7 @@ export const PERKS = [
     affects: null,
     requires: ['jailbreak'],
     cables: [{ name: 'middle_right', x: 1916, y: 663 }],
-    position: [2684, 538],
+    position: [2732, 582],
   },
   {
     id: 'vulnerability-analytics',
@@ -2710,7 +2710,7 @@ export const PERKS = [
     affects: null,
     requires: [],
     cables: [],
-    position: [2228, 1302],
+    position: [2300, 1352],
   },
   {
     id: 'machine-learning',
@@ -2724,7 +2724,7 @@ export const PERKS = [
     affects: null,
     requires: ['vulnerability-analytics'],
     cables: [{ name: 'bottom_right', x: 2057, y: 1260 }],
-    position: [3032, 1318],
+    position: [3080, 1362],
   },
 ] as const satisfies readonly PerkData[];
 
