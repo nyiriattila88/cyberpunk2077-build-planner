@@ -54,6 +54,13 @@ describe('createGameCatalog', () => {
     expect(requires).toEqual(['gundancer', 'aerial-acrobat']);
   });
 
+  // The official planner has no line here, the wiki's perk page names Killer Instinct.
+  it('opens Scorpion Sting only after Killer Instinct', () => {
+    const requires = catalog.perk('scorpion-sting').requires.map((parent) => parent.id);
+
+    expect(requires).toEqual(['killer-instinct']);
+  });
+
   it('gives the Relic tree its 15 points across its perks', () => {
     const levels = catalog.tree('relic').perks.reduce((total, relic) => total + relic.levels, 0);
 

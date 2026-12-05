@@ -275,6 +275,21 @@ describe('statBreakdown rules', () => {
     ]);
   });
 
+  it('lists Shinobi 40 with the wiki ceiling of 10% mitigation chance, out of the total', () => {
+    const build = new Build(catalog);
+
+    const mitigation = of(build, 'mitigation-chance');
+
+    expect(mitigation.total).toBe(0);
+    expect(mitigation.situational).toContainEqual(
+      expect.objectContaining({
+        amount: 10,
+        confidence: 'likely',
+        when: 'up to this, more the faster you move',
+      }),
+    );
+  });
+
   it('keeps a source limited to some weapons out of V total and names the weapons', () => {
     const build = new Build(catalog);
     install(build, 'nervous-system-1', 'stabber');

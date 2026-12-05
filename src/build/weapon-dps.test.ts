@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
+import type { Weapon } from '../catalog/inventory-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import type { WeaponSlotId } from '../data/inventory-slots';
 import { isAttribute } from '../data/trees';
+import { ESTIMATED_BASE_DPS, WEAPON_BASE_DPS } from '../data/weapon-base-dps';
 import type { WeaponId, WeaponTier } from '../data/weapons';
 import { Build } from './build';
 import { weaponBaseDps, weaponDpsBreakdowns, type WeaponDpsBreakdown } from './weapon-dps';
@@ -58,12 +60,50 @@ describe('weaponBaseDps', () => {
   it('puts a plus tier gamestegy lacks halfway by ratio between its neighbours, as a guess', () => {
     const dps = weaponBaseDps(inventory.weapon('overture'), '3+');
 
-    expect(dps).toEqual({ amount: 40 * Math.sqrt(1.85 * 2.57), confidence: 'guessed' });
+    expect(dps).toEqual({
+      amount: 40 * Math.sqrt(1.85 * 2.57),
+      confidence: 'guessed',
+      origin: { kind: 'gamestegy' },
+      betweenTiers: true,
+    });
   });
 
-  it('gives no base DPS for a weapon gamestegy does not list', () => {
-    expect(weaponBaseDps(inventory.weapon('slaught-o-matic'), '5')).toBeNull();
+  it('estimates a weapon gamestegy does not list from the wiki, as a guess', () => {
+    const dps = weaponBaseDps(inventory.weapon('mk-31-hmg'), '5');
+
+    expect(dps).toEqual({
+      amount: 105.23 * 3.4,
+      confidence: 'guessed',
+      origin: { kind: 'calibrated', against: 'lmg' },
+      betweenTiers: false,
+    });
   });
+
+  // The estimate is the wiki's damage times attack speed, times the median ratio of gamestegy's base
+  // to that product among the weapons of the calibration class.
+  it.each(Object.keys(ESTIMATED_BASE_DPS) as WeaponId[])(
+    'keeps the %s estimate at its calibration class median',
+    (id) => {
+      const estimate = ESTIMATED_BASE_DPS[id];
+      const wikiDps = (weapon: Weapon) => weapon.damagePerHit * weapon.attacksPerSecond;
+      const ratios = inventory.weapons
+        .filter((weapon) => weapon.class === estimate?.calibration)
+        .flatMap((weapon) => {
+          const listed = WEAPON_BASE_DPS[weapon.id];
+          return listed === undefined || listed === 0 ? [] : [listed / wikiDps(weapon)];
+        })
+        .sort((a, b) => a - b);
+      const middle = ratios.length / 2;
+      const median =
+        ratios.length % 2 === 1
+          ? (ratios[Math.floor(middle)] ?? 0)
+          : ((ratios[middle - 1] ?? 0) + (ratios[middle] ?? 0)) / 2;
+
+      const expected = wikiDps(inventory.weapon(id)) * median;
+
+      expect(estimate?.amount).toBeCloseTo(expected, 2);
+    },
+  );
 });
 
 describe('weaponDpsBreakdowns', () => {
@@ -137,6 +177,31 @@ describe('weaponDpsBreakdowns', () => {
     expect(breakdown.percentages.map((row) => row.kind)).toEqual(['crit']);
   });
 
+  // Every skill sits at 60 in a new build, so Solo 45 and Shinobi 45 are there.
+  it('lists the melee skill rewards on a melee weapon and leaves them off a gun', () => {
+    const melee = (id: WeaponId) =>
+      first(armed(id))
+        .situational.filter((row) => row.kind === 'bonus' && row.source.kind === 'skill')
+        .map((row) => (row.kind === 'bonus' ? row.when : null));
+
+    const byWeapon = [melee('black-unicorn'), melee('knife'), melee('overture')];
+
+    expect(byWeapon).toEqual([
+      ['fast melee attacks', 'strong attacks'],
+      ['fast melee attacks', 'strong attacks'],
+      [],
+    ]);
+  });
+
+  it('keeps a Blades perk off a thrown knife, which is a throwable weapon', () => {
+    const build = armed('knife');
+    maxWithParents(build, catalog.perk('finisher-bladerunner'));
+
+    const breakdown = first(build);
+
+    expect(breakdown.percentages.map((row) => row.kind)).toEqual(['crit']);
+  });
+
   it('adds a crit bonus limited to the weapon class into its crit chance', () => {
     const build = armed('black-unicorn', '5');
     install(build, 'nervous-system-1', 'stabber');
@@ -161,9 +226,10 @@ describe('weaponDpsBreakdowns', () => {
     ]);
   });
 
-  it('gives no total for a weapon without a base DPS', () => {
+  it('gives an estimated total, marked estimated, for a weapon gamestegy does not list', () => {
     const breakdown = first(armed('slaught-o-matic', '5+'));
 
-    expect([breakdown.base, breakdown.total]).toEqual([null, null]);
+    expect(breakdown.total).toBeCloseTo(10.36 * 3.8488 * EMPTY_CRIT, 10);
+    expect(breakdown.estimated).toBe(true);
   });
 });
