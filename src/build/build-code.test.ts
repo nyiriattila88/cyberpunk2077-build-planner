@@ -196,6 +196,15 @@ describe('createBuildCodec', () => {
     expect(codec.decode('.QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA')?.name()).toBe('');
   });
 
+  it('reads back a name typed with a control character between a letter and its mark', () => {
+    const build = new Build(catalog);
+    build.rename('e\u0000\u0301 Solo');
+
+    const decoded = codec.decode(codec.encode(build));
+
+    expect(decoded?.name()).toBe('\u00E9 Solo');
+  });
+
   it('reads back a name of 60 code points', () => {
     const build = new Build(catalog);
     build.rename('\u{1F916}'.repeat(60));
