@@ -1,6 +1,8 @@
 # ADR 0008: Game images are kept in the repository and served under the base path
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by
+  [ADR 0015](0015-cyberware-pictures-are-the-wikis-images-scaled-to-128-pixels.md) on 2026-12-05:
+  the cyberware pictures, WebP at 128 pixels from the wiki's image server, 724,620 bytes
 - Date: 2026-12-05
 
 ## Context

@@ -3,21 +3,23 @@
 Each file records one decision: what the planner does and why. The title states the decision, so the
 file names read as a list of them.
 
-| ADR                                                                                     | Decision                                                                |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| [0001](0001-the-build-lives-in-the-page-address-and-nowhere-else.md)                    | The build lives in the page address and nowhere else                    |
-| [0002](0002-every-game-rule-lives-in-the-build-model.md)                                | Every game rule lives in the `Build` model                              |
-| [0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md)        | A build is written as one mixed-radix number with a mark                |
-| [0004](0004-the-catalog-checks-every-reference-and-stops-on-a-broken-one.md)            | The catalog checks every reference and stops on a broken one            |
-| [0005](0005-the-layers-are-enforced-by-eslint-import-rules.md)                          | The layers are enforced by ESLint import rules                          |
-| [0006](0006-a-perk-requirement-follows-the-game-first-and-the-official-planner-last.md) | A perk requirement follows the game first and the official planner last |
-| [0007](0007-double-trouble-and-ninjutsu-open-without-another-perk.md)                   | Double Trouble and Ninjutsu open without another perk                   |
-| [0008](0008-game-images-are-kept-in-the-repository-and-served-under-the-base-path.md)   | Game images are kept in the repository and served under the base path   |
-| [0009](0009-game-texts-come-from-the-official-planner-and-the-wiki-gives-facts-only.md) | Game texts come from the official planner, the wiki gives facts only    |
-| [0010](0010-the-tree-is-drawn-with-the-official-planners-tile-and-cable-art.md)         | The tree is drawn with the official planner's tile and cable art        |
-| [0011](0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md)             | The planner is one card with tabs and the totals above them             |
-| [0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)   | Skills and shards are part of the build and count down from their top   |
-| [0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)              | A build name travels as a second segment of the build code              |
+| ADR                                                                                       | Decision                                                                  |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [0001](0001-the-build-lives-in-the-page-address-and-nowhere-else.md)                      | The build lives in the page address and nowhere else                      |
+| [0002](0002-every-game-rule-lives-in-the-build-model.md)                                  | Every game rule lives in the `Build` model                                |
+| [0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md)          | A build is written as one mixed-radix number with a mark                  |
+| [0004](0004-the-catalog-checks-every-reference-and-stops-on-a-broken-one.md)              | The catalog checks every reference and stops on a broken one              |
+| [0005](0005-the-layers-are-enforced-by-eslint-import-rules.md)                            | The layers are enforced by ESLint import rules                            |
+| [0006](0006-a-perk-requirement-follows-the-game-first-and-the-official-planner-last.md)   | A perk requirement follows the game first and the official planner last   |
+| [0007](0007-double-trouble-and-ninjutsu-open-without-another-perk.md)                     | Double Trouble and Ninjutsu open without another perk                     |
+| [0008](0008-game-images-are-kept-in-the-repository-and-served-under-the-base-path.md)     | Game images are kept in the repository and served under the base path     |
+| [0009](0009-game-texts-come-from-the-official-planner-and-the-wiki-gives-facts-only.md)   | Game texts come from the official planner, the wiki gives facts only      |
+| [0010](0010-the-tree-is-drawn-with-the-official-planners-tile-and-cable-art.md)           | The tree is drawn with the official planner's tile and cable art          |
+| [0011](0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md)               | The planner is one card with tabs and the totals above them               |
+| [0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)     | Skills and shards are part of the build and count down from their top     |
+| [0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)                | A build name travels as a second segment of the build code                |
+| [0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md) | Cyberware is installed per slot in the build and written after the shards |
+| [0015](0015-cyberware-pictures-are-the-wikis-images-scaled-to-128-pixels.md)              | Cyberware pictures are the wiki's images scaled to 128 pixels             |
 
 ## How to write one
 

@@ -1,6 +1,8 @@
 # ADR 0011: The planner is one card with tabs and the totals above them
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by
+  [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md) on
+  2026-12-05: the Cyberware tab joins after Skills, and Capacity shows used of max
 - Date: 2026-12-05
 
 ## Context
@@ -21,11 +23,11 @@ which is the one thing the owner wants it to do better.
 
 The page is one card: the build name, a row of tabs with Reset All at its end, the totals, and the
 selected tab's content (`src/app/app.tsx:31,94@0bc4e96`). The tabs are Summary, Attributes and Perks
-and Skills. A tab joins the row when it works, so Cyberware, Inventory and Stats are not shown yet.
+and Skills. A tab joins the row when it works, so Cyberware, Inventory and Stats are not shown yet. (Cyberware joined with ADR 0014.)
 
 The totals show the level, the attribute levels, the perk points and the Relic points spent of their
 maximum, and the cyberware capacity. Capacity shows its maximum only, since nothing uses capacity
-before the planner has cyberware (`src/planner/stat-bar.tsx:61@0bc4e96`). Each total opens the list of
+before the planner has cyberware (`src/planner/stat-bar.tsx:61@0bc4e96`). (Used of max since ADR 0014.) Each total opens the list of
 where its maximum comes from, which `Build` reports (`perkPointSources`, `capacitySources`).
 
 Attributes and Perks is the attribute screen, and a card opens its tree. The tree view has a back

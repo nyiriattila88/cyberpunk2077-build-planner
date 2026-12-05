@@ -1,0 +1,128 @@
+# ADR 0014: Cyberware is installed per slot in the build and written after the shards
+
+- Status: Accepted (2026-12-05)
+- Date: 2026-12-05
+- Amends: [ADR 0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md),
+  Edgerunner's 50 is now an overrun that costs max health, and
+  [ADR 0011](0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md), the Cyberware tab
+  joins and Capacity shows used of max
+
+## Context
+
+The game has 10 cyberware systems with 22 slots in Phantom Liberty: Frontal Cortex 3, Operating
+System 1, Arms 1, Face 2, Skeleton 3, Hands 2, Nervous System 3, Circulatory System 3, Integumentary
+System 3, Legs 1. The third Skeleton slot opens with License to Chrome at level 3, the second Hands slot
+with Ambidextrous, and the second Face slot takes only the Behavioral Imprint-synced Faceplate. 121
+items exist after Update 2.5, each at a range of tiers from T1 to T5++, each with a capacity cost.
+Chrome Compressor raises the capacity by its tier, All Things Cyber at level 2 makes the Skeleton and
+Integumentary System items cost a fifth less, and Edgerunner lets the cyberware go 50 over the capacity
+at half a percent of max health a point.
+
+The build code is one mixed-radix number, and a field added after the last one reads as zero in every
+older code ([ADR 0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md)).
+The last fields so far are the skills and shards
+([ADR 0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)).
+
+gamestegy's planner equips an item through a modal over the slot grid, which hides the slots and the
+capacity while the player chooses.
+
+## Decision
+
+**Data.** `src/data/cyberware.ts:111@f77571f` lists the 121 items grouped by system, alphabetically by
+wiki title within a system, each with its tiers, capacity, per-tier armor and capacity bonus where it
+has them, its attunement and an effect line in our own words. `src/data/cyberware-slots.ts:18,34@f77571f`
+lists the systems and the 22 slots in code order, the Operating System first, with the perk level that
+opens a slot and the one item a slot takes. The catalog joins them and refuses an item of an unknown
+system, per-tier values of the wrong length, an unknown perk and a slot level its perk does not have.
+
+**Rules.** `Build` holds one installed item and its tier per slot. `installBlock` names what keeps an
+item out of a slot (`src/build/build.ts:265@f77571f`): the slot is locked, the item is of another system
+or another slot, a perk it needs is missing (Cellular Adapter needs Built Different), another slot holds
+it already, or the capacity is short. `install` puts the item in at its highest tier and replaces what
+the slot held, `setTier` takes only a tier the item has, `remove` and `removeAllCyberware` take items out
+(`src/build/build.ts:286,311@f77571f`). The capacity is a hard limit with Edgerunner's 50 counted in:
+an item or a tier that does not fit is refused. `capacityOverrun` is what is used beyond the capacity
+without Edgerunner, and `maxHealthPenalty` half a percent of it
+(`src/build/build.ts:331@f77571f`). All Things Cyber's cost cut is rounded to the nearest point
+(`src/build/build.ts:318@f77571f`).
+
+`#normalize` takes out an item whose slot a perk change locked or whose needed perk went, then, while
+more capacity is used than there is, the items in the last slots first. Chrome Compressor sits in the
+first slot, so it goes last (`src/build/build.ts:507@f77571f`).
+
+**Code.** After the shard capacity, each slot in slot order gets two digits
+(`src/build/build-code.ts:25,55,145@f77571f`):
+
+- an item digit of radix 32: 0 is an empty slot, n is the n-th item of the slot's system in data order
+- a tier digit of radix 11: 0 is the item's highest tier, n the tier n steps below it
+
+A code written before the cyberware has zeros there, so it reads as every slot empty, which is what it
+meant. The radix of the item digit is fixed rather than the system's item count plus one, so an item
+added to the end of a system changes no other digit. A system may hold at most 31 items, and the codec
+stops on more. Decoding installs through the commands and compares what it reads back, so a tier the
+item does not have, an item past the end of its system or an item in a slot the build has not opened
+turns the code away, as an impossible perk level does.
+
+**Page.** The Cyberware tab, after Skills, puts the systems in two columns around a figure drawn for the
+planner. Clicking a slot opens the system's items in the middle column, in place of the figure, or under
+the system on a narrow screen. One click installs, one click on the installed item or the control on the
+slot removes it, the selected slot carries tier chips with the item's tiers only, and Escape closes the
+list and puts the focus back on the slot (`src/planner/cyberware-tab.tsx:167@f77571f`,
+`src/planner/cyberware-picker.tsx:60@f77571f`). An item that cannot go in stays in the list, focusable,
+with its reason. A locked slot says which perk opens it. Above the board sit the capacity, used of max
+with what is left, the Edgerunner overrun and its health cost, the capacity shards with Max, and the
+armor the cyberware gives. The Capacity total above the tabs shows used of max, and Summary lists the
+installed cyberware with a way into the tab.
+
+## Considered
+
+- **A modal to choose an item, as gamestegy does.** It hides the slots, the capacity and the other
+  systems at the moment the player weighs them, and on a phone it is a second screen to leave. Inline,
+  the capacity bar changes under the pointer and the next slot is one click away.
+- **An item digit of radix items + 1 per system.** Shorter by a few characters, but appending an item
+  to a system would change the radix and move every later digit, so every shared code with cyberware
+  would change meaning on the next data update.
+- **The tier as an index from the lowest tier.** Zero would mean the lowest tier, while an installed
+  item starts at its highest, so most codes would carry a non-zero digit, and an item whose lowest tier
+  is corrected in the data would shift.
+- **Refusing a code whose capacity no longer fits, or letting a build go over it.** The first turns a
+  link away because a shard was lowered elsewhere. The second leaves a build the game would not allow.
+  Taking back the last slots is one rule, the same shape as the perk points.
+- **Edgerunner's 50 as plain capacity**, as ADR 0012 had it. The perk's own text names a max health
+  cost per point over the capacity, which a plain capacity cannot show.
+
+## Consequences
+
+- The pinned codes did not change, and they read with every slot empty
+  (`src/build/build-code.test.ts:241@f77571f`). A build with all 22 slots filled and some tiers lowered
+  round-trips in under 140 characters (`src/build/build-code.test.ts:255@f77571f`).
+- The item order within a system and the slot order are part of the code: a new item goes to the end of
+  its system, never between two items, and a system cannot pass 31 items without a new code layout.
+- A data correction to an item's highest tier changes what tier digit 0 means for that item, and a
+  correction to its lowest tier can make an old tier digit point past the end, which turns that code
+  away.
+- The official link reader has no cyberware and gives an empty loadout.
+- The operating system's RAM per tier is not stored: no source gives it per tier.
+
+Not verified in the game: the rounding of All Things Cyber's cut (gamestegy rounds to the nearest
+point), that an item cannot be in two slots of a system at once (gamestegy refuses it), that the
+capacity is a hard limit with Edgerunner counted in, and the per-tier armor where the wiki and
+gamestegy disagree (listed in [data.md](../data.md)).
+
+## Sources
+
+- `src/data/cyberware.ts:4,111@f77571f`, `src/data/cyberware-slots.ts:18,34,42,51,53@f77571f`,
+  `src/data/cyberware-capacity.ts:29,34@f77571f`
+- `src/build/build.ts:265,286,311,318,331,402,507@f77571f`
+- `src/build/build-code.ts:25,55,145@f77571f`
+- `src/build/build-code.test.ts:241,255,268,280@f77571f`
+- `src/planner/cyberware-tab.tsx:167@f77571f`, `src/planner/cyberware-picker.tsx:60@f77571f`
+- Cyberpunk Wiki, facts only (CC BY-SA):
+  [Cyberware](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware) (systems and slots),
+  [License to Chrome](https://cyberpunk.fandom.com/wiki/License_To_Chrome),
+  [Ambidextrous](https://cyberpunk.fandom.com/wiki/Ambidextrous),
+  [All Things Cyber](https://cyberpunk.fandom.com/wiki/All_Things_Cyber),
+  [Edgerunner](<https://cyberpunk.fandom.com/wiki/Edgerunner_(perk)>) and every item's page, read on
+  2026-12-05
+- gamestegy's planner for the slot labels, tiers, armor, attunement and the capacity cross-check, read
+  on 2026-12-05: <https://gamestegy.com/cyberpunk-2077/build-planner>

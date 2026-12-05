@@ -1,6 +1,8 @@
 # ADR 0012: Skills and shards are part of the build and count down from their top
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by
+  [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md) on
+  2026-12-05: Edgerunner's 50 is an overrun that costs half a percent of max health a point
 - Date: 2026-12-05
 
 ## Context
@@ -71,7 +73,7 @@ skills or shards and gives the same defaults.
 - A build with lowered skills or shards has a longer code, about seven characters at most.
 
 Not verified in the game: that Edgerunner's 50 counts as capacity rather than as an allowed overrun, the
-planner follows the wiki and gamestegy. The capacity shards' 74 is the wiki's count of 60 in the base
+planner follows the wiki and gamestegy. (ADR 0014 treats it as an overrun, as the perk's text says.) The capacity shards' 74 is the wiki's count of 60 in the base
 game and up to 14 in Phantom Liberty.
 
 ## Sources
