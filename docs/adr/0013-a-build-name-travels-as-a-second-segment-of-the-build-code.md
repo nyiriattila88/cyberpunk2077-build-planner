@@ -15,21 +15,24 @@ free text that a number does not hold well.
 ## Decision
 
 `Build` carries a name, empty for none, and `rename` stores it in its one spelling
-(`src/build/build.ts:43,93@0bc4e96`). `normalizeBuildName` applies, in this order:
+(`src/build/build.ts:44,95@087668b`). `normalizeBuildName` applies, in this order:
 
-1. `normalize('NFC')`
-2. every run of Unicode whitespace (`/\s+/gu`: tab, newline, U+2028, U+2029, no-break space and the
+1. every run of Unicode whitespace (`/\s+/gu`: tab, newline, U+2028, U+2029, no-break space and the
    rest) becomes one U+0020
-3. the remaining control characters, general category Cc only, are removed. Cf stays, an emoji ZWJ
+2. the remaining control characters, general category Cc only, are removed. Cf stays, an emoji ZWJ
    sequence needs U+200D
-4. runs of spaces left where a control character stood become one space again
+3. runs of spaces left where a control character stood become one space again
+4. `normalize('NFC')`
 5. trim
 6. cap at 60 code points (`Array.from`, never UTF-16 units), then trim again
 
-Step 4 is not in the siblings' first draft of the rules. Without it, `a \u0000 b` gives `a  b` and a
-second pass gives `a b`, so the function would not be idempotent. A test runs every tricky input
-through it twice (`src/build/build.test.ts:395@0bc4e96`). An empty result means no name. The longest
-name is 60 code points after NFC (`src/build/build.ts:38@0bc4e96`).
+Steps 3 and 4 differ from the siblings' first draft of the rules, which put NFC first and had no
+step 3. Both keep the function idempotent. Without step 3, `a \u0000 b` gives `a  b` and a second
+pass gives `a b`. With NFC first, `e\u0000\u0301` keeps the control character between
+the letter and its mark, so NFC cannot join them, and removing it leaves a decomposed `e\u0301`: the
+encoder would write a name the decoder refuses. A test runs every tricky input through it twice
+(`src/build/build.test.ts:395@087668b`), and a codec test reads that name back. An empty result means
+no name. The longest name is 60 code points after NFC (`src/build/build.ts:38@087668b`).
 
 The code of an unnamed build is unchanged, `.<number>`. A named build appends a second `.` and the
 base64url of the name's UTF-8 bytes without padding: `.<number>.<name>`
@@ -72,9 +75,9 @@ adopt step 4.
 
 ## Sources
 
-- `src/build/build.ts:38,43,93@0bc4e96`
+- `src/build/build.ts:38,44,95@087668b`
 - `src/build/build-code.ts:21,119,136,182@0bc4e96`
-- `src/build/build.test.ts:395@0bc4e96`, `src/build/build-code.test.ts:144,208@0bc4e96`
+- `src/build/build.test.ts:395@087668b`, `src/build/build-code.test.ts:144,199,217@087668b`
 - `src/app/app.tsx:55@0bc4e96`
 - [WHATWG Encoding: TextDecoder `fatal`](https://encoding.spec.whatwg.org/#dom-textdecoder-fatal),
   [RFC 4648 section 5, base64url](https://www.rfc-editor.org/rfc/rfc4648#section-5),
