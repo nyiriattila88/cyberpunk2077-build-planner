@@ -20,6 +20,8 @@ file names read as a list of them.
 | [0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)                | A build name travels as a second segment of the build code                |
 | [0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md) | Cyberware is installed per slot in the build and written after the shards |
 | [0015](0015-cyberware-pictures-are-the-wikis-images-scaled-to-128-pixels.md)              | Cyberware pictures are the wiki's images scaled to 128 pixels             |
+| [0018](0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)  | Every stat is broken down in the model into typed rows with a confidence  |
+| [0019](0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)   | Percentages apply in turn and situational effects stay out of the total   |
 
 ## How to write one
 
