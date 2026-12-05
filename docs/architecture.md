@@ -61,8 +61,7 @@ slotted already. The health item and grenade slots take their own items, and Opt
 Projectile Launch System takes the grenade slot. Every cyberware change ends in `Loadout.normalize`.
 `weaponGap(perk)` names the weapon classes a bought perk works with when no weapon of them is carried
 ([ADR 0017](adr/0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)), which the
-perk tile and the info panel word. `weaponDps` gives a weapon's infobox damage per second for the Stats
-tab.
+perk tile and the info panel word.
 
 The stats are read from a build, not kept in it
 ([ADR 0018](adr/0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)).
@@ -73,7 +72,11 @@ with a typed source, its amount and how sure it is, then the subtotal, the perce
 unrounded total and the situational rows, which are never added. The percentages apply in turn, the
 overrun penalty last
 ([ADR 0019](adr/0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)).
-Only the display rounds.
+Only the display rounds. `weaponDpsBreakdowns(build, catalog)` in `src/build/weapon-dps.ts` does the
+same for each weapon in the three equipped slots: gamestegy's base DPS at the weapon's tier, the
+always-on damage and attack speed percentages in turn, the crit expectation last, and the bonuses that
+wait for a situation apart
+([ADR 0020](adr/0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md)).
 
 React only ever sees a new build: `useBuild` runs a change on a clone (`apply(draft => ...)`), and
 components get a `BuildView`, which leaves the commands out.

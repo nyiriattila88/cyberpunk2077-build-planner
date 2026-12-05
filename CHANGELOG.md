@@ -40,6 +40,6 @@
   perks, cyberware attunement, cyberware effects), a subtotal before the percentages, the percentages,
   the total and what counts only in some situations, which is never added. Numbers not yet checked in
   the game are marked estimated, and Expand all opens every stat.
-- The damage per second of a weapon at its tier, worked out from its damage, its attack speed, the
-  crit expectation and every perk, skill reward and cyberware that raises them, each on its own row
-  with how sure it is. Not shown on the page yet.
+- The Stats tab shows the damage per second of each equipped weapon at its tier: gamestegy's base DPS,
+  then the perk, skill reward and cyberware percentages and the crit expectation in turn, each on its
+  own row with how sure it is, and the bonuses that hold only in some situations listed apart.
