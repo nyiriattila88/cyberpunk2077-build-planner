@@ -18,7 +18,7 @@ Inventory and Cyberdeck tabs pick it
 | ------------------------------------------------------ | -------- |
 | Weapons (114 iconic, 56 listed for Phantom Liberty)    | 189      |
 | Scopes, silencers and muzzle brakes (16 + 4 + 10)      | 30       |
-| Weapon mods (5 of them iconic, from Phantom Liberty)   | 42       |
+| Weapon mods (5 iconic, 4 of them from Phantom Liberty) | 42       |
 | Quickhacks (4 combat, 4 control, 5 covert, 5 ultimate) | 18       |
 | Health items and grenades                              | 2 and 9  |
 | Images: 189 weapons, 72 mods, 18 quickhacks, 11 items  | 290 webp |
@@ -40,17 +40,17 @@ All from the [Cyberpunk Wiki](https://cyberpunk.fandom.com), CC BY-SA, so facts 
 our own wording. The wiki answers WebFetch with HTTP 402, so the pages were read through the MediaWiki
 API from a browser tab on the wiki (`api.php?action=parse`), which returns the wikitext with the infobox.
 
-| Data                        | Source                                                                                                                                                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| List of weapons and classes | [Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons), its twelve class tables (the weapon list is the tables, 198 rows, 9 of them grenades)                                                                      |
-| Weapon fields               | The `Infobox Weapon2077` of each weapon's own page, for example [Ambition](https://cyberpunk.fandom.com/wiki/Ambition)                                                                                                          |
-| Weapon qualities, mod slots | The Quality section of the Weapons page and [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications)                                                                     |
-| Scopes, muzzles and mods    | The tables of [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications), the pages of the attachments, and the weapon pages for what they accept                          |
-| Quickhacks                  | [Quickhacks](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Quickhacks) and the `Infobox Quickhack` of each, for example [Overheat](https://cyberpunk.fandom.com/wiki/Overheat)                                               |
-| Cyberdecks                  | The `cd_slots`, `cd_ram` and `cd_buffer` fields of the seven deck pages, for example [Arasaka Shadow](https://cyberpunk.fandom.com/wiki/Arasaka_Shadow)                                                                         |
-| Health items and grenades   | The infobox of [MaxDoc](https://cyberpunk.fandom.com/wiki/MaxDoc), [Bounce Back](https://cyberpunk.fandom.com/wiki/Bounce_Back) and the nine pages of the [grenades](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Grenades) |
-| Combat gadget slot          | The notes on [Optical Camo](https://cyberpunk.fandom.com/wiki/Optical_Camo) and [Emergency Cloaking](https://cyberpunk.fandom.com/wiki/Emergency_Cloaking)                                                                      |
-| Images                      | gamestegy's planner pictures in `assets/gamestegy/`, see [data.md](data.md#inventory). Before, and still for four weapons, the infobox image of each page from the wiki's image CDN (`static.wikia.nocookie.net`)               |
+| Data                        | Source                                                                                                                                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| List of weapons and classes | [Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons), its twelve class tables (the weapon list is the tables, 198 rows, 9 of them grenades)                                                                                                               |
+| Weapon fields               | The `Infobox Weapon2077` of each weapon's own page, for example [Ambition](https://cyberpunk.fandom.com/wiki/Ambition)                                                                                                                                                   |
+| Weapon qualities, mod slots | The Quality section of the Weapons page and [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications)                                                                                                              |
+| Scopes, muzzles and mods    | The tables of [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications) (rev 314468), the page of each of the 72 and the weapon pages, read on 2026-12-05, revisions in [data.md](data.md#scopes-muzzles-and-mods) |
+| Quickhacks                  | [Quickhacks](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Quickhacks) and the `Infobox Quickhack` of each, for example [Overheat](https://cyberpunk.fandom.com/wiki/Overheat)                                                                                        |
+| Cyberdecks                  | The `cd_slots`, `cd_ram` and `cd_buffer` fields of the seven deck pages, for example [Arasaka Shadow](https://cyberpunk.fandom.com/wiki/Arasaka_Shadow)                                                                                                                  |
+| Health items and grenades   | The infobox of [MaxDoc](https://cyberpunk.fandom.com/wiki/MaxDoc), [Bounce Back](https://cyberpunk.fandom.com/wiki/Bounce_Back) and the nine pages of the [grenades](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Grenades)                                          |
+| Combat gadget slot          | The notes on [Optical Camo](https://cyberpunk.fandom.com/wiki/Optical_Camo) and [Emergency Cloaking](https://cyberpunk.fandom.com/wiki/Emergency_Cloaking)                                                                                                               |
+| Images                      | gamestegy's planner pictures in `assets/gamestegy/`, see [data.md](data.md#inventory). Before, and still for four weapons, the infobox image of each page from the wiki's image CDN (`static.wikia.nocookie.net`)                                                        |
 
 The images are CD PROJEKT RED game art, which gamestegy and the wiki host. They are not covered by the
 wiki's CC BY-SA.
@@ -83,8 +83,29 @@ The wiki says a weapon comes in eleven qualities: tiers 1 to 5, each with a plus
   and a vendor's up to 5 at level 33.
 - Four weapons carry `T5+ / Iconic` as their quality (Amstaff, Chinook, MA70 HB x-MOD2, Achilles x-MOD2).
   Their range is 5+ to 5+.
-- A mod or attachment goes onto a weapon of its own tier or higher, the Phantom Liberty iconic mods are the
-  exception. A tier 1 to 5 mod has its tier from the wiki's mod table, `minTier`.
+- A mod or attachment goes onto a weapon of its own tier or higher, the tier number compared without its
+  plus signs. The four Phantom Liberty iconic mods are the wiki's exception, and Disjunctor, iconic since
+  Update 2.5, is treated the same: the five have no tier. A mod runs from `minTier` to `maxTier`, both
+  `ModTier` (1 to 5, no plus tiers). An attachment tops out at T5 when it has a `_legendary` base id and
+  at T4 otherwise, which is our reading, a weapon mod's tiers are the rarities of its base ids.
+
+### Mod fields
+
+Beyond its name, slot, `accepts` and `stats`, each entry of `WEAPON_MODS` has:
+
+- `type`: the wiki's group, such as `long-scope`, `silencer`, `rifle-muzzle-brake`, `power` or `blade`.
+  The catalog checks that it belongs to the entry's slot.
+- `minTier` and `maxTier`, `null` for the five iconic mods, and `iconic` and `phantomLiberty`.
+- `lines`: what it does, by tier, in the shape of
+  [ADR 0023](adr/0023-effects-are-lines-in-our-words-with-a-value-per-tier.md), with the penalties as
+  lines of their own. The short `effect` stays as the summary in the list.
+- `preinstalledOn`: the weapons whose page says they come with it, checked against `WEAPONS`.
+- `note`: what a line cannot hold, such as a wiki Bugs entry or how the mod is obtained.
+
+The build keeps no mod tier. The Inventory tab opens a mod's lines at the highest of its tiers the
+weapon takes (`Loadout.modTier`) and lets each tier be viewed
+([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)). How each value
+was read, the corrections and the contradictions are in [data.md](data.md#scopes-muzzles-and-mods).
 
 ### Mod slots
 
@@ -105,13 +126,13 @@ empty list means any).
 | Mod group                                                      | Fits                                           | Basis                                                                            |
 | -------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
 | Short scopes                                                   | pistol, revolver, SMG, shotgun                 | The weapon pages of those classes say "Short Scope"                              |
-| Long scopes                                                    | assault rifle, precision rifle                 | Assumed, no weapon page says it                                                  |
+| Long scopes                                                    | assault rifle, precision rifle                 | Midnight Arms SOR-22's page says it for precision rifles, assault rifles assumed |
 | Sniper scopes                                                  | sniper rifle, by kind: Power or Tech           | The scope pages say "Can only be installed on Power (or Tech) Sniper Rifles"     |
 | Silencers                                                      | pistol, SMG, assault rifle, Power kind         | The classes with a muzzle slot, only Power weapons have one                      |
 | Handgun muzzle brakes                                          | pistol                                         | By the name                                                                      |
 | Assault rifle and SMG muzzle brakes                            | assault rifle, SMG                             | By the name                                                                      |
 | General (Pax)                                                  | any weapon                                     | The wiki calls it a generic weapon mod                                           |
-| Ranged, Melee                                                  | the nine ranged classes, kinds blade and blunt | Melee mods on throwing knives and axes are not stated, those have their own mods |
+| Ranged, Melee                                                  | the nine ranged classes, kinds blade and blunt | Melee mods on throwing weapons are not stated, Silencio's note hints they fit    |
 | Power, Smart, Tech, Blade, Blunt, Throwable                    | the kind                                       | The wiki's section titles                                                        |
 | AR / SMG / LMG, Pistol / Revolver, Shotgun, Sniper / Precision | the classes in the title                       | The wiki's section titles                                                        |
 
@@ -187,12 +208,19 @@ is found.
 - **Joke and odd entries.** AR Raygun Supreme 9000 has 0 damage on the wiki and stays in. Skippy and the
   Caretaker's Spade have no effect text on the wiki.
 - **Iconic weapons with no attachment slot** can still carry a fixed scope. Lexington x-MOD2 has a fixed
-  long scope and a muzzle slot.
+  long scope and a muzzle slot, Achilles x-MOD2 a fixed short scope, Borzaya and MA70 HB x-MOD2 a fixed
+  long scope.
 - **Which weapon is Phantom Liberty only** comes from one infobox field and can miss one.
 - **Weapons outside the tables.** The wiki lists two Miscellaneous weapons (CRISP-er, T40 Uragan) that are
   not on the Weapons page tables, they are left out. The wiki's iconic category has 115 entries, 114 are
   weapons and the 115th is the Ozob's Nose grenade.
-- **XC-10 Strix** has a 20 to 10 percent damage modifier of which the wiki does not say the sign.
+- **XC-10 Strix** was open on the sign of its 20 to 10 percent damage modifier. The Overview of its page
+  says it lowers base damage, so it is -20 to -10 since 2026-12-05.
+- **The top tier of an attachment** without a `_legendary` base id is T4 by our reading, no page states
+  it. RC-7 Zaar is the one where the Overview names a T5 value.
+- **Storing a mod's tier in the build** is a proposal, not done: it would be a new last field of the
+  build code with its own ADR, a new pinned code and the pinned codes unchanged. Until then the tab shows
+  every tier.
 - **Coronation's four mod slots** is a single infobox field and may be a typing error.
 - **Quick access.** MaxDoc and Bounce Back are the health items. Black Lace is an inhaler too but a
   damage booster, so it is left out, and the long-lasting boosters are not quick items. The
