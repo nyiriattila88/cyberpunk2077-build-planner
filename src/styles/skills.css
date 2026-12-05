@@ -1,0 +1,159 @@
+/* The Skills tab: what the skills add, then a row per skill with its reward bar. */
+.skills {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.skills-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.skill-card {
+  display: grid;
+  flex: 1 1 260px;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'value label'
+    'value note';
+  column-gap: 12px;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid var(--panel-border);
+  border-left: 2px solid var(--yellow);
+  background: var(--panel);
+}
+
+.skill-card-value {
+  grid-area: value;
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+  font-size: 34px;
+}
+
+.skill-card-label {
+  grid-area: label;
+  color: #29ffff;
+  text-transform: uppercase;
+}
+
+.skill-card-label small {
+  color: var(--muted);
+  text-transform: none;
+}
+
+.skill-card-note {
+  grid-area: note;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.skills-max {
+  align-self: center;
+  border-color: #ff5c53;
+  color: #29ffff;
+  text-transform: uppercase;
+}
+
+.skill-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skill {
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 210px auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.skill-name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #29ffff;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.skill-name small {
+  color: var(--muted);
+  font-size: 13px;
+  text-transform: none;
+}
+
+.skill-caret {
+  width: 12px;
+  color: var(--yellow);
+}
+
+.skill-track {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-segment {
+  display: block;
+  width: 100%;
+  height: 14px;
+  padding: 0;
+  border: 1px solid var(--field-border);
+  background: var(--field);
+}
+
+.skill-segment.reached {
+  border-color: var(--cyan-dim);
+  background: #29ffff;
+}
+
+.skill-segment.counted {
+  border-color: var(--gold-deep);
+}
+
+.skill-segment.counted.reached {
+  background: var(--yellow);
+}
+
+.skill-rewards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 4px 20px;
+  margin: 0;
+  padding: 4px 14px 12px 40px;
+  list-style: none;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.skill-rewards li.reached {
+  color: var(--text);
+}
+
+.skill-rewards b {
+  display: inline-block;
+  min-width: 24px;
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+}

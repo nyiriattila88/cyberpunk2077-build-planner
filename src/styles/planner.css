@@ -1,0 +1,157 @@
+/* The planner card: the build name, the tabs, the totals above every tab, and the tab's content. */
+.planner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--panel-border);
+  border-top: 2px solid var(--red);
+  background: rgba(9, 11, 16, 0.72);
+}
+
+.build-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.build-name-label {
+  color: #29ffff;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.build-name input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 520px;
+  padding: 6px 10px;
+  border: 1px solid var(--field-border);
+  background: var(--field);
+  color: var(--bright);
+  font: inherit;
+  font-size: 18px;
+}
+
+.build-name input:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 1px;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tab {
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--panel-border);
+  background: none;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.tab[aria-selected='true'] {
+  border-color: var(--panel-border);
+  border-top: 2px solid #29ffff;
+  border-bottom-color: transparent;
+  background: rgba(41, 255, 255, 0.06);
+  color: #29ffff;
+}
+
+.reset-all {
+  margin-bottom: 6px;
+}
+
+.stat-bar {
+  position: relative;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stat {
+  display: flex;
+  flex: 1 1 120px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.03);
+  text-align: left;
+}
+
+.stat.open {
+  border-color: #29ffff;
+}
+
+.stat-label {
+  color: #29ffff;
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.stat-value small {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.stat-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 18px;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  font-size: 15px;
+}
+
+.stat-sources div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stat-sources dd {
+  margin: 0;
+  color: var(--bright);
+}
+
+.stat-sources-total {
+  color: var(--yellow);
+}
+
+.stat-sources-total dd {
+  color: var(--yellow);
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

@@ -1,0 +1,138 @@
+/* The Summary tab: the attributes, the skills, and every tree in small. */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.summary-title {
+  margin: 4px 0 0;
+  color: #29ffff;
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.summary-attributes,
+.summary-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-attributes li,
+.summary-skills li {
+  display: flex;
+  flex: 1 1 140px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.summary-attributes img {
+  width: 28px;
+  height: 28px;
+}
+
+.summary-name {
+  flex: 1 1 auto;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.summary-attributes b,
+.summary-skills b {
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+  font-size: 22px;
+}
+
+.summary-trees {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.summary-tree-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.summary-tree-head h4 {
+  margin: 0;
+  color: #29ffff;
+  font-family: Rajdhani, sans-serif;
+  font-size: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.summary-tree-head span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.summary-tree button {
+  align-self: flex-start;
+  border-color: #ff5c53;
+  color: #29ffff;
+  text-transform: uppercase;
+}
+
+.mini-map {
+  width: 100%;
+  height: auto;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.mini-line {
+  stroke: var(--red-dim);
+  stroke-width: 14;
+}
+
+.mini-line.on {
+  stroke: var(--gold-deep);
+}
+
+.mini-tile {
+  fill: #12161e;
+  stroke: var(--field-border);
+  stroke-width: 10;
+}
+
+.mini-tile.not-connected {
+  stroke: var(--glyph-not-connected);
+}
+
+.mini-tile.available {
+  stroke: var(--glyph-available);
+}
+
+.mini-tile.invested {
+  fill: var(--cyan-dim);
+  stroke: #29ffff;
+}
+
+.mini-tile.maxed {
+  fill: var(--gold-deep);
+  stroke: var(--glyph-maxed);
+}
