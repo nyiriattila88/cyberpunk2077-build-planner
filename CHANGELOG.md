@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 - 2026-12-05
 
 - A plain weapon's second mod slot opens at tier 2 with the first, the most the game can roll, not at
   tier 4.
