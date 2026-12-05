@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-05
 
 - The five attributes from 3 to 20, their perk trees and the Relic tree of Phantom Liberty, laid out
   like the official build planner, with its texts and icons, as the game stands after Update 2.5.
@@ -28,7 +28,7 @@
   weapons, 72 scopes, muzzles and mods, 18 quickhacks and 11 quick access items of Update 2.5 and
   Phantom Liberty. The mod slots follow the weapon's tier, the quickhack slots the
   cyberdeck's, Blackwall Gateway needs the Militech Canto and Optical Camo or a Projectile Launch System
-  takes the grenade's slot. Older codes read with an empty loadout. The Inventory tab comes next.
+  takes the grenade's slot. Older codes read with an empty loadout.
 - A perk limited to some weapons carries a red mark, and the info panel a line, when the build has the
   perk and no weapon it works with.
 - The Cyberware tab looks like the game's cyberware screen: slot tiles with the items' pictures and
@@ -51,3 +51,11 @@
   reason beside one that cannot go in. Summary lists the quickhacks and the inventory.
 - gamestegy's pictures for the weapons, the quickhacks and the quick access items, and new pictures
   for the 72 scopes, muzzles and mods.
+- What each cyberware does at its tier, with the numbers, on the selected slot and in the item list,
+  and each cyberdeck's RAM. A quickhack shows its effects, RAM, upload time, duration and traceability
+  at the chosen tier, and the iconic variant's own effect.
+- Every scope, muzzle and mod shows its effects and penalties at the tier the weapon takes, what it
+  fits and which weapons come with it, and seven of their stat ranges follow the wiki now.
+- Data the wiki settles: Scorpion Sting requires Killer Instinct, Shinobi 40 gives up to 10%
+  mitigation chance, and the Solo and Shinobi melee rewards count only for melee weapons. Slaught-O-Matic
+  and the Mk. 31 HMG get an estimated base DPS.
