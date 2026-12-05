@@ -91,7 +91,8 @@
   font-size: 14px;
 }
 
-.summary-tree button {
+.summary-tree button,
+.summary-cyberware button {
   align-self: flex-start;
   border-color: #ff5c53;
   color: #29ffff;

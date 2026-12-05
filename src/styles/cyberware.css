@@ -298,8 +298,9 @@
   font: inherit;
 }
 
+/* Short enough that the details of the item under the pointer stay on screen below the list. */
 .cw-items {
-  max-height: 460px;
+  max-height: 340px;
   overflow-y: auto;
 }
 
