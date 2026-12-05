@@ -98,12 +98,20 @@
   gap: 12px;
 }
 
+/* The strip sits in the middle column, so the name of the open tree cannot push it sideways. */
 .tree-view-head {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 10px 18px;
+}
+
+.tree-view-head .back {
+  justify-self: start;
+}
+
+.tree-view-head .attribute-control {
+  justify-self: end;
 }
 
 .tree-view-foot {
