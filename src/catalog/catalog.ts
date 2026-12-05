@@ -1,4 +1,9 @@
 import { PERK_TIERS } from '../data/character';
+import {
+  createCyberwareCatalog,
+  type CyberwareCatalog,
+  type CyberwareSources,
+} from './cyberware-catalog';
 import type { PerkData, PerkId } from '../data/perks';
 import { isAttribute, type TreeData, type TreeId } from '../data/trees';
 
@@ -15,12 +20,17 @@ export type Catalog = {
   readonly perks: readonly Perk[];
   readonly tree: (id: TreeId) => Tree;
   readonly perk: (id: PerkId) => Perk;
+  readonly cyberware: CyberwareCatalog;
 };
 
 export type CatalogSources = {
   readonly trees: readonly TreeData[];
   readonly perks: readonly PerkData[];
+  // Left out by the tests that only need the perks.
+  readonly cyberware?: CyberwareSources;
 };
+
+const NO_CYBERWARE: CyberwareSources = { systems: [], slots: [], items: [] };
 
 const lookup = <K extends string, V>(entries: readonly V[], key: (value: V) => K, what: string) => {
   const map = new Map<K, V>();
@@ -93,10 +103,13 @@ export function createCatalog(sources: CatalogSources): Catalog {
   const homeless = allPerks.find((perk) => !treeIds.has(perk.tree));
   if (homeless !== undefined) throw new Error(`The perk "${homeless.id}" has no tree`);
 
+  const perk = lookup(allPerks, (p) => p.id, 'perk');
+
   return {
     trees,
     perks: allPerks,
     tree: lookup(trees, (t) => t.id, 'tree'),
-    perk: lookup(allPerks, (p) => p.id, 'perk'),
+    perk,
+    cyberware: createCyberwareCatalog(sources.cyberware ?? NO_CYBERWARE, perk),
   };
 }

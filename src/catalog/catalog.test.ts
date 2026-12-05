@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { PerkData } from '../data/perks';
 import { TREES } from '../data/trees';
 import { createCatalog } from './catalog';
+import type { CyberwareSources } from './cyberware-catalog';
 import { createGameCatalog } from './game-catalog';
 
 const catalog = createGameCatalog();
@@ -99,5 +100,84 @@ describe('createCatalog', () => {
 
     expect(master).toThrow('The master "a" opens at body 15');
     expect(relic).toThrow('The milestone "a" opens at relic 4');
+  });
+});
+
+describe('createGameCatalog cyberware', () => {
+  it('holds 121 items in 22 slots across the ten systems', () => {
+    const systems = catalog.cyberware.systems.map((system) => [
+      system.id,
+      system.slots.length,
+      system.items.length,
+    ]);
+
+    expect(catalog.cyberware.items).toHaveLength(121);
+    expect(catalog.cyberware.slots).toHaveLength(22);
+    expect(systems).toEqual([
+      ['operating-system', 1, 17],
+      ['frontal-cortex', 3, 13],
+      ['arms', 1, 17],
+      ['skeleton', 3, 13],
+      ['nervous-system', 3, 12],
+      ['integumentary-system', 3, 15],
+      ['face', 2, 8],
+      ['hands', 2, 9],
+      ['circulatory-system', 3, 12],
+      ['legs', 1, 5],
+    ]);
+  });
+
+  it('opens the third Skeleton and second Hands slot with perks, and keeps the faceplate apart', () => {
+    const skeleton = catalog.cyberware.slot('skeleton-3');
+    const hands = catalog.cyberware.slot('hands-2');
+    const faceplate = catalog.cyberware.item('behavioral-imprint-synced-faceplate');
+
+    expect([skeleton.unlock?.perk.id, skeleton.unlock?.level]).toEqual(['license-to-chrome', 3]);
+    expect([hands.unlock?.perk.id, hands.unlock?.level]).toEqual(['ambidextrous', 1]);
+    expect([faceplate.onlySlot, catalog.cyberware.slot('face-2').only]).toEqual([
+      'face-2',
+      faceplate,
+    ]);
+  });
+});
+
+describe('createCatalog cyberware checks', () => {
+  const systems = [{ id: 'legs', name: 'Legs' }] as const;
+  const slots = [{ id: 'legs-1', system: 'legs' }] as const;
+  const item = {
+    id: 'lynx-paws',
+    name: 'Lynx Paws',
+    system: 'legs',
+    tiers: { lowest: 'T2', highest: 'T5++' },
+    capacity: 5,
+    effect: '',
+  } as const;
+  const withCyberware = (cyberware: CyberwareSources) => () =>
+    createCatalog({ trees: TREES, perks: [], cyberware });
+
+  it('refuses armor values that do not match the tiers', () => {
+    const items = [{ ...item, armor: [1, 2, 3] }];
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The cyberware "lynx-paws" has 3 armor values for 9 tiers',
+    );
+  });
+
+  it('refuses an item of a system that does not exist', () => {
+    const items = [{ ...item, system: 'arms' as const }];
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The cyberware "lynx-paws" has no system "arms"',
+    );
+  });
+
+  it('refuses a slot opened by a perk that does not exist', () => {
+    const locked = [
+      { id: 'legs-1', system: 'legs', unlock: { perk: 'ambidextrous', level: 1 } },
+    ] as const;
+
+    expect(withCyberware({ systems, slots: locked, items: [item] })).toThrow(
+      'No perk "ambidextrous"',
+    );
   });
 });
