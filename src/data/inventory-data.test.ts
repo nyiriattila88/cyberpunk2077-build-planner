@@ -96,6 +96,42 @@ describe('weapon mods', () => {
     expect(ids(wrong)).toEqual([]);
   });
 
+  it('gives every mod its lines, every mod with tiers a top tier and numbers per tier', () => {
+    const tiered = WEAPON_MODS.filter((mod) => mod.maxTier !== null);
+    const withNumbers = tiered.filter((mod) => mod.lines.some((line) => 'values' in line));
+
+    expect([WEAPON_MODS.every((mod) => mod.lines.length > 0), tiered.length]).toEqual([true, 67]);
+    expect(withNumbers.length).toBe(67);
+  });
+
+  it('keeps the stat ranges the wiki corrected on 2026-12-05', () => {
+    const stats = (id: string) => WEAPON_MODS.find((mod) => mod.id === id)?.stats;
+
+    expect([
+      stats('xc-10-strix'),
+      stats('tsx-tocororo'),
+      stats('kanetsugu'),
+      stats('so-21-saika'),
+      stats('silencio'),
+      stats('pax'),
+      stats('condenser'),
+    ]).toEqual([
+      { damage: [-20, -10] },
+      { damage: [-20, -10], critChance: [0, 10] },
+      { critChance: [3, 5], critDamage: [0, 10] },
+      { critChance: [3, 5], critDamage: [0, 5] },
+      { critChance: [20, 100], critDamage: [0, 50] },
+      { damage: [-10, 0] },
+      { damage: [-20, -10] },
+    ]);
+  });
+
+  it('marks the four Chimera mods as Phantom Liberty and Disjunctor as not', () => {
+    const phantomLiberty = WEAPON_MODS.filter((mod) => mod.phantomLiberty).map((mod) => mod.id);
+
+    expect(phantomLiberty).toEqual(['severance', 'firecracker', 'hackatomy', 'wallpuncher']);
+  });
+
   it('offers a mod for every attachment slot a weapon has', () => {
     const bare = WEAPONS.flatMap((weapon) =>
       weapon.attachments
