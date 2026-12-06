@@ -3,7 +3,7 @@ import type { BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import { atTier, type Cyberware, type CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { Tier } from '../data/cyberware';
-import { effectsAt } from '../catalog/effect-lines';
+import { effectsAt, knownEffectsTier } from '../catalog/effect-lines';
 import { cyberwareIconUrl } from './asset-urls';
 import {
   attunementText,
@@ -11,6 +11,7 @@ import {
   blockReason,
   CAPACITY_BONUS,
   effectsHeading,
+  topTierNote,
   effectsTooltip,
   QUICKHACK_SLOTS,
   slotName,
@@ -77,13 +78,17 @@ function ItemDetails({
   const armor = atTier(item.armor, item, tier);
   const capacityBonus = atTier(item.capacityBonus, item, tier);
   const quickhackSlots = atTier(item.quickhackSlots, item, tier);
-  const ram = atTier(item.ram, item, tier);
+  const shown = knownEffectsTier(item, tier);
+  const ramHere = atTier(item.ram, item, tier);
+  const ramTier = ramHere === undefined || typeof ramHere === 'number' ? tier : item.tiers.highest;
+  const ram = atTier(item.ram, item, ramTier);
   return (
     <div className="cw-details" aria-live="polite">
       <h4>{item.name}</h4>
       <p>{item.effect}</p>
-      <h5>{effectsHeading(tier)}</h5>
-      <EffectLineList lines={effectsAt(item, tier)} rangeNote={BETWEEN_TIERS} />
+      <h5>{effectsHeading(shown)}</h5>
+      {shown !== tier && <p className="hint">{topTierNote(tier, shown)}</p>}
+      <EffectLineList lines={effectsAt(item, shown)} rangeNote={BETWEEN_TIERS} />
       <dl>
         <div>
           <dt>Cost</dt>
@@ -113,7 +118,7 @@ function ItemDetails({
         )}
         {ram !== undefined && (
           <div>
-            <dt>RAM</dt>
+            <dt>{ramTier === tier ? 'RAM' : `RAM at ${ramTier}`}</dt>
             <dd title={typeof ram === 'number' ? undefined : BETWEEN_TIERS}>
               {tierValueText(ram)}
             </dd>

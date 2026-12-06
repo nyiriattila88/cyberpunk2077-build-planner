@@ -67,6 +67,10 @@ export function resolveEffects<T extends string>(
         throw new Error(`${where} has a value of {${name}} that is not a number`);
       }
     }
+    const values = Object.values(data.values ?? {});
+    if (to === tierList.length - 1 && values.some((list) => typeof list.at(-1) !== 'number')) {
+      throw new Error(`${where} has no number at the top tier, which a skipped tier shows`);
+    }
     tierList.slice(from, to + 1).forEach((tier, index) => {
       effects.get(tier)?.push(resolveLine(data, index, where));
     });
@@ -82,4 +86,14 @@ export function effectsAt<T extends string>(
   const lines = owner.effects.get(tier);
   if (lines === undefined) throw new Error(`"${owner.id}" has no tier ${tier}`);
   return lines;
+}
+
+// The tier whose lines to show for `tier`: the tier itself when the source gives each of its
+// numbers, otherwise the item's top tier, where it always does.
+export function knownEffectsTier<T extends string>(
+  owner: { readonly id: string; readonly tierList: readonly T[]; readonly effects: TierEffects<T> },
+  tier: T,
+): T {
+  const known = effectsAt(owner, tier).every((line) => line.every((part) => part.kind !== 'range'));
+  return known ? tier : (owner.tierList.at(-1) ?? tier);
 }

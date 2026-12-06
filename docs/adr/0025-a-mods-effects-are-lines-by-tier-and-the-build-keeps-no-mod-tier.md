@@ -1,6 +1,8 @@
 # ADR 0025: A mod's effects are lines by tier, and the build keeps no mod tier
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended on 2026-12-06: a mod tier the wiki gives no number for
+  shows the top tier's lines, as the amendment of
+  [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md) says
 - Date: 2026-12-05
 
 ## Context

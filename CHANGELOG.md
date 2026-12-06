@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A cyberware item or a mod at a tier the wiki gives no numbers for shows its numbers at its top
+  tier, with a note, instead of a range.
 - The weapon list groups the melee weapons as the wiki does, Blade, Blunt and Throwable, under a Melee
   heading, with the nine ranged classes under Ranged.
 - The weapon list filters by Iconic too: iconic only, or the regular weapons only.

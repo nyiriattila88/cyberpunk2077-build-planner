@@ -153,6 +153,10 @@ export function modFitsText(mod: WeaponMod): string {
 // Beside a range in a mod's effect line: the wiki states no number for that tier.
 export const MOD_BETWEEN_TIERS = 'The wiki gives no number for this tier, only the tiers around it';
 
+// Under the heading when the wiki gives no number at the chosen tier and the lines are the top's.
+export const modTopTierNote = (tier: ModTier, top: ModTier): string =>
+  `The wiki gives no numbers at ${modTierLabel(tier)}, these are at ${modTierLabel(top)}.`;
+
 // Above a mod's effect lines: the tier they are at, and whether the weapon takes that tier.
 export function modEffectsHeading(tier: ModTier | null, weaponTop: ModTier | null): string {
   if (tier === null) return 'Effect';

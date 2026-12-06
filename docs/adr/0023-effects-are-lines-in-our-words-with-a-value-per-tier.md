@@ -1,6 +1,8 @@
 # ADR 0023: Effects are lines in our words with a value per tier
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended on 2026-12-06: a tier the wiki gives no number for shows
+  the lines of the item's top tier with a note instead of a range, the owner's call, see
+  `knownEffectsTier` in `src/catalog/effect-lines.ts`
 - Date: 2026-12-05
 
 ## Context

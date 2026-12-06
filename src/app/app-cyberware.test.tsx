@@ -110,7 +110,7 @@ describe('App cyberware', () => {
     expect(screen.queryByRole('region', { name: /^Cyberware for / })).not.toBeInTheDocument();
   });
 
-  it('shows what an installed item does at its tier when its slot opens, a skipped tier as a range', async () => {
+  it('shows the top tier for an installed item at a tier the wiki gives no numbers for', async () => {
     const build = new Build(catalog);
     const slot = catalog.cyberware.slot('frontal-cortex-1');
     build.install(slot, catalog.cyberware.item('axolotl'));
@@ -118,10 +118,28 @@ describe('App cyberware', () => {
     const { user } = await openCyberware(codec.encode(build));
 
     await user.click(slotButton(/^Frontal Cortex slot 1: Axolotl T5/));
-    const details = within(picker()).getByRole('heading', { name: 'What it does at T5' });
+    const heading = within(picker()).getByRole('heading', { name: 'What it does at T5++' });
 
-    expect(details.nextElementSibling).toHaveTextContent(
-      'Every neutralized enemy cuts all cyberware cooldowns by 5 to 7.5% at once.',
+    expect(heading.nextElementSibling).toHaveTextContent(
+      'The wiki gives no numbers at T5, these are at T5++.',
+    );
+    expect(heading.nextElementSibling?.nextElementSibling).toHaveTextContent(
+      'Every neutralized enemy cuts all cyberware cooldowns by 7.5% at once.',
+    );
+  });
+
+  it('shows an installed item at its own tier when the wiki gives its numbers there', async () => {
+    const build = new Build(catalog);
+    const slot = catalog.cyberware.slot('frontal-cortex-1');
+    build.install(slot, catalog.cyberware.item('axolotl'));
+    build.setTier(slot, 'T4');
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Frontal Cortex slot 1: Axolotl T4/));
+    const heading = within(picker()).getByRole('heading', { name: 'What it does at T4' });
+
+    expect(heading.nextElementSibling).toHaveTextContent(
+      'Every neutralized enemy cuts all cyberware cooldowns by 5% at once.',
     );
   });
 

@@ -1,5 +1,6 @@
 import { useState, type JSX } from 'react';
 import { modEffectsAt } from '../build/mod-effects';
+import { knownEffectsTier } from '../catalog/effect-lines';
 import type { WeaponMod } from '../catalog/inventory-catalog';
 import type { ModTier } from '../data/weapon-mods';
 import { EffectLineList } from './effect-line-list';
@@ -7,6 +8,7 @@ import {
   MOD_BETWEEN_TIERS,
   MOD_LABELS,
   modEffectsHeading,
+  modTopTierNote,
   modFitsText,
   modKindLabel,
   modTiersText,
@@ -26,6 +28,7 @@ export function ModDetails({
 }): JSX.Element {
   const [tier, setTier] = useState<ModTier | null>(weaponTop ?? mod.tierList[0] ?? null);
   const preinstalled = preinstalledText(mod);
+  const shown = tier === null ? null : knownEffectsTier(mod, tier);
   return (
     <div className="inv-mod">
       <h4>{mod.name}</h4>
@@ -44,8 +47,11 @@ export function ModDetails({
           onSet={setTier}
         />
       )}
-      <h5>{modEffectsHeading(tier, weaponTop)}</h5>
-      <EffectLineList lines={modEffectsAt(mod, tier)} rangeNote={MOD_BETWEEN_TIERS} />
+      <h5>{modEffectsHeading(shown, weaponTop)}</h5>
+      {tier !== null && shown !== null && shown !== tier && (
+        <p className="hint">{modTopTierNote(tier, shown)}</p>
+      )}
+      <EffectLineList lines={modEffectsAt(mod, shown)} rangeNote={MOD_BETWEEN_TIERS} />
       <dl>
         <div>
           <dt>{MOD_LABELS.fits}</dt>
