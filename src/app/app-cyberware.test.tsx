@@ -128,6 +128,23 @@ describe('App cyberware', () => {
     );
   });
 
+  it('shows an attuned item with its attribute icon, name and what each point adds', async () => {
+    const build = new Build(catalog);
+    const slot = catalog.cyberware.slot('frontal-cortex-1');
+    build.install(slot, catalog.cyberware.item('camillo-ram-manager'));
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Frontal Cortex slot 1: Camillo RAM Manager/));
+    const attunement = picker().querySelector('.cw-attunement');
+
+    expect(attunement).toHaveTextContent(
+      'Intelligence Attuned-2 s cooldown of this cyberware per attribute point',
+    );
+    expect(attunement?.querySelector('img')?.getAttribute('src')).toMatch(
+      /images\/attributes\/intelligence\.png(\?|$)/,
+    );
+  });
+
   it('shows an installed item at its own tier when the wiki gives its numbers there', async () => {
     const build = new Build(catalog);
     const slot = catalog.cyberware.slot('frontal-cortex-1');

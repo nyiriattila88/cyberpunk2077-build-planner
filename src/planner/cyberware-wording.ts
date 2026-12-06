@@ -35,12 +35,15 @@ export function blockReason(catalog: Catalog, block: InstallBlock): string {
 }
 
 // What each point of the attribute adds, such as "+0.1% crit chance per Reflexes point".
-export function attunementText(catalog: Catalog, item: Cyberware): string | null {
+export function attunementText(item: Cyberware): string | null {
   if (item.attunement === undefined) return null;
-  const { attribute, stat, perPoint } = item.attunement;
+  const { stat, perPoint } = item.attunement;
   const { unit, label } = ATTUNEMENT_STATS[stat];
-  return `${signed(perPoint)}${unit} ${label} per ${catalog.tree(attribute).name} point`;
+  return `${signed(perPoint)}${unit} ${label} per attribute point`;
 }
+
+// After the attribute's name, as the game titles an attunement.
+export const ATTUNED = 'Attuned';
 
 // The item's tiers as a range, or its one tier.
 export const tierRange = (item: Cyberware): string =>

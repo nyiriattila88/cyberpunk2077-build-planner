@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A cyberware attunement shows as in the game: the attribute's icon, its name and Attuned, then what
+  each attribute point adds.
 - A cyberware item or a mod at a tier the wiki gives no numbers for shows its numbers at its top
   tier, with a note, instead of a range.
 - The weapon list groups the melee weapons as the wiki does, Blade, Blunt and Throwable, under a Melee

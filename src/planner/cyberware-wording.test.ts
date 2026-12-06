@@ -5,15 +5,15 @@ import { attunementText, blockReason, slotName, tierRange } from './cyberware-wo
 const catalog = createGameCatalog();
 
 describe('cyberware wording', () => {
-  it('words an attunement with its sign, unit and attribute', () => {
+  it('words an attunement with its sign and unit, per attribute point', () => {
     const texts = (['kerenzikov', 'camillo-ram-manager', 'bionic-joints'] as const).map((id) =>
-      attunementText(catalog, catalog.cyberware.item(id)),
+      attunementText(catalog.cyberware.item(id)),
     );
 
     expect(texts).toEqual([
-      '+0.1% crit chance per Reflexes point',
-      '-2 s cooldown of this cyberware per Intelligence point',
-      '+0.5 armor per Technical Ability point',
+      '+0.1% crit chance per attribute point',
+      '-2 s cooldown of this cyberware per attribute point',
+      '+0.5 armor per attribute point',
     ]);
   });
 

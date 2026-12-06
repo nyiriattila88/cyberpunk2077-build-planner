@@ -4,8 +4,9 @@ import type { Catalog } from '../catalog/catalog';
 import { atTier, type Cyberware, type CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { Tier } from '../data/cyberware';
 import { effectsAt, knownEffectsTier } from '../catalog/effect-lines';
-import { cyberwareIconUrl } from './asset-urls';
+import { cyberwareIconUrl, treeIconUrl } from './asset-urls';
 import {
+  ATTUNED,
   attunementText,
   BETWEEN_TIERS,
   blockReason,
@@ -74,7 +75,7 @@ function ItemDetails({
   readonly item: Cyberware;
   readonly tier: Tier;
 }): JSX.Element {
-  const attunement = attunementText(catalog, item);
+  const attunement = attunementText(item);
   const armor = atTier(item.armor, item, tier);
   const capacityBonus = atTier(item.capacityBonus, item, tier);
   const quickhackSlots = atTier(item.quickhackSlots, item, tier);
@@ -89,6 +90,16 @@ function ItemDetails({
       <h5>{effectsHeading(shown)}</h5>
       {shown !== tier && <p className="hint">{topTierNote(tier, shown)}</p>}
       <EffectLineList lines={effectsAt(item, shown)} rangeNote={BETWEEN_TIERS} />
+      {item.attunement !== undefined && attunement !== null && (
+        <div className="cw-attunement">
+          <img src={treeIconUrl(item.attunement.attribute)} alt="" width={32} height={32} />
+          <p>
+            <b>{catalog.tree(item.attunement.attribute).name}</b> {ATTUNED}
+            <br />
+            {attunement}
+          </p>
+        </div>
+      )}
       <dl>
         <div>
           <dt>Cost</dt>
@@ -122,12 +133,6 @@ function ItemDetails({
             <dd title={typeof ram === 'number' ? undefined : BETWEEN_TIERS}>
               {tierValueText(ram)}
             </dd>
-          </div>
-        )}
-        {attunement !== null && (
-          <div>
-            <dt>Attunement</dt>
-            <dd>{attunement}</dd>
           </div>
         )}
       </dl>

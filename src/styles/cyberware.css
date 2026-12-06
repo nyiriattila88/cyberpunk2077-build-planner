@@ -596,6 +596,30 @@
   text-transform: uppercase;
 }
 
+.cw-attunement {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--cyan-dim);
+}
+
+.cw-attunement img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.cw-details .cw-attunement p {
+  margin: 0;
+}
+
+.cw-attunement b {
+  color: var(--yellow);
+  font-weight: 600;
+}
+
 .effect-lines {
   display: grid;
   gap: 3px;
