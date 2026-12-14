@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 - 2026-12-14
 
 - A cyberware item shows its numbers at the tiers the wiki skips too, with gamestegy's numbers for
   them, such as Axolotl's 6.5% cooldown cut at T5: 137 value lists of 85 items, and the RAM of five
