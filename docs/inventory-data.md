@@ -179,7 +179,8 @@ and the highest (the steps in between are not listed):
 | Militech Canto (iconic)         | 5        | 4               | 10      | 4      | 33       |
 | NetWatch Netdriver (iconic)     | 5        | 8               | 13      | 4      | 25       |
 
-The Rippler's RAM of 20 at tier 5 is as the wiki has it and looks high next to the others. The RAM a
+The Rippler's RAM of 20 at the top is as the wiki has it and looks high next to the others. The RAM at
+the tiers between is gamestegy's since 2026-12-14, see [data.md](data.md#cyberware). The RAM a
 build has also comes from perks and the Stats tab, see the stage 5 notes. The wiki gives quickhack slots and
 RAM only for the cyberdecks, the Berserk and Sandevistan operating systems have none. A quickhack costs
 RAM when it is uploaded, so the planner can compare the costs in `ramCost` with the deck's RAM.

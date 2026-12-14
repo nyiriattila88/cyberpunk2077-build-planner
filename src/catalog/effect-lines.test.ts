@@ -190,14 +190,14 @@ describe('createCatalog effect checks', () => {
 });
 
 describe('effectsAt, pinned from the wiki', () => {
-  it('words Axolotl at its lowest, a skipped and its highest tier', () => {
+  it('words Axolotl at its lowest, a tier only gamestegy gives and its highest tier', () => {
     expect([
       cyberware('axolotl', 'T4'),
       cyberware('axolotl', 'T5'),
       cyberware('axolotl', 'T5++'),
     ]).toEqual([
       ['Every neutralized enemy cuts all cyberware cooldowns by 5% at once.'],
-      ['Every neutralized enemy cuts all cyberware cooldowns by 5 to 7.5% at once.'],
+      ['Every neutralized enemy cuts all cyberware cooldowns by 6.5% at once.'],
       ['Every neutralized enemy cuts all cyberware cooldowns by 7.5% at once.'],
     ]);
   });
@@ -218,15 +218,13 @@ describe('effectsAt, pinned from the wiki', () => {
     expect(cyberware('arasaka-shadow', 'T5+')).toContain('Enemies need 60% longer to trace you.');
   });
 
-  it('gives every cyberdeck its RAM per tier, Biotech Σ from 6 at T2 to 9 at T5++', () => {
+  it('gives every cyberdeck its RAM per tier, Biotech Σ 6 at T2, 8 at T4 and 9 at T5++', () => {
     const decks = catalog.cyberware.items.filter((item) => item.quickhackSlots !== undefined);
     const biotech = catalog.cyberware.item('biotech-sigma');
 
     expect(decks.filter((deck) => deck.ram === undefined).map((deck) => deck.id)).toEqual([]);
     expect(['T2', 'T4', 'T5++'].map((tier) => atTier(biotech.ram, biotech, tier as 'T2'))).toEqual([
-      6,
-      [6, 9],
-      9,
+      6, 8, 9,
     ]);
   });
 

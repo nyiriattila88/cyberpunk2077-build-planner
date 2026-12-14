@@ -12,7 +12,9 @@
   [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) on 2026-12-14: the slot
   tiles show their lines in a card beside the tile in place of the tooltip. Amended on 2026-12-14: the
   pairs of 67 mod value lists are now numbers, gamestegy's for the tiers the wiki skips, so those
-  tiers have rows, see Consequences
+  tiers have rows, see Consequences. Amended on 2026-12-14: the same for 137 cyberware value lists
+  and the RAM of five cyberdecks, so those tiers show real numbers, and the note and top-tier lines
+  remain only for the items whose pairs stay, see Consequences
 - Date: 2026-12-05
 
 ## Context
@@ -100,6 +102,14 @@ its tier and marks the line its iconic variant words differently from tier 5
   ceiling is 5% times its stacks at each tier. OS-1 Gimlet Eye, Add-Vantage and C-Thru keep their
   pairs, and the sources' disagreements are listed in
   [inventory-data.md](../inventory-data.md#what-is-missing-or-uncertain).
+  Amended on 2026-12-14, again: the same was done for cyberware (`src/data/cyberware-effects.ts`,
+  and `ram` in `src/data/cyberware.ts` for five decks). A value list was filled where a line of
+  gamestegy's picker data has the same wording as ours and every number the wiki names at its own tier
+  equals gamestegy's at that tier. Where our own reading held the wiki's top number at T5+ and T5++,
+  gamestegy's number replaces the held one: that is not a number the wiki gave. 137 value lists of 85
+  items were filled, 29 lists of 27 items keep their pairs because the two sources disagree at the
+  wiki's own tier, listed in [data.md](../data.md#effects-per-tier). A cyberware item with a pair still
+  shows its top tier's lines with a note, as the first amendment says.
 - The Stats tab still uses its straight line. Feeding it these values is open, listed in data.md.
 - The pinned build codes did not change: no item, tier or order moved.
 

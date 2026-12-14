@@ -116,13 +116,20 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   it empty, gamestegy's figure fills it: Bioconductor, Defenzikov, Ex-Disk, Kerenzikov Boost System,
   Mechatronic Core, Memory Boost, Newton Module, Quantum Tuner, RAM Upgrade, Self-ICE and Titanium
   Bones. Cellular Adapter has none, its whole effect is attunement.
-- **Cyberdeck RAM** per tier is in `ram`, from each deck's infobox, which gives the RAM at the lowest
-  and the highest tier only. A tier between the two holds the pair of both ends, the way an effect line
-  reads a range, and after the last tier the infobox names the value holds. The Militech Canto (10) and
-  the NetWatch Netdriver (13) have one figure, kept at every tier as their quickhack slots are. The
-  Tetratronic Rippler's 20 at T5 already counts its own T4 bonus to max RAM, as a note on its page
-  says. The page itself is unsure whether the top is at T5 or T5++, see the contradictions below.
-  Biotech Σ holds 6 at T2 and 9 at T5++ ([Biotech Σ](https://cyberpunk.fandom.com/wiki/Biotech_%CE%A3), rev 313398).
+- **Cyberdeck RAM** per tier is in `ram`. A deck's infobox gives the RAM at the lowest and the highest
+  tier only, and since 2026-12-14 the five decks with a range hold gamestegy's RAM at every tier (the
+  `Memory` stat of its picker data), which agrees with both ends: Arasaka Shadow 5 to 9, Biotech Σ 6 to
+  9 ([Biotech Σ](https://cyberpunk.fandom.com/wiki/Biotech_%CE%A3), rev 313398), Militech Paraline 5 to
+  9, Raven Microcyber 7 to 9 and Tetratronic Rippler 5 to 20. The Militech Canto (10) and the NetWatch
+  Netdriver (13) have one figure, kept at every tier as their quickhack slots are. The Rippler's 20
+  already counts its own bonus to max RAM, as a note on its page says: gamestegy has 12 at T4 (the +5
+  arrives there), 13 at T5, 16 at T5+ and 20 at T5++, so the 20 is the T5++ figure. The wiki's page is
+  unsure whether the top is at T5 or T5++, see the contradictions below.
+- **Quickhack slots** of five decks (Arasaka Shadow, Biotech Σ, Militech Paraline, Raven Microcyber and
+  Tetratronic Rippler) are the wiki's, and gamestegy's differ: its plus tiers have one slot more than
+  ours, so Arasaka Shadow's T1 to T5++ are 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8 there and 4, 4, 5, 5, 6, 6,
+  7, 7, 8, 8, 8 here. The lowest and the top agree, the planner keeps the wiki's list, and which one the
+  game has is open.
 - **Not stored:** the stat modifiers a ripperdoc rolls.
 - **Pictures** are gamestegy's, as its CDN serves them, chosen by the owner on 2026-12-05
   (`assets/gamestegy/README.md`). Each of the 121 items has one: 113 files carry the item's id or its
@@ -206,6 +213,7 @@ How the wiki's notation becomes a value per tier:
 - **A range, `5 (T4) - 7.5 (T5++)`**, gives the two ends only. The tiers between them get both ends,
   `[5, 7.5]`, and the page shows no number of that tier: a cyberware item shows its top tier's lines
   with a note, a mod has no row for it and a cyberdeck's RAM shows at its top tier.
+  Since 2026-12-14 gamestegy's numbers replace most of these pairs, see below.
   The planner does not draw a straight line between the ends: the Militech Apogee's 15, 17 and 20 for T5,
   T5+ and T5++ show that the middle is not always on it.
 - **A list where the value changes**, `4 (T1) / 6 (T2) / 8 (T4) / 10 (T5)`, an Overview sentence such
@@ -231,6 +239,41 @@ What the data holds:
   have the same numbers at every tier. The wiki gives no cooldown for any quickhack, so the data has
   none. It gives an upload time for 17 and a duration for 13: Suicide's only upload time, 12.5 s, is
   for the iconic variant, so its upload time is left out.
+
+**The numbers at the tiers the wiki skips are gamestegy's since 2026-12-14**, for 137 value lists of 85
+cyberware items and for the RAM of five cyberdecks, the way they are for the mods
+([ADR 0023](adr/0023-effects-are-lines-in-our-words-with-a-value-per-tier.md)). gamestegy's picker data
+(`all-cyberware-cp2077-data`) has every tier of an item. A list was filled where a line of its wording
+matches ours and every number the wiki gives equals gamestegy's at the same tier (a scale of 100 is
+allowed). A number the wiki names at its own tier was never replaced.
+
+A value our reading held past the tier the wiki names it at (a T5 top read as T5+ and T5++, see above)
+is not a number the wiki gave, so gamestegy's number replaces it where gamestegy has the tier: 101
+cells of 52 of the lists. Cogito Lattice's bonus is 240 at T5 and T5+ and 250 at T5++ now, where the
+reading held 240 at all three.
+
+29 lists of 27 items keep their pairs, because gamestegy's number at the wiki's own tier is not the
+wiki's. The wiki's ends are the infobox's, the planner keeps them, and the disagreement is for the
+owner to decide:
+
+| Item                                                                                                 | Line               | The wiki                | gamestegy                                                  |
+| ---------------------------------------------------------------------------------------------------- | ------------------ | ----------------------- | ---------------------------------------------------------- |
+| Gorilla Arms, Mantis Blades, Monowire, and the Electrifying, Thermal and Toxic variants of each (12) | chance             | 10 at T2, 20 at T5      | 7 at T2, 11 at T3, 15 at T4, 20 at T5                      |
+| Dense Marrow                                                                                         | damage             | 27 at the top           | 24 at T5                                                   |
+| Kinetic Frame                                                                                        | chance             | 18 at the top           | 16 at T5                                                   |
+| Rara Avis                                                                                            | armor              | 30 at T3, 40 at the top | 26 at T3, 35 at T5, 40 at T5++                             |
+| Scarab                                                                                               | armor              | 130 at the top          | 110 at T5                                                  |
+| Spring Joints                                                                                        | strength           | 18 at the top           | 16 at T5                                                   |
+| Titanium Bones                                                                                       | carry              | 66 at the top           | 62 at T5                                                   |
+| Universal Booster                                                                                    | armor, stamina     | 10 and 30 at the top    | 9 and 27 at T5                                             |
+| Revulsor                                                                                             | seconds            | 3.5 at T3               | 3 at T3, 3.5 at T4                                         |
+| Camillo RAM Manager                                                                                  | threshold, recover | 15 to 20 and 20 to 23   | threshold 20 at every tier, recover 15 at T4 to 30 at T5++ |
+| RAM Reallocator                                                                                      | cooldown           | 95 to 85                | 95 at T4 to 75 at T5++                                     |
+| RAM Upgrade                                                                                          | rate               | 0.05 to 0.2             | 0.1 at T1 to 0.3 at T5++                                   |
+| RAM Recoup                                                                                           | share              | 0.2 to 0.3              | 2% at T1 to 2.8% at T5                                     |
+| Moore Tech Berserk                                                                                   | cooldown           | 60 to 25                | 60 at T2 to 35 at T5++                                     |
+| Tetratronic Rippler                                                                                  | buffer             | 1 at T1                 | none at T1, 1 at T2                                        |
+| MaxTac Mantis Blades                                                                                 | health             | 6 to 7.5                | no such line                                               |
 
 Where the wiki is unclear or contradicts itself, and what the planner took:
 

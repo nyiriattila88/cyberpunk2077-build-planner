@@ -113,18 +113,18 @@ describe('App cyberware', () => {
   it('shows the top tier for an installed item at a tier the wiki gives no numbers for', async () => {
     const build = new Build(catalog);
     const slot = catalog.cyberware.slot('frontal-cortex-1');
-    build.install(slot, catalog.cyberware.item('axolotl'));
-    build.setTier(slot, 'T5');
+    build.install(slot, catalog.cyberware.item('camillo-ram-manager'));
+    build.setTier(slot, 'T4+');
     const { user } = await openCyberware(codec.encode(build));
 
-    await user.click(slotButton(/^Frontal Cortex slot 1: Axolotl T5/));
+    await user.click(slotButton(/^Frontal Cortex slot 1: Camillo RAM Manager T4\+/));
     const heading = within(picker()).getByRole('heading', { name: 'What it does at T5++' });
 
     expect(heading.nextElementSibling).toHaveTextContent(
-      'The wiki gives no numbers at T5, these are at T5++.',
+      'The wiki gives no numbers at T4+, these are at T5++.',
     );
     expect(heading.nextElementSibling?.nextElementSibling).toHaveTextContent(
-      'Every neutralized enemy cuts all cyberware cooldowns by 7.5% at once.',
+      'When free RAM falls to 20% of the max, 23% of the max RAM comes back at once.',
     );
   });
 

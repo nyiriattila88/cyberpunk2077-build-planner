@@ -29,8 +29,8 @@ with the master perks alone at 20, the Relic tree with no attribute at all. A br
 the page from opening instead of showing a tree that cannot be built.
 
 The effect lines of every cyberware item and quickhack are resolved there too, at every tier the item
-has: a line of our own words with a value per tier for each number in it, or the two values the wiki
-gives around a tier it skips. A line that misses a tier or a number stops the page the same way, and
+has: a line of our own words with a value per tier for each number in it, or, where no other source
+gives the number, the two values the wiki gives around a tier it skips. A line that misses a tier or a number stops the page the same way, and
 `effectsAt(item, tier)` gives the lines at one tier to both tabs
 ([ADR 0023](adr/0023-effects-are-lines-in-our-words-with-a-value-per-tier.md)).
 
@@ -151,7 +151,7 @@ the name.
   lists the installed
   cyberware with a way into the tab.
 - **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and
-  RAM at its tier, or at its top tier where the wiki skips its own, then the deck's slots as tiles. A
+  RAM at its tier, then the deck's slots as tiles. A
   slot opens the quickhacks beside it with their RAM
   cost and the slotted one's tier chips, and a quickhack shows what it does at its tier with its
   category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab says why, from `Loadout.cyberdeck()`, and

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- A cyberware item shows its numbers at the tiers the wiki skips too, with gamestegy's numbers for
+  them, such as Axolotl's 6.5% cooldown cut at T5: 137 value lists of 85 items, and the RAM of five
+  cyberdecks at every tier. Where our reading held a top number past the tier the wiki gives it at,
+  gamestegy's number replaces it. 27 items, among them the Gorilla Arms, Mantis Blades and Monowire
+  families, Scarab and Titanium Bones, still show their top tier's lines with a note at a tier
+  the wiki skips, where the two sources disagree.
+
 ## 0.3.0 - 2026-12-14
 
 - The build holds the three weapons of the weapon wheel and no alternatives. Links shared before
