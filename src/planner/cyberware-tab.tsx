@@ -220,11 +220,6 @@ export function CyberwareTab({ catalog, build, onChange }: CyberwareTabProps): J
                 onPick={(item) => {
                   pick(selected, item);
                 }}
-                onSetTier={(tier) => {
-                  onChange((draft) => {
-                    draft.setTier(selected, tier);
-                  });
-                }}
                 onClose={close}
               />
             )}

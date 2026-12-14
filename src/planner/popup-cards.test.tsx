@@ -46,16 +46,15 @@ describe('popup cards', () => {
   it('shows a fitted mod at the tier the weapon takes it, with the numbers of that tier alone', () => {
     const build = new Build(catalog);
     build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
-    build.setWeaponTier(slot, '4+');
     build.fitMod(slot, 'scope', inventory.mod('jue'));
 
     render(<WeaponCard catalog={catalog} build={build} slot={slot} />);
 
     const fitted = screen.getByRole('list', { name: 'Fitted mods' });
     expect(within(fitted).getByText('Scope')).toBeInTheDocument();
-    expect(fitted).toHaveTextContent('Jue T4');
-    expect(fitted).toHaveTextContent('Zoom +1.1Effective range +50%Aim-down-sights time -15%');
-    expect(fitted).not.toHaveTextContent('+1.3');
+    expect(fitted).toHaveTextContent('Jue T5');
+    expect(fitted).toHaveTextContent('Zoom +1.3Effective range +60%Aim-down-sights time -10%');
+    expect(fitted).not.toHaveTextContent('+1.1');
   });
 
   it('shows a slotted quickhack at its tier with its RAM cost at every tier', () => {

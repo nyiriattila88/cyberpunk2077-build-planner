@@ -57,14 +57,11 @@ const randomBuild = (seed: number): Build => {
   for (const cyberwareSlot of catalog.cyberware.slots) {
     if (roll(2) === 0) continue;
     build.install(cyberwareSlot, pick(roll, catalog.cyberware.system(cyberwareSlot.system).items));
-    const tiers = build.installed(cyberwareSlot)?.item.tierList ?? [];
-    if (tiers.length > 0 && roll(2) === 0) build.setTier(cyberwareSlot, pick(roll, tiers));
   }
   const { inventory } = catalog;
   for (const each of inventory.weaponSlots) {
     if (roll(2) === 0) continue;
     build.equipWeapon(each, pick(roll, inventory.weapons));
-    build.setWeaponTier(each, pick(roll, build.weapon(each)?.weapon.tierList ?? []));
     for (const socket of build.modSockets(each)) {
       if (roll(2) === 0) build.fitMod(each, socket.id, pick(roll, inventory.mods));
     }
@@ -83,7 +80,7 @@ const randomBuild = (seed: number): Build => {
 };
 
 // Every slot open and filled: Technical Ability 20 with the perks that open the slots and the
-// Cellular Adapter, and a few items below their highest tier.
+// Cellular Adapter.
 const loadedBuild = (): Build => {
   const build = new Build(catalog);
   for (let level = 3; level < 20; level++) build.raise('technical-ability');
@@ -118,16 +115,12 @@ const loadedBuild = (): Build => {
     ['legs-1', 'reinforced-tendons'],
   ];
   for (const [id, cyberware] of loadout) build.install(slot(id), item(cyberware));
-  build.setTier(slot('operating-system-1'), 'T3+');
-  build.setTier(slot('nervous-system-1'), 'T2');
-  build.setTier(slot('legs-1'), 'T4');
   return build;
 };
 
 type ArmedWeapon = readonly [
   WeaponSlotId,
   WeaponId,
-  WeaponTier,
   readonly (readonly [ModSocketId, WeaponModId])[],
 ];
 
@@ -142,7 +135,6 @@ const armedBuild = (): Build => {
     [
       'weapon-1',
       'm251s-ajax',
-      '4',
       [
         ['scope', 'jue'],
         ['muzzle', 'rc-7-strigoi'],
@@ -153,7 +145,6 @@ const armedBuild = (): Build => {
     [
       'weapon-2',
       'coronation',
-      '5+',
       [
         ['mod-1', 'pinpoint'],
         ['mod-2', 'zenith'],
@@ -164,7 +155,6 @@ const armedBuild = (): Build => {
     [
       'weapon-3',
       'nekomata',
-      '5++',
       [
         ['scope', 'e305-prospecta'],
         ['mod-1', 'spinetickler'],
@@ -172,9 +162,8 @@ const armedBuild = (): Build => {
       ],
     ],
   ];
-  for (const [id, weapon, tier, mods] of weapons) {
+  for (const [id, weapon, mods] of weapons) {
     build.equipWeapon(weaponSlot(id), catalog.inventory.weapon(weapon));
-    build.setWeaponTier(weaponSlot(id), tier);
     for (const [socket, mod] of mods)
       build.fitMod(weaponSlot(id), socket, catalog.inventory.mod(mod));
   }
@@ -205,11 +194,10 @@ const armedBuild = (): Build => {
   return build;
 };
 
-// The small build with a Liberty at tier 2 behind a silencer and a MaxDoc, pinned with the inventory.
+// The small build with a Liberty behind a silencer and a MaxDoc, pinned with the inventory.
 const smallArmedBuild = (): Build => {
   const build = smallBuild();
   build.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('liberty'));
-  build.setWeaponTier(weaponSlot('weapon-1'), '2');
   build.fitMod(weaponSlot('weapon-1'), 'muzzle', catalog.inventory.mod('cs-1-taipan'));
   const health = catalog.inventory.quickAccessSlot('health');
   const maxdoc = health.items.find((each) => each.id === 'maxdoc');
@@ -303,6 +291,19 @@ const LEGACY = {
   armed:
     '.WJaAcNGVbt2bIXqPn4EvGOj7ENlGgZR3jb5kOF02yLGJvfoRRXUlg-btyUoVbSKzknk_4ogtqnKBypR1jZzGNhZgU0yvM9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
 } as const;
+
+// Codes the planner wrote while a cyberware item's and a weapon's tier could be chosen, with tiers
+// below the top. Shared links carry them, so each must keep opening, with every item at its top.
+const LOWERED_TIERS = {
+  // The loaded build with its operating system at T3+, its nervous system at T2 and its legs at T4.
+  loaded: '~DjOelvFO8KODdieA3pg43KEXgFlmKm9dcTR6myYWLQgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+  // The small armed build with its Liberty at tier 2.
+  smallArmed:
+    '~E4804EV2tKT6KhiAVjOrM3lQ8jlpgADTbHMzr9cyMyVKa6F2qKcRh1hTLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+  // The armed build with its Ajax at tier 4 and the loaded build's lowered cyberware.
+  armed:
+    '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pUYB7FyKzknk_4ogtqnKBypR1jZzGNhZgU0yvM9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+} as const;
 const GRENADE_DIGIT = quickhackDigit(8) * 352n;
 
 describe('createBuildCodec', () => {
@@ -368,8 +369,22 @@ describe('createBuildCodec', () => {
     ]).toEqual([
       '~QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
       '~r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
-      '~DjOelvFO8KODdieA3pg43KEXgFlmKm9dcTR6myYWLQgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+      '~ImADTFVKgoUxUutPTJJYMxvqsfvgRGsfRRP14VkrcgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
     ]);
+  });
+
+  it('opens a code written with lower tiers with every cyberware item and weapon at its top', () => {
+    const codes = [LOWERED_TIERS.loaded, LOWERED_TIERS.smallArmed, LOWERED_TIERS.armed];
+
+    const decoded = codes.map((code) => codec.decode(code));
+
+    expect(decoded.map((build) => build && codec.encode(build))).toEqual([
+      codec.encode(loadedBuild()),
+      codec.encode(smallArmedBuild()),
+      codec.encode(armedBuild()),
+    ]);
+    expect(decoded[0]?.installed(slot('nervous-system-1'))?.tier).toBe('T5++');
+    expect(decoded[1]?.weapon(weaponSlot('weapon-1'))?.tier).toBe('5++');
   });
 
   it('reads the . codes it wrote before as the same builds', () => {
@@ -388,15 +403,9 @@ describe('createBuildCodec', () => {
   });
 
   it('writes the number of a . code without weapons, quickhacks and items behind a ~', () => {
-    const codes = [smallBuild(), pinnedFullBuild(), loadedBuild()].map((build) =>
-      codec.encode(build),
-    );
+    const codes = [smallBuild(), pinnedFullBuild()].map((build) => codec.encode(build));
 
-    expect(codes.map((code) => `.${code.slice(1)}`)).toEqual([
-      LEGACY.small,
-      LEGACY.full,
-      LEGACY.loaded,
-    ]);
+    expect(codes.map((code) => `.${code.slice(1)}`)).toEqual([LEGACY.small, LEGACY.full]);
   });
 
   it('rejects a . code whose perk levels the rules do not let in', () => {
@@ -449,20 +458,19 @@ describe('createBuildCodec', () => {
     expect(slots).toEqual([[], []]);
   });
 
-  it('reads back a build with every slot filled and some tiers lowered', () => {
+  it('reads back a build with every slot filled', () => {
     const build = loadedBuild();
 
     const code = codec.encode(build);
     const decoded = codec.decode(code);
 
     expect(catalog.cyberware.slots.filter((s) => build.installed(s) === null)).toEqual([]);
-    expect(decoded?.installed(slot('nervous-system-1'))?.tier).toBe('T2');
-    expect(decoded?.installed(slot('operating-system-1'))?.tier).toBe('T3+');
+    expect(decoded?.installed(slot('nervous-system-1'))?.tier).toBe('T5++');
     expect(decoded && codec.encode(decoded)).toBe(code);
     expect(code.length).toBeLessThan(140);
   });
 
-  it('rejects a code with a tier the item does not have', () => {
+  it('opens the lowest tier of an item as its top and rejects a tier the item does not have', () => {
     const build = new Build(catalog);
     build.install(slot('nervous-system-1'), item('kerenzikov'));
     const code = codec.encode(build);
@@ -470,7 +478,7 @@ describe('createBuildCodec', () => {
     const lowest = codeOf(valueOf(code) + 8n * tierDigit('nervous-system-1'));
     const belowLowest = codeOf(valueOf(code) + 9n * tierDigit('nervous-system-1'));
 
-    expect(codec.decode(lowest)?.installed(slot('nervous-system-1'))?.tier).toBe('T2');
+    expect(codec.decode(lowest)?.installed(slot('nervous-system-1'))?.tier).toBe('T5++');
     expect(codec.decode(belowLowest)).toBeNull();
   });
 
@@ -501,7 +509,7 @@ describe('createBuildCodec', () => {
   // Shared links carry these. A data change that alters them breaks every link already out there.
   it('keeps writing the inventory codes it wrote before', () => {
     expect(codec.encode(smallArmedBuild())).toBe(
-      '~E4804EV2tKT6KhiAVjOrM3lQ8jlpgADTbHMzr9cyMyVKa6F2qKcRh1hTLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+      '~E4804EV2tKT6KhiAVjOrM3lQ8jlpgADOufi0VdlV7mc9oBC3LcMLKbRDLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
     );
   });
 
@@ -544,7 +552,7 @@ describe('createBuildCodec', () => {
     ]);
     expect(decoded && codec.encode(decoded)).toBe(code);
     expect(code).toBe(
-      '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pUYB7FyKzknk_4ogtqnKBypR1jZzGNhZgU0yvM9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+      '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdoYb2lNaMgX-bkKjXuFwIx9tHqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
     );
     expect(code.length).toBe(115);
   });
@@ -575,7 +583,7 @@ describe('createBuildCodec', () => {
       codec
         .decode(codeOf(guts * weaponDigit('weapon-2') + 9n * tier))
         ?.weapon(weaponSlot('weapon-2'))?.tier,
-    ).toBe('1');
+    ).toBe('5+');
     expect(codec.decode(codeOf(guts * weaponDigit('weapon-2') + 10n * tier))).toBeNull();
   });
 

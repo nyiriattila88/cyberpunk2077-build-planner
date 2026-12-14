@@ -151,26 +151,21 @@ describe('Build cyberware slots', () => {
 });
 
 describe('Build cyberware tiers', () => {
-  it('sets a tier the item has and refuses one it does not', () => {
+  it('keeps an installed item at its top tier', () => {
     const build = new Build(catalog);
+
     build.install(slot('nervous-system-1'), item('kerenzikov'));
 
-    build.setTier(slot('nervous-system-1'), 'T1');
-    const afterT1 = installed(build, 'nervous-system-1');
-    build.setTier(slot('nervous-system-1'), 'T3+');
-
-    expect(afterT1).toEqual(['kerenzikov', 'T5++']);
-    expect(installed(build, 'nervous-system-1')).toEqual(['kerenzikov', 'T3+']);
+    expect(installed(build, 'nervous-system-1')).toEqual(['kerenzikov', 'T5++']);
   });
 
-  it('adds the armor of every installed item at its tier', () => {
+  it('adds the armor of every installed item at its top tier', () => {
     const build = new Build(catalog);
     build.install(slot('skeleton-1'), item('bionic-joints'));
+
     build.install(slot('integumentary-system-1'), item('subdermal-armor'));
 
-    build.setTier(slot('skeleton-1'), 'T1');
-
-    expect(build.cyberwareArmor()).toBe(25 + 55);
+    expect(build.cyberwareArmor()).toBe(95 + 55);
   });
 });
 
@@ -257,12 +252,10 @@ describe('Build cyberware capacity', () => {
     ] as const) {
       build.install(slot(id), item(cyberware));
     }
-    const lowerTierFits = build.canSetTier(slot('operating-system-1'), 'T2');
 
     build.remove(slot('operating-system-1'));
 
     expect([withCompressor, build.capacitySources().chromeCompressor]).toEqual([286, 0]);
-    expect(lowerTierFits).toBe(false);
     expect([installed(build, 'nervous-system-1'), installed(build, 'skeleton-2')]).toEqual([
       null,
       null,

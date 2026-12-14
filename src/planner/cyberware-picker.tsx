@@ -3,7 +3,7 @@ import type { BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import { atTier, type Cyberware, type CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { Tier } from '../data/cyberware';
-import { effectsAt, knownEffectsTier } from '../catalog/effect-lines';
+import { effectsAt } from '../catalog/effect-lines';
 import { cyberwareIconUrl, treeIconUrl } from './asset-urls';
 import {
   ATTUNED,
@@ -12,7 +12,6 @@ import {
   blockReason,
   CAPACITY_BONUS,
   effectsHeading,
-  topTierNote,
   effectsTooltip,
   QUICKHACK_SLOTS,
   slotName,
@@ -27,43 +26,10 @@ type CyberwarePickerProps = {
   readonly slot: CyberwareSlot;
   // Installs the item, or takes it out when the slot holds it already.
   readonly onPick: (item: Cyberware) => void;
-  readonly onSetTier: (tier: Tier) => void;
   readonly onClose: () => void;
 };
 
-// The installed item's tiers, the current one pressed and those the capacity cannot take disabled.
-function TierChips({
-  build,
-  slot,
-  onSetTier,
-}: {
-  readonly build: BuildView;
-  readonly slot: CyberwareSlot;
-  readonly onSetTier: (tier: Tier) => void;
-}): JSX.Element | null {
-  const installed = build.installed(slot);
-  if (installed === null || installed.item.tierList.length < 2) return null;
-  return (
-    <div className="cw-tiers" role="group" aria-label={`${installed.item.name} tier`}>
-      {installed.item.tierList.map((tier) => (
-        <button
-          key={tier}
-          type="button"
-          className="cw-tier"
-          aria-pressed={tier === installed.tier}
-          disabled={tier !== installed.tier && !build.canSetTier(slot, tier)}
-          onClick={() => {
-            onSetTier(tier);
-          }}
-        >
-          {tier}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// What the item does at the tier it holds in this slot, or at the tier it would go in at.
+// What the item does at its top tier, where the build keeps it.
 export function CyberwareDetails({
   catalog,
   build,
@@ -79,17 +45,13 @@ export function CyberwareDetails({
   const armor = atTier(item.armor, item, tier);
   const capacityBonus = atTier(item.capacityBonus, item, tier);
   const quickhackSlots = atTier(item.quickhackSlots, item, tier);
-  const shown = knownEffectsTier(item, tier);
-  const ramHere = atTier(item.ram, item, tier);
-  const ramTier = ramHere === undefined || typeof ramHere === 'number' ? tier : item.tiers.highest;
-  const ram = atTier(item.ram, item, ramTier);
+  const ram = atTier(item.ram, item, tier);
   return (
     <div className="cw-details" aria-live="polite">
       <h4>{item.name}</h4>
       <p>{item.effect}</p>
-      <h5>{effectsHeading(shown)}</h5>
-      {shown !== tier && <p className="hint">{topTierNote(tier, shown)}</p>}
-      <EffectLineList lines={effectsAt(item, shown)} rangeNote={BETWEEN_TIERS} />
+      <h5>{effectsHeading(tier)}</h5>
+      <EffectLineList lines={effectsAt(item, tier)} rangeNote={BETWEEN_TIERS} />
       {item.attunement !== undefined && attunement !== null && (
         <div className="cw-attunement">
           <img src={treeIconUrl(item.attunement.attribute)} alt="" width={32} height={32} />
@@ -129,7 +91,7 @@ export function CyberwareDetails({
         )}
         {ram !== undefined && (
           <div>
-            <dt>{ramTier === tier ? 'RAM' : `RAM at ${ramTier}`}</dt>
+            <dt>RAM</dt>
             <dd title={typeof ram === 'number' ? undefined : BETWEEN_TIERS}>
               {tierValueText(ram)}
             </dd>
@@ -147,7 +109,6 @@ export function CyberwarePicker({
   build,
   slot,
   onPick,
-  onSetTier,
   onClose,
 }: CyberwarePickerProps): JSX.Element {
   const [query, setQuery] = useState('');
@@ -160,11 +121,6 @@ export function CyberwarePicker({
     .items.filter((item) => build.installBlock(slot, item)?.kind !== 'wrong-slot')
     .filter((item) => item.name.toLowerCase().includes(needle));
   const details = shown ?? installed ?? items[0] ?? null;
-  // The installed item at the tier it holds, any other at the tier an install would give it.
-  const tierOf = (item: Cyberware): Tier =>
-    item === installed
-      ? (build.installed(slot)?.tier ?? item.tiers.highest)
-      : build.installTier(item);
   return (
     <section
       id="cw-picker"
@@ -182,7 +138,6 @@ export function CyberwarePicker({
           ×
         </button>
       </div>
-      <TierChips build={build} slot={slot} onSetTier={onSetTier} />
       <input
         type="search"
         className="cw-search"
@@ -204,7 +159,7 @@ export function CyberwarePicker({
                 className={`cw-item${here ? ' installed' : ''}${block === null ? '' : ' blocked'}`}
                 aria-pressed={here}
                 aria-disabled={block !== null}
-                title={`${effectsTooltip(item, tierOf(item))}${here ? '\nClick to remove' : ''}`}
+                title={`${effectsTooltip(item, build.installTier(item))}${here ? '\nClick to remove' : ''}`}
                 onClick={() => {
                   if (block === null) onPick(item);
                 }}
@@ -228,7 +183,12 @@ export function CyberwarePicker({
         {items.length === 0 && <li className="hint">Nothing matches.</li>}
       </ul>
       {details !== null && (
-        <CyberwareDetails catalog={catalog} build={build} item={details} tier={tierOf(details)} />
+        <CyberwareDetails
+          catalog={catalog}
+          build={build}
+          item={details}
+          tier={build.installTier(details)}
+        />
       )}
     </section>
   );

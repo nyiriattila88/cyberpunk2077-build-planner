@@ -36,11 +36,13 @@ const WEAPON_RADIX = 256;
 const ATTACHMENT_RADIX = 32;
 const MOD_RADIX = 64;
 
-// One digit of the build: its radix, how to read it from a build and how to write it into one.
+// One digit of the build: its radix, how to read it from a build and how to write it into one, and
+// for a digit decoding does not read back, which digits a code may hold there.
 type Field = {
   readonly radix: number;
   readonly read: (build: BuildView) => number;
   readonly write: (build: Build, digit: number) => void;
+  readonly accepts?: (build: BuildView, digit: number) => boolean;
 };
 
 // A digit of an older layout that the build no longer holds, which decoding reads past.
@@ -115,7 +117,22 @@ function tierField<T>(
   };
 }
 
-// Per slot in slot order, the item's place in its system and its tier.
+// The tier digit of an item the build keeps at its top tier. It is written as 0, and a lower tier,
+// which a code written when the tier could be chosen holds, opens as the top. A digit past the item's
+// tiers, or any but 0 for an empty slot, is refused.
+function topTierField(
+  radix: number,
+  tierList: (build: BuildView) => readonly unknown[] | null,
+): Field {
+  return {
+    radix,
+    read: () => 0,
+    write: () => undefined,
+    accepts: (build, digit) => digit < (tierList(build)?.length ?? 1),
+  };
+}
+
+// Per slot in slot order, the item's place in its system and its tier digit.
 function cyberwareFields(catalog: Catalog): readonly Field[] {
   return catalog.cyberware.slots.flatMap((slot): readonly Field[] => {
     const { items } = catalog.cyberware.system(slot.system);
@@ -127,21 +144,12 @@ function cyberwareFields(catalog: Catalog): readonly Field[] {
           build.install(slot, item);
         },
       ),
-      tierField(
-        TIERS.length,
-        (build) => {
-          const installed = build.installed(slot);
-          return installed === null ? null : { ...installed, tierList: installed.item.tierList };
-        },
-        (build, tier) => {
-          build.setTier(slot, tier);
-        },
-      ),
+      topTierField(TIERS.length, (build) => build.installed(slot)?.item.tierList ?? null),
     ];
   });
 }
 
-// One weapon slot: the weapon, its tier, the scope among the scopes, the muzzle among the muzzles and
+// One weapon slot: the weapon, its tier digit, the scope among the scopes, the muzzle among the muzzles and
 // each mod slot's mod among the weapon mods.
 function weaponFields(catalog: Catalog, slot: WeaponSlot): readonly Field[] {
   const { weapons, mods } = catalog.inventory;
@@ -158,16 +166,7 @@ function weaponFields(catalog: Catalog, slot: WeaponSlot): readonly Field[] {
         build.equipWeapon(slot, weapon);
       },
     ),
-    tierField(
-      WEAPON_TIERS.length,
-      (build) => {
-        const equipped = build.weapon(slot);
-        return equipped === null ? null : { ...equipped, tierList: equipped.weapon.tierList };
-      },
-      (build, tier) => {
-        build.setWeaponTier(slot, tier);
-      },
-    ),
+    topTierField(WEAPON_TIERS.length, (build) => build.weapon(slot)?.weapon.tierList ?? null),
     ...[
       ...ATTACHMENT_SOCKETS.map((socket) => ({
         socket,
@@ -385,8 +384,9 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
 // Writes a build as the `~` mark and one mixed-radix number in base64url, and a named build adds a `.`
 // and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
-// one spelling whose every digit the result holds. A `.` code is read the same way, past the digits
-// of the alternative weapons it had.
+// one spelling whose every digit the result holds, but for the tier digits of the cyberware and the
+// weapons, which open a lower tier as the top. A `.` code is read the same way, past the digits of
+// the alternative weapons it had.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
   const { current, legacy } = walks(catalog);
   const layouts = [layout(MARK, current), layout(LEGACY_MARK, legacy)];
@@ -424,7 +424,9 @@ export function createBuildCodec(catalog: Catalog): BuildCodec {
       digits.push({ field, digit });
     }
     if (rest !== 0n) return null;
-    return digits.every(({ field, digit }) => field.read(build) === digit) ? build : null;
+    const held = ({ field, digit }: { readonly field: Field; readonly digit: number }): boolean =>
+      field.accepts === undefined ? field.read(build) === digit : field.accepts(build, digit);
+    return digits.every(held) ? build : null;
   };
 
   return { encode, decode };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
-import type { CyberwareId, Tier } from '../data/cyberware';
+import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import type { StatId } from '../data/stats';
 import type { AttributeId } from '../data/trees';
@@ -19,9 +19,8 @@ const maxWithParents = (build: Build, perk: Perk): void => {
   while (build.canAddLevel(perk)) build.addLevel(perk);
 };
 
-const install = (build: Build, slot: SlotId, item: CyberwareId, tier?: Tier): void => {
+const install = (build: Build, slot: SlotId, item: CyberwareId): void => {
   build.install(catalog.cyberware.slot(slot), catalog.cyberware.item(item));
-  if (tier !== undefined) build.setTier(catalog.cyberware.slot(slot), tier);
 };
 
 const of = (build: Build, id: StatId) => statBreakdown(build, catalog, id);
@@ -107,16 +106,6 @@ describe('statBreakdown health', () => {
 
     expect(health.percentages[0]?.amount).toBe(13);
     expect(health.percentages[0]?.confidence).toBe('verified');
-  });
-
-  it('reads a tier between the lowest and highest off a straight line and calls it a guess', () => {
-    const build = new Build(catalog);
-    install(build, 'skeleton-1', 'epimorphic-skeleton', 'T5');
-
-    const row = of(build, 'health').percentages[0];
-
-    expect(row?.amount).toBe(11.5);
-    expect(row?.confidence).toBe('guessed');
   });
 
   it('counts 401 at level 60 with Body 3 and Solo below 10', () => {

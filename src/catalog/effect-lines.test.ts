@@ -9,13 +9,7 @@ import { QUICKHACKS } from '../data/quickhacks';
 import { TREES } from '../data/trees';
 import { createCatalog } from './catalog';
 import { atTier } from './cyberware-catalog';
-import {
-  effectsAt,
-  knownEffects,
-  knownEffectsTier,
-  resolveEffects,
-  type EffectLine,
-} from './effect-lines';
+import { effectsAt, knownEffects, resolveEffects, type EffectLine } from './effect-lines';
 import { createGameCatalog } from './game-catalog';
 
 const catalog = createGameCatalog();
@@ -277,23 +271,7 @@ describe('effectsAt, pinned from the wiki', () => {
   });
 });
 
-describe('knownEffectsTier', () => {
-  it('keeps a tier the source gives every number for and takes the top for a skipped one', () => {
-    const owner = {
-      id: 'test',
-      tierList: TIERS,
-      effects: resolveEffects(
-        TIERS,
-        [{ text: '+{crit}% crit chance.', values: { crit: [5, [5, 10], 10] } }],
-        'test',
-      ),
-    };
-
-    const shown = TIERS.map((tier) => knownEffectsTier(owner, tier));
-
-    expect(shown).toEqual(['T2', 'T3', 'T3']);
-  });
-
+describe('knownEffects', () => {
   it('lists every tier the source gives each number of and leaves a skipped one out', () => {
     const owner = {
       id: 'test',
@@ -313,7 +291,7 @@ describe('knownEffectsTier', () => {
     ]);
   });
 
-  it('refuses a line without a number at the top tier, which a skipped tier falls back to', () => {
+  it('refuses a line without a number at the top tier, where the build keeps the item', () => {
     const lines = [{ text: '+{crit}%.', values: { crit: [5, 7, [7, 10] as const] } }];
 
     expect(resolve(lines)).toThrow('has no number at the top tier');

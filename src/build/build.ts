@@ -314,7 +314,8 @@ export class Build {
     return this.installBlock(slot, item) === null;
   }
 
-  // The tier `install` puts the item in at, so the page can show what the item does there.
+  // The top tier, where `install` puts the item and the build keeps it, so the page can show what the
+  // item does there.
   installTier(item: Cyberware): Tier {
     return highestTier(item);
   }
@@ -335,24 +336,6 @@ export class Build {
 
   removeAllCyberware(): void {
     this.#cyberware.clear();
-    this.#loadout.normalize();
-  }
-
-  // A tier the item has, unless it lowers Chrome Compressor below what the cyberware already uses.
-  canSetTier(slot: CyberwareSlot, tier: Tier): boolean {
-    const installed = this.installed(slot);
-    return (
-      installed !== null &&
-      installed.item.tierList.includes(tier) &&
-      this.#shortfall(slot, { item: installed.item, tier }) <= 0
-    );
-  }
-
-  // A lower cyberdeck tier can close quickhack slots and take their quickhacks back.
-  setTier(slot: CyberwareSlot, tier: Tier): void {
-    const installed = this.installed(slot);
-    if (installed === null || !this.canSetTier(slot, tier)) return;
-    this.#cyberware.set(slot.id, { item: installed.item, tier });
     this.#loadout.normalize();
   }
 
@@ -399,14 +382,6 @@ export class Build {
 
   unequipWeapon(slot: WeaponSlot): void {
     this.#loadout.unequipWeapon(slot);
-  }
-
-  canSetWeaponTier(slot: WeaponSlot, tier: WeaponTier): boolean {
-    return this.#loadout.canSetWeaponTier(slot, tier);
-  }
-
-  setWeaponTier(slot: WeaponSlot, tier: WeaponTier): void {
-    this.#loadout.setWeaponTier(slot, tier);
   }
 
   modSockets(slot: WeaponSlot): readonly ModSocket[] {

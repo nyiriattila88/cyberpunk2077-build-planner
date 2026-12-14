@@ -3,7 +3,7 @@ import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
-import type { QuickAccessType, WeaponSlotId } from '../data/inventory-slots';
+import { MOD_SOCKETS, type QuickAccessType, type WeaponSlotId } from '../data/inventory-slots';
 import type { QuickAccessItemId } from '../data/quick-access';
 import type { QuickhackId } from '../data/quickhacks';
 import { isAttribute } from '../data/trees';
@@ -70,35 +70,46 @@ describe('Build weapons', () => {
     expect(modsOf(build, 'weapon-1')).toEqual({});
   });
 
-  it('takes only a tier the weapon comes in, up to 5+ for an iconic weapon', () => {
-    const build = armed('guts');
+  it('equips a weapon at its top tier, 5+ for an iconic weapon', () => {
+    const tiers = [armed('m251s-ajax'), armed('guts')].map(
+      (build) => build.weapon(weaponSlot('weapon-1'))?.tier,
+    );
 
-    build.setWeaponTier(weaponSlot('weapon-1'), '5++');
-
-    expect(build.canSetWeaponTier(weaponSlot('weapon-1'), '5++')).toBe(false);
-    expect(build.weapon(weaponSlot('weapon-1'))?.tier).toBe('5+');
+    expect(tiers).toEqual(['5++', '5+']);
   });
 
-  it('opens both plain weapon mod slots at tier 2', () => {
-    const build = armed('m251s-ajax');
-    const sockets = (tier: '1+' | '2' | '5++') => {
-      build.setWeaponTier(weaponSlot('weapon-1'), tier);
-      return build.modSockets(weaponSlot('weapon-1')).map((socket) => socket.id);
-    };
+  it('opens every mod slot of every weapon at its top tier, where every mod fits by tier', () => {
+    const closed: string[] = [];
+    for (const each of catalog.inventory.weapons) {
+      const build = new Build(catalog);
+      build.equipWeapon(weaponSlot('weapon-1'), each);
+      for (const socket of MOD_SOCKETS) {
+        if (build.modSocketOpensAt(weaponSlot('weapon-1'), socket) !== null) {
+          closed.push(`${each.id} ${socket}`);
+        }
+        for (const eachMod of catalog.inventory.mods) {
+          const block = build.modBlock(weaponSlot('weapon-1'), socket, eachMod);
+          if (block?.kind === 'tier') closed.push(`${each.id} ${socket} ${eachMod.id}`);
+        }
+      }
+    }
 
-    expect([sockets('1+'), sockets('2'), sockets('5++')]).toEqual([
-      ['scope', 'muzzle'],
-      ['scope', 'muzzle', 'mod-1', 'mod-2'],
-      ['scope', 'muzzle', 'mod-1', 'mod-2'],
-    ]);
+    expect(closed).toEqual([]);
   });
 
-  it('gives an iconic weapon its own mod slots at every tier', () => {
-    const sockets = (id: WeaponId) => {
-      const build = armed(id);
-      build.setWeaponTier(weaponSlot('weapon-1'), '1');
-      return build.modSockets(weaponSlot('weapon-1')).map((socket) => socket.id);
-    };
+  it('gives a plain weapon a scope, a muzzle and two mod slots', () => {
+    const sockets = armed('m251s-ajax')
+      .modSockets(weaponSlot('weapon-1'))
+      .map((socket) => socket.id);
+
+    expect(sockets).toEqual(['scope', 'muzzle', 'mod-1', 'mod-2']);
+  });
+
+  it('gives an iconic weapon its own mod slots', () => {
+    const sockets = (id: WeaponId) =>
+      armed(id)
+        .modSockets(weaponSlot('weapon-1'))
+        .map((socket) => socket.id);
 
     expect([sockets('guts'), sockets('kyubi-x-mod2'), sockets('coronation')]).toEqual([
       [],
@@ -107,29 +118,13 @@ describe('Build weapons', () => {
     ]);
   });
 
-  it('names the tier that opens a closed mod slot, and none for an open or a missing one', () => {
-    const build = armed('m251s-ajax');
-    const slot = weaponSlot('weapon-1');
-    build.setWeaponTier(slot, '1');
-    const atTier1 = [build.modSocketOpensAt(slot, 'mod-1'), build.modSocketOpensAt(slot, 'mod-2')];
-    build.setWeaponTier(slot, '2');
-
-    expect(atTier1).toEqual(['2', '2']);
-    expect(build.modSocketOpensAt(slot, 'mod-1')).toBeNull();
-    expect(build.modSocketOpensAt(slot, 'mod-2')).toBeNull();
-    expect(build.modSocketOpensAt(slot, 'mod-3')).toBeNull();
-    expect(build.modSocketOpensAt(weaponSlot('weapon-2'), 'mod-1')).toBeNull();
-  });
-
   it('says why a mod does not fit the weapon', () => {
     const build = armed('m251s-ajax');
-    build.setWeaponTier(weaponSlot('weapon-1'), '2');
     const slot = weaponSlot('weapon-1');
 
     expect([
       build.modBlock(slot, 'muzzle', mod('mk-2x-grandstand')),
       build.modBlock(slot, 'scope', mod('os-1-gimleteye')),
-      build.modBlock(slot, 'scope', mod('jue')),
       build.modBlock(slot, 'mod-3', mod('big-mag')),
       build.modBlock(slot, 'mod-1', mod('vivisector')),
       build.modBlock(weaponSlot('weapon-2'), 'mod-1', mod('big-mag')),
@@ -137,7 +132,6 @@ describe('Build weapons', () => {
     ]).toEqual([
       { kind: 'wrong-socket' },
       { kind: 'wrong-weapon' },
-      { kind: 'tier', minTier: '4' },
       { kind: 'closed' },
       { kind: 'wrong-weapon' },
       { kind: 'no-weapon' },
@@ -159,42 +153,24 @@ describe('Build weapons', () => {
     });
   });
 
-  it('fits an iconic mod at any tier, the wiki exempts it from the tier rule', () => {
+  it('fits an iconic mod on the weapon it belongs to', () => {
     const build = armed('nekomata');
-    build.setWeaponTier(weaponSlot('weapon-1'), '2');
 
     build.fitMod(weaponSlot('weapon-1'), 'mod-1', mod('disjunctor'));
 
     expect(modsOf(build, 'weapon-1')).toEqual({ 'mod-1': 'disjunctor' });
   });
 
-  it('gives the highest mod tier the weapon takes, capped by the mod and by the weapon', () => {
+  it('gives the highest mod tier the weapon takes, capped by the mod', () => {
     const build = armed('m251s-ajax');
     const slot = weaponSlot('weapon-1');
-    const atTier = (tier: '5++' | '4+' | '3') => {
-      build.setWeaponTier(slot, tier);
-      return [mod('handyman'), mod('jue'), mod('mk-2x-grandstand'), mod('firecracker')].map(
-        (each) => build.modTier(slot, each),
-      );
-    };
 
-    expect(atTier('5++')).toEqual(['5', '5', '4', null]);
-    expect(atTier('4+')).toEqual(['4', '4', '4', null]);
-    expect(atTier('3')).toEqual(['3', null, '3', null]);
+    const tiers = [mod('handyman'), mod('jue'), mod('mk-2x-grandstand'), mod('firecracker')].map(
+      (each) => build.modTier(slot, each),
+    );
+
+    expect(tiers).toEqual(['5', '5', '4', null]);
     expect(new Build(catalog).modTier(slot, mod('jue'))).toBeNull();
-  });
-
-  it('takes out the mods a lower tier no longer holds and keeps the rest', () => {
-    const build = armed('m251s-ajax');
-    const slot = weaponSlot('weapon-1');
-    build.fitMod(slot, 'scope', mod('jue'));
-    build.fitMod(slot, 'muzzle', mod('cs-1-taipan'));
-    build.fitMod(slot, 'mod-1', mod('big-mag'));
-    build.fitMod(slot, 'mod-2', mod('better-half'));
-
-    build.setWeaponTier(slot, '3');
-
-    expect(modsOf(build, 'weapon-1')).toEqual({ muzzle: 'cs-1-taipan', 'mod-1': 'big-mag' });
   });
 
   it('refuses a mod that does not fit and takes one out on request', () => {
@@ -245,14 +221,12 @@ describe('Build quickhacks', () => {
     ]);
   });
 
-  it('gives a cyberdeck its slots at its tier', () => {
-    const build = running('arasaka-shadow');
-    const slots = (tier: 'T1' | 'T3+' | 'T5++') => {
-      build.setTier(OS, tier);
-      return build.quickhackSlots();
-    };
+  it('gives a cyberdeck its slots at its top tier', () => {
+    const slots = [running('arasaka-shadow'), running('militech-canto')].map((build) =>
+      build.quickhackSlots(),
+    );
 
-    expect([slots('T5++'), slots('T3+'), slots('T1')]).toEqual([8, 6, 4]);
+    expect(slots).toEqual([8, 4]);
   });
 
   it('slots a quickhack at its highest tier with that tier RAM cost', () => {
@@ -277,8 +251,7 @@ describe('Build quickhacks', () => {
   });
 
   it('keeps a quickhack out of a second slot and out of a slot the deck does not have', () => {
-    const build = running('arasaka-shadow');
-    build.setTier(OS, 'T1');
+    const build = running('militech-canto');
     build.slotQuickhack(0, quickhack('ping'));
 
     expect(build.quickhackBlock(2, quickhack('ping'))).toEqual({ kind: 'slotted', index: 0 });
@@ -298,17 +271,6 @@ describe('Build quickhacks', () => {
       deck: catalog.cyberware.item('militech-canto'),
     });
     expect([slottedIds(shadow)[0], slottedIds(canto)[0]]).toEqual([null, 'blackwall-gateway']);
-  });
-
-  it('takes back the quickhacks past the last slot when the deck tier goes down', () => {
-    const build = running('arasaka-shadow');
-    build.slotQuickhack(0, quickhack('ping'));
-    build.slotQuickhack(5, quickhack('overheat'));
-    build.slotQuickhack(7, quickhack('short-circuit'));
-
-    build.setTier(OS, 'T3');
-
-    expect(slottedIds(build)).toEqual(['ping', null, null, null, null, 'overheat', null, null]);
   });
 
   it('keeps the quickhacks that fit when another cyberdeck replaces the deck', () => {

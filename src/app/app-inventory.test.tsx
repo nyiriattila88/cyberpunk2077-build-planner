@@ -63,7 +63,7 @@ describe('App inventory', () => {
     ]);
   });
 
-  it('equips a weapon from an empty slot with one click, sets its tier and fits mods into the link', async () => {
+  it('equips a weapon at its top tier with one click, with no tier to choose, and fits mods into the link', async () => {
     const { user, shown } = await openTab('Inventory');
 
     await user.click(tile(/^Weapon 1: empty/));
@@ -74,20 +74,17 @@ describe('App inventory', () => {
     await user.click(
       within(picker(/^Weapons for Weapon 1/)).getByRole('button', { name: /^M251s Ajax/ }),
     );
-    await user.click(
-      within(screen.getByRole('group', { name: 'M251s Ajax tier' })).getByRole('button', {
-        name: 'T4+',
-      }),
-    );
+    const chips = screen.queryByRole('group', { name: 'M251s Ajax tier' });
     await user.click(tile(/^Scope: empty/));
     await user.click(within(picker(/^Mods for /)).getByRole('button', { name: /^Jue/ }));
     await user.click(tile(/^Mod 1: empty/));
     await user.click(within(picker(/^Mods for /)).getByRole('button', { name: /^Big Mag/ }));
 
     const restored = decoded(shown.at(-1))?.weapon(inventory.weaponSlot('weapon-1'));
-    expect(tile(/^Weapon 1: M251s Ajax T4\+/)).toBeInTheDocument();
+    expect(chips).not.toBeInTheDocument();
+    expect(tile(/^Weapon 1: M251s Ajax T5\+\+/)).toBeInTheDocument();
     expect(restored?.weapon.id).toBe('m251s-ajax');
-    expect(restored?.tier).toBe('4+');
+    expect(restored?.tier).toBe('5++');
     expect(restored?.mods.scope?.id).toBe('jue');
     expect(restored?.mods['mod-1']?.id).toBe('big-mag');
   });
@@ -241,38 +238,10 @@ describe('App inventory', () => {
     expect(within(detail).getByRole('list', { name: 'Notes' })).toBeInTheDocument();
   });
 
-  it('shows a mod slot a higher tier opens as locked with that tier', async () => {
-    const build = new Build(catalog);
-    const slot = inventory.weaponSlot('weapon-1');
-    build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
-    build.setWeaponTier(slot, '1');
-    await openTab('Inventory', codec.encode(build));
-
-    const mod2 = tile(/^Mod 2:/);
-
-    expect(mod2).toHaveAccessibleName('Mod 2: Opens at T2');
-    expect(mod2).toHaveAttribute('aria-disabled', 'true');
-  });
-
-  it('marks a mod the weapon tier is too low for with the tier it needs', async () => {
-    const build = new Build(catalog);
-    const slot = inventory.weaponSlot('weapon-1');
-    build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
-    build.setWeaponTier(slot, '1');
-    const { user } = await openTab('Inventory', codec.encode(build));
-
-    await user.click(tile(/^Scope: empty/));
-    const clearVue = within(picker(/^Mods for /)).getByRole('button', { name: /^ClearVue/ });
-
-    expect(clearVue).toHaveAttribute('aria-disabled', 'true');
-    expect(clearVue).toHaveTextContent('Needs a T3 weapon');
-  });
-
   it('shows a mod tier by tier and marks the highest tier the weapon takes', async () => {
     const build = new Build(catalog);
     const slot = inventory.weaponSlot('weapon-1');
     build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
-    build.setWeaponTier(slot, '4+');
     const { user } = await openTab('Inventory', codec.encode(build));
 
     await user.click(tile(/^Scope: empty/));
@@ -283,8 +252,8 @@ describe('App inventory', () => {
     const rows = [...details.querySelectorAll('.mod-tier')].map((row) => row.textContent);
 
     expect(rows).toEqual([
-      'T4this weaponZoom +1.1Effective range +50%Aim-down-sights time -15%',
-      'T5Zoom +1.3Effective range +60%Aim-down-sights time -10%',
+      'T4Zoom +1.1Effective range +50%Aim-down-sights time -15%',
+      'T5this weaponZoom +1.3Effective range +60%Aim-down-sights time -10%',
     ]);
     expect(details).toHaveTextContent('Long scope · T4 to T5');
   });

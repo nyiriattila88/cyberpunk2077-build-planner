@@ -11,12 +11,10 @@ import {
   weaponClassLabel,
   weaponKindLabel,
   weaponSlotName,
-  weaponTierLabel,
 } from './inventory-wording';
 import { PICK_WEAPON_ID, socketTileId } from './inventory-ids';
 import { ModDetails } from './mod-details';
 import { SlotTile, type TileContent } from './slot-tile';
-import { TierChips } from './tier-chips';
 import { tierRarity } from './tile-rarity';
 import { WeaponFacts, WeaponStats } from './weapon-facts';
 
@@ -137,18 +135,6 @@ export function WeaponDetail({
             {weapon.iconic && ' · Iconic'}
             {weapon.manufacturer !== null && ` · ${weapon.manufacturer}`}
           </p>
-          <TierChips
-            name={weapon.name}
-            tiers={weapon.tierList}
-            current={tier}
-            label={weaponTierLabel}
-            canSet={(next) => build.canSetWeaponTier(slot, next)}
-            onSet={(next) => {
-              onChange((draft) => {
-                draft.setWeaponTier(slot, next);
-              });
-            }}
-          />
           <WeaponStats weapon={weapon} />
           <div className="inv-detail-actions">
             <button id={PICK_WEAPON_ID} type="button" onClick={onPickWeapon}>

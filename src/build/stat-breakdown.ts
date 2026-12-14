@@ -110,20 +110,13 @@ export type StatBreakdown = {
 
 const LEVEL = BUDGETS.phantomLiberty.levelCap;
 
-// The item's value at its tier, read off a straight line between its lowest and highest. A tier
-// between the two is a guess.
-const atTier = (
-  installed: InstalledCyberware,
+// The item's value at its top tier, where the build keeps it.
+const atTop = (
   data: CyberwareStatData,
-): { readonly value: number; readonly confidence: Confidence } => {
-  const { tierList } = installed.item;
-  const index = tierList.indexOf(installed.tier);
-  const last = tierList.length - 1;
-  const [lowest, highest] = data.range;
-  if (last === 0 || index === last) return { value: highest, confidence: data.confidence };
-  if (index === 0) return { value: lowest, confidence: data.confidence };
-  return { value: lowest + ((highest - lowest) * index) / last, confidence: 'guessed' };
-};
+): { readonly value: number; readonly confidence: Confidence } => ({
+  value: data.range[1],
+  confidence: data.confidence,
+});
 
 const weakest = (...levels: readonly Confidence[]): Confidence =>
   levels.includes('guessed') ? 'guessed' : levels.includes('likely') ? 'likely' : 'verified';
@@ -248,7 +241,7 @@ export function statBreakdowns(build: BuildView, catalog: Catalog): readonly Sta
       }
       for (const data of CYBERWARE_STATS) {
         if (data.item !== item.item.id || data.stat !== stat.id) continue;
-        const { value, confidence } = atTier(item, data);
+        const { value, confidence } = atTop(data);
         const boost = boosted && item.item.system === SKELETON_BOOST.system;
         const source: StatSource = {
           kind: 'cyberware',

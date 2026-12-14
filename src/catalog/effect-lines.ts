@@ -69,7 +69,7 @@ export function resolveEffects<T extends string>(
     }
     const values = Object.values(data.values ?? {});
     if (to === tierList.length - 1 && values.some((list) => typeof list.at(-1) !== 'number')) {
-      throw new Error(`${where} has no number at the top tier, which a skipped tier shows`);
+      throw new Error(`${where} has no number at the top tier, where the build keeps the item`);
     }
     tierList.slice(from, to + 1).forEach((tier, index) => {
       effects.get(tier)?.push(resolveLine(data, index, where));
@@ -97,12 +97,6 @@ type TieredOwner<T extends string> = {
 // A tier's lines with every number the source gives, none of them only bracketed by its neighbours.
 const isKnown = (lines: readonly EffectLine[]): boolean =>
   lines.every((line) => line.every((part) => part.kind !== 'range'));
-
-// The tier whose lines to show for `tier`: the tier itself when the source gives each of its
-// numbers, otherwise the item's top tier, where it always does.
-export function knownEffectsTier<T extends string>(owner: TieredOwner<T>, tier: T): T {
-  return isKnown(effectsAt(owner, tier)) ? tier : (owner.tierList.at(-1) ?? tier);
-}
 
 // Every tier the source gives each number of, from the lowest, with its lines. A tier it skips is
 // left out rather than shown as the values around it.

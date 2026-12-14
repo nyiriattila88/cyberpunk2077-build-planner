@@ -1,7 +1,7 @@
 import type { InstallBlock } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
-import { effectsAt, knownEffectsTier } from '../catalog/effect-lines';
+import { effectsAt } from '../catalog/effect-lines';
 import { ATTUNEMENT_STATS, type Tier } from '../data/cyberware';
 import { effectLineText } from './effect-line-text';
 
@@ -57,19 +57,12 @@ export const BETWEEN_TIERS =
 
 export const effectsHeading = (tier: Tier): string => `What it does at ${tier}`;
 
-// Under the heading when the wiki gives no number at the chosen tier and the lines are the top's.
-export const topTierNote = (tier: Tier, top: Tier): string =>
-  `The wiki gives no numbers at ${tier}, these are at ${top}.`;
-
 export const CAPACITY_BONUS = 'Capacity';
 
 export const QUICKHACK_SLOTS = 'Quickhack slots';
 
 // An item's effect lines at one tier as one tooltip, or its short summary when it has none.
 export function effectsTooltip(item: Cyberware, tier: Tier): string {
-  const shown = knownEffectsTier(item, tier);
-  const lines = effectsAt(item, shown).map(effectLineText);
-  const title =
-    shown === tier ? `${item.name} ${tier}` : `${item.name} ${tier}, numbers at ${shown}`;
-  return [title, ...(lines.length === 0 ? [item.effect] : lines)].join('\n');
+  const lines = effectsAt(item, tier).map(effectLineText);
+  return [`${item.name} ${tier}`, ...(lines.length === 0 ? [item.effect] : lines)].join('\n');
 }

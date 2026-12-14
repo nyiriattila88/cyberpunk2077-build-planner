@@ -65,25 +65,15 @@ describe('App cyberware', () => {
     expect(slotButton(/^Arms: empty/)).toBeInTheDocument();
   });
 
-  it('sets a lower tier from the chips on the selected slot', async () => {
+  it('offers no tier to choose for an installed item, which stays at its top tier', async () => {
     const { user, shown } = await openCyberware();
     await user.click(slotButton(/^Nervous System slot 1: empty/));
+
     await user.click(within(picker()).getByRole('button', { name: /^Kerenzikov/ }));
 
-    const chips = screen.getByRole('group', { name: 'Kerenzikov tier' });
-    await user.click(within(chips).getByRole('button', { name: 'T3+' }));
-
-    expect(
-      within(chips)
-        .getAllByRole('button')
-        .map((chip) => chip.textContent),
-    ).toEqual(['T2', 'T2+', 'T3', 'T3+', 'T4', 'T4+', 'T5', 'T5+', 'T5++']);
-    expect(within(chips).getByRole('button', { name: 'T3+' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    expect(screen.queryByRole('group', { name: /tier$/ })).not.toBeInTheDocument();
     expect(decoded(shown.at(-1))?.installed(catalog.cyberware.slot('nervous-system-1'))?.tier).toBe(
-      'T3+',
+      'T5++',
     );
   });
 
@@ -110,21 +100,17 @@ describe('App cyberware', () => {
     expect(screen.queryByRole('region', { name: /^Cyberware for / })).not.toBeInTheDocument();
   });
 
-  it('shows the top tier for an installed item at a tier the wiki gives no numbers for', async () => {
+  it('shows what an installed item does at its top tier', async () => {
     const build = new Build(catalog);
     const slot = catalog.cyberware.slot('frontal-cortex-1');
-    build.install(slot, catalog.cyberware.item('camillo-ram-manager'));
-    build.setTier(slot, 'T4+');
+    build.install(slot, catalog.cyberware.item('bioconductor'));
     const { user } = await openCyberware(codec.encode(build));
 
-    await user.click(slotButton(/^Frontal Cortex slot 1: Camillo RAM Manager T4\+/));
+    await user.click(slotButton(/^Frontal Cortex slot 1: Bioconductor T5\+\+/));
     const heading = within(picker()).getByRole('heading', { name: 'What it does at T5++' });
 
     expect(heading.nextElementSibling).toHaveTextContent(
-      'The wiki gives no numbers at T4+, these are at T5++.',
-    );
-    expect(heading.nextElementSibling?.nextElementSibling).toHaveTextContent(
-      'When free RAM falls to 20% of the max, 23% of the max RAM comes back at once.',
+      'Quickhacks can crit, with +40% crit chance.',
     );
   });
 
@@ -142,21 +128,6 @@ describe('App cyberware', () => {
     );
     expect(attunement?.querySelector('img')?.getAttribute('src')).toMatch(
       /images\/attributes\/intelligence\.png(\?|$)/,
-    );
-  });
-
-  it('shows an installed item at its own tier when the wiki gives its numbers there', async () => {
-    const build = new Build(catalog);
-    const slot = catalog.cyberware.slot('frontal-cortex-1');
-    build.install(slot, catalog.cyberware.item('axolotl'));
-    build.setTier(slot, 'T4');
-    const { user } = await openCyberware(codec.encode(build));
-
-    await user.click(slotButton(/^Frontal Cortex slot 1: Axolotl T4/));
-    const heading = within(picker()).getByRole('heading', { name: 'What it does at T4' });
-
-    expect(heading.nextElementSibling).toHaveTextContent(
-      'Every neutralized enemy cuts all cyberware cooldowns by 5% at once.',
     );
   });
 

@@ -150,18 +150,6 @@ export class Loadout {
     this.#weapons.delete(slot.id);
   }
 
-  canSetWeaponTier(slot: WeaponSlot, tier: WeaponTier): boolean {
-    return this.weapon(slot)?.weapon.tierList.includes(tier) ?? false;
-  }
-
-  // A lower tier can close mod slots and take out mods that need a higher tier.
-  setWeaponTier(slot: WeaponSlot, tier: WeaponTier): void {
-    const equipped = this.weapon(slot);
-    if (equipped === null || !this.canSetWeaponTier(slot, tier)) return;
-    this.#weapons.set(slot.id, { ...equipped, tier });
-    this.#normalizeMods(slot);
-  }
-
   // The sockets the weapon has at its tier, in code order.
   modSockets(slot: WeaponSlot): readonly ModSocket[] {
     const equipped = this.weapon(slot);
@@ -337,17 +325,6 @@ export class Loadout {
       const equipped = this.quickItem(slot);
       if (equipped !== null && this.quickItemBlock(slot, equipped.item) !== null) {
         this.#items.delete(slot.id);
-      }
-    }
-  }
-
-  #normalizeMods(slot: WeaponSlot): void {
-    const equipped = this.weapon(slot);
-    if (equipped === null) return;
-    for (const socket of MOD_SOCKETS) {
-      const mod = equipped.mods[socket];
-      if (mod !== undefined && this.modBlock(slot, socket, mod) !== null) {
-        this.removeMod(slot, socket);
       }
     }
   }

@@ -25,10 +25,10 @@ const install = (build: Build, slot: SlotId, item: CyberwareId): void => {
   build.install(catalog.cyberware.slot(slot), catalog.cyberware.item(item));
 };
 
-const armed = (id: WeaponId, tier: WeaponTier = '5++', slot: WeaponSlotId = 'weapon-1'): Build => {
+// The weapon at its top tier, where the build keeps it.
+const armed = (id: WeaponId, slot: WeaponSlotId = 'weapon-1'): Build => {
   const build = new Build(catalog);
   build.equipWeapon(inventory.weaponSlot(slot), inventory.weapon(id));
-  build.setWeaponTier(inventory.weaponSlot(slot), tier);
   return build;
 };
 
@@ -108,7 +108,7 @@ describe('weaponBaseDps', () => {
 
 describe('weaponDpsBreakdowns', () => {
   it('lists only the slots that hold a weapon, in slot order', () => {
-    const build = armed('overture', '5++', 'weapon-3');
+    const build = armed('overture', 'weapon-3');
     build.equipWeapon(inventory.weaponSlot('weapon-2'), inventory.weapon('m251s-ajax'));
 
     const slots = weaponDpsBreakdowns(build, catalog).map((breakdown) => breakdown.slot.id);
@@ -127,7 +127,7 @@ describe('weaponDpsBreakdowns', () => {
   });
 
   it('applies an always-on percentage before the crit expectation', () => {
-    const build = armed('hammer', '5');
+    const build = armed('hammer');
     maxWithParents(build, catalog.perk('quake'));
 
     const breakdown = first(build);
@@ -136,18 +136,18 @@ describe('weaponDpsBreakdowns', () => {
       ['bonus', 20],
       ['crit', expect.any(Number)],
     ]);
-    const base = weaponBaseDps(inventory.weapon('hammer'), '5')?.amount ?? 0;
+    const base = weaponBaseDps(inventory.weapon('hammer'), '5++')?.amount ?? 0;
     expect(breakdown.total).toBeCloseTo(base * 1.2 * EMPTY_CRIT, 10);
   });
 
   it('applies two percentages one after the other, not added together', () => {
-    const build = armed('hammer', '5');
+    const build = armed('hammer');
     maxWithParents(build, catalog.perk('quake'));
     install(build, 'circulatory-system-1', 'heal-on-kill');
 
     const breakdown = first(build);
 
-    const base = weaponBaseDps(inventory.weapon('hammer'), '5')?.amount ?? 0;
+    const base = weaponBaseDps(inventory.weapon('hammer'), '5++')?.amount ?? 0;
     expect(breakdown.total).toBeCloseTo(base * 1.0015 * 1.2 * EMPTY_CRIT, 10);
   });
 
@@ -203,7 +203,7 @@ describe('weaponDpsBreakdowns', () => {
   });
 
   it('adds a crit bonus limited to the weapon class into its crit chance', () => {
-    const build = armed('black-unicorn', '5');
+    const build = armed('black-unicorn');
     install(build, 'nervous-system-1', 'stabber');
 
     const crit = first(build).percentages.find((row) => row.kind === 'crit');
@@ -227,9 +227,9 @@ describe('weaponDpsBreakdowns', () => {
   });
 
   it('gives an estimated total, marked estimated, for a weapon gamestegy does not list', () => {
-    const breakdown = first(armed('slaught-o-matic', '5+'));
+    const breakdown = first(armed('slaught-o-matic'));
 
-    expect(breakdown.total).toBeCloseTo(10.36 * 3.8488 * EMPTY_CRIT, 10);
+    expect(breakdown.total).toBeCloseTo(10.36 * 4.2976 * EMPTY_CRIT, 10);
     expect(breakdown.estimated).toBe(true);
   });
 });
