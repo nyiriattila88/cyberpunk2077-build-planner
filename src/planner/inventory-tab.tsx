@@ -195,10 +195,6 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
     setPicking(null);
   };
 
-  const groups = [
-    { name: 'Equipped', slots: weaponSlots.filter((slot) => slot.group === 'equipped') },
-    { name: 'Alternatives', slots: weaponSlots.filter((slot) => slot.group === 'alternative') },
-  ];
   const empty =
     weaponSlots.every((slot) => build.weapon(slot) === null) &&
     quickAccessSlots.every((slot) => build.quickItem(slot) === null);
@@ -212,26 +208,24 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
     >
       <div className="inv-board">
         <div className="inv-left">
-          {groups.map((group) => (
-            <section key={group.name} className="inv-group" aria-label={`${group.name} weapons`}>
-              <h3 className="inv-head">{group.name}</h3>
-              <ul className="inv-weapons">
-                {group.slots.map((slot) => (
-                  <WeaponSlotCard
-                    key={slot.id}
-                    build={build}
-                    slot={slot}
-                    selected={slot === selected && picking?.kind !== 'quick'}
-                    onSelect={() => {
-                      setSelected(slot);
-                      setPicking(build.weapon(slot) === null ? { kind: 'weapon' } : null);
-                    }}
-                    onChange={onChange}
-                  />
-                ))}
-              </ul>
-            </section>
-          ))}
+          <section className="inv-group" aria-label="Weapons">
+            <h3 className="inv-head">Weapons</h3>
+            <ul className="inv-weapons">
+              {weaponSlots.map((slot) => (
+                <WeaponSlotCard
+                  key={slot.id}
+                  build={build}
+                  slot={slot}
+                  selected={slot === selected && picking?.kind !== 'quick'}
+                  onSelect={() => {
+                    setSelected(slot);
+                    setPicking(build.weapon(slot) === null ? { kind: 'weapon' } : null);
+                  }}
+                  onChange={onChange}
+                />
+              ))}
+            </ul>
+          </section>
           <section className="inv-group" aria-label="Quick access">
             <h3 className="inv-head">Quick access</h3>
             <ul className="inv-quicks">

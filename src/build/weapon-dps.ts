@@ -127,7 +127,7 @@ export function weaponBaseDps(weapon: Pick<Weapon, 'id'>, tier: WeaponTier): Bas
   };
 }
 
-// The damage per second of every weapon in the three equipped slots, with its sources. The base is
+// The damage per second of every weapon in the three weapon slots, with its sources. The base is
 // gamestegy's or an estimate calibrated on it, the damage and attack speed percentages apply in turn as on every stat (ADR 0019),
 // then the crit expectation: crit chance times crit damage. Situational bonuses and headshots are
 // listed apart and never added.
@@ -180,7 +180,7 @@ export function weaponDpsBreakdowns(
 
   return catalog.inventory.weaponSlots.flatMap((slot): readonly WeaponDpsBreakdown[] => {
     const equipped = build.weapon(slot);
-    if (slot.group !== 'equipped' || equipped === null) return [];
+    if (equipped === null) return [];
     const { weapon, tier } = equipped;
     const reached = bonuses.filter((bonus) => reaches(bonus.weapons, weapon));
     // The parts of a character stat this weapon gets beyond V's own total.

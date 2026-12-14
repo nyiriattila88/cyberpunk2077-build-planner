@@ -171,27 +171,6 @@ const armedBuild = (): Build => {
         ['mod-2', 'stabilizer'],
       ],
     ],
-    [
-      'alternative-1',
-      'kyubi-x-mod2',
-      '3',
-      [
-        ['scope', 'mk-2x-grandstand'],
-        ['muzzle', 'cs-1-taipan'],
-        ['mod-1', 'pax'],
-        ['mod-2', 'big-mag'],
-      ],
-    ],
-    [
-      'alternative-2',
-      'katana',
-      '5++',
-      [
-        ['mod-1', 'bleedout'],
-        ['mod-2', 'slice-em-up'],
-      ],
-    ],
-    ['alternative-3', 'carnage', '3', [['mod-1', 'vivisector']]],
   ];
   for (const [id, weapon, tier, mods] of weapons) {
     build.equipWeapon(weaponSlot(id), catalog.inventory.weapon(weapon));
@@ -277,12 +256,12 @@ const valueOf = (code: string): bigint =>
     (value, char) => value * 64n + BigInt(ALPHABET.indexOf(char)),
     0n,
   );
-const codeOf = (value: bigint): string => {
+const codeOf = (value: bigint, mark = '~'): string => {
   let code = '';
   for (let rest = value; code === '' || rest > 0n; rest /= 64n) {
     code = (ALPHABET[Number(rest % 64n)] ?? '') + code;
   }
-  return `.${code}`;
+  return `${mark}${code}`;
 };
 // Cool is the fifth attribute digit, and each attribute digit has 18 values.
 const COOL_DIGIT = 18n ** 4n;
@@ -304,15 +283,31 @@ const WEAPON_SLOT_DIGITS = 256n * 11n * 32n * 32n * 64n ** 4n;
 const weaponDigit = (id: WeaponSlotId): bigint =>
   FIRST_WEAPON_DIGIT *
   WEAPON_SLOT_DIGITS ** BigInt(catalog.inventory.weaponSlots.indexOf(weaponSlot(id)));
-// Then per cyberdeck slot a quickhack digit of 32 and a tier digit of 6, then the health item and
-// the grenade, each with an item digit of 32 and a tier digit of 11.
+// Then, after the three weapon slots, per cyberdeck slot a quickhack digit of 32 and a tier digit of
+// 6, then the health item and the grenade, each with an item digit of 32 and a tier digit of 11.
 const quickhackDigit = (index: number): bigint =>
-  FIRST_WEAPON_DIGIT * WEAPON_SLOT_DIGITS ** 6n * 192n ** BigInt(index);
+  FIRST_WEAPON_DIGIT * WEAPON_SLOT_DIGITS ** 3n * 192n ** BigInt(index);
+
+// Codes the planner wrote in the `.` layout, before the alternative weapons left the build. Shared
+// links carry them, so each must keep opening the same build.
+const LEGACY = {
+  small: '.QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+  // Written before the skills and shards joined the code.
+  full: '.r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
+  // The loaded build, written before the inventory joined the code.
+  loaded: '.DjOelvFO8KODdieA3pg43KEXgFlmKm9dcTR6myYWLQgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+  smallArmed:
+    '.BlsY_qCSgtNcCo3WNALqMcn7_bYH-EgAAAAAAAAAAAAAAAAAAAAAADTbHMzr9cyMyVKa6F2qKcRh1hTLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+  // The armed build with three alternatives as well: a Kyubi X-MOD2 at tier 3 with a scope, a muzzle
+  // and two mods, a Katana at 5++ with two mods and a Carnage at tier 3 with one.
+  armed:
+    '.WJaAcNGVbt2bIXqPn4EvGOj7ENlGgZR3jb5kOF02yLGJvfoRRXUlg-btyUoVbSKzknk_4ogtqnKBypR1jZzGNhZgU0yvM9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+} as const;
 const GRENADE_DIGIT = quickhackDigit(8) * 352n;
 
 describe('createBuildCodec', () => {
-  it('writes an empty build as .A', () => {
-    expect(codec.encode(new Build(catalog))).toBe('.A');
+  it('writes an empty build as ~A', () => {
+    expect(codec.encode(new Build(catalog))).toBe('~A');
   });
 
   it('reads back every random build exactly', () => {
@@ -337,7 +332,20 @@ describe('createBuildCodec', () => {
   });
 
   it('rejects text that is not a whole build code', () => {
-    const inputs = ['', '.', 'not a code', '.!', 'A', `.${'z'.repeat(200)}`];
+    const inputs = [
+      '',
+      '.',
+      '~',
+      'not a code',
+      '.!',
+      '~!',
+      'A',
+      '~~A',
+      '.~A',
+      '~.A',
+      `.${'z'.repeat(200)}`,
+      `~${'z'.repeat(200)}`,
+    ];
 
     expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
   });
@@ -353,14 +361,54 @@ describe('createBuildCodec', () => {
 
   // Shared links carry these. A data change that alters them breaks every link already out there.
   it('keeps writing the codes it wrote before', () => {
-    expect([codec.encode(smallBuild()), codec.encode(pinnedFullBuild())]).toEqual([
-      '.QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
-      '.r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
+    expect([
+      codec.encode(smallBuild()),
+      codec.encode(pinnedFullBuild()),
+      codec.encode(loadedBuild()),
+    ]).toEqual([
+      '~QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+      '~r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
+      '~DjOelvFO8KODdieA3pg43KEXgFlmKm9dcTR6myYWLQgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
     ]);
   });
 
+  it('reads the . codes it wrote before as the same builds', () => {
+    const codes = [LEGACY.small, LEGACY.full, LEGACY.loaded];
+
+    const read = codes.map((code) => {
+      const decoded = codec.decode(code);
+      return decoded === null ? null : codec.encode(decoded);
+    });
+
+    expect(read).toEqual([
+      codec.encode(smallBuild()),
+      codec.encode(pinnedFullBuild()),
+      codec.encode(loadedBuild()),
+    ]);
+  });
+
+  it('writes the number of a . code without weapons, quickhacks and items behind a ~', () => {
+    const codes = [smallBuild(), pinnedFullBuild(), loadedBuild()].map((build) =>
+      codec.encode(build),
+    );
+
+    expect(codes.map((code) => `.${code.slice(1)}`)).toEqual([
+      LEGACY.small,
+      LEGACY.full,
+      LEGACY.loaded,
+    ]);
+  });
+
+  it('rejects a . code whose perk levels the rules do not let in', () => {
+    // The small build with Cool back at 3, where Ninjutsu and the rest stay closed.
+    const withoutCool = codeOf(valueOf(LEGACY.small) - 12n * COOL_DIGIT, '.');
+
+    expect(codec.decode(LEGACY.small)?.level(catalog.perk('ninjutsu'))).toBe(3);
+    expect(codec.decode(withoutCool)).toBeNull();
+  });
+
   it('reads a code written before the skills with every skill at 60 and every shard', () => {
-    const decoded = codec.decode('.r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX');
+    const decoded = codec.decode(LEGACY.full);
 
     expect(SKILLS.map((skill) => decoded?.skill(skill.id))).toEqual([60, 60, 60, 60, 60]);
     expect([decoded?.perkShards(), decoded?.shardCapacity()]).toEqual([14, 74]);
@@ -391,10 +439,7 @@ describe('createBuildCodec', () => {
   });
 
   it('reads every code written before the cyberware with every slot empty', () => {
-    const codes = [
-      '.QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
-      '.r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
-    ];
+    const codes = [LEGACY.small, LEGACY.full];
 
     const slots = codes.map((code) => {
       const decoded = codec.decode(code);
@@ -445,13 +490,8 @@ describe('createBuildCodec', () => {
   });
 
   it('reads every code written before the inventory with an empty loadout', () => {
-    // The loaded build's code before the inventory joined: every cyberware slot filled.
-    const loaded =
-      '.DjOelvFO8KODdieA3pg43KEXgFlmKm9dcTR6myYWLQgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE';
+    const decoded = codec.decode(LEGACY.loaded);
 
-    const decoded = codec.decode(loaded);
-
-    expect(codec.encode(loadedBuild())).toBe(loaded);
     expect([decoded?.isInventoryEmpty(), decoded?.capacityUsed()]).toEqual([
       true,
       loadedBuild().capacityUsed(),
@@ -461,8 +501,27 @@ describe('createBuildCodec', () => {
   // Shared links carry these. A data change that alters them breaks every link already out there.
   it('keeps writing the inventory codes it wrote before', () => {
     expect(codec.encode(smallArmedBuild())).toBe(
-      '.BlsY_qCSgtNcCo3WNALqMcn7_bYH-EgAAAAAAAAAAAAAAAAAAAAAADTbHMzr9cyMyVKa6F2qKcRh1hTLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+      '~E4804EV2tKT6KhiAVjOrM3lQ8jlpgADTbHMzr9cyMyVKa6F2qKcRh1hTLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
     );
+  });
+
+  it('reads the . inventory code it wrote before as the same build', () => {
+    const decoded = codec.decode(LEGACY.smallArmed);
+
+    expect(decoded && codec.encode(decoded)).toBe(codec.encode(smallArmedBuild()));
+  });
+
+  it('reads a . code with alternative weapons as the same build without them', () => {
+    const decoded = codec.decode(LEGACY.armed);
+    const { weaponSlots } = catalog.inventory;
+
+    expect(weaponSlots.map((each) => decoded?.weapon(each)?.weapon.id)).toEqual([
+      'm251s-ajax',
+      'coronation',
+      'nekomata',
+    ]);
+    expect(decoded?.quickhack(7)?.quickhack.id).toBe('system-collapse');
+    expect(decoded && codec.encode(decoded)).toBe(codec.encode(armedBuild()));
   });
 
   it('reads back a build with every slot, weapon, mod socket and quickhack slot filled', () => {
@@ -474,7 +533,7 @@ describe('createBuildCodec', () => {
 
     expect(catalog.cyberware.slots.filter((each) => build.installed(each) === null)).toEqual([]);
     expect(weaponSlots.map((each) => Object.keys(build.weapon(each)?.mods ?? {}).length)).toEqual([
-      4, 4, 3, 4, 2, 1,
+      4, 4, 3,
     ]);
     expect(Array.from({ length: 8 }, (_, index) => build.quickhack(index) !== null)).toEqual(
       Array.from({ length: 8 }, () => true),
@@ -485,9 +544,9 @@ describe('createBuildCodec', () => {
     ]);
     expect(decoded && codec.encode(decoded)).toBe(code);
     expect(code).toBe(
-      '.WJaAcNGVbt2bIXqPn4EvGOj7ENlGgZR3jb5kOF02yLGJvfoRRXUlg-btyUoVbSKzknk_4ogtqnKBypR1jZzGNhZgU0yvM9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+      '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pUYB7FyKzknk_4ogtqnKBypR1jZzGNhZgU0yvM9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
     );
-    expect(code.length).toBe(137);
+    expect(code.length).toBe(115);
   });
 
   it('rejects a code with a mod the weapon does not take', () => {
@@ -550,14 +609,27 @@ describe('createBuildCodec', () => {
     const code = codec.encode(build);
     const decoded = codec.decode(code);
 
-    expect(code.split('.')).toHaveLength(3);
-    expect(code.startsWith(codec.encode(smallBuild()))).toBe(true);
+    expect(code.split('.')).toHaveLength(2);
+    expect(code.startsWith(`${codec.encode(smallBuild())}.`)).toBe(true);
     expect(decoded?.name()).toBe('Árvíztűrő ninja \u{1F977}');
     expect(decoded && codec.encode(decoded)).toBe(code);
   });
 
-  it('reads a code with one mark as a build without a name', () => {
-    expect(codec.decode('.QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA')?.name()).toBe('');
+  it('reads a code without a name segment as a build without a name', () => {
+    const codes = [LEGACY.small, codec.encode(smallBuild())];
+
+    expect(codes.map((code) => codec.decode(code)?.name())).toEqual(['', '']);
+  });
+
+  it('reads a named . code with its name and writes it with the same name segment', () => {
+    const build = smallBuild();
+    build.rename('Solo');
+    const segment = codec.encode(build).split('.')[1] ?? '';
+
+    const decoded = codec.decode(`${LEGACY.small}.${segment}`);
+
+    expect(decoded?.name()).toBe('Solo');
+    expect(decoded && codec.encode(decoded)).toBe(`~${LEGACY.small.slice(1)}.${segment}`);
   });
 
   it('reads back a name typed with a control character between a letter and its mark', () => {
@@ -585,7 +657,7 @@ describe('createBuildCodec', () => {
       build.rename(name);
       return codec.encode(build);
     };
-    const segment = (name: string): string => named(name).split('.')[2] ?? '';
+    const segment = (name: string): string => named(name).split('.')[1] ?? '';
     const inputs = [
       // empty
       `${number}.`,
@@ -600,15 +672,17 @@ describe('createBuildCodec', () => {
       `${number}.YSAgYg`,
       // 61 code points
       `${number}.${segment('a'.repeat(60))}YQ`,
-      // a third mark
+      // a third segment
       `${named('Solo')}.${segment('Solo')}`,
+      // the name behind a second ~ in place of the .
+      `${number}~${segment('Solo')}`,
     ];
 
     expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
   });
 
   it('rejects a second spelling of a build', () => {
-    expect(codec.decode('.AA')).toBeNull();
-    expect(codec.decode('.A')?.isEmpty()).toBe(true);
+    expect([codec.decode('~AA'), codec.decode('.AA')]).toEqual([null, null]);
+    expect([codec.decode('~A')?.isEmpty(), codec.decode('.A')?.isEmpty()]).toEqual([true, true]);
   });
 });

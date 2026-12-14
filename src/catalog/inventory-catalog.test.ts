@@ -76,14 +76,14 @@ describe('createGameCatalog inventory', () => {
       inventory.weapons.length,
       inventory.mods.length,
       inventory.quickhacks.length,
-      inventory.weaponSlots.map((slot) => `${slot.group} ${slot.number}`),
+      inventory.weaponSlots.map((slot) => `${slot.id} ${slot.number}`),
       inventory.quickAccessSlots.map((slot) => [slot.id, slot.items.length]),
       inventory.gadgetCyberware.map((item) => item.id),
     ]).toEqual([
       189,
       72,
       18,
-      ['equipped 1', 'equipped 2', 'equipped 3', 'alternative 1', 'alternative 2', 'alternative 3'],
+      ['weapon-1 1', 'weapon-2 2', 'weapon-3 3'],
       [
         ['health', 2],
         ['grenade', 9],

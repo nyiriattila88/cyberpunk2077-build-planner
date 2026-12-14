@@ -107,13 +107,13 @@ describe('weaponBaseDps', () => {
 });
 
 describe('weaponDpsBreakdowns', () => {
-  it('lists only the equipped slots that hold a weapon', () => {
-    const build = armed('overture', '5++', 'alternative-1');
+  it('lists only the slots that hold a weapon, in slot order', () => {
+    const build = armed('overture', '5++', 'weapon-3');
     build.equipWeapon(inventory.weaponSlot('weapon-2'), inventory.weapon('m251s-ajax'));
 
     const slots = weaponDpsBreakdowns(build, catalog).map((breakdown) => breakdown.slot.id);
 
-    expect(slots).toEqual(['weapon-2']);
+    expect(slots).toEqual(['weapon-2', 'weapon-3']);
   });
 
   it('multiplies the base by the crit expectation of V crit chance and crit damage', () => {

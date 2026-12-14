@@ -218,7 +218,7 @@ export class Loadout {
     this.#weapons.set(slot.id, { ...equipped, mods });
   }
 
-  // True when an equipped or alternative weapon is of a class or kind the limit names.
+  // True when a weapon in a slot is of a class or kind the limit names.
   carries(limit: WeaponLimitData): boolean {
     return [...this.#weapons.values()].some(
       ({ weapon }) => limit.classes.includes(weapon.class) || limit.kinds.includes(weapon.kind),

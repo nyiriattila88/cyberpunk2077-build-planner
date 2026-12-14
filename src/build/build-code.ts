@@ -1,4 +1,5 @@
 import type { Catalog } from '../catalog/catalog';
+import type { WeaponSlot } from '../catalog/inventory-catalog';
 import { ATTRIBUTE_RANGE, PERK_SHARDS } from '../data/character';
 import { TIERS } from '../data/cyberware';
 import { CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
@@ -15,8 +16,14 @@ export type BuildCodec = {
   readonly decode: (code: string) => Build | null;
 };
 
-// Every code starts with it, so a later layout can take another mark that today's codes never carry.
-const MARK = '.';
+// Every code written today starts with it. The `.` codes before it walked three alternative weapon
+// slots after the three weapon slots, which the build no longer keeps, so they are read with that
+// layout and never written (ADR 0026). A later layout takes a mark neither of them carries.
+const MARK = '~';
+const LEGACY_MARK = '.';
+const LEGACY_ALTERNATIVE_SLOTS = 3;
+// Separates the name from the number, in both layouts.
+const NAME_MARK = '.';
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const BASE = BigInt(ALPHABET.length);
 // The base64url of the longest name: four UTF-8 bytes for every code point at most.
@@ -34,6 +41,17 @@ type Field = {
   readonly radix: number;
   readonly read: (build: BuildView) => number;
   readonly write: (build: Build, digit: number) => void;
+};
+
+// A digit of an older layout that the build no longer holds, which decoding reads past.
+type Skipped = { readonly radix: number; readonly skipped: true };
+
+// What a code's mark says about the digits that follow it. The longest number is worked out from the
+// radices, so pasted junk is turned away before any arithmetic.
+type Layout = {
+  readonly mark: string;
+  readonly walk: readonly (Field | Skipped)[];
+  readonly longest: number;
 };
 
 const repeat = (times: number, action: () => void): void => {
@@ -123,17 +141,16 @@ function cyberwareFields(catalog: Catalog): readonly Field[] {
   });
 }
 
-// Per weapon slot: the weapon, its tier, the scope among the scopes, the muzzle among the muzzles and
-// each mod slot's mod among the weapon mods. Then per cyberdeck slot the quickhack and its tier, then
-// the health item and the grenade with their tiers.
-function inventoryFields(catalog: Catalog): readonly Field[] {
-  const { weapons, mods, quickhacks, weaponSlots, quickAccessSlots } = catalog.inventory;
+// One weapon slot: the weapon, its tier, the scope among the scopes, the muzzle among the muzzles and
+// each mod slot's mod among the weapon mods.
+function weaponFields(catalog: Catalog, slot: WeaponSlot): readonly Field[] {
+  const { weapons, mods } = catalog.inventory;
   const socketLists = {
     scope: mods.filter((mod) => mod.slot === 'scope' || mod.slot === 'sniper-scope'),
     muzzle: mods.filter((mod) => mod.slot === 'muzzle'),
   };
   const weaponMods = mods.filter((mod) => mod.slot === 'weapon-mod');
-  const weaponFields = weaponSlots.flatMap((slot): readonly Field[] => [
+  return [
     itemField(
       { name: 'weapon list', items: weapons, radix: WEAPON_RADIX },
       (build) => build.weapon(slot)?.weapon ?? null,
@@ -169,7 +186,13 @@ function inventoryFields(catalog: Catalog): readonly Field[] {
         },
       ),
     ),
-  ]);
+  ];
+}
+
+// Per cyberdeck slot the quickhack and its tier, then the health item and the grenade with their
+// tiers.
+function quickFields(catalog: Catalog): readonly Field[] {
+  const { quickhacks, quickAccessSlots } = catalog.inventory;
   const quickhackFields = Array.from({ length: QUICKHACK_SLOTS }, (_, index): readonly Field[] => [
     itemField(
       { name: 'quickhack list', items: quickhacks, radix: ITEM_RADIX },
@@ -208,15 +231,14 @@ function inventoryFields(catalog: Catalog): readonly Field[] {
       },
     ),
   ]);
-  return [...weaponFields, ...quickhackFields, ...quickAccessFields];
+  return [...quickhackFields, ...quickAccessFields];
 }
 
-// The fields in the order a code walks them: the attributes first, which the perks' rows wait for,
-// then every perk in data order, which puts a parent before the perks that require it, then the
-// skills and shards, added later and counted down from their top, then the cyberware, whose slots
-// and capacity the earlier fields decide, then the inventory, whose quickhack slots and grenade the
-// cyberware decides.
-function fields(catalog: Catalog): readonly Field[] {
+// The character's fields in the order a code walks them: the attributes first, which the perks' rows
+// wait for, then every perk in data order, which puts a parent before the perks that require it, then
+// the skills and shards, added later and counted down from their top, then the cyberware, whose slots
+// and capacity the earlier fields decide.
+function characterFields(catalog: Catalog): readonly Field[] {
   const attributes = catalog.trees
     .map((tree) => tree.id)
     .filter(isAttribute)
@@ -268,8 +290,25 @@ function fields(catalog: Catalog): readonly Field[] {
     perkShards,
     shardCapacity,
     ...cyberwareFields(catalog),
-    ...inventoryFields(catalog),
   ];
+}
+
+// The digits of each layout. After the character come the weapon slots, then the quickhacks and quick
+// access items, whose slots the cyberware decides. The `.` layout had an alternative weapon slot of the
+// same digits after each of the three, which a `.` code is read past.
+function walks(catalog: Catalog): {
+  readonly current: readonly Field[];
+  readonly legacy: readonly (Field | Skipped)[];
+} {
+  const character = characterFields(catalog);
+  const weapons = catalog.inventory.weaponSlots.map((slot) => weaponFields(catalog, slot));
+  const quick = quickFields(catalog);
+  const alternative = (weapons[0] ?? []).map(({ radix }): Skipped => ({ radix, skipped: true }));
+  const alternatives = Array.from({ length: LEGACY_ALTERNATIVE_SLOTS }, () => alternative).flat();
+  return {
+    current: [...character, ...weapons.flat(), ...quick],
+    legacy: [...character, ...weapons.flat(), ...alternatives, ...quick],
+  };
 }
 
 const toText = (value: bigint): string => {
@@ -337,31 +376,37 @@ const nameFromText = (text: string): string | null => {
     : null;
 };
 
-// Writes a build as a mark and one mixed-radix number in base64url, and a named build adds a second
-// mark and the name's UTF-8 in base64url. A build has exactly one code and a code
+const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
+  mark,
+  walk,
+  longest: toText(walk.reduce((weight, field) => weight * BigInt(field.radix), 1n) - 1n).length,
+});
+
+// Writes a build as the `~` mark and one mixed-radix number in base64url, and a named build adds a `.`
+// and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
-// one spelling whose every digit the result holds.
+// one spelling whose every digit the result holds. A `.` code is read the same way, past the digits
+// of the alternative weapons it had.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
-  const walk = fields(catalog);
-  // The length of the largest number, so pasted junk is turned away before any arithmetic.
-  const longest = toText(
-    walk.reduce((weight, field) => weight * BigInt(field.radix), 1n) - 1n,
-  ).length;
+  const { current, legacy } = walks(catalog);
+  const layouts = [layout(MARK, current), layout(LEGACY_MARK, legacy)];
 
   const encode = (build: BuildView): string => {
     let value = 0n;
     let weight = 1n;
-    for (const field of walk) {
+    for (const field of current) {
       value += BigInt(field.read(build)) * weight;
       weight *= BigInt(field.radix);
     }
     const name = build.name();
-    return MARK + toText(value) + (name === '' ? '' : MARK + nameToText(name));
+    return MARK + toText(value) + (name === '' ? '' : NAME_MARK + nameToText(name));
   };
 
   const decode = (code: string): Build | null => {
-    const [mark, text, nameText, ...more] = code.split(MARK);
-    if (mark !== '' || text === undefined || more.length > 0 || text.length > longest) return null;
+    const read = layouts.find((each) => code.startsWith(each.mark));
+    if (read === undefined) return null;
+    const [text, nameText, ...more] = code.slice(read.mark.length).split(NAME_MARK);
+    if (text === undefined || more.length > 0 || text.length > read.longest) return null;
     const value = fromText(text);
     if (text === '' || value === null || toText(value) !== text) return null;
     const name = nameText === undefined ? '' : nameFromText(nameText);
@@ -370,12 +415,13 @@ export function createBuildCodec(catalog: Catalog): BuildCodec {
     const build = new Build(catalog);
     build.rename(name);
     const digits: { readonly field: Field; readonly digit: number }[] = [];
-    for (const field of walk) {
+    for (const field of read.walk) {
       const radix = BigInt(field.radix);
       const digit = Number(rest % radix);
+      rest /= radix;
+      if ('skipped' in field) continue;
       field.write(build, digit);
       digits.push({ field, digit });
-      rest /= radix;
     }
     if (rest !== 0n) return null;
     return digits.every(({ field, digit }) => field.read(build) === digit) ? build : null;

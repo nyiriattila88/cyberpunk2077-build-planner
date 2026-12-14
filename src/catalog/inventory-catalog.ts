@@ -5,7 +5,6 @@ import {
   type QuickAccessSlotData,
   type QuickAccessType,
   type WeaponSlotData,
-  type WeaponSlotGroup,
   type WeaponSlotId,
 } from '../data/inventory-slots';
 import type { QuickAccessItemData, QuickAccessItemId } from '../data/quick-access';
@@ -66,8 +65,7 @@ export type QuickAccessItem = QuickAccessItemData & {
 
 export type WeaponSlot = {
   readonly id: WeaponSlotId;
-  readonly group: WeaponSlotGroup;
-  // Its place within its group, from 1.
+  // Its place on the weapon wheel, from 1.
   readonly number: number;
 };
 
@@ -286,12 +284,10 @@ export function createInventoryCatalog(
   );
   if (deck !== undefined) throw new Error(`The "${deck.id}" holds more quickhacks than a code`);
 
-  const numbers = new Map<WeaponSlotGroup, number>();
-  const weaponSlots = sources.weaponSlots.map((data): WeaponSlot => {
-    const number = (numbers.get(data.group) ?? 0) + 1;
-    numbers.set(data.group, number);
-    return { id: data.id as WeaponSlotId, group: data.group, number };
-  });
+  const weaponSlots = sources.weaponSlots.map((data, index): WeaponSlot => ({
+    id: data.id as WeaponSlotId,
+    number: index + 1,
+  }));
   const quickAccessSlots = sources.quickAccessSlots.map((data): QuickAccessSlot => {
     const own = items.filter((item) => item.type === data.id);
     if (own.length === 0) throw new Error(`The quick access slot "${data.id}" takes no item`);

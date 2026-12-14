@@ -433,8 +433,8 @@ export class Build {
     this.#loadout.removeMod(slot, socket);
   }
 
-  // The perk's weapon limit when the build has the perk and no weapon, equipped or alternative, it
-  // works with. Null for a perk without a limit, one the build does not have, or one it can use.
+  // The perk's weapon limit when the build has the perk and no weapon in its three slots it works
+  // with. Null for a perk without a limit, one the build does not have, or one it can use.
   weaponGap(perk: Perk): WeaponLimitData | null {
     const limit = perk.weaponLimit;
     if (limit === null || this.level(perk) === 0 || this.#loadout.carries(limit)) return null;

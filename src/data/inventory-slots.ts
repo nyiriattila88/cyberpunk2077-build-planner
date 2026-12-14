@@ -1,22 +1,16 @@
 import type { WeaponTier } from './weapons';
 
-// The game's weapon wheel holds three weapons, the alternatives are the ones the build swaps in.
-export type WeaponSlotGroup = 'equipped' | 'alternative';
-
 export type WeaponSlotData = {
   readonly id: string;
-  readonly group: WeaponSlotGroup;
 };
 
-// A build code walks the slots in this order, so a slot is never moved or removed and a new one goes
-// last.
+// The three weapons of the game's weapon wheel. A build code walks the slots in this order, so a slot
+// is never moved or removed. The `.` codes also held three alternatives after these, which the build
+// no longer keeps (ADR 0026).
 export const WEAPON_SLOTS = [
-  { id: 'weapon-1', group: 'equipped' },
-  { id: 'weapon-2', group: 'equipped' },
-  { id: 'weapon-3', group: 'equipped' },
-  { id: 'alternative-1', group: 'alternative' },
-  { id: 'alternative-2', group: 'alternative' },
-  { id: 'alternative-3', group: 'alternative' },
+  { id: 'weapon-1' },
+  { id: 'weapon-2' },
+  { id: 'weapon-3' },
 ] as const satisfies readonly WeaponSlotData[];
 
 export type WeaponSlotId = (typeof WEAPON_SLOTS)[number]['id'];

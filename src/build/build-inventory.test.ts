@@ -210,10 +210,10 @@ describe('Build weapons', () => {
 
   it('takes a weapon out of its slot and every weapon with Remove all', () => {
     const build = armed('m251s-ajax');
-    build.equipWeapon(weaponSlot('alternative-1'), weapon('guts'));
+    build.equipWeapon(weaponSlot('weapon-3'), weapon('guts'));
 
     build.unequipWeapon(weaponSlot('weapon-1'));
-    const afterOne = build.weapon(weaponSlot('alternative-1'))?.weapon.id;
+    const afterOne = build.weapon(weaponSlot('weapon-3'))?.weapon.id;
     build.removeAllInventory();
 
     expect(afterOne).toBe('guts');
@@ -437,15 +437,15 @@ describe('Build perk weapon limits', () => {
     });
   });
 
-  it('counts an equipped or an alternative weapon of the class', () => {
-    const equipped = shotgunner();
-    const alternative = shotgunner();
+  it('counts a weapon of the class in the second or the last slot', () => {
+    const second = shotgunner();
+    const last = shotgunner();
 
-    equipped.equipWeapon(weaponSlot('weapon-2'), weapon('carnage'));
-    alternative.equipWeapon(weaponSlot('alternative-3'), weapon('carnage'));
+    second.equipWeapon(weaponSlot('weapon-2'), weapon('carnage'));
+    last.equipWeapon(weaponSlot('weapon-3'), weapon('carnage'));
 
-    expect(equipped.weaponGap(catalog.perk('rip-and-tear'))).toBeNull();
-    expect(alternative.weaponGap(catalog.perk('rip-and-tear'))).toBeNull();
+    expect(second.weaponGap(catalog.perk('rip-and-tear'))).toBeNull();
+    expect(last.weaponGap(catalog.perk('rip-and-tear'))).toBeNull();
   });
 
   it('matches a limit by the weapon kind, so a katana serves a perk for blades', () => {

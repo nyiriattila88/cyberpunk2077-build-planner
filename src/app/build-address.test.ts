@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCodeIn } from './build-address';
+import { buildCodeIn, linkToBuild } from './build-address';
 
 const PAGE = 'https://nyiriattila88.github.io/cyberpunk2077-build-planner/';
 
@@ -20,5 +20,20 @@ describe('buildCodeIn', () => {
     const code = buildCodeIn('  BdtLTzYg_s7Micg \n');
 
     expect(code).toBe('BdtLTzYg_s7Micg');
+  });
+});
+
+describe('linkToBuild', () => {
+  it('writes the mark of a code unescaped, in place of the code the page had, without the hash', () => {
+    const link = linkToBuild(`${PAGE}?build=.A&lang=en#top`, '~QcIw.U29sbw');
+
+    expect(link).toBe(`${PAGE}?build=~QcIw.U29sbw&lang=en`);
+    expect(buildCodeIn(link)).toBe('~QcIw.U29sbw');
+  });
+
+  it('leaves the build parameter out for an empty build', () => {
+    const link = linkToBuild(`${PAGE}?build=~QcIw`, null);
+
+    expect(link).toBe(PAGE);
   });
 });

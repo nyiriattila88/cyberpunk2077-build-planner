@@ -16,12 +16,10 @@ import {
 const catalog = createGameCatalog();
 
 describe('inventory wording', () => {
-  it('names an equipped slot as a weapon and the swapped-in one as an alternative', () => {
-    const names = (['weapon-2', 'alternative-1'] as const).map((id) =>
-      weaponSlotName(catalog.inventory.weaponSlot(id)),
-    );
+  it('names a weapon slot by its place on the weapon wheel', () => {
+    const names = catalog.inventory.weaponSlots.map(weaponSlotName);
 
-    expect(names).toEqual(['Weapon 2', 'Alternative 1']);
+    expect(names).toEqual(['Weapon 1', 'Weapon 2', 'Weapon 3']);
   });
 
   it('words every reason a mod stays out, the tier one with the tier it needs', () => {

@@ -44,7 +44,7 @@ describe('PerkTile weapon warning', () => {
 
     const armed = build.clone();
     armed.equipWeapon(
-      catalog.inventory.weaponSlot('alternative-1'),
+      catalog.inventory.weaponSlot('weapon-3'),
       catalog.inventory.weapon('carnage'),
     );
     rerender(tile(armed));

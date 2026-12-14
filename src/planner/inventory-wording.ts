@@ -94,9 +94,8 @@ export const weaponTierRange = (tiers: {
     ? weaponTierLabel(tiers.min)
     : `${weaponTierLabel(tiers.min)} to ${weaponTierLabel(tiers.max)}`;
 
-// "Weapon 2" for an equipped slot, "Alternative 1" for the one swapped in.
-export const weaponSlotName = (slot: WeaponSlot): string =>
-  `${slot.group === 'equipped' ? 'Weapon' : 'Alternative'} ${slot.number}`;
+// "Weapon 2" for the second slot of the weapon wheel.
+export const weaponSlotName = (slot: WeaponSlot): string => `Weapon ${slot.number}`;
 
 export const socketOpensText = (tier: WeaponTier): string => `Opens at ${weaponTierLabel(tier)}`;
 

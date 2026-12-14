@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The build holds the three weapons of the weapon wheel and no alternatives. Links shared before
+  still open, with the alternative weapons left out, and a new link starts with `~` instead of `.`.
 - A cyberware attunement shows as in the game: the attribute's icon, its name and Attuned, then what
   each attribute point adds.
 - A cyberware item or a mod at a tier the wiki gives no numbers for shows its numbers at its top

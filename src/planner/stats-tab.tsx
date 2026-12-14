@@ -219,7 +219,7 @@ export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
       <section className="st-group" aria-labelledby="stat-group-weapons">
         <h3 id="stat-group-weapons">Weapon DPS</h3>
         {weapons.length === 0 ? (
-          <p className="st-note">No weapon in the three equipped slots.</p>
+          <p className="st-note">No weapon in the three weapon slots.</p>
         ) : (
           <ul className="st-list">
             {weapons.map((breakdown) => {
