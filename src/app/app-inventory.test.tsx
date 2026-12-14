@@ -212,6 +212,24 @@ describe('App inventory', () => {
     expect(list('Notes')).toEqual(['BARGHEST family weapons get +25% Armor Penetration.']);
   });
 
+  it('shows a popup with the weapon while the pointer is on its slot, and hides it on Escape', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('catahoula'));
+    const { user } = await openTab('Inventory', codec.encode(build));
+    const slot = tile(/^Weapon 1: Catahoula/);
+
+    await user.hover(slot);
+    const popup = screen.getByRole('tooltip');
+    const heading = within(popup).getByRole('heading').textContent;
+    const describedBy = slot.getAttribute('aria-describedby');
+    await user.keyboard('{Escape}');
+
+    expect(heading).toBe('Catahoula');
+    expect(popup).toHaveTextContent('Damage per hit61');
+    expect(describedBy).toBe(popup.id);
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
   it('shows no iconic mod block for a weapon that has none', async () => {
     const build = new Build(catalog);
     build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('katana'));

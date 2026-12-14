@@ -1,8 +1,6 @@
 import type { Cyberdeck, QuickhackBlock } from '../build/loadout';
-import { effectsAt } from '../catalog/effect-lines';
 import type { Quickhack } from '../catalog/inventory-catalog';
 import type { QuickhackTier } from '../data/quickhacks';
-import { effectLineText } from './effect-line-text';
 
 export const quickhackTierLabel = (tier: QuickhackTier): string =>
   tier === 'iconic' ? 'Iconic' : `T${tier}`;
@@ -18,13 +16,14 @@ export const ICONIC_MARK = 'Iconic';
 // The RAM the operating system adds as a cyberdeck, before perks and other cyberware.
 export const DECK_RAM = 'Max RAM';
 
-// A slotted quickhack as plain text for a tooltip: its name and tier, then a line for each thing it
-// does at that tier.
-export const quickhackTooltip = (quickhack: Quickhack, tier: QuickhackTier): string =>
-  [
-    `${quickhack.name} ${quickhackTierLabel(tier)}`,
-    ...effectsAt(quickhack, tier).map(effectLineText),
-  ].join('\n');
+// The RAM cost at each tier the data has a number for, T1 3 · T2 4 · Iconic 9.
+export const quickhackRamText = (quickhack: Quickhack): string =>
+  `RAM by tier: ${quickhack.tierList
+    .flatMap((tier) => {
+      const ram = quickhack.ramCost[tier];
+      return ram === undefined ? [] : [`${quickhackTierLabel(tier)} ${String(ram)}`];
+    })
+    .join(' · ')}`;
 
 // The slot's number as the player counts it, from 1.
 export const quickhackSlotName = (index: number): string => `Quickhack slot ${index + 1}`;

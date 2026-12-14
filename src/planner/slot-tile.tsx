@@ -1,4 +1,5 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
+import { usePopup } from './popup';
 
 // The game's item rarity colours, which the tile's edge bar takes.
 export type TileRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
@@ -21,7 +22,8 @@ type SlotTileProps = {
   readonly content: TileContent;
   readonly selected?: boolean;
   readonly controls?: string | undefined;
-  readonly title?: string | undefined;
+  // What the popup beside the tile shows on hover and focus.
+  readonly popup?: (() => ReactNode) | undefined;
   readonly onOpen: () => void;
   readonly remove?: { readonly label: string; readonly run: () => void } | undefined;
 };
@@ -53,14 +55,16 @@ export function SlotTile({
   content,
   selected = false,
   controls,
-  title,
+  popup,
   onOpen,
   remove,
 }: SlotTileProps): JSX.Element {
   const locked = content.kind === 'locked';
+  const { trigger, popup: card } = usePopup(popup);
   return (
     <div className={`slot-tile ${content.kind}${selected ? ' selected' : ''}`}>
       <button
+        {...trigger}
         id={id}
         type="button"
         className="slot-tile-button"
@@ -68,7 +72,7 @@ export function SlotTile({
         aria-disabled={locked || undefined}
         aria-expanded={locked ? undefined : selected}
         aria-controls={controls}
-        title={title}
+        // The tile's click opens the slot, so a tap on a touch screen does that alone.
         onClick={() => {
           if (!locked) onOpen();
         }}
@@ -101,6 +105,7 @@ export function SlotTile({
           ×
         </button>
       )}
+      {card}
     </div>
   );
 }

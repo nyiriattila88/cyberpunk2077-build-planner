@@ -3,8 +3,8 @@ import { createGameCatalog } from '../catalog/game-catalog';
 import {
   cyberdeckText,
   quickhackBlockReason,
+  quickhackRamText,
   quickhackTierLabel,
-  quickhackTooltip,
 } from './cyberdeck-wording';
 
 const catalog = createGameCatalog();
@@ -40,11 +40,11 @@ describe('cyberdeck wording', () => {
     expect([quickhackTierLabel('3'), quickhackTierLabel('iconic')]).toEqual(['T3', 'Iconic']);
   });
 
-  it('writes a slotted quickhack tooltip as its name, tier and what it does at that tier', () => {
-    const tooltip = quickhackTooltip(catalog.inventory.quickhack('ping'), '3');
+  it('lists the RAM cost of a quickhack at every tier, the iconic variant last', () => {
+    const ping = catalog.inventory.quickhack('ping');
 
-    expect(tooltip).toBe(
-      'Ping T3\nCannot be traced. Shows the enemies and devices on the local network.\nSmart weapons lock on 25% faster against pinged enemies.',
-    );
+    const text = quickhackRamText(ping);
+
+    expect(text).toBe('RAM by tier: T1 4 · T2 4 · T3 5 · T4 5 · T5 7 · Iconic 4');
   });
 });

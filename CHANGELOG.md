@@ -9,9 +9,12 @@
 - A scope, muzzle or mod shows a row for each tier the wiki gives every number of, such as Jue's zoom
   +1.1 at T4 and +1.3 at T5, in place of a summary with ranges, and marks the tier the weapon takes it
   at. A tier the wiki skips has no row.
-- No range between two numbers is shown any more: a grenade names the tier of each number, a
-  cyberdeck's RAM at a tier the wiki skips shows at its top tier, and a slotted quickhack's tooltip
-  lists what it does at its tier.
+- No range between two numbers is shown any more: a grenade names the tier of each number, and a
+  cyberdeck's RAM at a tier the wiki skips shows at its top tier.
+- Pointing at or focusing a weapon, mod, quickhack, quick access item or cyberware tile opens a card
+  beside it in place of the browser's plain tooltip: a weapon's main numbers as bars, its iconic and
+  intrinsic mods and its fitted mods at the tier it takes them, a quickhack's lines, timing and RAM at
+  every tier. Escape closes it, and a tap on a touch screen still opens the slot.
 - A cyberware item at a tier the wiki gives no numbers for shows its numbers at its top tier, with a
   note, instead of a range.
 - The weapon list groups the melee weapons as the wiki does, Blade, Blunt and Throwable, under a Melee

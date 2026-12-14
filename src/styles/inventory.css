@@ -243,19 +243,23 @@
 }
 
 /* The rarity of the weapon's tier on its name, in the tiles' colours. */
-.inv-detail-name.uncommon {
+.inv-detail-name.uncommon,
+.pop-head h4.uncommon {
   color: #3fd46a;
 }
 
-.inv-detail-name.rare {
+.inv-detail-name.rare,
+.pop-head h4.rare {
   color: #3d9bff;
 }
 
-.inv-detail-name.epic {
+.inv-detail-name.epic,
+.pop-head h4.epic {
   color: #b35cff;
 }
 
-.inv-detail-name.legendary {
+.inv-detail-name.legendary,
+.pop-head h4.legendary {
   color: #ff9c1a;
 }
 

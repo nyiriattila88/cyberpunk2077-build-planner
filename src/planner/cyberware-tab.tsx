@@ -7,8 +7,8 @@ import type { SlotId } from '../data/cyberware-slots';
 import { cyberwareIconUrl } from './asset-urls';
 import { BodyRender } from './body-render';
 import { ArmorColumn, CapacityColumn } from './capacity-meter';
-import { CyberwarePicker } from './cyberware-picker';
-import { effectsTooltip, perkNeeded, slotName } from './cyberware-wording';
+import { CyberwareDetails, CyberwarePicker } from './cyberware-picker';
+import { perkNeeded, slotName } from './cyberware-wording';
 import { Padlock, SlotTile, type TileContent, type TileRarity } from './slot-tile';
 
 type CyberwareTabProps = {
@@ -102,7 +102,18 @@ function CyberwareSlotTile({
         content={content}
         selected={selected}
         controls={selected ? 'cw-picker' : undefined}
-        title={installed === null ? undefined : effectsTooltip(installed.item, installed.tier)}
+        popup={
+          installed === null
+            ? undefined
+            : () => (
+                <CyberwareDetails
+                  catalog={catalog}
+                  build={build}
+                  item={installed.item}
+                  tier={installed.tier}
+                />
+              )
+        }
         onOpen={onSelect}
         remove={
           installed === null

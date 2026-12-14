@@ -5,6 +5,7 @@ import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
 import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { ModPicker, QuickItemPicker, WeaponPicker } from './inventory-pickers';
+import { QuickItemCard, WeaponCard } from './popup-cards';
 import { PICK_WEAPON_ID, quickTileId, socketTileId, weaponTileId } from './inventory-ids';
 import { quickItemBlockReason, weaponSlotName, weaponTierLabel } from './inventory-wording';
 import { SlotTile, type TileContent } from './slot-tile';
@@ -37,12 +38,14 @@ const pickerOpener = (picking: Picking, slot: WeaponSlot): string => {
 };
 
 function WeaponSlotCard({
+  catalog,
   build,
   slot,
   selected,
   onSelect,
   onChange,
 }: {
+  readonly catalog: Catalog;
   readonly build: BuildView;
   readonly slot: WeaponSlot;
   readonly selected: boolean;
@@ -73,6 +76,11 @@ function WeaponSlotCard({
         content={content}
         selected={selected}
         controls="inv-middle"
+        popup={
+          equipped === null
+            ? undefined
+            : () => <WeaponCard catalog={catalog} build={build} slot={slot} />
+        }
         onOpen={onSelect}
         remove={
           equipped === null
@@ -145,7 +153,7 @@ function QuickSlotTile({
         content={content}
         selected={selected}
         controls={selected ? 'inv-picker' : undefined}
-        title={equipped === null ? undefined : `${equipped.item.name}: ${equipped.item.effect}`}
+        popup={equipped === null ? undefined : () => <QuickItemCard equipped={equipped} />}
         onOpen={onOpen}
         remove={
           equipped === null
@@ -214,6 +222,7 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
               {weaponSlots.map((slot) => (
                 <WeaponSlotCard
                   key={slot.id}
+                  catalog={catalog}
                   build={build}
                   slot={slot}
                   selected={slot === selected && picking?.kind !== 'quick'}

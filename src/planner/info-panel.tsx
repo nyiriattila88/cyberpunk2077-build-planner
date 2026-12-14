@@ -27,28 +27,19 @@ const lockText = (lock: Lock, catalog: Catalog): string =>
     ? `Raise ${catalog.tree(lock.attribute).name} to ${lock.level} to unlock it.`
     : `Max out ${lock.perks.map((perk) => perk.name).join(' and ')} first.`;
 
-function PerkInfo({
-  perk,
-  build,
-  catalog,
-}: {
+type PerkProps = {
   readonly perk: Perk;
   readonly build: BuildView;
   readonly catalog: Catalog;
-}): JSX.Element {
+};
+
+// The perk as the game's tooltip shows it: its tile, kind, tree, level, the weapons it is limited to
+// and what it does.
+export function PerkDescription({ perk, build, catalog }: PerkProps): JSX.Element {
   const level = build.level(perk);
   const gap = build.weaponGap(perk);
-  const lock = build.lock(perk);
   const state = tileState(build, perk);
   const tree = catalog.tree(perk.tree);
-  const cost = perk.tree === 'relic' ? 'Relic point' : 'perk point';
-  const notes = [
-    lock !== null && lockText(lock, catalog),
-    perk.requires.length > 0 &&
-      lock === null &&
-      `Opened by ${perk.requires.map((parent) => parent.name).join(' and ')} at its last level.`,
-    `Each level costs 1 ${cost}.`,
-  ].filter((note) => typeof note === 'string');
   return (
     <>
       <header className={`info-head tree-${perk.tree}`}>
@@ -72,6 +63,23 @@ function PerkInfo({
       {perk.affects !== null && <p className="info-affects">{perk.affects}</p>}
       {gap !== null && <p className="info-warning">{weaponGapText(gap)}</p>}
       <p className="info-text">{perk.description}</p>
+    </>
+  );
+}
+
+function PerkInfo({ perk, build, catalog }: PerkProps): JSX.Element {
+  const lock = build.lock(perk);
+  const cost = perk.tree === 'relic' ? 'Relic point' : 'perk point';
+  const notes = [
+    lock !== null && lockText(lock, catalog),
+    perk.requires.length > 0 &&
+      lock === null &&
+      `Opened by ${perk.requires.map((parent) => parent.name).join(' and ')} at its last level.`,
+    `Each level costs 1 ${cost}.`,
+  ].filter((note) => typeof note === 'string');
+  return (
+    <>
+      <PerkDescription perk={perk} build={build} catalog={catalog} />
       <Notes notes={notes} />
     </>
   );

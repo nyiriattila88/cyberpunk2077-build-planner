@@ -64,7 +64,7 @@ function TierChips({
 }
 
 // What the item does at the tier it holds in this slot, or at the tier it would go in at.
-function ItemDetails({
+export function CyberwareDetails({
   catalog,
   build,
   item,
@@ -228,7 +228,7 @@ export function CyberwarePicker({
         {items.length === 0 && <li className="hint">Nothing matches.</li>}
       </ul>
       {details !== null && (
-        <ItemDetails catalog={catalog} build={build} item={details} tier={tierOf(details)} />
+        <CyberwareDetails catalog={catalog} build={build} item={details} tier={tierOf(details)} />
       )}
     </section>
   );

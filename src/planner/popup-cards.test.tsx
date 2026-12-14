@@ -1,0 +1,83 @@
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { Build } from '../build/build';
+import { createGameCatalog } from '../catalog/game-catalog';
+import { PerkCard, QuickhackCard, WeaponCard } from './popup-cards';
+
+const catalog = createGameCatalog();
+const { inventory } = catalog;
+const slot = inventory.weaponSlot('weapon-1');
+
+describe('popup cards', () => {
+  it('shows a weapon with its class and tier and a bar for each of its main numbers', () => {
+    const build = new Build(catalog);
+    build.equipWeapon(slot, inventory.weapon('catahoula'));
+
+    const { container } = render(<WeaponCard catalog={catalog} build={build} slot={slot} />);
+
+    const bars = [...container.querySelectorAll('.pop-bars li')].map((row) => row.textContent);
+    expect(screen.getByRole('heading', { name: 'Catahoula' })).toBeInTheDocument();
+    expect(container.querySelector('.pop-kind')).toHaveTextContent(/Iconic · T5\+*$/);
+    expect(bars).toEqual([
+      'Damage per hit61',
+      'Attacks per second5',
+      'Reload1.5 s',
+      'Effective range24',
+      'Handling6.2',
+      'Headshot damage+150%',
+      'Armor penetration+75%',
+    ]);
+    expect(screen.getByRole('list', { name: 'Iconic mod' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Intrinsic mod' })).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Notes' })).toBeNull();
+  });
+
+  it('sizes each bar against the highest value any weapon has', () => {
+    const build = new Build(catalog);
+    build.equipWeapon(slot, inventory.weapon('catahoula'));
+    const highestDamage = Math.max(...inventory.weapons.map((weapon) => weapon.damagePerHit));
+
+    const { container } = render(<WeaponCard catalog={catalog} build={build} slot={slot} />);
+
+    const damageBar = container.querySelector<HTMLElement>('.pop-bars li .pop-bar span');
+    expect(damageBar?.style.width).toBe(`${String((100 * 61) / highestDamage)}%`);
+  });
+
+  it('shows a fitted mod at the tier the weapon takes it, with the numbers of that tier alone', () => {
+    const build = new Build(catalog);
+    build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
+    build.setWeaponTier(slot, '4+');
+    build.fitMod(slot, 'scope', inventory.mod('jue'));
+
+    render(<WeaponCard catalog={catalog} build={build} slot={slot} />);
+
+    const fitted = screen.getByRole('list', { name: 'Fitted mods' });
+    expect(within(fitted).getByText('Scope')).toBeInTheDocument();
+    expect(fitted).toHaveTextContent('Jue T4');
+    expect(fitted).toHaveTextContent('Zoom +1.1Effective range +50%Aim-down-sights time -15%');
+    expect(fitted).not.toHaveTextContent('+1.3');
+  });
+
+  it('shows a slotted quickhack at its tier with its RAM cost at every tier', () => {
+    const ping = inventory.quickhack('ping');
+
+    render(<QuickhackCard slotted={{ quickhack: ping, tier: '3', ram: 5 }} />);
+
+    expect(screen.getByRole('heading', { name: 'Ping' })).toBeInTheDocument();
+    expect(screen.getByText('What it does at T3')).toBeInTheDocument();
+    expect(
+      screen.getByText('RAM by tier: T1 4 · T2 4 · T3 5 · T4 5 · T5 7 · Iconic 4'),
+    ).toBeVisible();
+  });
+
+  it('shows a perk with its level and what it does', () => {
+    const build = new Build(catalog);
+    const perk = catalog.perk('rip-and-tear');
+
+    const { container } = render(<PerkCard perk={perk} build={build} catalog={catalog} />);
+
+    expect(screen.getByRole('heading', { name: perk.name })).toBeInTheDocument();
+    expect(screen.getByText(`Level 0/${String(perk.levels)}`)).toBeInTheDocument();
+    expect(container.querySelector('.info-text')?.textContent).toBe(perk.description);
+  });
+});

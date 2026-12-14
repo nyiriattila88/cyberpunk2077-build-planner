@@ -6,7 +6,6 @@ import type { WeaponTier } from '../data/weapons';
 import { modIconUrl, weaponIconUrl } from './asset-urls';
 import {
   MOD_LABELS,
-  modTooltip,
   socketLabel,
   socketOpensText,
   weaponClassLabel,
@@ -70,7 +69,11 @@ function SocketTile({
         id={socketTileId(socket)}
         label={label}
         content={content}
-        title={mod === undefined ? undefined : modTooltip(mod)}
+        popup={
+          mod === undefined
+            ? undefined
+            : () => <ModDetails mod={mod} weaponTop={build.modTier(slot, mod)} />
+        }
         onOpen={onPick}
         remove={
           mod === undefined

@@ -1,11 +1,8 @@
-import { knownEffects, type EffectLine } from '../catalog/effect-lines';
 import type { WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModBlock, QuickItemBlock } from '../build/loadout';
-import { modEffectsAt } from '../build/mod-effects';
 import type { ModSocketId } from '../data/inventory-slots';
 import type { ModSlotType, ModTier, ModType } from '../data/weapon-mods';
 import type { WeaponClass, WeaponKind, WeaponTier } from '../data/weapons';
-import { effectLineText } from './effect-line-text';
 
 const CLASS_LABELS: Readonly<Record<WeaponClass, string>> = {
   pistol: 'Pistol',
@@ -158,16 +155,6 @@ export const MOD_BETWEEN_TIERS = 'The wiki gives no number for this tier, only t
 // Above the tier rows when the tier the weapon takes the mod at has none: the wiki skips it.
 export const modUnknownTierNote = (tier: ModTier): string =>
   `This weapon takes it at ${modTierLabel(tier)}, a tier the wiki gives no numbers for.`;
-
-// A mod as plain text for a tooltip: its name, then a line for each tier the wiki gives every number
-// of, or the lines of an iconic mod, which has no tier.
-export function modTooltip(mod: WeaponMod): string {
-  const text = (lines: readonly EffectLine[]): string => lines.map(effectLineText).join(', ');
-  const rows = mod.iconic
-    ? [text(modEffectsAt(mod, null))]
-    : knownEffects(mod).map(({ tier, lines }) => `${modTierLabel(tier)}: ${text(lines)}`);
-  return [mod.name, ...rows].join('\n');
-}
 
 // The labels of a mod's details.
 export const MOD_LABELS = {

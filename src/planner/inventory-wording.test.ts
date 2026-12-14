@@ -4,7 +4,6 @@ import {
   modFitsText,
   modKindLabel,
   modTiersText,
-  modTooltip,
   modUnknownTierNote,
   preinstalledText,
   modBlockReason,
@@ -80,34 +79,6 @@ describe('inventory wording', () => {
     expect(modUnknownTierNote('2')).toBe(
       'This weapon takes it at T2, a tier the wiki gives no numbers for.',
     );
-  });
-
-  it('writes a mod tooltip as a line for each tier the wiki gives every number of', () => {
-    const [jue, gimletEye] = [
-      catalog.inventory.mod('jue'),
-      catalog.inventory.mod('os-1-gimleteye'),
-    ];
-
-    expect([modTooltip(jue), modTooltip(gimletEye)]).toEqual([
-      'Jue\nT4: Zoom +1.1, Effective range +50%, Aim-down-sights time -15%\nT5: Zoom +1.3, Effective range +60%, Aim-down-sights time -10%',
-      'OS-1 GimletEye\nT1: Zoom +0.2, Effective range +5%\nT4: Zoom +0.5, Effective range +20%',
-    ]);
-  });
-
-  it('writes the tooltip of an iconic mod, which has no tier, as its lines', () => {
-    const tooltip = modTooltip(catalog.inventory.mod('wallpuncher'));
-
-    expect(tooltip).toBe(
-      'Wallpuncher\nCharges to 200% in the time a normal full charge takes, Armor penetration +100%, No penalty for shooting through cover',
-    );
-  });
-
-  it('writes no mod tooltip with a range between two numbers', () => {
-    const ranged = catalog.inventory.mods.filter((mod) =>
-      /\d\s+to\s+[-+]?\d/.test(modTooltip(mod)),
-    );
-
-    expect(ranged.map((mod) => mod.id)).toEqual([]);
   });
 
   it('writes tiers with their T, a range or one tier, and when a socket opens', () => {
