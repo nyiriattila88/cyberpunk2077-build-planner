@@ -1,6 +1,8 @@
 # ADR 0022: The Inventory and Cyberdeck screens pick inline from slot tiles
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by
+  [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
+  2026-12-14: the left column holds the three weapons in one Weapons group
 - Date: 2026-12-05
 
 ## Context
@@ -20,8 +22,9 @@ game they belong to the cyberdeck, not to the weapons.
 **Two tabs.** The tabs read Summary, Attributes and Perks, Skills, Cyberware, Cyberdeck, Inventory and
 Stats (`src/app/app.tsx:34@9aeab5f`).
 
-**Inventory.** The left column holds the three equipped weapons and the three alternatives as wide
-tiles with the weapon's name, tier and mod count beside each, then the health item and grenade tiles
+**Inventory.** The left column holds the three equipped weapons and the three alternatives (the three
+weapons alone since ADR 0026) as wide tiles with the weapon's name, tier and mod count beside each,
+then the health item and grenade tiles
 (`src/planner/inventory-tab.tsx@9aeab5f`). Beside them stands the selected slot's weapon: its picture,
 name in its tier's rarity colour, class and kind, a chip for each tier the weapon comes in, the
 infobox numbers, and its mod sockets as tiles in code order, scope, muzzle and the mod slots

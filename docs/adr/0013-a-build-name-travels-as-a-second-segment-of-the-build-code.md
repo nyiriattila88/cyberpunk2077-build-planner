@@ -1,6 +1,8 @@
 # ADR 0013: A build name travels as a second segment of the build code
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by
+  [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
+  2026-12-14: a `~` code carries the name as `~<number>.<name>`, with the same name segment rules
 - Date: 2026-12-05
 - Amends: [ADR 0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md)
 
@@ -37,7 +39,9 @@ no name. The longest name is 60 code points after NFC (`src/build/build.ts:38@08
 The code of an unnamed build is unchanged, `.<number>`. A named build appends a second `.` and the
 base64url of the name's UTF-8 bytes without padding: `.<number>.<name>`
 (`src/build/build-code.ts:119@0bc4e96`). `.` is outside the base64url alphabet, so it separates the
-segments, and the number part is the same bytes it was.
+segments, and the number part is the same bytes it was. (Since
+[ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) a code starts
+with `~`, and a named one is `~<number>.<name>`.)
 
 The decoder takes at most two segments after the leading mark (`src/build/build-code.ts:182@0bc4e96`).
 The name segment must be non-empty, at most 320 characters (60 code points of 4 bytes, 240 bytes,

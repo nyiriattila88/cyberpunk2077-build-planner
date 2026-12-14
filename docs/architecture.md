@@ -58,8 +58,9 @@ Compressor lowers the capacity, `#normalize` also takes back the cyberware in th
 The loadout follows it too
 ([ADR 0016](adr/0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md)). `Loadout`
 in `src/build/loadout.ts` holds the rules for what V carries, and `Build` passes its commands and
-queries through, so `Build` keeps the character and its cyberware. Six weapon slots, three equipped and
-three alternatives, take any weapon at its highest tier. `modSockets` lists the scope, muzzle and mod
+queries through, so `Build` keeps the character and its cyberware. Three weapon slots, the game's
+weapon wheel, take any weapon at its highest tier
+([ADR 0026](adr/0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)). `modSockets` lists the scope, muzzle and mod
 slots the weapon has at its tier and `modBlock` names what keeps a mod out, so a lower tier takes out
 the mods that no longer fit. The quickhack slots are the cyberdeck's at its tier, and
 `quickhackBlock` refuses a quickhack without a deck, past its last slot, needing another deck or
@@ -81,7 +82,7 @@ unrounded total and the situational rows, which are never added. The percentages
 overrun penalty last
 ([ADR 0019](adr/0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)).
 Only the display rounds. `weaponDpsBreakdowns(build, catalog)` in `src/build/weapon-dps.ts` does the
-same for each weapon in the three equipped slots: gamestegy's base DPS at the weapon's tier, the
+same for each weapon in the three weapon slots: gamestegy's base DPS at the weapon's tier, the
 always-on damage and attack speed percentages in turn, the crit expectation last, and the bonuses that
 wait for a situation apart
 ([ADR 0020](adr/0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md)).
@@ -91,7 +92,7 @@ components get a `BuildView`, which leaves the commands out.
 
 ## The build code
 
-The build is a `.` and one mixed-radix number written in base64url: the five attributes first, each a digit of
+The build is a `~` and one mixed-radix number written in base64url: the five attributes first, each a digit of
 radix 18, then every perk in data order, each a digit of radix levels plus one, then the five skills,
 the perk shards and the shard capacity, each written as its top minus its value, then two digits per
 cyberware slot in slot order: the item (radix 32, 0 for an empty slot, else its place in its system
@@ -99,17 +100,23 @@ from 1) and the tier (radix 11, 0 for the item's highest tier, counting down), t
 weapon slot the weapon (radix 256), its tier, the scope and the muzzle (radix 32) and four mods (radix
 64), per quickhack slot the quickhack (radix 32) and its tier, then the health item and the grenade
 with their tiers. Item digits have fixed radices so an item added to the end of its list moves no other
-digit. A build with everything filled is 137 characters. Decoding rebuilds the build through the
+digit. A build with everything filled is 115 characters. Decoding rebuilds the build through the
 commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code only in
 its one spelling. A field added after the last one reads as zero in every older code, which is how the
 cyberware and the loadout joined the code without breaking a shared link, and why the skills and
 shards count down: a code from before them reads as every skill at 60 and every shard
 ([ADR 0012](adr/0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)).
 
-A named build adds a second `.` and its name, the UTF-8 bytes in base64url: `.<number>.<name>`. The
-name is stored in one spelling (NFC, one space for any whitespace, no control characters, at most 60
-code points), and a name segment in any other spelling turns the code away
-([ADR 0013](adr/0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)).
+Codes written before the build dropped its three alternative weapons start with `.` and have the
+alternatives' digits after the three weapon slots. They are read with that layout, past those digits,
+and never written, so every link shared before opens without its alternatives
+([ADR 0026](adr/0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)). The link
+keeps the `~` unescaped.
+
+A named build adds a `.` and its name, the UTF-8 bytes in base64url: `~<number>.<name>`, or
+`.<number>.<name>` in a `.` code. The name is stored in one spelling (NFC, one space for any
+whitespace, no control characters, at most 60 code points), and a name segment in any other spelling
+turns the code away ([ADR 0013](adr/0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)).
 
 ## The official link reader
 

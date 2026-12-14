@@ -1,6 +1,8 @@
 # ADR 0017: A perk limited to weapon classes warns when the build carries none
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by
+  [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
+  2026-12-14: with the alternatives gone, a weapon in any of the three weapon slots counts
 - Date: 2026-12-05
 
 ## Context
@@ -24,7 +26,7 @@ instead of silently never warning.
 **Rule.** `weaponGap(perk)` (`src/build/build.ts:427@5bebb89`) gives the perk's limit when the build has
 at least one level in it and no weapon matches, and null otherwise. A weapon matches when its class or
 its kind is named (`src/build/loadout.ts:190@5bebb89`). The equipped weapons and the alternatives both
-count.
+count. (The three weapon slots only since ADR 0026, which took the alternatives out of the build.)
 
 **Words.** The planner layer words a limit as "No shotgun, LMG or HMG in the build"
 (`src/planner/weapon-limit-wording.ts:36@5bebb89`). The perk tile carries a red `!` with that text as

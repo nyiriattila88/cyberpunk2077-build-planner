@@ -39,13 +39,15 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 
 ## What is easy to break
 
-- **Build codes follow the data order.** A code is a `.` and one number: the five attributes, then
+- **Build codes follow the data order.** A code is a `~` and one number: the five attributes, then
   every perk in the order of `src/data/perks.ts`, each digit with a radix of the perk's levels plus
   one. Reordering or removing a perk, or changing its `levels`, silently changes what every shared code
   means. A new field goes after the last one, where it reads as zero in every older code. A change that
-  cannot keep today's codes needs another mark they cannot contain, such as `~`, with the old layout
-  still read. The pinned codes in `src/build/build-code.test.ts` guard this, never change them to make
-  a test pass.
+  cannot keep today's codes needs another mark they cannot contain, with the old layout still read:
+  the `.` codes written before the alternative weapons left the build are read that way and never
+  written. `.` and `~` are the only URL-safe characters outside base64url, so the next mark has two
+  characters, such as `~~`. The pinned codes in `src/build/build-code.test.ts` guard this, never
+  change them to make a test pass.
 - **Skills and shards count down from their top in the code.** Their digits are 60 minus the skill
   level, 14 minus the perk shards and 74 minus the shard capacity, so the zero every older code has
   there means every skill at 60 and every shard. Writing the values themselves would turn every shared
@@ -68,9 +70,10 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   `MOD_SOCKETS` never change order, and the limits are 255 weapons, 31 scopes, 31 muzzles, 63 weapon
   mods, 31 quickhacks, 31 items a slot, four mod slots a weapon and eight quickhacks a deck. Changing an
   item's tiers changes what its tier digits mean. The pinned inventory codes in
-  `src/build/build-code.test.ts` guard this.
-- **A build name is a second segment of the code**, `.<number>.<name>`, the name's UTF-8 bytes in
-  base64url. The number part must stay byte for byte what it is for an unnamed build. The decoder
+  `src/build/build-code.test.ts` guard this. A `.` code has three alternative weapon slots of the same
+  digits after the weapon slots, which decoding reads past.
+- **A build name is a second segment of the code**, `~<number>.<name>` (`.<number>.<name>` in a `.`
+  code), the name's UTF-8 bytes in base64url. The number part must stay byte for byte what it is for an unnamed build. The decoder
   refuses a name segment that is empty, not canonical base64url, not UTF-8 or not in the one spelling
   of `normalizeBuildName`, and a change to that function can turn shared named links away.
 - **A correction to the perk data goes into docs/data.md too.** `src/data/perks.ts` and

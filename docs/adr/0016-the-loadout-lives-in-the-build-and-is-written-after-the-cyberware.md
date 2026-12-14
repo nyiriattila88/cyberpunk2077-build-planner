@@ -4,7 +4,9 @@
   [ADR 0020](0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md) on
   2026-12-05: `weaponDps` is gone, a weapon's DPS comes from `weaponDpsBreakdowns`. Amended on
   2026-12-05 by [docs/data.md](../data.md#questions-the-wiki-settled), question 9: a plain weapon's
-  second mod slot opens at tier 2, not 4
+  second mod slot opens at tier 2, not 4. Amended by
+  [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
+  2026-12-14: three weapon slots and no alternatives, in a code with the mark `~`
 - Date: 2026-12-05
 
 ## Context
@@ -28,7 +30,8 @@ zero in every older code
 ## Decision
 
 **Data.** `src/data/inventory-slots.ts:13@aafe73e` lists six weapon slots, three equipped and three
-alternatives, the six mod sockets of a weapon (scope, muzzle, four mod slots,
+alternatives (three slots and no alternatives since ADR 0026), the six mod sockets of a weapon
+(scope, muzzle, four mod slots,
 `src/data/inventory-slots.ts:28@aafe73e`), the mod slots a plain weapon has per tier
 (`src/data/inventory-slots.ts:35@aafe73e`), the eight quickhack slots of the code
 (`src/data/inventory-slots.ts:51@aafe73e`) and the health item and grenade slots
@@ -86,7 +89,8 @@ out from the radices (`src/build/build-code.ts:347@aafe73e`), not a fixed 120.
 
 ## Considered
 
-- **Three alternatives.** One alternative per wheel slot is a full second set to swap to, such as a
+- **Three alternatives.** (Dropped by ADR 0026, at the owner's request.) One alternative per wheel
+  slot is a full second set to swap to, such as a
   quiet one and a loud one. More would grow the code for weapons no build changes mid-fight, and an
   empty alternative costs no character: the code's length follows its highest non-zero digit. The
   alternatives carry tiers and mods like the equipped weapons, so one picker serves both.
@@ -109,7 +113,8 @@ out from the radices (`src/build/build-code.ts:347@aafe73e`), not a fixed 120.
   loadout (`src/build/build-code.test.ts:447@aafe73e`). New pinned codes guard the inventory fields
   (`src/build/build-code.test.ts:462@aafe73e`). A build with every cyberware slot, all six weapons with
   every open socket, eight quickhacks and both quick access items filled is 137 characters, the full
-  cyberware build of before 81 (`src/build/build-code.test.ts:468@aafe73e`).
+  cyberware build of before 81 (`src/build/build-code.test.ts:468@aafe73e`). (115 characters with
+  three weapons in a `~` code since ADR 0026.)
 - The order of `WEAPONS`, `WEAPON_MODS`, `QUICKHACKS`, `QUICK_ACCESS_ITEMS` and the slot lists is part of
   the code: a new entry goes to the end, an entry is never moved or removed, and changing an item's
   tiers changes what its tier digits mean.

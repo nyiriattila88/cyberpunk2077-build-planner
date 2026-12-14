@@ -41,8 +41,8 @@ fits in a short code in the page address, so a link opens exactly the build it w
   slot and then a quickhack to slot it at its highest tier, with its RAM cost and effect, and pick a
   lower tier there. Blackwall Gateway needs the Militech Canto, and a Sandevistan or a Berserk leaves no
   slots, which the tab says.
-- **Inventory.** Three weapons and three alternatives, each with its tier and its scope, muzzle and mod
-  slots, which open with the tier, and a health item and a grenade. All 189 weapons, 72 scopes,
+- **Inventory.** The three weapons of the weapon wheel, each with its tier and its scope, muzzle and
+  mod slots, which open with the tier, and a health item and a grenade. All 189 weapons, 72 scopes,
   muzzles and mods and 11 quick access items, with gamestegy's pictures. One click picks an item in a
   list beside the slots, no dialog, and a mod the weapon's tier is too low for says the tier it needs.
 - **Stats.** Crit Chance, Crit Damage, Headshot and Quickhack Damage, Health, Armor, Mitigation,
@@ -55,7 +55,7 @@ fits in a short code in the page address, so a link opens exactly the build it w
 - **The info panel.** What a perk does, in the official planner's words, which weapons it is limited
   to, and what it waits for.
 - **Perks without a weapon.** A perk limited to some weapons, such as shotguns or blades, carries a red
-  mark when the build has it and no weapon it works with, equipped or alternative.
+  mark when the build has it and no weapon it works with in its three weapon slots.
 - **Links of the official planner.** Paste a link of the
   [build planner at cyberpunk.net](https://www.cyberpunk.net/en/build-planner) into the code field and
   it opens here. Levels the game's rules do not let in are left out and counted.
