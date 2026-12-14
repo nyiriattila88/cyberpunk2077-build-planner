@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { userEvent, type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
@@ -433,16 +433,39 @@ describe('App cyberdeck', () => {
     expect(overheat).toHaveTextContent('In slot 1');
   });
 
+  it('shows a weapon card on the Summary that opens the weapon popup on focus', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-2'), inventory.weapon('catahoula'));
+    await openTab('Summary', codec.encode(build));
+    const card = screen.getByRole('group', { name: /^Weapon 2: Catahoula T/ });
+
+    act(() => {
+      card.focus();
+    });
+    const popup = screen.getByRole('tooltip');
+
+    expect(card).toHaveAttribute('tabindex', '0');
+    expect(card).toHaveAttribute('aria-describedby', popup.id);
+    expect(within(popup).getByRole('heading', { name: 'Catahoula' })).toBeInTheDocument();
+    expect(within(popup).getByRole('list', { name: 'Iconic mod' })).toBeInTheDocument();
+  });
+
   it('lists the quickhacks and the inventory on the Summary tab', async () => {
     const build = deckBuild();
     build.slotQuickhack(0, inventory.quickhack('overheat'));
     build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('m251s-ajax'));
     build.fitMod(inventory.weaponSlot('weapon-1'), 'mod-1', inventory.mod('big-mag'));
     const { user } = await openTab('Summary', codec.encode(build));
+    const card = (name: string): HTMLElement => screen.getByRole('group', { name });
 
-    expect(screen.getByText('Overheat Iconic')).toBeInTheDocument();
-    expect(screen.getByText('M251s Ajax T5++')).toBeInTheDocument();
-    expect(screen.getByText('Weapon 1 · Mod 1: Big Mag')).toBeInTheDocument();
+    expect(card('Quickhack slot 1: Overheat Iconic')).toHaveTextContent('Slot 1');
+    expect(card('Weapon 1: M251s Ajax T5++')).toHaveTextContent(
+      'M251s AjaxAssault rifle · PowerT5++',
+    );
+    expect(
+      within(screen.getByRole('list', { name: 'Mods on M251s Ajax' })).getAllByRole('group'),
+    ).toEqual([card('Mod 1: Big Mag')]);
+    expect(screen.getAllByText('Empty')).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: 'Edit inventory' }));
     expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
   });

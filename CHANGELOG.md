@@ -15,6 +15,9 @@
   beside it in place of the browser's plain tooltip: a weapon's main numbers as bars, its iconic and
   intrinsic mods and its fitted mods at the tier it takes them, a quickhack's lines, timing and RAM at
   every tier. Escape closes it, and a tap on a touch screen still opens the slot.
+- The Summary shows the bought perks with their icons on each small tree, the three weapons as
+  picture cards with their type and tier and their mods under them, and each perk, weapon, mod,
+  quickhack, item and cyberware there opens its card on hover, focus or a tap.
 - A cyberware item at a tier the wiki gives no numbers for shows its numbers at its top tier, with a
   note, instead of a range.
 - The weapon list groups the melee weapons as the wiki does, Blade, Blunt and Throwable, under a Melee

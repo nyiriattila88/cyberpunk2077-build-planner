@@ -205,6 +205,21 @@ describe('App', () => {
     expect(screen.getByText('+10 cyberware capacity')).toBeInTheDocument();
   });
 
+  it('shows a bought perk with its icon on the summary tree and its card on hover', async () => {
+    const { user } = openPlanner(PAINKILLER);
+    await openTab(user, 'Summary');
+    const painkiller = within(screen.getByRole('group', { name: 'Body tree' })).getByRole('img', {
+      name: /^Painkiller 1\//,
+    });
+
+    await user.hover(painkiller);
+    const popup = screen.getByRole('tooltip');
+
+    expect(painkiller.querySelector('image')?.getAttribute('href')).toMatch(/\/painkiller\.png/);
+    expect(within(popup).getByRole('heading', { name: 'Painkiller' })).toBeInTheDocument();
+    expect(popup).toHaveTextContent(/Level 1\//);
+  });
+
   it('opens a tree from the summary', async () => {
     const { user } = openPlanner();
     await openTab(user, 'Summary');

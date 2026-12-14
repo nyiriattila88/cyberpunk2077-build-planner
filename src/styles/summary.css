@@ -1,4 +1,4 @@
-/* The Summary tab: the attributes, the skills, and every tree in small. */
+/* The Summary tab: the attributes, the skills, every tree in small and the loadout. */
 .summary {
   display: flex;
   flex-direction: column;
@@ -92,7 +92,8 @@
 }
 
 .summary-tree button,
-.summary-cyberware button {
+.summary-cyberware button,
+.summary-loadout button {
   align-self: flex-start;
   border-color: #ff5c53;
   color: #29ffff;
@@ -136,4 +137,147 @@
 .mini-tile.maxed {
   fill: var(--gold-deep);
   stroke: var(--glyph-maxed);
+}
+
+/* A perk the build has bought, its icon on its square. Focus marks the square, as SVG has no outline. */
+.mini-perk {
+  outline: none;
+}
+
+.mini-perk:focus-visible .mini-tile {
+  stroke: var(--yellow);
+}
+
+/* The cyberware, quickhacks and inventory. */
+.summary-cyberware,
+.summary-loadout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.summary-cyberware p,
+.summary-loadout p {
+  margin: 0;
+}
+
+.summary-items {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An item that opens its card: its icon beside its name and where it sits. */
+.summary-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-areas:
+    'icon name'
+    'icon slot';
+  column-gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.summary-item img {
+  grid-area: icon;
+  object-fit: contain;
+}
+
+.summary-item small {
+  grid-area: slot;
+  color: var(--muted);
+}
+
+.summary-item:hover,
+.summary-weapon-card:hover {
+  border-color: var(--cyan-dim);
+}
+
+.summary-item:focus-visible,
+.summary-weapon-card:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+/* The three weapon slots side by side, one under the other on a narrow screen. */
+.summary-weapons {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-weapon {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.summary-weapon h4 {
+  margin: 0;
+  color: var(--red);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.summary-weapon-card {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.summary-weapon-card img {
+  justify-self: center;
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: contain;
+}
+
+.summary-weapon-name {
+  color: var(--bright);
+  font-family: Rajdhani, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.summary-weapon-kind {
+  color: var(--cyan);
+}
+
+.summary-weapon-tier {
+  color: var(--yellow);
+}
+
+.summary-weapon-empty {
+  margin: 0;
+  padding: 24px 12px;
+  border: 1px dashed var(--panel-border);
+  color: var(--muted);
+  text-align: center;
+}
+
+.summary-mods {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }

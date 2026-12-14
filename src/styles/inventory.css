@@ -244,22 +244,26 @@
 
 /* The rarity of the weapon's tier on its name, in the tiles' colours. */
 .inv-detail-name.uncommon,
-.pop-head h4.uncommon {
+.pop-head h4.uncommon,
+.summary-weapon-name.uncommon {
   color: #3fd46a;
 }
 
 .inv-detail-name.rare,
-.pop-head h4.rare {
+.pop-head h4.rare,
+.summary-weapon-name.rare {
   color: #3d9bff;
 }
 
 .inv-detail-name.epic,
-.pop-head h4.epic {
+.pop-head h4.epic,
+.summary-weapon-name.epic {
   color: #b35cff;
 }
 
 .inv-detail-name.legendary,
-.pop-head h4.legendary {
+.pop-head h4.legendary,
+.summary-weapon-name.legendary {
   color: #ff9c1a;
 }
 
@@ -621,53 +625,4 @@
   .cd-slots {
     --tile: 72px;
   }
-}
-
-/* The quickhacks and the inventory on the Summary tab. */
-.summary-loadout {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.summary-loadout p {
-  margin: 0;
-}
-
-.summary-loadout ul {
-  display: grid;
-  width: 100%;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.summary-loadout li {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  grid-template-areas:
-    'icon name'
-    'icon slot';
-  align-items: center;
-  column-gap: 8px;
-  padding: 6px 10px;
-  border: 1px solid var(--panel-border);
-  background: var(--panel);
-}
-
-.summary-loadout li.summary-weapon {
-  grid-template-columns: 80px minmax(0, 1fr);
-}
-
-.summary-loadout li img {
-  grid-area: icon;
-  object-fit: contain;
-}
-
-.summary-loadout li small {
-  grid-area: slot;
-  color: var(--muted);
 }
