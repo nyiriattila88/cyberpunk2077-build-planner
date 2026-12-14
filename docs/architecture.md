@@ -170,6 +170,11 @@ the name.
   only in some situations. A likely or guessed number and the total it feeds are marked estimated, and
   Expand all opens every stat. The words are in `src/planner/stats-wording.ts`.
 
+A slot tile that holds something opens a card beside it on hover and focus: a weapon's main numbers
+as bars and its fitted mods, a mod's rows, a quickhack's lines and RAM, a cyberware item's lines
+(`usePopup` in `src/planner/popup.tsx`,
+[ADR 0027](adr/0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)).
+
 Which tab, which tree, which stats, which weapon slot and which list are open is not part of the
 address.
 

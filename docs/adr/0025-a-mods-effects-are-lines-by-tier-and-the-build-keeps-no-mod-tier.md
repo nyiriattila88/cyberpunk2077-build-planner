@@ -7,7 +7,10 @@
   row of the highest tier the weapon takes marked "this weapon", in place of the tier chips and of the
   `effect` sentence, which is gone from the data. A tier the wiki skips has no row and no range, and
   when the weapon takes the mod at such a tier a hint says so. The socket tile's tooltip lists the same
-  rows (`src/planner/mod-details.tsx:20,50@5967258`, `src/planner/inventory-wording.ts:159,164@5967258`)
+  rows (`src/planner/mod-details.tsx:20,50@5967258`, `src/planner/inventory-wording.ts:159,164@5967258`).
+  Amended by [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) on 2026-12-14:
+  the socket tile shows the rows in a card beside it, and a weapon's card lists each fitted mod at the
+  tier the weapon takes it
 - Date: 2026-12-05
 
 ## Context

@@ -8,7 +8,9 @@
   [ADR 0025](0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md) says, a
   cyberdeck's RAM at a skipped tier shows at its top tier, named, as the Cyberware picker's does, a
   quickhack has no `effect` summary and its slot tile's tooltip lists its lines at its tier, and a
-  grenade's `effect` names the tier of each of its numbers
+  grenade's `effect` names the tier of each of its numbers. Amended by
+  [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) on 2026-12-14: the slot
+  tiles show their lines in a card beside the tile in place of the tooltip
 - Date: 2026-12-05
 
 ## Context
@@ -55,7 +57,7 @@ or at the tier an install gives it (`Build.installTier`, `src/build/build.ts:317
 tier's armor, capacity bonus and quickhack slots (`src/planner/cyberware-picker.tsx:68@a72c4fc`). A range
 reads "5 to 7.5" and says on hover that the wiki skips that tier (no range is shown since 2026-12-14,
 see the Status). The slot tile and each item in the
-list carry the same lines as a tooltip. The Cyberdeck picker shows a quickhack's lines and its upload
+list carry the same lines as a tooltip (the slot tile in a card since ADR 0027). The Cyberdeck picker shows a quickhack's lines and its upload
 time and duration at its tier in place of the `effect` line
 (`src/planner/cyberdeck-tab.tsx:193@a72c4fc`).
 

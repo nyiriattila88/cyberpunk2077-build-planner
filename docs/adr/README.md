@@ -31,6 +31,7 @@ file names read as a list of them.
 | [0024](0024-a-weapon-gamestegy-does-not-list-gets-a-base-calibrated-from-the-wiki.md)     | A weapon gamestegy does not list gets a base calibrated from the wiki     |
 | [0025](0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)          | A mod's effects are lines by tier, and the build keeps no mod tier        |
 | [0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)          | The build keeps three weapons and a tilde marks the shorter code          |
+| [0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)                        | A card beside a tile replaces the browser's tooltip                       |
 
 ## How to write one
 

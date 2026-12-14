@@ -199,7 +199,7 @@ per tier for each name ([ADR 0023](adr/0023-effects-are-lines-in-our-words-with-
 The numbers are the wiki's, read from each page's infobox (`effects`, `armor`, `cd_ram`, `cd_buffer`,
 `duration`, `upload_time`) and its Overview section. No sentence is the wiki's: the wiki's text is CC
 BY-SA, so only the facts are taken. The short `effect` of `src/data/cyberware.ts` stays as the
-summary. A quickhack has none: its tooltip lists its lines at its tier.
+summary. A quickhack has none: the card beside its slot tile lists its lines at its tier.
 
 How the wiki's notation becomes a value per tier:
 

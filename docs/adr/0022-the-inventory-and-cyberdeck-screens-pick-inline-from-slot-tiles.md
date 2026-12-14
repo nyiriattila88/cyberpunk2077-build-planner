@@ -2,7 +2,10 @@
 
 - Status: Accepted (2026-12-05). Amended by
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
-  2026-12-14: the left column holds the three weapons in one Weapons group
+  2026-12-14: the left column holds the three weapons in one Weapons group. Amended by
+  [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) on 2026-12-14: a slot tile
+  that holds something opens a card beside it on hover and focus, and the picker's details stay under
+  the list
 - Date: 2026-12-05
 
 ## Context
