@@ -88,7 +88,8 @@ export const QUICK_ACCESS_ITEMS = [
     damage: null,
     tiers: { min: '5', max: '5+' },
     iconic: false,
-    effect: 'Releases 32 lasers for 5 to 8 s and beheads non-boss enemies below 20 to 30% Health.',
+    effect:
+      'Releases 32 lasers for 5 s and beheads non-boss enemies below 20% Health at tier 5, for 8 s and below 30% at tier 5+.',
   },
   {
     id: 'molodets-biohaz-grenade',
@@ -97,7 +98,8 @@ export const QUICK_ACCESS_ITEMS = [
     damage: null,
     tiers: { min: '3', max: '5+' },
     iconic: false,
-    effect: 'Toxic cloud that poisons, cuts enemy melee damage 50 to 95% and slows enemies.',
+    effect:
+      'Toxic cloud that poisons, cuts enemy melee damage 50% at tier 3 and 95% at tier 5+, and slows enemies.',
   },
   {
     id: 'ozobs-nose',
@@ -115,7 +117,8 @@ export const QUICK_ACCESS_ITEMS = [
     damage: null,
     tiers: { min: '2', max: '5+' },
     iconic: false,
-    effect: 'Lures enemies with sound and raises Smart lock-on speed against them by 20 to 80%.',
+    effect:
+      'Lures enemies with sound and raises Smart lock-on speed against them by 20% at tier 2 and 80% at tier 5+.',
   },
   {
     id: 'smoke-grenade',
@@ -124,7 +127,7 @@ export const QUICK_ACCESS_ITEMS = [
     damage: null,
     tiers: { min: '2', max: '5+' },
     iconic: false,
-    effect: 'Smoke screen in a 4 m radius lasting 5 to 15 s.',
+    effect: 'Smoke screen in a 4 m radius lasting 5 s at tier 2 and 15 s at tier 5+.',
   },
   {
     id: 'x-22-flashbang-grenade',
@@ -133,7 +136,8 @@ export const QUICK_ACCESS_ITEMS = [
     damage: null,
     tiers: { min: '1', max: '5+' },
     iconic: false,
-    effect: 'Blinds for 3 to 12 s and cuts human accuracy 20 to 90% for 5 to 15 s.',
+    effect:
+      'Blinds for 3 s and cuts human accuracy 20% for 5 s at tier 1, blinds for 12 s and cuts it 90% for 15 s at tier 5+.',
   },
 ] as const satisfies readonly QuickAccessItemData[];
 

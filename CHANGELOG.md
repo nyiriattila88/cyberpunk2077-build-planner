@@ -6,8 +6,14 @@
   still open, with the alternative weapons left out, and a new link starts with `~` instead of `.`.
 - A cyberware attunement shows as in the game: the attribute's icon, its name and Attuned, then what
   each attribute point adds.
-- A cyberware item or a mod at a tier the wiki gives no numbers for shows its numbers at its top
-  tier, with a note, instead of a range.
+- A scope, muzzle or mod shows a row for each tier the wiki gives every number of, such as Jue's zoom
+  +1.1 at T4 and +1.3 at T5, in place of a summary with ranges, and marks the tier the weapon takes it
+  at. A tier the wiki skips has no row.
+- No range between two numbers is shown any more: a grenade names the tier of each number, a
+  cyberdeck's RAM at a tier the wiki skips shows at its top tier, and a slotted quickhack's tooltip
+  lists what it does at its tier.
+- A cyberware item at a tier the wiki gives no numbers for shows its numbers at its top tier, with a
+  note, instead of a range.
 - The weapon list groups the melee weapons as the wiki does, Blade, Blunt and Throwable, under a Melee
   heading, with the nine ranged classes under Ranged.
 - The weapon list filters by Iconic too: iconic only, or the regular weapons only.

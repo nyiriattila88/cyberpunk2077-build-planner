@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
-import { cyberdeckText, quickhackBlockReason, quickhackTierLabel } from './cyberdeck-wording';
+import {
+  cyberdeckText,
+  quickhackBlockReason,
+  quickhackTierLabel,
+  quickhackTooltip,
+} from './cyberdeck-wording';
 
 const catalog = createGameCatalog();
 
@@ -33,5 +38,13 @@ describe('cyberdeck wording', () => {
 
   it('writes a quickhack tier with its T and the iconic variant as Iconic', () => {
     expect([quickhackTierLabel('3'), quickhackTierLabel('iconic')]).toEqual(['T3', 'Iconic']);
+  });
+
+  it('writes a slotted quickhack tooltip as its name, tier and what it does at that tier', () => {
+    const tooltip = quickhackTooltip(catalog.inventory.quickhack('ping'), '3');
+
+    expect(tooltip).toBe(
+      'Ping T3\nCannot be traced. Shows the enemies and devices on the local network.\nSmart weapons lock on 25% faster against pinged enemies.',
+    );
   });
 });

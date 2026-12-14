@@ -58,8 +58,6 @@ export type WeaponModData = {
   readonly phantomLiberty: boolean;
   // The weapons whose wiki page says they come with it installed, by weapon id.
   readonly preinstalledOn: readonly string[];
-  // Our own short summary of the effect, with the wiki's numbers.
-  readonly effect: string;
   // Every line of the effect with its numbers per tier, in the wiki's order (ADR 0023). An iconic
   // mod has no tier, so its lines carry their numbers in the text.
   readonly lines: readonly EffectLineData<ModTier>[];
@@ -122,7 +120,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Zoom +0.2 to 0.5, range +5 to 20%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.2, [0.2, 0.5], [0.2, 0.5], 0.5] } },
       { text: 'Effective range +{range}%', values: { range: [5, [5, 20], [5, 20], 20] } },
@@ -140,7 +137,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Zoom +0.4 to 0.6, range +15 to 20%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.4, 0.6] } },
       { text: 'Effective range +{range}%', values: { range: [15, 20] } },
@@ -158,7 +154,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['ambition'],
-    effect: 'Zoom +0.2 to 0.5, range +5 to 20%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.2, [0.2, 0.5], [0.2, 0.5], 0.5] } },
       { text: 'Effective range +{range}%', values: { range: [5, [5, 20], [5, 20], 20] } },
@@ -176,7 +171,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Zoom +0.5 to 0.6, range +20 to 25%, ADS time -5%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.5, 0.6] } },
       { text: 'Effective range +{range}%', values: { range: [20, 25] } },
@@ -195,7 +189,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['ol-reliable'],
-    effect: 'Zoom +0.45, range +17.5%, spread -5%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.45] } },
       { text: 'Effective range +{range}%', values: { range: [17.5] } },
@@ -214,7 +207,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Zoom +0.3 to 0.5, range +10 to 20%, headshot Crit Chance +10% at T5.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.3, [0.3, 0.5], [0.3, 0.5], [0.3, 0.5], 0.5] } },
       {
@@ -240,7 +232,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['achilles-x-mod2', 'the-headsman'],
-    effect: 'Zoom +0.3 to 0.35, range +10 to 12.5%, Crit Chance +3 to 5%, Crit Damage +10% at T5.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.3, 0.35] } },
       { text: 'Effective range +{range}%', values: { range: [10, 12.5] } },
@@ -260,7 +251,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['rook'],
-    effect: 'Zoom +0.5 to 0.8, range +20 to 35%, ADS time -10%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.5, [0.5, 0.8], [0.5, 0.8], 0.8] } },
       { text: 'Effective range +{range}%', values: { range: [20, [20, 35], [20, 35], 35] } },
@@ -279,7 +269,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Zoom +0.6 to 0.9, range +25 to 40%, ADS time -15%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.6, [0.6, 0.9], [0.6, 0.9], 0.9] } },
       { text: 'Effective range +{range}%', values: { range: [25, [25, 40], [25, 40], 40] } },
@@ -298,7 +287,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['lexington-x-mod2'],
-    effect: 'Zoom +0.7 to 0.8, range +30 to 35%, ADS time -10%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.7, 0.8] } },
       { text: 'Effective range +{range}%', values: { range: [30, 35] } },
@@ -317,8 +305,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['borzaya', 'ma70-hb-x-mod2'],
-    effect:
-      'Zoom +0.7, range +30%, Crit Chance +3 to 5%, ADS time -5% at T4, Crit Damage +5% at T5 instead.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.7, 0.7] } },
       { text: 'Effective range +{range}%', values: { range: [30, 30] } },
@@ -339,7 +325,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Zoom +1.1 to 1.3, range +50 to 60%, ADS time -15 to -10%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [1.1, 1.3] } },
       { text: 'Effective range +{range}%', values: { range: [50, 60] } },
@@ -358,7 +343,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Zoom +0.6 to 0.7, range +25 to 30%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [0.6, 0.7] } },
       { text: 'Effective range +{range}%', values: { range: [25, 30] } },
@@ -376,7 +360,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['overwatch', 'spt32-grad'],
-    effect: 'Zoom +2.75 to 5.00, sway -10 to -30%.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [2.75, [2.75, 5], [2.75, 5], [2.75, 5], 5] } },
       { text: 'Weapon sway -{sway}%', values: { sway: [10, [10, 30], [10, 30], [10, 30], 30] } },
@@ -394,7 +377,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['nekomata'],
-    effect: 'Zoom +2.25 to 3.25, sway -15 to -35%, and at T5 a full charge needs 25% less.',
     lines: [
       {
         text: 'Zoom +{zoom}',
@@ -417,7 +399,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['breakthrough'],
-    effect: 'Zoom +3.5 to 4.0, sway -30%, and at T5 a full charge takes half the time.',
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [3.5, 4] } },
       { text: 'Weapon sway -{sway}%', values: { sway: [30, 30] } },
@@ -440,7 +421,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Stealth damage +100%, damage -20 to -5%.',
     lines: [
       { text: 'Firing makes no sound enemies can hear' },
       { text: 'Damage from stealth +{stealth}%', values: { stealth: [100, 100, 100, 100] } },
@@ -459,7 +439,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: ['rook'],
-    effect: 'Stealth damage +150%, damage -20 to -10%.',
     lines: [
       { text: 'Firing makes no sound enemies can hear' },
       { text: 'Damage from stealth +{stealth}%', values: { stealth: [150, 150] } },
@@ -478,8 +457,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Stealth damage +150%, damage -20 to -10%, Crit Chance +10 to 0%, headshots always crit while undetected.',
     lines: [
       { text: 'Firing makes no sound enemies can hear' },
       { text: 'Damage from stealth +{stealth}%', values: { stealth: [150, 150] } },
@@ -500,7 +477,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Stealth damage +100%, damage -20 to -10%, Crit Chance +10% at T4.',
     lines: [
       { text: 'Firing makes no sound enemies can hear' },
       { text: 'Damage from stealth +{stealth}%', values: { stealth: [100, 100] } },
@@ -520,7 +496,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance -3%, recoil angle -12.5 to -15%.',
     lines: [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3] } },
       { text: 'Recoil angle -{recoilAngle}%', values: { recoilAngle: [12.5, 15] } },
@@ -538,7 +513,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance -3%, recoil -12.5 to -15%.',
     lines: [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3] } },
       { text: 'Recoil -{recoil}%', values: { recoil: [12.5, 15] } },
@@ -556,7 +530,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance -3 to 0%, recoil direction -25 to -40%, up to full at the top tier.',
     lines: [
       { text: 'Crit Chance -{critChance}%', to: '4', values: { critChance: [3, 3, 3, 3] } },
       {
@@ -577,8 +550,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Crit Chance -3 to 0%, ricochet chance 30 to 50%, ricochet damage +5 to 20%, ricochet Crit Chance 10%.',
     lines: [
       { text: 'Crit Chance -{critChance}%', to: '4', values: { critChance: [3, 3, 3, 3] } },
       { text: 'Ricochet chance +{ricochet}%', values: { ricochet: [30, 30, 30, 30, 50] } },
@@ -605,7 +576,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance -3%, recoil angle -10%, recoil direction -35%.',
     lines: [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3] } },
       { text: 'Recoil angle -{recoilAngle}%', values: { recoilAngle: [10] } },
@@ -624,7 +594,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance -3 to -10%, recoil -7.5 to -20%.',
     lines: [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3, 3, 3, 10] } },
       { text: 'Recoil -{recoil}%', values: { recoil: [7.5, [7.5, 20], [7.5, 20], [7.5, 20], 20] } },
@@ -647,7 +616,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance -3%, recoil angle -7.5 to -15%.',
     lines: [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3, 3, 3] } },
       {
@@ -668,7 +636,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance -3 to -10%, ricochet chance 30 to 50%, ricochet angle +7.5 to 15 degrees.',
     lines: [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3, 10] } },
       { text: 'Ricochet chance +{ricochet}%', values: { ricochet: [30, 30, 50] } },
@@ -687,7 +654,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance -3%, recoil angle -10%, recoil direction -35%.',
     lines: [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3] } },
       { text: 'Recoil angle -{recoilAngle}%', values: { recoilAngle: [10] } },
@@ -706,7 +672,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance -3%, recoil -12.5 to -15%.',
     lines: [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3] } },
       { text: 'Recoil -{recoil}%', values: { recoil: [12.5, 15] } },
@@ -724,7 +689,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Makes the weapon non-lethal. Damage +20% out of combat and -10 to 0% in combat.',
     lines: [
       { text: 'Makes the weapon non-lethal' },
       { text: 'Damage out of combat +{outside}%', values: { outside: [20, 20, 20, 20, 20] } },
@@ -747,7 +711,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance +10 to 20% with the second half of the magazine.',
     lines: [
       {
         text: 'Crit Chance once half the magazine is spent +{critChance}%',
@@ -767,8 +730,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Drawing the weapon refills 15 to 35% of its ammo and swap speed is +25%, reload speed -25 to -15%.',
     lines: [
       {
         text: 'Drawing the weapon refills its magazine up to {refill}%',
@@ -793,7 +754,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Damage +4 to 20% against Elite enemies.',
     lines: [
       {
         text: 'Damage against Elite enemies +{damage}%',
@@ -813,8 +773,6 @@ export const WEAPON_MODS = [
     iconic: true,
     phantomLiberty: true,
     preinstalledOn: [],
-    effect:
-      'Head or limb hits on an enemy below half Health have a 20% chance to dismember and kill.',
     lines: [
       {
         text: 'Against an enemy below 50% Health, a head or limb hit has a 20% chance to dismember and kill',
@@ -834,8 +792,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Midair attacks get Crit Chance +10 to 25%, Crit Damage +20 to 70% and knockdown chance +20 to 70%.',
     lines: [
       {
         text: 'Midair attacks, Leap Attacks and Superhero Landings: Crit Chance +{critChance}%',
@@ -863,8 +819,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'A sprint attack allows endless combos for 2 to 4 s, each hit adds 5% attack speed, stacking 2 to 7 times.',
     lines: [
       {
         text: 'After a Sprint Attack, unlimited combo attacks for {seconds} s',
@@ -891,8 +845,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'While crouched and undetected, Crit Chance +20 to 100% and from T4 Crit Damage +25 to 50%.',
     lines: [
       {
         text: 'Crouched and undetected: Crit Chance +{critChance}%',
@@ -917,7 +869,6 @@ export const WEAPON_MODS = [
     iconic: true,
     phantomLiberty: true,
     preinstalledOn: [],
-    effect: 'Shoots explosive rounds.',
     lines: [
       { text: 'Fires explosive rounds' },
       { text: 'On a weapon that already fires explosive rounds, each round deals more damage' },
@@ -936,7 +887,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Turns 15 to 50% of damage into Thermal damage with a 3 to 15% Burn chance.',
     lines: [
       {
         text: '{convert}% of damage becomes Thermal damage, with a {burn}% chance to apply Burn',
@@ -959,7 +909,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Armor penetration +10 to 30%, Stamina cost per bullet +25 to 15%.',
     lines: [
       {
         text: 'Armor penetration +{armorPenetration}%',
@@ -983,7 +932,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance +10 to 30% with ricochets.',
     lines: [
       {
         text: 'Crit Chance of ricochets +{critChance}%',
@@ -1003,7 +951,6 @@ export const WEAPON_MODS = [
     iconic: true,
     phantomLiberty: true,
     preinstalledOn: [],
-    effect: '5% chance to apply a quickhack effect chosen by the body part hit.',
     lines: [
       { text: '5% chance on a hit to apply a T4 quickhack effect' },
       {
@@ -1024,7 +971,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Locks 1 to 2 more targets, lock-on speed +20 to 30%, headshot damage +10 to 20%.',
     lines: [
       { text: 'Locks on to +{targets} more targets', values: { targets: [1, 2] } },
       { text: 'Lock-on speed +{lockOn}%', values: { lockOn: [20, 30] } },
@@ -1043,7 +989,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Bullet speed +20 to 50%, armor penetration +10 to 25%, homing probability -20%.',
     lines: [
       {
         text: 'Bullet speed +{velocity}%',
@@ -1068,8 +1013,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Reticle +10 to 20% larger and targets stay locked 0.1 to 0.3 s outside it, lock-on takes 20 to 10% longer.',
     lines: [
       {
         text: 'Smart targeting reticle +{reticle}% larger',
@@ -1097,8 +1040,6 @@ export const WEAPON_MODS = [
     iconic: true,
     phantomLiberty: true,
     preinstalledOn: [],
-    effect:
-      'Charges to 200% in the same time, armor penetration +100% and no penalty through cover.',
     lines: [
       { text: 'Charges to 200% in the time a normal full charge takes' },
       { text: 'Armor penetration +100%' },
@@ -1118,8 +1059,6 @@ export const WEAPON_MODS = [
     iconic: true,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'After a fully charged headshot charge speed +10% for 10 s, stacking 5 times, and Bolt shots deal +50%. Removable.',
     lines: [
       { text: 'Bolt shot damage +50%' },
       { text: 'After a fully charged headshot, charge speed +10% for 10 s, stacking 5 times' },
@@ -1138,7 +1077,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: '10 to 50% chance of an EMP blast when a fully charged shot hits.',
     lines: [
       {
         text: 'A fully charged hit has a {chance}% chance to set off an EMP blast',
@@ -1158,7 +1096,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Cover charge threshold -15 to -25% and cover damage penalty -15 to -25%.',
     lines: [
       {
         text: 'Charge needed to shoot through cover -{threshold}%',
@@ -1182,7 +1119,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Charge speed +10 to 20%, Stamina cost -4 to -20%, armor penetration -15%.',
     lines: [
       {
         text: 'Charge speed +{charge}%',
@@ -1211,7 +1147,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Crit Chance +20 to 100% for Bleeding damage over time.',
     lines: [
       {
         text: 'Crit Chance of Bleeding damage over time +{critChance}%',
@@ -1231,7 +1166,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'After a kill, enemies are 20% more open to finishers for 5 s.',
     lines: [
       {
         text: 'After a kill, enemies are +{finisher}% more open to Finishers for {seconds} s',
@@ -1251,7 +1185,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Bleeding lasts 1 to 3 s longer, Crit Chance +5 to 13%, base damage -20 to -10%.',
     lines: [
       {
         text: 'Bleeding lasts +{seconds} s longer',
@@ -1279,8 +1212,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Damage +25%, knockdown chance +15 to 40% on stunned enemies, Stamina cost +25 to 10%, attack speed -20%.',
     lines: [
       { text: 'Damage +{damage}%', values: { damage: [25, 25, 25, 25, 25] } },
       {
@@ -1306,7 +1237,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Makes the weapon lethal, Bleeding chance is 60 to 100% of its Stun chance.',
     lines: [
       { text: 'Makes the weapon lethal' },
       {
@@ -1327,7 +1257,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Damage +20 to 40% against stunned, staggered and knocked down enemies.',
     lines: [
       {
         text: 'Damage against Stunned, Staggered and Knocked Down enemies +{damage}%',
@@ -1347,7 +1276,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'A thrown headshot kill has a 20 to 50% chance to return the weapon at once.',
     lines: [
       {
         text: 'A thrown headshot kill has a {chance}% chance to bring the weapon straight back',
@@ -1367,7 +1295,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Effective range +10 to 50% and gravity no longer bends the throw.',
     lines: [
       { text: 'Effective range +{range}%', values: { range: [10, [10, 50], 50] } },
       { text: 'Throws fly straight, gravity does not bend them' },
@@ -1385,8 +1312,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Melee armor penetration +15 to 25%, thrown hits get double armor penetration but -20% range.',
     lines: [
       {
         text: 'Armor penetration of melee attacks +{armorPenetration}%',
@@ -1411,7 +1336,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Magazine +15 to 55%, reload speed -20%.',
     lines: [
       {
         text: 'Magazine size +{magazine}%',
@@ -1432,7 +1356,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Recoil -3 to -15%, a further -7 to -35% from cover, and no horizontal recoil from T4.',
     lines: [
       { text: 'Recoil -{recoil}%', values: { recoil: [3, [3, 15], [3, 15], [3, 15], 15] } },
       {
@@ -1454,7 +1377,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Hip fire spread -20 to -40%, effective range -30%.',
     lines: [
       {
         text: 'Hip-fire bullet spread -{spread}%',
@@ -1475,7 +1397,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'After a headshot spread -4 to -6% for 5 s, stacking 2 to 6 times.',
     lines: [
       {
         text: 'After a headshot, bullet spread -{spread}% for 5 s, stacking {stacks} times',
@@ -1495,8 +1416,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'For 5 s after drawing, Crit Chance +5 to 15%, spread -10 to -20% and swap speed +15 to 25%.',
     lines: [
       {
         text: 'For 5 s after drawing the weapon, Crit Chance +{critChance}%',
@@ -1524,8 +1443,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'While aiming range +11 to 35% with no drop-off at T5, sway -12.5 to -50% and none at T5, but Stamina does not regenerate.',
     lines: [
       {
         text: 'While aiming, effective range +{range}%',
@@ -1552,8 +1469,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Dismember chance +20 to 100% and torso damage +25% for 3 to 5 s after a dismemberment.',
     lines: [
       {
         text: 'Dismemberment chance +{dismember}%',
@@ -1577,7 +1492,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Leg shots have a 25% chance to dismember and kill.',
     lines: [
       { text: 'A leg shot has a {chance}% chance to dismember and kill', values: { chance: [25] } },
     ],
@@ -1595,7 +1509,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Pellet spread 15 to 25% tighter, damage per pellet -20 to -10%.',
     lines: [
       {
         text: 'Pellet spread -{spread}%',
@@ -1619,7 +1532,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect: 'Handling +12 to 30% while crouching and crouch-sprinting.',
     lines: [
       {
         text: 'Weapon handling while crouching and crouch-sprinting +{handling}%',
@@ -1639,8 +1551,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Headshot kill streak bonuses for 8 s, one more per tier: fire rate, reload and movement +15%, Crit +25%, Health +10%.',
     lines: [
       { text: 'A headshot kill streak lasts 8 s and each kill adds a bonus for its length' },
       { text: '1st kill: fire rate +{fireRate}%', values: { fireRate: [15, 15, 15, 15, 15] } },
@@ -1674,8 +1584,6 @@ export const WEAPON_MODS = [
     iconic: false,
     phantomLiberty: false,
     preinstalledOn: [],
-    effect:
-      'Stamina cost -15 to -35%, no speed penalty with heavy weapons, armor penetration -40 to -20%.',
     lines: [
       {
         text: 'Stamina cost of shooting -{stamina}%',

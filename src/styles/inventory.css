@@ -397,8 +397,43 @@
   margin: 0 0 4px;
 }
 
-.inv-mod .cw-tiers {
-  margin: 4px 0 8px;
+/* One row a tier the wiki gives every number of: the tier on the left, its lines beside it. */
+.mod-tiers {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.mod-tier {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.mod-tier .effect-lines {
+  margin: 0;
+}
+
+.mod-tier-label {
+  display: grid;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.mod-tier-label small {
+  font-weight: 400;
+  font-size: 11px;
+}
+
+.mod-tier.current .mod-tier-label {
+  color: var(--yellow);
+}
+
+.mod-tier.current .effect-lines li {
+  border-left-color: var(--cyan);
 }
 
 .inv-mod h5 {

@@ -1,9 +1,10 @@
 import { useState, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
-import { atTier } from '../catalog/cyberware-catalog';
+import { atTier, type Cyberware } from '../catalog/cyberware-catalog';
 import { effectsAt } from '../catalog/effect-lines';
 import type { Quickhack } from '../catalog/inventory-catalog';
+import type { Tier } from '../data/cyberware';
 import type { QuickhackTier } from '../data/quickhacks';
 import { cyberwareIconUrl, quickhackIconUrl } from './asset-urls';
 import {
@@ -14,11 +15,12 @@ import {
   quickhackEffectsHeading,
   quickhackSlotName,
   quickhackTierLabel,
+  quickhackTooltip,
   seconds,
 } from './cyberdeck-wording';
 import { BETWEEN_TIERS } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
-import { effectLineText, tierValueText } from './effect-line-text';
+import { effectLineText } from './effect-line-text';
 import { ListPicker, type PickerEntry } from './list-picker';
 import { SlotTile, type TileContent } from './slot-tile';
 import { TierChips } from './tier-chips';
@@ -106,6 +108,19 @@ function QuickhackDetails({
   );
 }
 
+// The deck's RAM at its tier, or at its top tier where the wiki skips its own, as the Cyberware picker
+// shows it, with the tier it is at.
+const knownRam = (
+  os: Cyberware,
+  tier: Tier,
+): { readonly tier: Tier; readonly value: number } | undefined => {
+  const here = atTier(os.ram, os, tier);
+  if (typeof here === 'number') return { tier, value: here };
+  if (here === undefined) return undefined;
+  const top = atTier(os.ram, os, os.tiers.highest);
+  return typeof top === 'number' ? { tier: os.tiers.highest, value: top } : undefined;
+};
+
 // The operating system of the build's cyberware: its picture, name, tier, effect and what it means for
 // the quickhacks, with a way to the Cyberware tab when there are no quickhack slots.
 function OperatingSystemCard({
@@ -116,7 +131,7 @@ function OperatingSystemCard({
   readonly onEditCyberware: () => void;
 }): JSX.Element {
   const deck = build.cyberdeck();
-  const ram = deck.kind === 'cyberdeck' ? atTier(deck.os.ram, deck.os, deck.tier) : undefined;
+  const ram = deck.kind === 'cyberdeck' ? knownRam(deck.os, deck.tier) : undefined;
   return (
     <section className="cd-os" aria-label="Operating System">
       <h3 className="inv-head">Operating System</h3>
@@ -146,13 +161,8 @@ function OperatingSystemCard({
             </p>
             {ram !== undefined && (
               <p className="cd-os-ram">
-                {DECK_RAM}{' '}
-                <b
-                  className={typeof ram === 'number' ? 'effect-value' : 'effect-value range'}
-                  title={typeof ram === 'number' ? undefined : BETWEEN_TIERS}
-                >
-                  {tierValueText(ram)}
-                </b>
+                {ram.tier === deck.tier ? DECK_RAM : `${DECK_RAM} at ${ram.tier}`}{' '}
+                <b className="effect-value">{ram.value}</b>
               </p>
             )}
           </div>
@@ -203,9 +213,7 @@ function QuickhackTile({
         content={content}
         selected={selected}
         controls={selected ? 'cd-picker' : undefined}
-        title={
-          slotted === null ? undefined : `${slotted.quickhack.name}: ${slotted.quickhack.effect}`
-        }
+        title={slotted === null ? undefined : quickhackTooltip(slotted.quickhack, slotted.tier)}
         onOpen={onOpen}
         remove={
           slotted === null

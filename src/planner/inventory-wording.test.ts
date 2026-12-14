@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import {
-  modEffectsHeading,
   modFitsText,
   modKindLabel,
   modTiersText,
+  modTooltip,
+  modUnknownTierNote,
   preinstalledText,
   modBlockReason,
   quickItemBlockReason,
@@ -75,13 +76,38 @@ describe('inventory wording', () => {
     ]);
   });
 
-  it('heads the mod lines with their tier, and says when the weapon cannot take it', () => {
-    expect([
-      modEffectsHeading('4', '4'),
-      modEffectsHeading('5', '4'),
-      modEffectsHeading('3', null),
-      modEffectsHeading(null, null),
-    ]).toEqual(['At T4', 'At T5, needs a T5 weapon', 'At T3, needs a T3 weapon', 'Effect']);
+  it('says when the tier the weapon takes a mod at is one the wiki gives no numbers for', () => {
+    expect(modUnknownTierNote('2')).toBe(
+      'This weapon takes it at T2, a tier the wiki gives no numbers for.',
+    );
+  });
+
+  it('writes a mod tooltip as a line for each tier the wiki gives every number of', () => {
+    const [jue, gimletEye] = [
+      catalog.inventory.mod('jue'),
+      catalog.inventory.mod('os-1-gimleteye'),
+    ];
+
+    expect([modTooltip(jue), modTooltip(gimletEye)]).toEqual([
+      'Jue\nT4: Zoom +1.1, Effective range +50%, Aim-down-sights time -15%\nT5: Zoom +1.3, Effective range +60%, Aim-down-sights time -10%',
+      'OS-1 GimletEye\nT1: Zoom +0.2, Effective range +5%\nT4: Zoom +0.5, Effective range +20%',
+    ]);
+  });
+
+  it('writes the tooltip of an iconic mod, which has no tier, as its lines', () => {
+    const tooltip = modTooltip(catalog.inventory.mod('wallpuncher'));
+
+    expect(tooltip).toBe(
+      'Wallpuncher\nCharges to 200% in the time a normal full charge takes, Armor penetration +100%, No penalty for shooting through cover',
+    );
+  });
+
+  it('writes no mod tooltip with a range between two numbers', () => {
+    const ranged = catalog.inventory.mods.filter((mod) =>
+      /\d\s+to\s+[-+]?\d/.test(modTooltip(mod)),
+    );
+
+    expect(ranged.map((mod) => mod.id)).toEqual([]);
   });
 
   it('writes tiers with their T, a range or one tier, and when a socket opens', () => {

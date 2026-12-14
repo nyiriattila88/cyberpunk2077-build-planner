@@ -1,8 +1,11 @@
+import { knownEffects, type EffectLine } from '../catalog/effect-lines';
 import type { WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModBlock, QuickItemBlock } from '../build/loadout';
+import { modEffectsAt } from '../build/mod-effects';
 import type { ModSocketId } from '../data/inventory-slots';
-import { MOD_TIERS, type ModSlotType, type ModTier, type ModType } from '../data/weapon-mods';
+import type { ModSlotType, ModTier, ModType } from '../data/weapon-mods';
 import type { WeaponClass, WeaponKind, WeaponTier } from '../data/weapons';
+import { effectLineText } from './effect-line-text';
 
 const CLASS_LABELS: Readonly<Record<WeaponClass, string>> = {
   pistol: 'Pistol',
@@ -128,7 +131,7 @@ export function quickItemBlockReason(block: QuickItemBlock): string {
 // The wiki's type of a scope, muzzle or mod, such as "Short scope" or "Blade mod".
 export const modKindLabel = (type: ModType): string => MOD_KIND_LABELS[type];
 
-const modTierLabel = (tier: ModTier): string => `T${tier}`;
+export const modTierLabel = (tier: ModTier): string => `T${tier}`;
 
 // The tiers a mod comes in, "T1 to T5" or one tier, or that an iconic mod has none.
 export const modTiersText = (mod: WeaponMod): string => {
@@ -152,21 +155,25 @@ export function modFitsText(mod: WeaponMod): string {
 // Beside a range in a mod's effect line: the wiki states no number for that tier.
 export const MOD_BETWEEN_TIERS = 'The wiki gives no number for this tier, only the tiers around it';
 
-// Under the heading when the wiki gives no number at the chosen tier and the lines are the top's.
-export const modTopTierNote = (tier: ModTier, top: ModTier): string =>
-  `The wiki gives no numbers at ${modTierLabel(tier)}, these are at ${modTierLabel(top)}.`;
+// Above the tier rows when the tier the weapon takes the mod at has none: the wiki skips it.
+export const modUnknownTierNote = (tier: ModTier): string =>
+  `This weapon takes it at ${modTierLabel(tier)}, a tier the wiki gives no numbers for.`;
 
-// Above a mod's effect lines: the tier they are at, and whether the weapon takes that tier.
-export function modEffectsHeading(tier: ModTier | null, weaponTop: ModTier | null): string {
-  if (tier === null) return 'Effect';
-  if (weaponTop === null || MOD_TIERS.indexOf(weaponTop) < MOD_TIERS.indexOf(tier)) {
-    return `At ${modTierLabel(tier)}, needs a ${modTierLabel(tier)} weapon`;
-  }
-  return `At ${modTierLabel(tier)}`;
+// A mod as plain text for a tooltip: its name, then a line for each tier the wiki gives every number
+// of, or the lines of an iconic mod, which has no tier.
+export function modTooltip(mod: WeaponMod): string {
+  const text = (lines: readonly EffectLine[]): string => lines.map(effectLineText).join(', ');
+  const rows = mod.iconic
+    ? [text(modEffectsAt(mod, null))]
+    : knownEffects(mod).map(({ tier, lines }) => `${modTierLabel(tier)}: ${text(lines)}`);
+  return [mod.name, ...rows].join('\n');
 }
 
 // The labels of a mod's details.
 export const MOD_LABELS = {
+  effect: 'Effect',
+  byTier: 'By tier',
+  thisWeapon: 'this weapon',
   fits: 'Fits',
   installedOn: 'Installed on',
   note: 'Note',

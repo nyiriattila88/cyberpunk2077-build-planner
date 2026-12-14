@@ -88,12 +88,29 @@ export function effectsAt<T extends string>(
   return lines;
 }
 
+type TieredOwner<T extends string> = {
+  readonly id: string;
+  readonly tierList: readonly T[];
+  readonly effects: TierEffects<T>;
+};
+
+// A tier's lines with every number the source gives, none of them only bracketed by its neighbours.
+const isKnown = (lines: readonly EffectLine[]): boolean =>
+  lines.every((line) => line.every((part) => part.kind !== 'range'));
+
 // The tier whose lines to show for `tier`: the tier itself when the source gives each of its
 // numbers, otherwise the item's top tier, where it always does.
-export function knownEffectsTier<T extends string>(
-  owner: { readonly id: string; readonly tierList: readonly T[]; readonly effects: TierEffects<T> },
-  tier: T,
-): T {
-  const known = effectsAt(owner, tier).every((line) => line.every((part) => part.kind !== 'range'));
-  return known ? tier : (owner.tierList.at(-1) ?? tier);
+export function knownEffectsTier<T extends string>(owner: TieredOwner<T>, tier: T): T {
+  return isKnown(effectsAt(owner, tier)) ? tier : (owner.tierList.at(-1) ?? tier);
+}
+
+// Every tier the source gives each number of, from the lowest, with its lines. A tier it skips is
+// left out rather than shown as the values around it.
+export function knownEffects<T extends string>(
+  owner: TieredOwner<T>,
+): readonly { readonly tier: T; readonly lines: readonly EffectLine[] }[] {
+  return owner.tierList.flatMap((tier) => {
+    const lines = effectsAt(owner, tier);
+    return isKnown(lines) ? [{ tier, lines }] : [];
+  });
 }

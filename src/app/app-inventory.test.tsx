@@ -250,7 +250,7 @@ describe('App inventory', () => {
     expect(clearVue).toHaveTextContent('Needs a T3 weapon');
   });
 
-  it('shows a mod at the highest tier the weapon takes and at any tier its chips pick', async () => {
+  it('shows a mod tier by tier and marks the highest tier the weapon takes', async () => {
     const build = new Build(catalog);
     const slot = inventory.weaponSlot('weapon-1');
     build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
@@ -260,14 +260,14 @@ describe('App inventory', () => {
     await user.click(tile(/^Scope: empty/));
     const mods = picker(/^Mods for /);
     await user.hover(within(mods).getByRole('button', { name: /^Jue/ }));
-    const details = within(mods).getByText('At T4').closest('.inv-mod');
+    const details = within(mods).getByText('By tier').closest('.inv-mod');
     if (!(details instanceof HTMLElement)) throw new Error('No mod details');
-    const atFour = details.textContent;
-    await user.click(within(details).getByRole('button', { name: 'T5' }));
+    const rows = [...details.querySelectorAll('.mod-tier')].map((row) => row.textContent);
 
-    expect(atFour).toContain('Zoom +1.1');
-    expect(details).toHaveTextContent('At T5, needs a T5 weapon');
-    expect(details).toHaveTextContent('Zoom +1.3');
+    expect(rows).toEqual([
+      'T4this weaponZoom +1.1Effective range +50%Aim-down-sights time -15%',
+      'T5Zoom +1.3Effective range +60%Aim-down-sights time -10%',
+    ]);
     expect(details).toHaveTextContent('Long scope · T4 to T5');
   });
 
