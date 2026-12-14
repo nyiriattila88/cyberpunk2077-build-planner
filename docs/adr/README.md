@@ -32,6 +32,7 @@ file names read as a list of them.
 | [0025](0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)          | A mod's effects are lines by tier, and the build keeps no mod tier        |
 | [0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)          | The build keeps three weapons and a tilde marks the shorter code          |
 | [0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)                        | A card beside a tile replaces the browser's tooltip                       |
+| [0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md)                              | Cyberware and weapons stay at their top tier                              |
 
 ## How to write one
 

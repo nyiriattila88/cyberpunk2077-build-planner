@@ -57,11 +57,13 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   the item's place in its system in `src/data/cyberware.ts`, from 1, with 0 for an empty slot, and its
   radix is fixed at 32. So a new item goes to the end of its system, never between two items, an item
   is never removed or moved to another system, a system cannot pass 31 items, and the slot order never
-  changes. The tier digit counts down from the item's highest tier, so 0 means the highest, which is
-  where a new item starts: changing an item's `tiers` changes what its shared codes mean.
+  changes. The build keeps every item at its highest tier and writes the tier digit as 0. A lower
+  tier, which a code written before [ADR 0028](docs/adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md) can hold, opens as the
+  highest, and a digit past the item's tiers is refused, so changing an item's `tiers` can still turn
+  shared codes away.
 - **The loadout is in the code by its place in the data, after the cyberware.** Each weapon slot of
   `src/data/inventory-slots.ts` has a weapon digit (radix 256, the weapon's place in `WEAPONS` from 1),
-  a tier digit counted down from the weapon's highest, a scope and a muzzle digit (radix 32, the place
+  a tier digit written as 0 and read like a cyberware item's, a scope and a muzzle digit (radix 32, the place
   among the scopes or the muzzles of `WEAPON_MODS`) and four mod digits (radix 64, the place among the
   weapon mods). Then eight quickhack slots, each a quickhack digit (radix 32, its place in
   `QUICKHACKS`) and a tier digit, then the health item and the grenade, each its place among its slot's

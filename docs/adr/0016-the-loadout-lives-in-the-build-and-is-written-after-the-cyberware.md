@@ -6,7 +6,9 @@
   2026-12-05 by [docs/data.md](../data.md#questions-the-wiki-settled), question 9: a plain weapon's
   second mod slot opens at tier 2, not 4. Amended by
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
-  2026-12-14: three weapon slots and no alternatives, in a code with the mark `~`
+  2026-12-14: three weapon slots and no alternatives, in a code with the mark `~`. Amended by
+  [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: a weapon stays at
+  its highest tier, and `setWeaponTier` and its tier chips are gone
 - Date: 2026-12-05
 
 ## Context

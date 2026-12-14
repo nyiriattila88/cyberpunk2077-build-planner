@@ -50,8 +50,8 @@ panel words for the player.
 The cyberware follows the same pattern
 ([ADR 0014](adr/0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md)).
 `installBlock(slot, item)` names what keeps an item out (a locked slot, another system or slot, a
-missing perk, another slot holding it, too little capacity), `install` puts it in at its highest tier
-and `setTier` takes only the item's tiers. The capacity is a hard limit with Edgerunner's 50 counted in,
+missing perk, another slot holding it, too little capacity), `install` puts it in at its highest tier,
+where it stays ([ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)). The capacity is a hard limit with Edgerunner's 50 counted in,
 and what goes beyond the capacity without Edgerunner costs max health. When a perk, a shard or Chrome
 Compressor lowers the capacity, `#normalize` also takes back the cyberware in the last slots first.
 
@@ -61,8 +61,8 @@ in `src/build/loadout.ts` holds the rules for what V carries, and `Build` passes
 queries through, so `Build` keeps the character and its cyberware. Three weapon slots, the game's
 weapon wheel, take any weapon at its highest tier
 ([ADR 0026](adr/0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)). `modSockets` lists the scope, muzzle and mod
-slots the weapon has at its tier and `modBlock` names what keeps a mod out, so a lower tier takes out
-the mods that no longer fit. The quickhack slots are the cyberdeck's at its tier, and
+slots the weapon has at its tier and `modBlock` names what keeps a mod out. A weapon stays at its
+highest tier, where every mod slot it has is open. The quickhack slots are the cyberdeck's at its tier, and
 `quickhackBlock` refuses a quickhack without a deck, past its last slot, needing another deck or
 slotted already. The health item and grenade slots take their own items, and Optical Camo or a
 Projectile Launch System takes the grenade slot. Every cyberware change ends in `Loadout.normalize`.
@@ -96,8 +96,9 @@ The build is a `~` and one mixed-radix number written in base64url: the five att
 radix 18, then every perk in data order, each a digit of radix levels plus one, then the five skills,
 the perk shards and the shard capacity, each written as its top minus its value, then two digits per
 cyberware slot in slot order: the item (radix 32, 0 for an empty slot, else its place in its system
-from 1) and the tier (radix 11, 0 for the item's highest tier, counting down), then the loadout: per
-weapon slot the weapon (radix 256), its tier, the scope and the muzzle (radix 32) and four mods (radix
+from 1) and the tier (radix 11, written as 0 for the item's highest tier, where a lower tier an older
+code holds opens as the highest), then the loadout: per weapon slot the weapon (radix 256), its tier
+the same way, the scope and the muzzle (radix 32) and four mods (radix
 64), per quickhack slot the quickhack (radix 32) and its tier, then the health item and the grenade
 with their tiers. Item digits have fixed radices so an item added to the end of its list moves no other
 digit. A build with everything filled is 115 characters. Decoding rebuilds the build through the
@@ -145,9 +146,9 @@ the name.
 - **Cyberware:** laid out like the game's cyberware screen: the capacity bar with the Edgerunner
   overrun and the capacity shards on the far left, the systems as rows of slot tiles on both sides of
   the game's body render, and the armor bar on the far right. A tile opens its system's items in place
-  of the body, or under the system on a narrow screen, where one click installs or removes an item, and
-  the installed item's tier chips sit above the list. Under the list the item shows what it does at the
-  tier it holds, or at the tier an install gives it, with that tier's armor and a deck's RAM. Summary
+  of the body, or under the system on a narrow screen, where one click installs or removes an item. Under
+  the list the item shows what it does at its highest tier, where the build keeps it, with that tier's
+  armor and a deck's RAM. Summary
   lists the installed
   cyberware with a way into the tab.
 - **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and
@@ -157,8 +158,7 @@ the name.
   category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab says why, from `Loadout.cyberdeck()`, and
   points to the Cyberware tab.
 - **Inventory:** the weapon slots as wide tiles and the quick access tiles on the left, the selected
-  weapon beside them with its tier chips and its mod sockets as tiles, a socket a higher tier opens
-  locked with that tier. A scope, muzzle or mod shows a row for each tier the data has every number
+  weapon beside them at its highest tier with its mod sockets as tiles. A scope, muzzle or mod shows a row for each tier the data has every number
   of, the tier the weapon takes marked
   ([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)).
   A tile opens a list in place of the weapon, one click picks, and the reasons

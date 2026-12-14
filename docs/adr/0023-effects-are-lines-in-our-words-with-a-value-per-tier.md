@@ -14,7 +14,9 @@
   pairs of 67 mod value lists are now numbers, gamestegy's for the tiers the wiki skips, so those
   tiers have rows, see Consequences. Amended on 2026-12-14: the same for 137 cyberware value lists
   and the RAM of five cyberdecks, so those tiers show real numbers, and the note and top-tier lines
-  remain only for the items whose pairs stay, see Consequences
+  remain only for the items whose pairs stay, see Consequences. Amended by
+  [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: a cyberware item
+  always shows its top tier, so `knownEffectsTier` and its note are gone
 - Date: 2026-12-05
 
 ## Context

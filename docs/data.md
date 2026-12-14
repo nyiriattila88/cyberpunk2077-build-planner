@@ -211,8 +211,8 @@ summary. A quickhack has none: the card beside its slot tile lists its lines at 
 How the wiki's notation becomes a value per tier:
 
 - **A range, `5 (T4) - 7.5 (T5++)`**, gives the two ends only. The tiers between them get both ends,
-  `[5, 7.5]`, and the page shows no number of that tier: a cyberware item shows its top tier's lines
-  with a note, a mod has no row for it and a cyberdeck's RAM shows at its top tier.
+  `[5, 7.5]`, and the page shows no number of that tier: a cyberware item, its RAM included, shows at
+  its top tier only ([ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)), and a mod has no row for it.
   Since 2026-12-14 gamestegy's numbers replace most of these pairs, see below.
   The planner does not draw a straight line between the ends: the Militech Apogee's 15, 17 and 20 for T5,
   T5+ and T5++ show that the middle is not always on it.

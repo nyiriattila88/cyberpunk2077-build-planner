@@ -1,0 +1,48 @@
+# ADR 0028: Cyberware and weapons stay at their top tier
+
+- Status: Accepted (2026-12-14)
+- Date: 2026-12-14
+- Amends: [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md),
+  [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
+  [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md)
+
+## Context
+
+The Cyberware picker and the weapon panel had tier chips, and the numbers on the page followed the
+chosen tier. Most of those numbers are not the wiki's. A cyberware page gives the lowest and the
+highest tier, such as Bioconductor's 15% to 35% crit chance coloured by rarity, gamestegy's numbers
+fill the tiers between, and a weapon's wiki stats name no tier at all. The owner plans builds for the
+top tier and wants to see what an item does there, so the chips showed numbers nobody asked for and
+few could trust.
+
+## Decision
+
+- **`Build` keeps every cyberware item and every weapon at its top tier.** `install` and `equipWeapon`
+  already put an item in at its highest tier. `setTier`, `canSetTier`, `setWeaponTier` and
+  `canSetWeaponTier` are gone, and so are the tier chips of the Cyberware picker and the weapon panel.
+  The picker shows the lines under "What it does at T5++", or the item's own top tier.
+- **The code keeps its tier digits.** The layout does not change, so no new mark is needed. A tier
+  digit is written as 0, the top. Decoding accepts any tier the item has there and opens it as the
+  top, so a link shared while tiers could be chosen still opens, and its address is then written the
+  one way. A digit past the item's tiers, or any but 0 for an empty slot, is refused as before.
+- **Quickhacks, the health item and the grenade keep their tier chips.** The wiki gives a quickhack's
+  numbers tier by tier, and the owner asked about cyberware and weapons only.
+- **What no tier choice can reach any more goes.** `knownEffectsTier` and its "no numbers at this
+  tier" note, and the stat breakdown's straight line between a value's lowest and highest tier: a
+  value is now its top.
+- **The mod rules that depend on the weapon's tier stay in `Loadout`.** A mod slot a higher tier opens
+  and a mod's lowest tier still decide `modSockets` and `modBlock`, but every weapon's top tier is 5+
+  or 5++ and no mod asks for more than T5, so neither applies today. A test over every weapon pins
+  that, and a weapon that tops out lower turns it red, so the rules are not dead by accident.
+
+## Consequences
+
+- A cyberware item's armor is its top tier's. Its capacity cost does not depend on the tier, only
+  Chrome Compressor's bonus does, and its top tier adds the most, so every link shared with lowered
+  tiers still fits the capacity.
+- Where the wiki stops at T5 and gamestegy has the plus tiers, the top is gamestegy's number:
+  Bioconductor shows 40% at T5++, past the wiki's 35%.
+- A weapon's wiki stats (damage, attacks per second, range and the rest) name no tier, so they show as
+  the wiki gives them, while the DPS breakdown and the mods are at the weapon's top tier.
+- The pinned codes written with lowered tiers stay in `src/build/build-code.test.ts` as
+  `LOWERED_TIERS`, and the codes of the same builds at the top are pinned beside them.

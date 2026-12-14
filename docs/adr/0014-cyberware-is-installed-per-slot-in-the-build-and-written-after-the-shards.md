@@ -1,6 +1,6 @@
 # ADR 0014: Cyberware is installed per slot in the build and written after the shards
 
-- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them
+- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them. Amended by [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: an item stays at its highest tier, `setTier` and the tier chips are gone, and a lower tier digit opens as the highest
 - Date: 2026-12-05
 - Amends: [ADR 0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md),
   Edgerunner's 50 is now an overrun that costs max health, and

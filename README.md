@@ -34,17 +34,17 @@ fits in a short code in the page address, so a link opens exactly the build it w
 - **Cyberware.** Every cyberware of Update 2.5 and Phantom Liberty in its 22 slots, laid out like the
   game's cyberware screen: tiles with the items' pictures around the game's body, the capacity bar on
   the left and the armor bar on the right. Click a tile to see what it takes in place of the body,
-  click an item to install it at its highest tier or take it out, and pick a lower tier there. The
+  click an item to install it at its highest tier, where it stays, or take it out. The
   slots that perks open and the capacity are checked, with Chrome Compressor, All Things Cyber and
   Edgerunner's overrun at a cost in max health.
 - **Cyberdeck.** The operating system from the cyberware and its quickhack slots at its tier. Click a
   slot and then a quickhack to slot it at its highest tier, with its RAM cost and effect, and pick a
   lower tier there. Blackwall Gateway needs the Militech Canto, and a Sandevistan or a Berserk leaves no
   slots, which the tab says.
-- **Inventory.** The three weapons of the weapon wheel, each with its tier and its scope, muzzle and
-  mod slots, which open with the tier, and a health item and a grenade. All 189 weapons, 72 scopes,
+- **Inventory.** The three weapons of the weapon wheel, each at its highest tier with its scope,
+  muzzle and mod slots, and a health item and a grenade. All 189 weapons, 72 scopes,
   muzzles and mods and 11 quick access items, with gamestegy's pictures. One click picks an item in a
-  list beside the slots, no dialog, and a mod the weapon's tier is too low for says the tier it needs.
+  list beside the slots, no dialog.
 - **Stats.** Crit Chance, Crit Damage, Headshot and Quickhack Damage, Health, Armor, Mitigation,
   Health Item Effectiveness, Carrying Capacity and RAM at level 60, each opening to every source that
   makes it up: the level, the attributes, the skills, the perks and the cyberware, then the
