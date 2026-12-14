@@ -9,6 +9,9 @@
 - A scope, muzzle or mod shows a row for each tier the wiki gives every number of, such as Jue's zoom
   +1.1 at T4 and +1.3 at T5, in place of a summary with ranges, and marks the tier the weapon takes it
   at. A tier the wiki skips has no row.
+- A mod shows the tiers the wiki skips too, with gamestegy's numbers for them, such as Handyman's zoom
+  +0.35 at T2: 67 value lists of 40 scopes, muzzles and mods. OS-1 Gimlet Eye, Add-Vantage and C-Thru
+  still leave the tiers between out, where the sources disagree.
 - No range between two numbers is shown any more: a grenade names the tier of each number, and a
   cyberdeck's RAM at a tier the wiki skips shows at its top tier.
 - Pointing at or focusing a weapon, mod, quickhack, quick access item or cyberware tile opens a card

@@ -15,8 +15,8 @@ import {
   preinstalledText,
 } from './inventory-wording';
 
-// A row for each tier the wiki gives every number of, with that tier's lines. The row of the tier the
-// weapon takes the mod at is marked, and a tier the wiki skips has no row.
+// A row for each tier the data has every number of, with that tier's lines. The row of the tier the
+// weapon takes the mod at is marked, and a tier still held as a pair of numbers has no row.
 function ModTierRows({
   mod,
   weaponTop,

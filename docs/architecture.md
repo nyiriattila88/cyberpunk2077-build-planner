@@ -158,7 +158,7 @@ the name.
   points to the Cyberware tab.
 - **Inventory:** the weapon slots as wide tiles and the quick access tiles on the left, the selected
   weapon beside them with its tier chips and its mod sockets as tiles, a socket a higher tier opens
-  locked with that tier. A scope, muzzle or mod shows a row for each tier the wiki gives every number
+  locked with that tier. A scope, muzzle or mod shows a row for each tier the data has every number
   of, the tier the weapon takes marked
   ([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)).
   A tile opens a list in place of the weapon, one click picks, and the reasons

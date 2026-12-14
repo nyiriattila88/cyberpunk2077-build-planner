@@ -208,10 +208,10 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: [],
     lines: [
-      { text: 'Zoom +{zoom}', values: { zoom: [0.3, [0.3, 0.5], [0.3, 0.5], [0.3, 0.5], 0.5] } },
+      { text: 'Zoom +{zoom}', values: { zoom: [0.3, 0.35, 0.4, 0.45, 0.5] } },
       {
         text: 'Effective range +{range}%',
-        values: { range: [10, [10, 20], [10, 20], [10, 20], 20] },
+        values: { range: [10, 12.5, 15, 17.5, 20] },
       },
       {
         text: 'Crit Chance on headshots and weak spots +{critChance}%',
@@ -252,8 +252,8 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: ['rook'],
     lines: [
-      { text: 'Zoom +{zoom}', values: { zoom: [0.5, [0.5, 0.8], [0.5, 0.8], 0.8] } },
-      { text: 'Effective range +{range}%', values: { range: [20, [20, 35], [20, 35], 35] } },
+      { text: 'Zoom +{zoom}', values: { zoom: [0.5, 0.6, 0.7, 0.8] } },
+      { text: 'Effective range +{range}%', values: { range: [20, 25, 30, 35] } },
       { text: 'Aim-down-sights time -{ads}%', values: { ads: [10, 10, 10, 10] } },
     ],
     stats: {},
@@ -270,8 +270,8 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: [],
     lines: [
-      { text: 'Zoom +{zoom}', values: { zoom: [0.6, [0.6, 0.9], [0.6, 0.9], 0.9] } },
-      { text: 'Effective range +{range}%', values: { range: [25, [25, 40], [25, 40], 40] } },
+      { text: 'Zoom +{zoom}', values: { zoom: [0.6, 0.7, 0.8, 0.9] } },
+      { text: 'Effective range +{range}%', values: { range: [25, 30, 35, 40] } },
       { text: 'Aim-down-sights time -{ads}%', values: { ads: [15, 15, 15, 15] } },
     ],
     stats: {},
@@ -361,8 +361,8 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: ['overwatch', 'spt32-grad'],
     lines: [
-      { text: 'Zoom +{zoom}', values: { zoom: [2.75, [2.75, 5], [2.75, 5], [2.75, 5], 5] } },
-      { text: 'Weapon sway -{sway}%', values: { sway: [10, [10, 30], [10, 30], [10, 30], 30] } },
+      { text: 'Zoom +{zoom}', values: { zoom: [2.75, 3, 3.25, 3.5, 5] } },
+      { text: 'Weapon sway -{sway}%', values: { sway: [10, 15, 20, 25, 30] } },
     ],
     stats: {},
   },
@@ -380,9 +380,9 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Zoom +{zoom}',
-        values: { zoom: [2.25, [2.25, 3.25], [2.25, 3.25], [2.25, 3.25], 3.25] },
+        values: { zoom: [2.25, 2.5, 2.75, 3, 3.25] },
       },
-      { text: 'Weapon sway -{sway}%', values: { sway: [15, [15, 35], [15, 35], [15, 35], 35] } },
+      { text: 'Weapon sway -{sway}%', values: { sway: [15, 20, 25, 30, 35] } },
       { text: 'Charge a fully charged shot needs -{charge}%', from: '5', values: { charge: [25] } },
     ],
     note: 'Not sold or looted, it only comes installed on a weapon.',
@@ -424,7 +424,7 @@ export const WEAPON_MODS = [
     lines: [
       { text: 'Firing makes no sound enemies can hear' },
       { text: 'Damage from stealth +{stealth}%', values: { stealth: [100, 100, 100, 100] } },
-      { text: 'Base damage -{damage}%', values: { damage: [20, [20, 5], [20, 5], 5] } },
+      { text: 'Base damage -{damage}%', values: { damage: [20, 15, 10, 5] } },
     ],
     stats: { damage: [-20, -5] },
   },
@@ -534,7 +534,7 @@ export const WEAPON_MODS = [
       { text: 'Crit Chance -{critChance}%', to: '4', values: { critChance: [3, 3, 3, 3] } },
       {
         text: 'Recoil direction -{recoilDirection}%',
-        values: { recoilDirection: [25, [25, 40], [25, 40], 40, 100] },
+        values: { recoilDirection: [25, 30, 35, 40, 100] },
       },
     ],
     stats: { critChance: [-3, 0] },
@@ -555,7 +555,7 @@ export const WEAPON_MODS = [
       { text: 'Ricochet chance +{ricochet}%', values: { ricochet: [30, 30, 30, 30, 50] } },
       {
         text: 'Ricochet damage +{ricochetDamage}%',
-        values: { ricochetDamage: [5, [5, 20], [5, 20], 20, 20] },
+        values: { ricochetDamage: [5, 10, 15, 20, 20] },
       },
       {
         text: 'Crit Chance with ricochets +{critChance}%',
@@ -596,7 +596,7 @@ export const WEAPON_MODS = [
     preinstalledOn: [],
     lines: [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3, 3, 3, 10] } },
-      { text: 'Recoil -{recoil}%', values: { recoil: [7.5, [7.5, 20], [7.5, 20], [7.5, 20], 20] } },
+      { text: 'Recoil -{recoil}%', values: { recoil: [7.5, 10, 12.5, 15, 20] } },
       {
         text: 'Bullet spread -{spread}%, missing from the in-game tooltip',
         from: '5',
@@ -620,7 +620,7 @@ export const WEAPON_MODS = [
       { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3, 3, 3] } },
       {
         text: 'Recoil angle -{recoilAngle}%',
-        values: { recoilAngle: [7.5, [7.5, 15], [7.5, 15], 15] },
+        values: { recoilAngle: [7.5, 10, 12.5, 15] },
       },
     ],
     stats: { critChance: [-3, -3] },
@@ -695,7 +695,7 @@ export const WEAPON_MODS = [
       {
         text: 'Damage in combat -{inside}%',
         to: '4',
-        values: { inside: [10, [10, 2.5], [10, 2.5], 2.5] },
+        values: { inside: [10, 7.5, 5, 2.5] },
       },
     ],
     stats: { damage: [-10, 0] },
@@ -733,12 +733,12 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Drawing the weapon refills its magazine up to {refill}%',
-        values: { refill: [15, [15, 35], [15, 35], [15, 35], 35] },
+        values: { refill: [15, 20, 25, 30, 35] },
       },
       { text: 'Swap speed +{swap}%', values: { swap: [25, 25, 25, 25, 25] } },
       {
         text: 'Reload time +{reload}%',
-        values: { reload: [25, [25, 15], [25, 15], [25, 15], 15] },
+        values: { reload: [25, 25, 25, 15, 15] },
       },
     ],
     stats: {},
@@ -757,7 +757,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Damage against Elite enemies +{damage}%',
-        values: { damage: [4, [4, 20], [4, 20], [4, 20], 20] },
+        values: { damage: [4, 8, 12, 16, 20] },
       },
     ],
     stats: {},
@@ -795,15 +795,15 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Midair attacks, Leap Attacks and Superhero Landings: Crit Chance +{critChance}%',
-        values: { critChance: [10, [10, 25], [10, 25], [10, 25], 25] },
+        values: { critChance: [10, 13, 16, 20, 25] },
       },
       {
         text: 'Midair attacks, Leap Attacks and Superhero Landings: Crit Damage +{critDamage}%',
-        values: { critDamage: [20, [20, 70], [20, 70], [20, 70], 70] },
+        values: { critDamage: [20, 30, 40, 55, 70] },
       },
       {
         text: 'Knockdown chance of a midair Crit Hit +{knockdown}%',
-        values: { knockdown: [20, [20, 70], [20, 70], [20, 70], 70] },
+        values: { knockdown: [20, 30, 40, 55, 70] },
       },
     ],
     stats: { critChance: [10, 25], critDamage: [20, 70] },
@@ -822,13 +822,13 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'After a Sprint Attack, unlimited combo attacks for {seconds} s',
-        values: { seconds: [2, [2, 4], [2, 4], [2, 4], 4] },
+        values: { seconds: [2, 2.5, 3, 3.5, 4] },
       },
       {
         text: 'Each hit then gives +5% attack speed for 2 s, stacking {stacks} times, at most +{speed}%',
         values: {
-          stacks: [2, [2, 7], [2, 7], [2, 7], 7],
-          speed: [10, [10, 35], [10, 35], [10, 35], 35],
+          stacks: [2, 3, 4, 5, 7],
+          speed: [10, 15, 20, 25, 35],
         },
       },
     ],
@@ -848,7 +848,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Crouched and undetected: Crit Chance +{critChance}%',
-        values: { critChance: [20, [20, 50], [20, 50], 50, 100] },
+        values: { critChance: [20, 30, 40, 50, 100] },
       },
       {
         text: 'Crouched and undetected: Crit Damage +{critDamage}%',
@@ -891,8 +891,8 @@ export const WEAPON_MODS = [
       {
         text: '{convert}% of damage becomes Thermal damage, with a {burn}% chance to apply Burn',
         values: {
-          convert: [15, [15, 50], [15, 50], [15, 50], 50],
-          burn: [3, [3, 15], [3, 15], [3, 15], 15],
+          convert: [15, 20, 25, 30, 50],
+          burn: [3, 6, 9, 12, 15],
         },
       },
     ],
@@ -912,11 +912,11 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Armor penetration +{armorPenetration}%',
-        values: { armorPenetration: [10, [10, 30], [10, 30], 30] },
+        values: { armorPenetration: [10, 10, 20, 30] },
       },
       {
         text: 'Stamina cost per bullet +{stamina}%',
-        values: { stamina: [25, [25, 15], [25, 15], 15] },
+        values: { stamina: [25, 20, 20, 15] },
       },
     ],
     stats: { armorPenetration: [10, 30] },
@@ -935,7 +935,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Crit Chance of ricochets +{critChance}%',
-        values: { critChance: [10, [10, 30], [10, 30], [10, 30], 30] },
+        values: { critChance: [10, 15, 20, 25, 30] },
       },
     ],
     stats: { critChance: [10, 30] },
@@ -992,11 +992,11 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Bullet speed +{velocity}%',
-        values: { velocity: [20, [20, 50], [20, 50], [20, 50], 50] },
+        values: { velocity: [20, 27.5, 35, 42.5, 50] },
       },
       {
         text: 'Armor penetration +{armorPenetration}%',
-        values: { armorPenetration: [10, [10, 25], [10, 25], [10, 25], 25] },
+        values: { armorPenetration: [10, 13.5, 17, 21, 25] },
       },
       { text: 'Homing probability -{homing}%', values: { homing: [20, 20, 20, 20, 20] } },
     ],
@@ -1016,15 +1016,15 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Smart targeting reticle +{reticle}% larger',
-        values: { reticle: [10, [10, 20], [10, 20], [10, 20], 20] },
+        values: { reticle: [10, 12.5, 15, 17.5, 20] },
       },
       {
         text: 'Targets stay locked {seconds} s after leaving the reticle',
-        values: { seconds: [0.1, [0.1, 0.3], [0.1, 0.3], [0.1, 0.3], 0.3] },
+        values: { seconds: [0.1, 0.15, 0.2, 0.25, 0.3] },
       },
       {
         text: 'Lock-on time +{lockOn}%',
-        values: { lockOn: [20, [20, 10], [20, 10], [20, 10], 10] },
+        values: { lockOn: [20, 20, 20, 10, 10] },
       },
     ],
     stats: {},
@@ -1080,7 +1080,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'A fully charged hit has a {chance}% chance to set off an EMP blast',
-        values: { chance: [10, [10, 50], [10, 50], [10, 50], 50] },
+        values: { chance: [10, 20, 30, 40, 50] },
       },
     ],
     stats: {},
@@ -1122,11 +1122,11 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Charge speed +{charge}%',
-        values: { charge: [10, [10, 20], [10, 20], [10, 20], 20] },
+        values: { charge: [10, 12.5, 15, 17.5, 20] },
       },
       {
         text: 'Stamina cost of shooting -{stamina}%',
-        values: { stamina: [4, [4, 20], [4, 20], [4, 20], 20] },
+        values: { stamina: [4, 8, 12, 16, 20] },
       },
       {
         text: 'Armor penetration -{armorPenetration}%',
@@ -1150,7 +1150,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Crit Chance of Bleeding damage over time +{critChance}%',
-        values: { critChance: [20, [20, 100], [20, 100], [20, 100], 100] },
+        values: { critChance: [20, 40, 60, 80, 100] },
       },
     ],
     stats: { critChance: [20, 100] },
@@ -1188,15 +1188,15 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Bleeding lasts +{seconds} s longer',
-        values: { seconds: [1, [1, 3], [1, 3], [1, 3], 3] },
+        values: { seconds: [1, 1.5, 2, 2.5, 3] },
       },
       {
         text: 'Crit Chance +{critChance}%',
-        values: { critChance: [5, [5, 13], [5, 13], [5, 13], 13] },
+        values: { critChance: [5, 7, 9, 11, 13] },
       },
       {
         text: 'Base damage -{damage}%',
-        values: { damage: [20, [20, 10], [20, 10], [20, 10], 10] },
+        values: { damage: [20, 17.5, 15, 12.5, 10] },
       },
     ],
     stats: { critChance: [5, 13], damage: [-20, -10] },
@@ -1216,11 +1216,11 @@ export const WEAPON_MODS = [
       { text: 'Damage +{damage}%', values: { damage: [25, 25, 25, 25, 25] } },
       {
         text: 'Knockdown chance on Stunned enemies +{knockdown}%',
-        values: { knockdown: [15, [15, 40], [15, 40], [15, 40], 40] },
+        values: { knockdown: [15, 22, 25, 32, 40] },
       },
       {
         text: 'Stamina cost of attacks +{stamina}%',
-        values: { stamina: [25, [25, 10], [25, 10], [25, 10], 10] },
+        values: { stamina: [25, 25, 20, 20, 10] },
       },
       { text: 'Attack speed -{speed}%', values: { speed: [20, 20, 20, 20, 20] } },
     ],
@@ -1241,7 +1241,7 @@ export const WEAPON_MODS = [
       { text: 'Makes the weapon lethal' },
       {
         text: "Bleeding chance equal to {chance}% of the weapon's Stun chance",
-        values: { chance: [60, [60, 100], [60, 100], [60, 100], 100] },
+        values: { chance: [60, 70, 80, 90, 100] },
       },
     ],
     stats: {},
@@ -1279,7 +1279,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'A thrown headshot kill has a {chance}% chance to bring the weapon straight back',
-        values: { chance: [20, [20, 50], [20, 50], [20, 50], 50] },
+        values: { chance: [20, 25, 30, 40, 50] },
       },
     ],
     stats: {},
@@ -1296,7 +1296,7 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: [],
     lines: [
-      { text: 'Effective range +{range}%', values: { range: [10, [10, 50], 50] } },
+      { text: 'Effective range +{range}%', values: { range: [10, 25, 50] } },
       { text: 'Throws fly straight, gravity does not bend them' },
     ],
     stats: {},
@@ -1315,7 +1315,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Armor penetration of melee attacks +{armorPenetration}%',
-        values: { armorPenetration: [15, [15, 25], [15, 25], [15, 25], 25] },
+        values: { armorPenetration: [15, 17.5, 20, 22.5, 25] },
       },
       { text: 'Thrown attacks get twice that armor penetration' },
       {
@@ -1339,7 +1339,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Magazine size +{magazine}%',
-        values: { magazine: [15, [15, 55], [15, 55], [15, 55], 55] },
+        values: { magazine: [15, 25, 35, 45, 55] },
       },
       { text: 'Reload time +{reload}%', values: { reload: [20, 20, 20, 20, 20] } },
     ],
@@ -1357,10 +1357,10 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: [],
     lines: [
-      { text: 'Recoil -{recoil}%', values: { recoil: [3, [3, 15], [3, 15], [3, 15], 15] } },
+      { text: 'Recoil -{recoil}%', values: { recoil: [3, 6, 9, 12, 15] } },
       {
         text: 'Recoil while aiming from cover a further -{coverRecoil}%',
-        values: { coverRecoil: [7, [7, 35], [7, 35], [7, 35], 35] },
+        values: { coverRecoil: [7, 14, 21, 28, 35] },
       },
       { text: 'No horizontal recoil', from: '4' },
     ],
@@ -1380,7 +1380,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Hip-fire bullet spread -{spread}%',
-        values: { spread: [20, [20, 40], [20, 40], [20, 40], 40] },
+        values: { spread: [20, 25, 30, 35, 40] },
       },
       { text: 'Effective range -{range}%', values: { range: [30, 30, 30, 30, 30] } },
     ],
@@ -1400,7 +1400,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'After a headshot, bullet spread -{spread}% for 5 s, stacking {stacks} times',
-        values: { spread: [4, [4, 6], [4, 6], [4, 6], 6], stacks: [2, [2, 6], [2, 6], [2, 6], 6] },
+        values: { spread: [4, 4.5, 5, 5.5, 6], stacks: [2, 3, 4, 5, 6] },
       },
     ],
     stats: {},
@@ -1419,15 +1419,15 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'For 5 s after drawing the weapon, Crit Chance +{critChance}%',
-        values: { critChance: [5, [5, 15], [5, 15], [5, 15], 15] },
+        values: { critChance: [5, 5, 10, 10, 15] },
       },
       {
         text: 'For 5 s after drawing the weapon, bullet spread -{spread}%',
-        values: { spread: [10, [10, 20], [10, 20], [10, 20], 20] },
+        values: { spread: [10, 15, 15, 20, 20] },
       },
       {
         text: 'For 5 s after drawing the weapon, swap speed +{swap}%',
-        values: { swap: [15, [15, 25], [15, 25], [15, 25], 25] },
+        values: { swap: [15, 20, 20, 25, 25] },
       },
     ],
     stats: { critChance: [5, 15] },
@@ -1446,12 +1446,12 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'While aiming, effective range +{range}%',
-        values: { range: [11, [11, 35], [11, 35], 35, 35] },
+        values: { range: [11, 19, 27, 35, 35] },
       },
       { text: 'While aiming, no damage drop-off at long range', from: '5' },
       {
         text: 'While aiming, weapon sway -{sway}%',
-        values: { sway: [12.5, [12.5, 50], [12.5, 50], 50, 50] },
+        values: { sway: [12.5, 25, 37.5, 50, 50] },
       },
       { text: 'While aiming, no weapon sway', from: '5' },
       { text: 'While aiming, Stamina does not regenerate' },
@@ -1472,11 +1472,11 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Dismemberment chance +{dismember}%',
-        values: { dismember: [20, [20, 100], [20, 100], [20, 100], 100] },
+        values: { dismember: [20, 40, 60, 80, 100] },
       },
       {
         text: 'After a dismemberment, torso damage +{torso}% for {seconds} s',
-        values: { torso: [25, 25, 25, 25, 25], seconds: [3, [3, 5], [3, 5], [3, 5], 5] },
+        values: { torso: [25, 25, 25, 25, 25], seconds: [3, 3.5, 4, 4.5, 5] },
       },
     ],
     stats: {},
@@ -1512,11 +1512,11 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Pellet spread -{spread}%',
-        values: { spread: [15, [15, 25], [15, 25], [15, 25], 25] },
+        values: { spread: [15, 15, 20, 20, 25] },
       },
       {
         text: 'Damage per pellet -{damage}%',
-        values: { damage: [20, [20, 10], [20, 10], [20, 10], 10] },
+        values: { damage: [20, 15, 15, 10, 10] },
       },
     ],
     stats: { damage: [-20, -10] },
@@ -1535,7 +1535,7 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Weapon handling while crouching and crouch-sprinting +{handling}%',
-        values: { handling: [12, [12, 30], [12, 30], [12, 30], 30] },
+        values: { handling: [12, 16, 20, 25, 30] },
       },
     ],
     stats: {},
@@ -1587,13 +1587,13 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'Stamina cost of shooting -{stamina}%',
-        values: { stamina: [15, [15, 35], [15, 35], [15, 35], 35] },
+        values: { stamina: [15, 20, 25, 30, 35] },
       },
       { text: 'No movement speed penalty with heavy weapons' },
       { text: 'Enemies react a little less to hits' },
       {
         text: 'Armor penetration -{armorPenetration}%',
-        values: { armorPenetration: [40, [40, 20], [40, 20], 20, 20] },
+        values: { armorPenetration: [40, 30, 30, 20, 20] },
       },
     ],
     stats: { armorPenetration: [-40, -20] },

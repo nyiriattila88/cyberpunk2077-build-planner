@@ -450,6 +450,9 @@ entries, pinned in `src/data/inventory-data.test.ts`:
 
 A mod has no `effect` summary since 2026-12-14: the page shows its lines tier by tier
 ([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)).
+The numbers at the tiers the wiki skips are gamestegy's since 2026-12-14, where they agree with every
+number the wiki gives. Which ones, and the three mods and five top tiers left open, are in
+[inventory-data.md](inventory-data.md#what-is-missing-or-uncertain).
 
 Where the wiki is unclear or contradicts itself, and what the planner took:
 

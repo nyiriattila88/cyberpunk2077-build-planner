@@ -10,7 +10,9 @@
   quickhack has no `effect` summary and its slot tile's tooltip lists its lines at its tier, and a
   grenade's `effect` names the tier of each of its numbers. Amended by
   [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) on 2026-12-14: the slot
-  tiles show their lines in a card beside the tile in place of the tooltip
+  tiles show their lines in a card beside the tile in place of the tooltip. Amended on 2026-12-14: the
+  pairs of 67 mod value lists are now numbers, gamestegy's for the tiers the wiki skips, so those
+  tiers have rows, see Consequences
 - Date: 2026-12-05
 
 ## Context
@@ -91,6 +93,13 @@ its tier and marks the line its iconic variant words differently from tier 5
   (Since 2026-12-14 they show no number of their own: a cyberware item shows its top tier's lines with
   a note, a mod leaves the tier out.)
   A per-tier number from another source goes into the data as a number in place of the pair.
+  Amended on 2026-12-14: that happened for the mods. gamestegy's planner data has a number for each
+  rarity, Common to Legendary as T1 to T5, and for 67 of the 73 mod value lists with a pair every
+  number the wiki gives equals gamestegy's at the same tier, so the pairs became gamestegy's numbers
+  (`src/data/weapon-mods.ts`, filled in the commit that adds this note). Cyclone's attack speed
+  ceiling is 5% times its stacks at each tier. OS-1 Gimlet Eye, Add-Vantage and C-Thru keep their
+  pairs, and the sources' disagreements are listed in
+  [inventory-data.md](../inventory-data.md#what-is-missing-or-uncertain).
 - The Stats tab still uses its straight line. Feeding it these values is open, listed in data.md.
 - The pinned build codes did not change: no item, tier or order moved.
 

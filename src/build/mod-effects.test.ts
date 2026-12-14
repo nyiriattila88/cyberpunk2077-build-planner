@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
+import type { ModTier, WeaponModId } from '../data/weapon-mods';
 import { modEffectsAt, topModTier } from './mod-effects';
 
 const { inventory } = createGameCatalog();
+
+// The number of the mod's line that starts with the words, at the tier.
+const numberAt = (id: WeaponModId, tier: ModTier, words: string): number | undefined => {
+  const line = modEffectsAt(inventory.mod(id), tier).find(
+    (parts) => parts[0]?.kind === 'text' && parts[0].text.startsWith(words),
+  );
+  const part = line?.find((piece) => piece.kind === 'value');
+  return part?.kind === 'value' ? part.value : undefined;
+};
 
 describe('mod effects', () => {
   it('gives an iconic mod its lines as text, without a tier', () => {
@@ -15,13 +25,29 @@ describe('mod effects', () => {
     ]);
   });
 
-  it('gives a tier the wiki skips the two numbers around it', () => {
-    const [zoom] = modEffectsAt(inventory.mod('handyman'), '3');
+  it('gives a tier no source has a number for the two numbers around it', () => {
+    const [zoom] = modEffectsAt(inventory.mod('os-1-gimleteye'), '3');
 
     expect(zoom).toEqual([
       { kind: 'text', text: 'Zoom +' },
-      { kind: 'range', low: 0.3, high: 0.5 },
+      { kind: 'range', low: 0.2, high: 0.5 },
     ]);
+  });
+
+  it('gives a tier the wiki skips the number gamestegy has for it', () => {
+    const numbers = [
+      numberAt('handyman', '2', 'Zoom'),
+      numberAt('handyman', '2', 'Effective range'),
+      numberAt(
+        'airstrike',
+        '3',
+        'Midair attacks, Leap Attacks and Superhero Landings: Crit Damage',
+      ),
+      numberAt('cs-1-taipan', '2', 'Base damage -'),
+      numberAt('cs-1-taipan', '3', 'Base damage -'),
+    ];
+
+    expect(numbers).toEqual([0.35, 12.5, 40, 15, 10]);
   });
 
   it('drops a penalty from the tier the wiki removes it at', () => {

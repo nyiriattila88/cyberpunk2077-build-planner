@@ -37,7 +37,8 @@ item takes, and the pairs matched by hand, are in [data.md](data.md#inventory).
 ## Sources and how each value was read
 
 All from the [Cyberpunk Wiki](https://cyberpunk.fandom.com), CC BY-SA, so facts only, every mod and note
-line is our own wording. The wiki answers WebFetch with HTTP 402, so the pages were read through the MediaWiki
+line is our own wording, except the images and the mod numbers at the tiers the wiki skips, which are
+gamestegy's. The wiki answers WebFetch with HTTP 402, so the pages were read through the MediaWiki
 API from a browser tab on the wiki (`api.php?action=parse`), which returns the wikitext with the infobox.
 
 | Data                        | Source                                                                                                                                                                                                                                                                   |
@@ -50,6 +51,7 @@ API from a browser tab on the wiki (`api.php?action=parse`), which returns the w
 | Cyberdecks                  | The `cd_slots`, `cd_ram` and `cd_buffer` fields of the seven deck pages, for example [Arasaka Shadow](https://cyberpunk.fandom.com/wiki/Arasaka_Shadow)                                                                                                                  |
 | Health items and grenades   | The infobox of [MaxDoc](https://cyberpunk.fandom.com/wiki/MaxDoc), [Bounce Back](https://cyberpunk.fandom.com/wiki/Bounce_Back) and the nine pages of the [grenades](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Grenades)                                          |
 | Combat gadget slot          | The notes on [Optical Camo](https://cyberpunk.fandom.com/wiki/Optical_Camo) and [Emergency Cloaking](https://cyberpunk.fandom.com/wiki/Emergency_Cloaking)                                                                                                               |
+| Mod numbers between tiers   | gamestegy's planner data, the `all-weapon-mods-cp2077-data` list its page loads, a number per rarity read as Common T1 to Legendary T5, checked on 2026-12-14. Numbers only, for the tiers the wiki skips, see below                                                     |
 | Images                      | gamestegy's planner pictures in `assets/gamestegy/`, see [data.md](data.md#inventory). Before, and still for four weapons, the infobox image of each page from the wiki's image CDN (`static.wikia.nocookie.net`)                                                        |
 
 The images are CD PROJEKT RED game art, which gamestegy and the wiki host. They are not covered by the
@@ -109,7 +111,7 @@ Beyond its name, slot, `accepts` and `stats`, each entry of `WEAPON_MODS` has:
 - `preinstalledOn`: the weapons whose page says they come with it, checked against `WEAPONS`.
 - `note`: what a line cannot hold, such as a wiki Bugs entry or how the mod is obtained.
 
-The build keeps no mod tier. The Inventory tab shows a row for each tier the wiki gives every number
+The build keeps no mod tier. The Inventory tab shows a row for each tier the data has every number
 of and marks the highest of its tiers the weapon takes (`Loadout.modTier`)
 ([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)). How each value
 was read, the corrections and the contradictions are in [data.md](data.md#scopes-muzzles-and-mods).
@@ -234,6 +236,21 @@ is found.
   build code with its own ADR, a new pinned code and the pinned codes unchanged. Until then the tab shows
   every tier.
 - **Coronation's four mod slots** is a single infobox field and may be a typing error.
+- **The mod tiers the wiki skips** hold gamestegy's numbers since 2026-12-14, for 67 value lists of 40
+  entries. A list was filled only where every number the wiki gives equals gamestegy's at the same
+  tier, and a number the wiki gives was never replaced. Cyclone's attack speed ceiling has no row at
+  gamestegy: its line gives +5% a stack, so each tier's ceiling is 5% times that tier's stacks, 10, 15,
+  20, 25 and 35.
+- **Open: OS-1 Gimlet Eye and Add-Vantage** keep the pairs between T1 and T4. The wiki's T4 is zoom
+  0.5 and range +20%, gamestegy's T4 is 0.35 and +12.5%, for the owner to decide.
+- **Open: C-Thru** keeps its pairs: gamestegy has two lists that could each be the charge threshold or
+  the cover penalty, and which is which cannot be told.
+- **Open: the top tier of five mods.** RC-7 Dybbuk, RC-7 Babaroga, RC-7 Strigoi, HPO Kanone MAX Mk.77
+  and Parallax keep the wiki's T5 (recoil direction 100%, ricochet damage 20%, recoil 20%, zoom 5,
+  Parallax's range and sway as at T4), and only their tiers between are gamestegy's. gamestegy's own
+  T5 is lower or missing (45%, 25%, 17.5%, 3.75, none). Its data also has a separate legendary variant
+  of these mods, whose numbers are the wiki's T5 (Dybbuk 100%, Babaroga 20%, Strigoi 20%, and a higher
+  zoom for the HPO). Which one the game's T5 is was not checked.
 - **Quick access.** MaxDoc and Bounce Back are the health items. Black Lace is an inhaler too but a
   damage booster, so it is left out, and the long-lasting boosters are not quick items. The
   tier range of an item comes from the labels of the wiki's value range (MaxDoc up to 5+, Bounce Back up
