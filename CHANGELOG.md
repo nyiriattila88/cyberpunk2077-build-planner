@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-14
 
 - The build holds the three weapons of the weapon wheel and no alternatives. Links shared before
   still open, with the alternative weapons left out, and a new link starts with `~` instead of `.`.
