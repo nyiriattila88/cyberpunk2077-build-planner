@@ -105,12 +105,12 @@ Beyond its name, slot, `accepts` and `stats`, each entry of `WEAPON_MODS` has:
 - `minTier` and `maxTier`, `null` for the five iconic mods, and `iconic` and `phantomLiberty`.
 - `lines`: what it does, by tier, in the shape of
   [ADR 0023](adr/0023-effects-are-lines-in-our-words-with-a-value-per-tier.md), with the penalties as
-  lines of their own. The short `effect` stays as the summary in the list.
+  lines of their own.
 - `preinstalledOn`: the weapons whose page says they come with it, checked against `WEAPONS`.
 - `note`: what a line cannot hold, such as a wiki Bugs entry or how the mod is obtained.
 
-The build keeps no mod tier. The Inventory tab opens a mod's lines at the highest of its tiers the
-weapon takes (`Loadout.modTier`) and lets each tier be viewed
+The build keeps no mod tier. The Inventory tab shows a row for each tier the wiki gives every number
+of and marks the highest of its tiers the weapon takes (`Loadout.modTier`)
 ([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)). How each value
 was read, the corrections and the contradictions are in [data.md](data.md#scopes-muzzles-and-mods).
 
@@ -237,7 +237,9 @@ is found.
 - **Quick access.** MaxDoc and Bounce Back are the health items. Black Lace is an inhaler too but a
   damage booster, so it is left out, and the long-lasting boosters are not quick items. The
   tier range of an item comes from the labels of the wiki's value range (MaxDoc up to 5+, Bounce Back up
-  to 5++, grenades up to 5+) and its lowest tier from the infobox quality.
+  to 5++, grenades up to 5+) and its lowest tier from the infobox quality. A value the wiki gives as
+  two ends is written with both tiers, such as 5 s at tier 2 and 15 s at tier 5+, and the tiers between
+  get no number.
 - **Not captured at all:** the damage types, weapon weight, prices, sources, crafting and the weapons'
   durations and ranges.
 

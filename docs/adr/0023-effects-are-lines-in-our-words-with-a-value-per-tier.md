@@ -2,7 +2,13 @@
 
 - Status: Accepted (2026-12-05). Amended on 2026-12-06: a tier the wiki gives no number for shows
   the lines of the item's top tier with a note instead of a range, the owner's call, see
-  `knownEffectsTier` in `src/catalog/effect-lines.ts`
+  `knownEffectsTier` in `src/catalog/effect-lines.ts`. Amended on 2026-12-14: no range between two
+  numbers is shown anywhere, the owner's call. A mod shows a row for each tier the wiki gives every
+  number of and none for a tier it skips, as the amendment of
+  [ADR 0025](0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md) says, a
+  cyberdeck's RAM at a skipped tier shows at its top tier, named, as the Cyberware picker's does, a
+  quickhack has no `effect` summary and its slot tile's tooltip lists its lines at its tier, and a
+  grenade's `effect` names the tier of each of its numbers
 - Date: 2026-12-05
 
 ## Context
@@ -15,7 +21,8 @@ seconds. The wiki's pages hold these numbers, but mostly as the two ends of a ra
 quickhacks as a list of the tiers where it changes. Its text is CC BY-SA, so the planner may take the
 numbers and must word every line itself
 ([ADR 0009](0009-game-texts-come-from-the-official-planner-and-the-wiki-gives-facts-only.md)). The
-short `effect` is read by other code and stays.
+short `effect` is read by other code and stays. (A quickhack has none since 2026-12-14, see the
+Status.)
 
 ## Decision
 
@@ -46,7 +53,8 @@ readings and every place where the wiki contradicts itself are in [data.md](../d
 **On the page.** The Cyberware picker's detail shows the item's lines at the tier it holds in the slot,
 or at the tier an install gives it (`Build.installTier`, `src/build/build.ts:317@a72c4fc`), with that
 tier's armor, capacity bonus and quickhack slots (`src/planner/cyberware-picker.tsx:68@a72c4fc`). A range
-reads "5 to 7.5" and says on hover that the wiki skips that tier. The slot tile and each item in the
+reads "5 to 7.5" and says on hover that the wiki skips that tier (no range is shown since 2026-12-14,
+see the Status). The slot tile and each item in the
 list carry the same lines as a tooltip. The Cyberdeck picker shows a quickhack's lines and its upload
 time and duration at its tier in place of the `effect` line
 (`src/planner/cyberdeck-tab.tsx:193@a72c4fc`).
@@ -78,6 +86,8 @@ its tier and marks the line its iconic variant words differently from tier 5
   The others have lines with fixed numbers or, for Bionic Joints and Subdermal Armor, none beyond their
   armor.
 - Most tiers between the lowest and the highest show a range, because the wiki gives only the ends.
+  (Since 2026-12-14 they show no number of their own: a cyberware item shows its top tier's lines with
+  a note, a mod leaves the tier out.)
   A per-tier number from another source goes into the data as a number in place of the pair.
 - The Stats tab still uses its straight line. Feeding it these values is open, listed in data.md.
 - The pinned build codes did not change: no item, tier or order moved.
@@ -97,6 +107,11 @@ the game's own tooltip.
 - `src/data/cyberware.ts:100@7fe3025`, `src/data/quickhack-effects.ts:11@7fe3025`,
   `src/planner/cyberdeck-tab.tsx:56,66@7fe3025`
 - `src/catalog/effect-lines.test.ts` (the checks and the pinned items)
+- The 2026-12-14 amendment: `src/catalog/effect-lines.ts:109@5967258`,
+  `src/planner/cyberdeck-tab.tsx:113@5967258`, `src/planner/cyberdeck-wording.ts:23@5967258`,
+  `src/data/quick-access.ts:130,140@5967258`, and the grenades' `{{Q|tier|value}}` ends on the pages of
+  the [X-22 Flashbang](https://cyberpunk.fandom.com/wiki/X-22_Flashbang_Grenade) and
+  [Smoke](https://cyberpunk.fandom.com/wiki/Smoke_Grenade) grenades, read on 2026-12-14
 - Cyberpunk Wiki, facts only (CC BY-SA):
   [Cyberware](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Cyberware),
   [Quickhacks](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Quickhacks) and every item's and

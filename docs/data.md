@@ -198,13 +198,14 @@ every quickhack does, as effect lines in our own words with a `{name}` where a n
 per tier for each name ([ADR 0023](adr/0023-effects-are-lines-in-our-words-with-a-value-per-tier.md)).
 The numbers are the wiki's, read from each page's infobox (`effects`, `armor`, `cd_ram`, `cd_buffer`,
 `duration`, `upload_time`) and its Overview section. No sentence is the wiki's: the wiki's text is CC
-BY-SA, so only the facts are taken. The short `effect` of `src/data/cyberware.ts` and
-`src/data/quickhacks.ts` stays as the summary.
+BY-SA, so only the facts are taken. The short `effect` of `src/data/cyberware.ts` stays as the
+summary. A quickhack has none: its tooltip lists its lines at its tier.
 
 How the wiki's notation becomes a value per tier:
 
 - **A range, `5 (T4) - 7.5 (T5++)`**, gives the two ends only. The tiers between them get both ends,
-  `[5, 7.5]`, and the page shows "5 to 7.5" with a dotted underline that says the wiki skips that tier.
+  `[5, 7.5]`, and the page shows no number of that tier: a cyberware item shows its top tier's lines
+  with a note, a mod has no row for it and a cyberdeck's RAM shows at its top tier.
   The planner does not draw a straight line between the ends: the Militech Apogee's 15, 17 and 20 for T5,
   T5+ and T5++ show that the middle is not always on it.
 - **A list where the value changes**, `4 (T1) / 6 (T2) / 8 (T4) / 10 (T5)`, an Overview sentence such
@@ -447,9 +448,8 @@ entries, pinned in `src/data/inventory-data.test.ts`:
 | SO-21 Saika  | crit damage 5        | crit damage 0 to 5  | At T5 the Overview swaps its ADS bonus for crit damage |
 | Silencio     | crit damage 25 to 50 | crit damage 0 to 50 | The crit damage starts at T4                           |
 
-The short `effect` of twelve entries was reworded to match the lines: Kanetsugu, SO-21 Saika, Handyman,
-XC-10 Strix, TSX Tocororo, Ready Steady, Silencio, Barbarian and Parallax (now in percent), Gaki, E305
-Prospecta and Headtoll.
+A mod has no `effect` summary since 2026-12-14: the page shows its lines tier by tier
+([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)).
 
 Where the wiki is unclear or contradicts itself, and what the planner took:
 

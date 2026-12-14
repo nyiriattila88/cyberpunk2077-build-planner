@@ -2,7 +2,12 @@
 
 - Status: Accepted (2026-12-05). Amended on 2026-12-06: a mod tier the wiki gives no number for
   shows the top tier's lines, as the amendment of
-  [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md) says
+  [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md) says. Amended on
+  2026-12-14, the owner's call: a mod shows a row for each tier the wiki gives every number of, the
+  row of the highest tier the weapon takes marked "this weapon", in place of the tier chips and of the
+  `effect` sentence, which is gone from the data. A tier the wiki skips has no row and no range, and
+  when the weapon takes the mod at such a tier a hint says so. The socket tile's tooltip lists the same
+  rows (`src/planner/mod-details.tsx:20,50@5967258`, `src/planner/inventory-wording.ts:159,164@5967258`)
 - Date: 2026-12-05
 
 ## Context
@@ -35,7 +40,8 @@ mods have no tier, so their lines carry fixed numbers in the text.
 `src/build/build.ts:424@11ac0d4`) gives the highest of a mod's tiers that the weapon's tier, without its
 plus signs, allows (`src/build/mod-effects.ts:12@11ac0d4`). The Inventory tab opens a mod's lines at that
 tier in the picker and in the list of fitted mods under the weapon, and tier chips show the lines at any
-other tier of the mod, headed "needs a T5 weapon" where the weapon cannot take it
+other tier of the mod, headed "needs a T5 weapon" where the weapon cannot take it (rows by tier
+replace the chips since 2026-12-14, see the Status)
 (`src/planner/mod-details.tsx:19,27@11ac0d4`, `src/planner/inventory-wording.ts:157@11ac0d4`,
 `src/planner/inventory-pickers.tsx:175@11ac0d4`, `src/planner/weapon-detail.tsx:201@11ac0d4`).
 
@@ -70,6 +76,8 @@ against the game's tooltip.
   `src/build/build.ts:424@11ac0d4`
 - `src/planner/mod-details.tsx:19,27@11ac0d4`, `src/planner/inventory-wording.ts:157@11ac0d4`,
   `src/planner/inventory-pickers.tsx:175@11ac0d4`, `src/planner/weapon-detail.tsx:201@11ac0d4`
+- The 2026-12-14 amendment: `src/planner/mod-details.tsx:20,50@5967258`,
+  `src/planner/inventory-wording.ts:159,164@5967258`, `src/catalog/effect-lines.ts:109@5967258`
 - Cyberpunk Wiki, facts only (CC BY-SA):
   [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications)
   (rev 314468), [Weapons](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons) (rev 312404) and the

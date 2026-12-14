@@ -150,13 +150,17 @@ the name.
   lists the installed
   cyberware with a way into the tab.
 - **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and
-  RAM at its tier, then the deck's slots as tiles. A slot opens the quickhacks beside it with their RAM
+  RAM at its tier, or at its top tier where the wiki skips its own, then the deck's slots as tiles. A
+  slot opens the quickhacks beside it with their RAM
   cost and the slotted one's tier chips, and a quickhack shows what it does at its tier with its
   category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab says why, from `Loadout.cyberdeck()`, and
   points to the Cyberware tab.
 - **Inventory:** the weapon slots as wide tiles and the quick access tiles on the left, the selected
   weapon beside them with its tier chips and its mod sockets as tiles, a socket a higher tier opens
-  locked with that tier. A tile opens a list in place of the weapon, one click picks, and the reasons
+  locked with that tier. A scope, muzzle or mod shows a row for each tier the wiki gives every number
+  of, the tier the weapon takes marked
+  ([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)).
+  A tile opens a list in place of the weapon, one click picks, and the reasons
   are the model's `*Block` results worded in `src/planner/inventory-wording.ts` and
   `src/planner/cyberdeck-wording.ts`
   ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)). Summary
