@@ -133,7 +133,8 @@ the tabs with Reset All, the totals of the build, and the selected tab. The brow
 the name.
 
 - **Summary:** the attributes, the skills, every tree in small, a square per perk where the official
-  planner puts its tile, with a button into the tree, and the installed cyberware.
+  planner puts its tile and a bought perk's icon on it, with a button into the tree, the installed
+  cyberware, the quickhacks, and the three weapons as picture cards with their mods under them.
 - **Attributes and Perks**, where the page opens, as the game does: the five attributes around the
   character level and the Relic below, each card with its buttons, built from the official planner's
   cards and centre decoration. A card opens its tree. The tree view has a back link, the strip of trees
@@ -171,7 +172,8 @@ the name.
   Expand all opens every stat. The words are in `src/planner/stats-wording.ts`.
 
 A slot tile that holds something opens a card beside it on hover and focus: a weapon's main numbers
-as bars and its fitted mods, a mod's rows, a quickhack's lines and RAM, a cyberware item's lines
+as bars and its fitted mods, a mod's rows, a quickhack's lines and RAM, a cyberware item's lines. So
+does every entry on the Summary, a bought perk with its description among them
 (`usePopup` in `src/planner/popup.tsx`,
 [ADR 0027](adr/0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)).
 

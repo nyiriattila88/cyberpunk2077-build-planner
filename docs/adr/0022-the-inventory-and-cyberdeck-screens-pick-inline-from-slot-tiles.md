@@ -5,7 +5,8 @@
   2026-12-14: the left column holds the three weapons in one Weapons group. Amended by
   [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) on 2026-12-14: a slot tile
   that holds something opens a card beside it on hover and focus, and the picker's details stay under
-  the list
+  the list. Amended on 2026-12-14, see the amendment below: the Summary shows the bought perks with
+  their icons and the weapons as picture cards, and each of its entries opens its card
 - Date: 2026-12-05
 
 ## Context
@@ -68,7 +69,8 @@ squares like the cyberware.
 
 **Summary.** The Summary tab lists the quickhacks under their own heading with tier and RAM, and the
 inventory under another, each weapon with its slot, tier and mods, then the quick access items, each
-section with a way into its tab (`src/planner/loadout-summary.tsx@9aeab5f`).
+section with a way into its tab (`src/planner/loadout-summary.tsx@9aeab5f`). Amended on 2026-12-14:
+the weapons are picture cards with their mods under them, see the amendment below.
 
 **State.** The selected weapon slot and the open list are component state, the address holds only the
 build ([ADR 0001](0001-the-build-lives-in-the-page-address-and-nowhere-else.md)).
@@ -103,6 +105,32 @@ Not verified in the game: the order of the slots on the game's own screens, that
 opens exactly at the tier the data gives (ADR 0016 lists that as our reading), and how the four
 weapons with the wiki's picture look next to gamestegy's.
 
+## Amendment (2026-12-14): the Summary shows picture cards
+
+The owner asked for a Summary like gamestegy's planner, the layout and the behaviour, not its pictures
+or words. The Summary now reads as a picture of the build:
+
+- **The small trees show the bought perks.** A perk with a level has its own icon on its square, takes
+  the keyboard focus and opens the perk's card on hover, focus or a tap
+  (`src/planner/summary-panel.tsx:34@76546eb`). That is the card
+  [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) made for a place with no info
+  panel beside the tree. A perk with no level stays a coloured square with its name and level as its
+  `<title>`, so the keyboard stops only at what the build has bought.
+- **The three weapon slots are picture cards,** side by side, one under another on a narrow screen
+  (`src/styles/summary.css:211@76546eb`): the weapon's picture, its name in its tier's rarity colour,
+  class, kind and Iconic, and its tier, its fitted mods under it each with its icon, socket and the tier
+  the weapon takes it with (`src/planner/loadout-summary.tsx:22@76546eb`). The picture card opens the
+  weapon's card, a mod its rows by tier. An empty slot reads Empty, so the three slots always show.
+- **The quickhacks, the quick access items and the cyberware** are entries with an icon, a name and
+  where they sit, each opening its card (`src/planner/loadout-summary.tsx:78,129@76546eb`,
+  `src/planner/summary-panel.tsx:133@76546eb`).
+
+An entry is one focusable group named for what it holds, such as `Weapon 3: Nekomata T5++`, with the
+card announced through `aria-describedby` (`src/planner/summary-entry.tsx:6@76546eb`). Each section
+keeps its way into its tab. The line under the inventory that said there was nothing in it is gone,
+three Empty slots say it. Checked in Chrome in a window 2327 CSS pixels wide and in a 416-pixel frame, where the weapon
+cards stack and the card stays inside the frame. Not verified: a real touch screen and a screen reader.
+
 ## Sources
 
 - `src/app/app.tsx:34@9aeab5f`
@@ -113,3 +141,7 @@ weapons with the wiki's picture look next to gamestegy's.
 - `src/build/loadout.ts:176,231@df9d23e`, `src/build/build.ts:511@df9d23e`
 - gamestegy's build planner, its weapons screen, as the owner described it on 2026-12-05
 - [docs/data.md](../data.md), section Inventory, for the picture mapping
+- `src/planner/loadout-summary.tsx:22,78,129@76546eb`, `src/planner/summary-panel.tsx:34,133@76546eb`,
+  `src/planner/summary-entry.tsx:6@76546eb`, `src/styles/summary.css:211@76546eb`
+- [gamestegy's build planner](https://gamestegy.com/cyberpunk-2077/build-planner/LhYHGkOcif2U), its
+  summary as the owner showed it on 2026-12-14, the layout only

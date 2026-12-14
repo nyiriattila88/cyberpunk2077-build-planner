@@ -1,6 +1,8 @@
 # ADR 0027: A card beside a tile replaces the browser's tooltip
 
-- Status: Accepted (2026-12-14)
+- Status: Accepted (2026-12-14). Extended on 2026-12-14 by the
+  [amendment of ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md#amendment-2026-12-14-the-summary-shows-picture-cards):
+  the Summary's bought perks, weapons, mods, quickhacks, items and cyberware open the same cards
 - Date: 2026-12-14
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md),
