@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-15
 
 - Nothing writes the top tier any more: a cyberware tile, a weapon tile, the Summary and the popup
   cards name the item only, the picker has no Tiers row, and "What it does at T5++" is now "What it
