@@ -189,7 +189,11 @@ describe('App', () => {
   });
 
   it('writes the cyberware capacity as a sum, each line with how it is earned', async () => {
-    const { user } = openPlanner();
+    const { user } = openPlanner(
+      codeOf((build) => {
+        build.maxSkills();
+      }),
+    );
 
     await user.click(screen.getByRole('button', { name: /^Capacity/ }));
 

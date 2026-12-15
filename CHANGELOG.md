@@ -12,6 +12,12 @@
 - A total in the bar above the tabs opens as a sum read top to bottom, under its own half of the
   bar: the first line, a plus before each next one, the total under a rule. Every capacity line says
   how it is earned, and a line that adds nothing to the build stays listed, faint.
+- An attribute card on the attribute screen, the Relic too, opens a card beside it on hover or focus:
+  what the attribute is for and what each point of it adds.
+- A cyberware item's details list its numbers before its effects, and a cyberdeck shows its Breach
+  Protocol buffer among them as Buffer size, as the wiki's infobox does.
+- A new build starts every skill at level 1, as a new character does, so its perk points and capacity
+  grow as the skills are raised. A code shared before this keeps every skill at 60.
 
 ## 0.6.0 - 2026-12-15
 
