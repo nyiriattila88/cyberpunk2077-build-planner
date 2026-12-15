@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 - 2026-12-15
 
 - Hovering or focusing a weapon in the weapon list opens its card beside it, the same card with the
   stat bars that a weapon slot shows, and the list has no details panel under it any more, so it keeps
