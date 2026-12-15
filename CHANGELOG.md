@@ -10,6 +10,10 @@
   Lattice, Memory Boost and Second Heart.
 - A cyberware item's armor is the wiki's highest where gamestegy's top differs: Bionic Joints 130
   instead of 95, Kinetic Frame 117 instead of 77, Lynx Paws 34 instead of 46, and five more.
+- Boar Carver follows its wiki page since Update 2.5: an iconic thrown knife with 85 damage, a 12 s
+  return, 150% headshot damage and its iconic modifier, no mod slots, topping out at tier 5+. Pizdets is
+  iconic too, as the wiki's Iconic weapons category has it: it tops out at tier 5+ and has no mod slot.
+  The other 187 weapons already matched the wiki's Weapons page.
 
 ## 0.3.1 - 2026-12-14
 

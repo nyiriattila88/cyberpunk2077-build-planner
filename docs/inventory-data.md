@@ -16,7 +16,7 @@ Inventory and Cyberdeck tabs pick it
 
 | Data                                                   | Count    |
 | ------------------------------------------------------ | -------- |
-| Weapons (114 iconic, 56 listed for Phantom Liberty)    | 189      |
+| Weapons (116 iconic, 56 listed for Phantom Liberty)    | 189      |
 | Scopes, silencers and muzzle brakes (16 + 4 + 10)      | 30       |
 | Weapon mods (5 iconic, 4 of them from Phantom Liberty) | 42       |
 | Quickhacks (4 combat, 4 control, 5 covert, 5 ultimate) | 18       |
@@ -63,7 +63,8 @@ The planner is a fan project, the same standing as the official planner's images
 - `class` from the infobox `type` (the double-barrel shotguns are `shotgun`). A knife in the Thrown table
   is a `throwing-knife`, a thrown axe a `throwing-axe`, the one knife in the Blades table a `knife`.
 - `kind` from the infobox `technology`: Power, Smart, Tech, Blade, Blunt, and Thrown as `throwable`.
-- `iconic` from the infobox quality, which the wiki marks Iconic.
+- `iconic` from the infobox quality, which the wiki marks Iconic. Pizdets is the one whose quality is
+  blank: its page calls it an iconic variant and the Iconic weapons category lists it.
 - `phantomLiberty` is true when the weapon page's `appears_games` names Phantom Liberty and not the base
   game. 56 weapons.
 - `attacksPerSecond`, `damagePerHit`, `armorPenetration`, `projectiles`, `chargeSeconds`, `magazineSize`
@@ -200,6 +201,14 @@ Overture's 128 damage is an example. The stage 5 research could not tell either.
 `damagePerHit` as one tier's value of unknown tier, and not scale it by the tier until a per-tier source
 is found.
 
+The Weapons page's tables carry the same figures and name no tier either (checked on 2026-12-15, rev
+316248, 189 weapon rows). Every figure of the tables except Boar Carver's equals ours, and Boar Carver
+changed on its own page: since Update 2.5 it is an iconic thrown knife with 85 damage, a 12 s return,
+150% headshot damage, 2.3 weight and no mod slots (rev 316702, its Patch 2.51 changelog line gives it an
+iconic modifier), which `weapons.ts` follows since 2026-12-15. The planner shows a weapon at its top
+tier ([ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)), so these figures stay the
+wiki's own and only the DPS and the mods are at that tier.
+
 ## What is missing or uncertain
 
 - **The tier of the stat numbers** (above). Per-tier damage, weapon crit chance and crit damage, and damage
@@ -218,17 +227,21 @@ is found.
   `weight` for 4.
 - **Joke and odd entries.** AR Raygun Supreme 9000 has 0 damage on the wiki and stays in. Skippy, Psalm 11:6
   and the Caretaker's Spade are iconic and have no iconic text on the wiki, so their `iconicMod` is empty.
-- **Pizdets is iconic on the wiki and not in the data.** Its page calls it an iconic variant of the HA-7
-  Warden and its infobox has an iconic text, but the `quality` field is blank, which is where `iconic` is
-  read. It stays `iconic: false` because the flag decides the tier range, and a changed range changes what
-  the tier digit of every shared code means. It shows its iconic mod text under the plain weapon's tiers.
+- **Pizdets is iconic since 2026-12-15.** Its page calls it an iconic variant of the HA-7 Warden, its
+  infobox has an iconic text and the Iconic weapons category lists it, but the `quality` field is blank,
+  which is where `iconic` is read. It was left `iconic: false` while the tier digit of a shared code
+  picked the weapon's tier. Since [ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md) the
+  digit is written as 0 and a lowered one opens as the top, so the flag now costs a shared link nothing
+  but a lowest-tier digit and a mod or attachment it can no longer take. It tops out at 5+ with no mod
+  slot, as a reward iconic does. The flagged set equals the wiki's category, 116 weapons.
 - **Iconic weapons with no attachment slot** can still carry a fixed scope. Lexington x-MOD2 has a fixed
   long scope and a muzzle slot, Achilles x-MOD2 a fixed short scope, Borzaya and MA70 HB x-MOD2 a fixed
   long scope.
 - **Which weapon is Phantom Liberty only** comes from one infobox field and can miss one.
 - **Weapons outside the tables.** The wiki lists two Miscellaneous weapons (CRISP-er, T40 Uragan) that are
-  not on the Weapons page tables, they are left out. The wiki's iconic category has 115 entries, 114 are
-  weapons and the 115th is the Ozob's Nose grenade.
+  not on the Weapons page tables, they are left out. The wiki's iconic category lists 116 weapons
+  (2026-12-15), the 116 we flag iconic, five of them under another title (Malorian Arms 3516 (2077),
+  Militech Hercules 3AX, Nokota Osprey, Tsunami Rasetsu and Crowbar (iconic)).
 - **XC-10 Strix** was open on the sign of its 20 to 10 percent damage modifier. The Overview of its page
   says it lowers base damage, so it is -20 to -10 since 2026-12-05.
 - **The top tier of an attachment** without a `_legendary` base id is T4 by our reading, no page states
