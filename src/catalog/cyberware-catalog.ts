@@ -85,6 +85,7 @@ const tierListOf = (data: CyberwareData): readonly Tier[] => {
     ['capacity bonus', data.capacityBonus],
     ['quickhack slot', data.quickhackSlots],
     ['RAM', data.ram],
+    ['buffer', data.buffer],
   ] as const) {
     if (values !== undefined && values.length !== tiers.length) {
       throw new Error(

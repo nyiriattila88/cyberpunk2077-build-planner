@@ -10,6 +10,7 @@ import {
   attunementText,
   BETWEEN_TIERS,
   blockReason,
+  BUFFER_SIZE,
   CAPACITY_BONUS,
   EFFECTS_HEADING,
   ICONIC,
@@ -28,7 +29,8 @@ type CyberwarePickerProps = {
   readonly onClose: () => void;
 };
 
-// What the item does at its top tier, where the build keeps it.
+// What the item does at its top tier, where the build keeps it: its numbers first, as the wiki's
+// infobox lists them, then its effects.
 export function CyberwareDetails({
   catalog,
   build,
@@ -45,23 +47,12 @@ export function CyberwareDetails({
   const capacityBonus = atTier(item.capacityBonus, item, tier);
   const quickhackSlots = atTier(item.quickhackSlots, item, tier);
   const ram = atTier(item.ram, item, tier);
+  const buffer = atTier(item.buffer, item, tier);
   return (
     <div className="cw-details" aria-live="polite">
       <h4>{item.name}</h4>
       {item.iconic === true && <p className="cw-iconic">{ICONIC}</p>}
       <p>{item.effect}</p>
-      <h5>{EFFECTS_HEADING}</h5>
-      <EffectLineList lines={effectsAt(item, tier)} rangeNote={BETWEEN_TIERS} />
-      {item.attunement !== undefined && attunement !== null && (
-        <div className="cw-attunement">
-          <img src={treeIconUrl(item.attunement.attribute)} alt="" width={32} height={32} />
-          <p>
-            <b>{catalog.tree(item.attunement.attribute).name}</b> {ATTUNED}
-            <br />
-            {attunement}
-          </p>
-        </div>
-      )}
       <dl>
         <div>
           <dt>Cyberware capacity</dt>
@@ -93,7 +84,27 @@ export function CyberwareDetails({
             </dd>
           </div>
         )}
+        {buffer !== undefined && (
+          <div>
+            <dt>{BUFFER_SIZE}</dt>
+            <dd title={typeof buffer === 'number' ? undefined : BETWEEN_TIERS}>
+              {tierValueText(buffer)}
+            </dd>
+          </div>
+        )}
       </dl>
+      <h5>{EFFECTS_HEADING}</h5>
+      <EffectLineList lines={effectsAt(item, tier)} rangeNote={BETWEEN_TIERS} />
+      {item.attunement !== undefined && attunement !== null && (
+        <div className="cw-attunement">
+          <img src={treeIconUrl(item.attunement.attribute)} alt="" width={32} height={32} />
+          <p>
+            <b>{catalog.tree(item.attunement.attribute).name}</b> {ATTUNED}
+            <br />
+            {attunement}
+          </p>
+        </div>
+      )}
     </div>
   );
 }

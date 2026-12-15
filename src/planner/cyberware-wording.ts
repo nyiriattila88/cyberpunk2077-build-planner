@@ -55,3 +55,5 @@ export const EFFECTS_HEADING = 'Effects';
 export const CAPACITY_BONUS = 'Capacity';
 
 export const QUICKHACK_SLOTS = 'Quickhack slots';
+
+export const BUFFER_SIZE = 'Buffer size';

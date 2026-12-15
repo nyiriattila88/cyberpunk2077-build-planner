@@ -98,6 +98,8 @@ export type CyberwareData = {
   // The RAM a cyberdeck holds, per tier from the lowest, a pair where the wiki gives only the tiers
   // around it.
   readonly ram?: readonly TierValue[];
+  // The Breach Protocol buffer a cyberdeck gives, per tier from the lowest, a pair as in `ram`.
+  readonly buffer?: readonly TierValue[];
   // What each point of the attribute adds.
   readonly attunement?: {
     readonly attribute: AttributeId;
@@ -123,6 +125,7 @@ export const CYBERWARE = [
     capacity: 14,
     quickhackSlots: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8],
     ram: [5, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9],
+    buffer: [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4],
     effect:
       'Cyberdeck for covert quickhacks: slower trace, cheaper covert hacks, RAM from takedowns.',
   },
@@ -144,6 +147,7 @@ export const CYBERWARE = [
     capacity: 16,
     quickhackSlots: [5, 5, 6, 6, 7, 7, 8, 8, 8],
     ram: [6, 7, 7, 8, 8, 9, 9, 9, 9],
+    buffer: [1, 2, 2, 3, 3, 4, 4, 4, 4],
     effect: 'Cyberdeck for damage over time: longer combat quickhacks, stronger DoT.',
   },
   {
@@ -214,6 +218,7 @@ export const CYBERWARE = [
     capacity: 14,
     quickhackSlots: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8],
     ram: [5, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9],
+    buffer: [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4],
     effect: 'Cyberdeck for quickhacks with Monowire and Smart weapon bonuses.',
   },
   {
@@ -233,6 +238,7 @@ export const CYBERWARE = [
     capacity: 25,
     quickhackSlots: [8, 8, 8],
     ram: [13, 13, 13],
+    buffer: [4, 4, 4],
     iconic: true,
     effect: 'Cyberdeck for hacking through cameras and devices.',
   },
@@ -253,6 +259,7 @@ export const CYBERWARE = [
     capacity: 20,
     quickhackSlots: [6, 6, 7, 7, 8, 8, 8],
     ram: [7, 8, 8, 9, 9, 9, 9],
+    buffer: [2, 3, 3, 4, 4, 4, 4],
     effect: 'Cyberdeck for quickhacks that spread to more enemies.',
   },
   {
@@ -263,6 +270,7 @@ export const CYBERWARE = [
     capacity: 16,
     quickhackSlots: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8],
     ram: [5, 6, 6, 7, 7, 8, 12, 13, 13, 16, 20],
+    buffer: [1, [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], 4, 4, 4],
     effect: 'Cyberdeck that mixes combat and control quickhacks, with extra RAM at high tiers.',
   },
   {

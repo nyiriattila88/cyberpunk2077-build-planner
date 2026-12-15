@@ -18,7 +18,10 @@
   [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: a cyberware item
   always shows its top tier, so `knownEffectsTier` and its note are gone. Amended by
   [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md#amendment-2026-12-15-the-top-is-the-wikis-number)
-  on 2026-12-15: where gamestegy's numbers rise past the wiki's top, the wiki's top holds to T5++
+  on 2026-12-15: where gamestegy's numbers rise past the wiki's top, the wiki's top holds to T5++.
+  Amended on 2026-12-15: a cyberdeck's Breach Protocol buffer is a field like its RAM, not an effect
+  line, and the Cyberware picker's details list an item's numbers before its effects, see
+  Consequences
 - Date: 2026-12-05
 
 ## Context
@@ -114,6 +117,13 @@ its tier and marks the line its iconic variant words differently from tier 5
   items were filled, 29 lists of 27 items keep their pairs because the two sources disagree at the
   wiki's own tier, listed in [data.md](../data.md#effects-per-tier). A cyberware item with a pair still
   shows its top tier's lines with a note, as the first amendment says.
+- Amended on 2026-12-15: the owner asked for a cyberdeck's details in the order of the wiki's
+  infobox, the numbers first and the effects after them. The buffer is a figure the page shows on its
+  own, so it left the effect lines for a per-tier `buffer` field beside `ram` in
+  `src/data/cyberware.ts`, with the same values, for the six decks that had the line. The details show
+  it as Buffer size after RAM, and for every item the capacity, armor, capacity bonus, quickhack slots,
+  RAM and buffer rows come after the summary and before the Effects heading, the attunement after the
+  effects. No order or tier changed, so the build codes did not.
 - The Stats tab still uses its straight line. Feeding it these values is open, listed in data.md.
 - The pinned build codes did not change: no item, tier or order moved.
 

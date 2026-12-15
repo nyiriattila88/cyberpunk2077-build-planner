@@ -677,6 +677,11 @@
   margin: 0;
 }
 
+/* The cyberware numbers come before the Effects heading. */
+.cw-details dl {
+  margin-bottom: 8px;
+}
+
 .cw-details dl div,
 .inv-details dl div {
   display: contents;
