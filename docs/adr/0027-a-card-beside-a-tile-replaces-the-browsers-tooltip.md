@@ -2,7 +2,11 @@
 
 - Status: Accepted (2026-12-14). Extended on 2026-12-14 by the
   [amendment of ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md#amendment-2026-12-14-the-summary-shows-picture-cards):
-  the Summary's bought perks, weapons, mods, quickhacks, items and cyberware open the same cards
+  the Summary's bought perks, weapons, mods, quickhacks, items and cyberware open the same cards.
+  Amended on 2026-12-15: a mod's card lists its top tier only, see
+  [ADR 0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md), and the items of the Cyberware
+  picker lost their `title` tooltip, which covered the list while the details under it already show
+  the same lines on hover
 - Date: 2026-12-14
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md),

@@ -12,13 +12,14 @@ import {
   blockReason,
   CAPACITY_BONUS,
   effectsHeading,
-  effectsTooltip,
+  ICONIC,
   QUICKHACK_SLOTS,
   slotName,
   tierRange,
 } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
 import { tierValueText } from './effect-line-text';
+import { IconicMark } from './iconic-mark';
 
 type CyberwarePickerProps = {
   readonly catalog: Catalog;
@@ -49,6 +50,7 @@ export function CyberwareDetails({
   return (
     <div className="cw-details" aria-live="polite">
       <h4>{item.name}</h4>
+      {item.iconic === true && <p className="cw-iconic">{ICONIC}</p>}
       <p>{item.effect}</p>
       <h5>{effectsHeading(tier)}</h5>
       <EffectLineList lines={effectsAt(item, tier)} rangeNote={BETWEEN_TIERS} />
@@ -159,7 +161,7 @@ export function CyberwarePicker({
                 className={`cw-item${here ? ' installed' : ''}${block === null ? '' : ' blocked'}`}
                 aria-pressed={here}
                 aria-disabled={block !== null}
-                title={`${effectsTooltip(item, build.installTier(item))}${here ? '\nClick to remove' : ''}`}
+                title={here ? 'Click to remove' : undefined}
                 onClick={() => {
                   if (block === null) onPick(item);
                 }}
@@ -171,7 +173,11 @@ export function CyberwarePicker({
                 }}
               >
                 <img src={cyberwareIconUrl(item.id)} alt="" loading="lazy" width="48" height="48" />
-                <span className="cw-item-name">{item.name}</span>
+                {item.iconic === true && <IconicMark />}
+                <span className="cw-item-name">
+                  {item.name}
+                  {item.iconic === true && <small className="cw-item-iconic">{ICONIC}</small>}
+                </span>
                 <span className="cw-item-cost">{build.cyberwareCost(item)}</span>
                 {block !== null && (
                   <span className="cw-item-reason">{blockReason(catalog, block)}</span>

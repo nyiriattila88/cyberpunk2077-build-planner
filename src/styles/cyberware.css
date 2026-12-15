@@ -112,6 +112,22 @@
   text-shadow: 0 0 3px #000;
 }
 
+/* The star on the picture of an iconic item: in a slot tile, and beside the name in the picker. */
+.iconic-mark {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  fill: var(--yellow);
+  filter: drop-shadow(0 0 2px #000);
+}
+
+.slot-tile-frame .iconic-mark {
+  top: 5px;
+  right: 6px;
+  width: 16px;
+  height: 16px;
+}
+
 /* The game's small cyan mark in the cut corner of a filled slot. */
 .slot-tile-mark {
   position: absolute;
@@ -523,6 +539,7 @@
 }
 
 .cw-item {
+  position: relative;
   display: grid;
   width: 100%;
   height: 100%;
@@ -542,8 +559,25 @@
   height: 48px;
 }
 
+.cw-item .iconic-mark {
+  top: 4px;
+  left: 6px;
+}
+
 .cw-item-name {
   grid-area: name;
+}
+
+.cw-item-iconic,
+.cw-iconic {
+  color: var(--yellow);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.cw-item-iconic {
+  display: block;
 }
 
 .cw-item-cost {

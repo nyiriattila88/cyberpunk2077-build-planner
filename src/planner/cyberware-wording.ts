@@ -1,9 +1,7 @@
 import type { InstallBlock } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
-import { effectsAt } from '../catalog/effect-lines';
 import { ATTUNEMENT_STATS, type Tier } from '../data/cyberware';
-import { effectLineText } from './effect-line-text';
 
 const signed = (value: number): string => (value > 0 ? `+${value}` : `${value}`);
 
@@ -45,6 +43,9 @@ export function attunementText(item: Cyberware): string | null {
 // After the attribute's name, as the game titles an attunement.
 export const ATTUNED = 'Attuned';
 
+// What the game calls an item that is a named piece, with its own effect and a fixed look.
+export const ICONIC = 'Iconic';
+
 // The item's tiers as a range, or its one tier.
 export const tierRange = (item: Cyberware): string =>
   item.tiers.lowest === item.tiers.highest
@@ -60,9 +61,3 @@ export const effectsHeading = (tier: Tier): string => `What it does at ${tier}`;
 export const CAPACITY_BONUS = 'Capacity';
 
 export const QUICKHACK_SLOTS = 'Quickhack slots';
-
-// An item's effect lines at one tier as one tooltip, or its short summary when it has none.
-export function effectsTooltip(item: Cyberware, tier: Tier): string {
-  const lines = effectsAt(item, tier).map(effectLineText);
-  return [`${item.name} ${tier}`, ...(lines.length === 0 ? [item.effect] : lines)].join('\n');
-}

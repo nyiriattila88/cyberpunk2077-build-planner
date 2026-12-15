@@ -114,6 +114,25 @@ describe('App cyberware', () => {
     );
   });
 
+  it('marks an iconic item in the list, on its slot and in its details, and no other', async () => {
+    const build = new Build(catalog);
+    const slot = catalog.cyberware.slot('integumentary-system-1');
+    build.install(slot, catalog.cyberware.item('chitin'));
+    const { user } = await openCyberware(codec.encode(build));
+
+    const tile = slotButton(/^Integumentary System slot 1: Chitin T5\+\+, Iconic$/);
+    await user.click(tile);
+    const chitin = within(picker()).getByRole('button', { name: /^Chitin/ });
+    const countershell = within(picker()).getByRole('button', { name: /^Countershell/ });
+
+    expect(chitin).toHaveTextContent('Iconic');
+    expect(chitin.querySelector('.iconic-mark')).not.toBeNull();
+    expect(tile.querySelector('.iconic-mark')).not.toBeNull();
+    expect(picker().querySelector('.cw-iconic')).toHaveTextContent('Iconic');
+    expect(countershell).not.toHaveTextContent('Iconic');
+    expect(countershell.querySelector('.iconic-mark')).toBeNull();
+  });
+
   it('shows an attuned item with its attribute icon, name and what each point adds', async () => {
     const build = new Build(catalog);
     const slot = catalog.cyberware.slot('frontal-cortex-1');

@@ -8,7 +8,7 @@ import { cyberwareIconUrl } from './asset-urls';
 import { BodyRender } from './body-render';
 import { ArmorColumn, CapacityColumn } from './capacity-meter';
 import { CyberwareDetails, CyberwarePicker } from './cyberware-picker';
-import { perkNeeded, slotName } from './cyberware-wording';
+import { ICONIC, perkNeeded, slotName } from './cyberware-wording';
 import { Padlock, SlotTile, type TileContent, type TileRarity } from './slot-tile';
 
 type CyberwareTabProps = {
@@ -91,8 +91,9 @@ function CyberwareSlotTile({
       picture: cyberwareIconUrl(installed.item.id),
       rarity: rarityOf(installed.tier),
       badge: installed.tier,
+      iconic: installed.item.iconic === true,
     };
-    label = `${name}: ${installed.item.name} ${installed.tier}`;
+    label = `${name}: ${installed.item.name} ${installed.tier}${installed.item.iconic === true ? `, ${ICONIC}` : ''}`;
   }
   return (
     <li>

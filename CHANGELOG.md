@@ -14,6 +14,12 @@
   return, 150% headshot damage and its iconic modifier, no mod slots, topping out at tier 5+. Pizdets is
   iconic too, as the wiki's Iconic weapons category has it: it tops out at tier 5+ and has no mod slot.
   The other 187 weapons already matched the wiki's Weapons page.
+- A scope, muzzle or mod shows what it does at its top tier only, such as Jue's zoom +1.3 at T5, with
+  no rows for the lower tiers. Quickhacks keep showing every tier.
+- An iconic cyberware item, such as Chitin, carries a star on its picture and the word Iconic in the
+  list, on its slot and in its details.
+- The items of the Cyberware picker no longer open the browser's tooltip over the list, the details
+  under the list show the same lines.
 
 ## 0.3.1 - 2026-12-14
 
