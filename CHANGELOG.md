@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The tab and the bookmark show cyberpunk.net's own icon, the yellow slash on black.
+- An iconic slot's circuit board reaches every edge and corner, its traces a muted metallic gold,
+  and an item's picture fills more of its slot.
+
 ## 0.7.0 - 2026-12-15
 
 - An iconic item's slot looks like the game's: gold circuit traces on a near black board, in bundles

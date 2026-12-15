@@ -8,12 +8,12 @@
   height: var(--tile, 88px);
 }
 
-/* An iconic item's slot is a circuit board, gold traces on near black, as the game draws it. A
-   regular one stays red. */
+/* An iconic item's slot is a circuit board, muted gold traces to every edge on dark brown, as the
+   game draws it. A regular one stays red. */
 .slot-tile.iconic {
-  --tile-edge: #7a4a1c;
+  --tile-edge: #8a6a2c;
   --tile-fill:
-    url('./iconic-circuit.svg') center / cover, linear-gradient(160deg, #2e170c, #170a05 75%);
+    url('./iconic-circuit.svg') center / cover, linear-gradient(160deg, #2b1d0d, #140c05 75%);
 }
 
 .slot-tile-button {
@@ -75,8 +75,8 @@
 }
 
 .slot-tile-frame img {
-  width: 80%;
-  height: 80%;
+  width: 92%;
+  height: 92%;
   object-fit: contain;
 }
 
