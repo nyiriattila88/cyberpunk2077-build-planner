@@ -8,7 +8,9 @@
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
   2026-12-14: three weapon slots and no alternatives, in a code with the mark `~`. Amended by
   [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: a weapon stays at
-  its highest tier, and `setWeaponTier` and its tier chips are gone
+  its highest tier, and `setWeaponTier` and its tier chips are gone. Amended on 2026-12-15, see the
+  amendment below: the Blood Pump takes the health item slot, and a quick access slot that a
+  cyberware takes shows that cyberware
 - Date: 2026-12-05
 
 ## Context
@@ -129,6 +131,44 @@ the quickhack slots of the plus tiers and the Militech Canto's 4 at every tier, 
 sit in two deck slots, that two of one mod fit on one weapon, and that the Projectile Launch System
 shares the grenade's slot as Optical Camo does.
 
+## Amendment (2026-12-15): the Blood Pump takes the health item slot, and a taken slot shows its cyberware
+
+The owner checked in the game on 2026-12-15: the Blood Pump takes the health item slot as Optical Camo
+and the Projectile Launch System take the grenade slot, and the game shows the cyberware in the slot it
+takes. That also settles one point of "Not verified" above: the Projectile Launch System does share the
+grenade's slot.
+
+- **Which cyberware takes a slot is data on the slot.** Each quick access slot in
+  `src/data/inventory-slots.ts` lists the cyberware that takes it in `takenBy`: the Blood Pump for the
+  health item slot, Optical Camo and the four Projectile Launch Systems for the grenade slot. The
+  catalog resolves the ids into the slot and stops on an unknown one
+  (`src/catalog/inventory-catalog.ts`). `COMBAT_GADGET_CYBERWARE` and the catalog's `gadgetCyberware`
+  are gone.
+- **One rule for both slots in `Loadout`** (`src/build/loadout.ts`). `quickSlotTaken` gives the
+  installed cyberware that takes the slot with its tier, the first in the slot's data order when two
+  are installed, so Optical Camo before a Projectile Launch System. `quickItemBlock` refuses every item
+  of a taken slot with the block kind `taken`, which replaced `gadget`, and `normalize` takes out the
+  item of a slot a cyberware takes: installing the Blood Pump takes out the health item, removing it
+  frees the slot.
+- **The slot shows the cyberware.** On the Inventory tab a taken quick access tile is a filled tile
+  with the cyberware's picture and name and the cyberware's card on hover, where it was a locked tile.
+  It offers no remove button, since the cyberware comes out on the Cyberware tab. A click opens the
+  item list, which gives every item the reason that the cyberware takes the slot
+  (`src/planner/inventory-tab.tsx`, `src/planner/inventory-wording.ts`). The Summary lists the
+  cyberware among the quick access items (`src/planner/loadout-summary.tsx`).
+- **The code layout does not change, and the old codes keep opening.** The health item and grenade
+  digits stay where they are, and a build whose quick access slot a cyberware takes writes 0 there.
+  Decoding writes an item through `equipQuickItem`, which refuses it in a taken slot, so the decoder
+  holds the item and tier digits of a taken slot for any item of the slot and any tier one of its
+  items has, and leaves the item out (`heldWhileTaken` in `src/build/build-code.ts`). It is the same
+  kind of exception as a lower tier or a Relic milestone digit between levels. A code written before
+  this amendment with the Blood Pump and a health item opens with the Blood Pump in the slot and no
+  health item, and a code with Optical Camo and a grenade, which was refused before, opens without
+  the grenade. A digit past the slot's items or past every item's tiers is still refused.
+- **The pinned full build** holds the Blood Pump and a Bounce Back, so its code is kept as a decode
+  test that opens without the Bounce Back, and a new pinned build with Clutch Padding in place of the
+  Blood Pump keeps both quick access items (`src/build/build-code.test.ts`).
+
 ## Sources
 
 - `src/data/inventory-slots.ts:13,28,35,51,61@aafe73e`, `src/data/cyberware.ts:96,120@aafe73e`,
@@ -143,3 +183,5 @@ shares the grenade's slot as Optical Camo does.
   [Attachments and Modifications](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Attachments_and_Modifications)
   for the mod slots, [Optical Camo](https://cyberpunk.fandom.com/wiki/Optical_Camo) for the combat gadget
   slot, as the data branch read them on 2026-12-05
+- The owner's in-game check, 2026-12-15: the Blood Pump in the health item slot, the cyberware shown
+  in the slot it takes

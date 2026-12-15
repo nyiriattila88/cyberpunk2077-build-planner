@@ -3,7 +3,7 @@ import { CYBERWARE_EFFECTS } from '../data/cyberware-effects';
 import { CYBERWARE_SLOTS, CYBERWARE_SYSTEMS } from '../data/cyberware-slots';
 import { QUICK_ACCESS_SLOTS, WEAPON_SLOTS } from '../data/inventory-slots';
 import { PERKS } from '../data/perks';
-import { COMBAT_GADGET_CYBERWARE, QUICK_ACCESS_ITEMS } from '../data/quick-access';
+import { QUICK_ACCESS_ITEMS } from '../data/quick-access';
 import { QUICKHACK_EFFECTS } from '../data/quickhack-effects';
 import { QUICKHACKS } from '../data/quickhacks';
 import { TREES } from '../data/trees';
@@ -30,7 +30,6 @@ export const createGameCatalog = (): Catalog =>
       quickAccessItems: QUICK_ACCESS_ITEMS,
       weaponSlots: WEAPON_SLOTS,
       quickAccessSlots: QUICK_ACCESS_SLOTS,
-      gadgetCyberware: COMBAT_GADGET_CYBERWARE,
       quickhackEffects: QUICKHACK_EFFECTS,
     },
     weaponLimits: WEAPON_LIMITS,

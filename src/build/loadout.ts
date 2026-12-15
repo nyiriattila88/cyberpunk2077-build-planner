@@ -68,14 +68,18 @@ export type QuickhackBlock =
 
 export type EquippedItem = { readonly item: QuickAccessItem; readonly tier: WeaponTier };
 
-// Why an item cannot go into a quick access slot.
+// Why an item cannot go into a quick access slot: it is for the other slot, or an installed cyberware
+// takes the slot.
 export type QuickItemBlock =
-  { readonly kind: 'wrong-slot' } | { readonly kind: 'gadget'; readonly cyberware: Cyberware };
+  { readonly kind: 'wrong-slot' } | { readonly kind: 'taken'; readonly cyberware: Cyberware };
+
+// An installed cyberware item at its tier.
+type CyberwareAtTier = { readonly item: Cyberware; readonly tier: Tier };
 
 // What the loadout reads from the build's cyberware.
 export type LoadoutCyberware = {
-  readonly operatingSystem: () => { readonly item: Cyberware; readonly tier: Tier } | null;
-  readonly installedItems: () => readonly Cyberware[];
+  readonly operatingSystem: () => CyberwareAtTier | null;
+  readonly installed: () => readonly CyberwareAtTier[];
 };
 
 const tierIndex = (tier: WeaponTier): number => WEAPON_TIERS.indexOf(tier);
@@ -282,17 +286,21 @@ export class Loadout {
     return this.#items.get(slot.id) ?? null;
   }
 
-  // The installed cyberware that takes the slot, or null when it is free.
-  quickSlotTaken(slot: QuickAccessSlot): Cyberware | null {
-    if (slot.id !== 'grenade') return null;
-    const installed = this.#cyberware.installedItems();
-    return this.#catalog.gadgetCyberware.find((item) => installed.includes(item)) ?? null;
+  // The installed cyberware that takes the slot, the first in the slot's data order, or null when the
+  // slot is free.
+  quickSlotTaken(slot: QuickAccessSlot): CyberwareAtTier | null {
+    const installed = this.#cyberware.installed();
+    for (const item of slot.takenBy) {
+      const found = installed.find((each) => each.item === item);
+      if (found !== undefined) return found;
+    }
+    return null;
   }
 
   quickItemBlock(slot: QuickAccessSlot, item: QuickAccessItem): QuickItemBlock | null {
     if (item.type !== slot.id) return { kind: 'wrong-slot' };
     const taken = this.quickSlotTaken(slot);
-    return taken === null ? null : { kind: 'gadget', cyberware: taken };
+    return taken === null ? null : { kind: 'taken', cyberware: taken.item };
   }
 
   equipQuickItem(slot: QuickAccessSlot, item: QuickAccessItem): void {
@@ -315,8 +323,9 @@ export class Loadout {
   }
 
   // Takes out what a cyberware change has left without a place: every quickhack without a cyberdeck,
-  // the ones past the last slot of a smaller one or needing another one, and the grenade when Optical
-  // Camo or a Projectile Launch System takes its slot.
+  // the ones past the last slot of a smaller one or needing another one, and the item of a quick
+  // access slot a cyberware takes: the grenade for Optical Camo or a Projectile Launch System, the
+  // health item for the Blood Pump.
   normalize(): void {
     for (const [index, slotted] of this.#quickhacks) {
       if (this.quickhackBlock(index, slotted.quickhack) !== null) this.#quickhacks.delete(index);

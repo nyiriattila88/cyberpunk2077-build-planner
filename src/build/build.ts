@@ -125,7 +125,7 @@ export class Build {
       operatingSystem: () =>
         [...this.#cyberware.values()].find(({ item }) => item.system === 'operating-system') ??
         null,
-      installedItems: () => [...this.#cyberware.values()].map(({ item }) => item),
+      installed: () => [...this.#cyberware.values()],
     });
   }
 
@@ -467,7 +467,7 @@ export class Build {
     return this.#loadout.quickItem(slot);
   }
 
-  quickSlotTaken(slot: QuickAccessSlot): Cyberware | null {
+  quickSlotTaken(slot: QuickAccessSlot): InstalledCyberware | null {
     return this.#loadout.quickSlotTaken(slot);
   }
 

@@ -39,11 +39,15 @@ describe('inventory wording', () => {
     ]);
   });
 
-  it('names the cyberware that takes the grenade slot', () => {
+  it('names the cyberware that takes the grenade or the health item slot', () => {
     const camo = catalog.cyberware.item('optical-camo');
+    const pump = catalog.cyberware.item('blood-pump');
 
-    expect(quickItemBlockReason({ kind: 'gadget', cyberware: camo })).toBe(
+    expect(quickItemBlockReason({ kind: 'taken', cyberware: camo })).toBe(
       'Optical Camo takes the slot',
+    );
+    expect(quickItemBlockReason({ kind: 'taken', cyberware: pump })).toBe(
+      'Blood Pump takes the slot',
     );
     expect(quickItemBlockReason({ kind: 'wrong-slot' })).toBe('Not for this slot');
   });

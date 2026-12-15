@@ -1,10 +1,17 @@
 import type { JSX } from 'react';
 import type { BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
-import type { WeaponSlot } from '../catalog/inventory-catalog';
+import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import { MOD_SOCKETS } from '../data/inventory-slots';
-import { modIconUrl, quickhackIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
+import {
+  cyberwareIconUrl,
+  modIconUrl,
+  quickhackIconUrl,
+  quickItemIconUrl,
+  weaponIconUrl,
+} from './asset-urls';
 import { cyberdeckText, quickhackSlotName, quickhackTierLabel } from './cyberdeck-wording';
+import { CyberwareDetails } from './cyberware-picker';
 import {
   socketLabel,
   weaponClassLabel,
@@ -69,7 +76,56 @@ function WeaponSummary({
   );
 }
 
-// The weapons slot by slot as picture cards with their mods, then the quick access items.
+// A quick access slot's item, or the installed cyberware that takes the slot, or nothing when it is
+// empty.
+function QuickSlotSummary({
+  catalog,
+  build,
+  slot,
+}: {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly slot: QuickAccessSlot;
+}): JSX.Element | null {
+  const taken = build.quickSlotTaken(slot);
+  if (taken !== null) {
+    return (
+      <li>
+        <SummaryEntry
+          label={`${slot.name}: ${taken.item.name}`}
+          className="summary-item"
+          popup={() => (
+            <CyberwareDetails catalog={catalog} build={build} item={taken.item} tier={taken.tier} />
+          )}
+        >
+          <img src={cyberwareIconUrl(taken.item.id)} alt="" width="40" height="40" />
+          <span className="summary-name">{taken.item.name}</span>
+          <small>{slot.name}</small>
+        </SummaryEntry>
+      </li>
+    );
+  }
+  const equipped = build.quickItem(slot);
+  if (equipped === null) return null;
+  return (
+    <li>
+      <SummaryEntry
+        label={`${slot.name}: ${equipped.item.name} ${weaponTierLabel(equipped.tier)}`}
+        className="summary-item"
+        popup={() => <QuickItemCard equipped={equipped} />}
+      >
+        <img src={quickItemIconUrl(equipped.item.id)} alt="" width="40" height="40" />
+        <span className="summary-name">
+          {equipped.item.name} {weaponTierLabel(equipped.tier)}
+        </span>
+        <small>{slot.name}</small>
+      </SummaryEntry>
+    </li>
+  );
+}
+
+// The weapons slot by slot as picture cards with their mods, then the quick access items and the
+// cyberware that takes a quick access slot.
 export function InventorySummary({
   catalog,
   build,
@@ -80,10 +136,9 @@ export function InventorySummary({
   readonly onEdit: () => void;
 }): JSX.Element {
   const { weaponSlots, quickAccessSlots } = catalog.inventory;
-  const items = quickAccessSlots.flatMap((slot) => {
-    const equipped = build.quickItem(slot);
-    return equipped === null ? [] : [{ slot, equipped }];
-  });
+  const filled = quickAccessSlots.filter(
+    (slot) => build.quickSlotTaken(slot) !== null || build.quickItem(slot) !== null,
+  );
   return (
     <div className="summary-loadout">
       <ul className="summary-weapons">
@@ -94,22 +149,10 @@ export function InventorySummary({
           </li>
         ))}
       </ul>
-      {items.length > 0 && (
+      {filled.length > 0 && (
         <ul className="summary-items">
-          {items.map(({ slot, equipped }) => (
-            <li key={slot.id}>
-              <SummaryEntry
-                label={`${slot.name}: ${equipped.item.name} ${weaponTierLabel(equipped.tier)}`}
-                className="summary-item"
-                popup={() => <QuickItemCard equipped={equipped} />}
-              >
-                <img src={quickItemIconUrl(equipped.item.id)} alt="" width="40" height="40" />
-                <span className="summary-name">
-                  {equipped.item.name} {weaponTierLabel(equipped.tier)}
-                </span>
-                <small>{slot.name}</small>
-              </SummaryEntry>
-            </li>
+          {filled.map((slot) => (
+            <QuickSlotSummary key={slot.id} catalog={catalog} build={build} slot={slot} />
           ))}
         </ul>
       )}

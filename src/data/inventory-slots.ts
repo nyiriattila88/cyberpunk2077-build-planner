@@ -1,3 +1,4 @@
+import type { CyberwareId } from './cyberware';
 import type { WeaponTier } from './weapons';
 
 export type WeaponSlotData = {
@@ -49,10 +50,24 @@ export type QuickAccessType = 'health' | 'grenade';
 export type QuickAccessSlotData = {
   readonly id: QuickAccessType;
   readonly name: string;
+  // The cyberware that takes the slot while installed, so the slot holds no item then. The first one
+  // installed in this order is the one the slot shows.
+  readonly takenBy: readonly CyberwareId[];
 };
 
-// The health item slot and the combat gadget slot, in code order.
+// The health item slot and the combat gadget slot, in code order. The Blood Pump is a built-in health
+// item, and Optical Camo and every Projectile Launch System go into the combat gadget slot.
 export const QUICK_ACCESS_SLOTS = [
-  { id: 'health', name: 'Health item' },
-  { id: 'grenade', name: 'Grenade' },
+  { id: 'health', name: 'Health item', takenBy: ['blood-pump'] },
+  {
+    id: 'grenade',
+    name: 'Grenade',
+    takenBy: [
+      'optical-camo',
+      'projectile-launch-system',
+      'electrifying-projectile-launch-system',
+      'thermal-projectile-launch-system',
+      'toxic-projectile-launch-system',
+    ],
+  },
 ] as const satisfies readonly QuickAccessSlotData[];

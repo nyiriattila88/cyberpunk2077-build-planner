@@ -68,7 +68,9 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   among the scopes or the muzzles of `WEAPON_MODS`) and four mod digits (radix 64, the place among the
   weapon mods). Then eight quickhack slots, each a quickhack digit (radix 32, its place in
   `QUICKHACKS`) and a tier digit, then the health item and the grenade, each its place among its slot's
-  items in `QUICK_ACCESS_ITEMS` (radix 32) and a tier digit. So a new weapon, mod, quickhack or item
+  items in `QUICK_ACCESS_ITEMS` (radix 32) and a tier digit. While a cyberware takes a quick access
+  slot the build writes 0 there, and decoding accepts any item and tier digit of that slot and opens
+  the code without the item. So a new weapon, mod, quickhack or item
   goes to the very end of its list and an entry is never moved or removed, the slot lists and
   `MOD_SOCKETS` never change order, and the limits are 255 weapons, 31 scopes, 31 muzzles, 63 weapon
   mods, 31 quickhacks, 31 items a slot, four mod slots a weapon and eight quickhacks a deck. Changing an
@@ -105,8 +107,8 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   especially, since the wiki and gamestegy disagree on it.
 - **A weapon, mod, quickhack or quick access rule goes into `Loadout`** (`src/build/loadout.ts`), which
   `Build` owns and passes through, with a test in `src/build/build-inventory.test.ts`. A cyberware
-  change ends in `Loadout.normalize`, which takes out the quickhacks and the grenade the new cyberware
-  leaves no place for.
+  change ends in `Loadout.normalize`, which takes out the quickhacks and the quick access items the new
+  cyberware leaves no place for.
 - **The Inventory and Cyberdeck tabs word what `Loadout` decides.** The reason beside an item comes from
   a `*Block` method and is worded in `src/planner/inventory-wording.ts` or
   `src/planner/cyberdeck-wording.ts`, and whether the operating system has quickhack slots comes from

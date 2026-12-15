@@ -115,12 +115,13 @@ export function modBlockReason(block: ModBlock): string {
   }
 }
 
-// Why an item cannot go into a quick access slot.
+// Why an item cannot go into a quick access slot: the Blood Pump takes the health item slot, Optical
+// Camo or a Projectile Launch System the grenade slot.
 export function quickItemBlockReason(block: QuickItemBlock): string {
   switch (block.kind) {
     case 'wrong-slot':
       return 'Not for this slot';
-    case 'gadget':
+    case 'taken':
       return `${block.cyberware.name} takes the slot`;
   }
 }

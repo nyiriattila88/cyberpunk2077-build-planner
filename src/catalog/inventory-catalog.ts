@@ -1,4 +1,3 @@
-import type { CyberwareId } from '../data/cyberware';
 import {
   MOD_SLOT_SOCKETS,
   QUICKHACK_SLOTS,
@@ -69,9 +68,11 @@ export type WeaponSlot = {
   readonly number: number;
 };
 
-export type QuickAccessSlot = QuickAccessSlotData & {
+export type QuickAccessSlot = Omit<QuickAccessSlotData, 'takenBy'> & {
   // The items the slot takes, in data order.
   readonly items: readonly QuickAccessItem[];
+  // The cyberware that takes the slot while installed, in data order.
+  readonly takenBy: readonly Cyberware[];
 };
 
 export type InventoryCatalog = {
@@ -81,8 +82,6 @@ export type InventoryCatalog = {
   // In the order a build code walks them.
   readonly weaponSlots: readonly WeaponSlot[];
   readonly quickAccessSlots: readonly QuickAccessSlot[];
-  // The cyberware that takes the combat gadget slot, so a build with one installed has no grenade.
-  readonly gadgetCyberware: readonly Cyberware[];
   readonly weapon: (id: WeaponId) => Weapon;
   readonly mod: (id: WeaponModId) => WeaponMod;
   readonly quickhack: (id: QuickhackId) => Quickhack;
@@ -97,7 +96,6 @@ export type InventorySources = {
   readonly quickAccessItems: readonly QuickAccessItemData[];
   readonly weaponSlots: readonly WeaponSlotData[];
   readonly quickAccessSlots: readonly QuickAccessSlotData[];
-  readonly gadgetCyberware: readonly CyberwareId[];
   // Every quickhack's effect lines and timing, by quickhack id.
   readonly quickhackEffects: Readonly<Record<string, QuickhackEffectData>>;
 };
@@ -258,7 +256,7 @@ const quickhackOf = (
 
 // Joins the weapons, mods, quickhacks and quick access items into lookups and checks every reference
 // once: tier ranges, mod slots a build code can hold, the cyberdeck a quickhack needs and the
-// cyberware that takes the combat gadget slot.
+// cyberware that takes a quick access slot.
 export function createInventoryCatalog(
   sources: InventorySources,
   cyberware: CyberwareCatalog,
@@ -291,7 +289,7 @@ export function createInventoryCatalog(
   const quickAccessSlots = sources.quickAccessSlots.map((data): QuickAccessSlot => {
     const own = items.filter((item) => item.type === data.id);
     if (own.length === 0) throw new Error(`The quick access slot "${data.id}" takes no item`);
-    return { ...data, items: own };
+    return { ...data, items: own, takenBy: data.takenBy.map((id) => cyberware.item(id)) };
   });
 
   return {
@@ -300,7 +298,6 @@ export function createInventoryCatalog(
     quickhacks,
     weaponSlots,
     quickAccessSlots,
-    gadgetCyberware: sources.gadgetCyberware.map((id) => cyberware.item(id)),
     weapon,
     mod: lookup(mods, 'weapon mod'),
     quickhack: lookup(quickhacks, 'quickhack'),

@@ -64,8 +64,9 @@ weapon wheel, take any weapon at its highest tier
 slots the weapon has at its tier and `modBlock` names what keeps a mod out. A weapon stays at its
 highest tier, where every mod slot it has is open. The quickhack slots are the cyberdeck's at its tier, and
 `quickhackBlock` refuses a quickhack without a deck, past its last slot, needing another deck or
-slotted already. The health item and grenade slots take their own items, and Optical Camo or a
-Projectile Launch System takes the grenade slot. Every cyberware change ends in `Loadout.normalize`.
+slotted already. The health item and grenade slots take their own items, the Blood Pump takes the
+health item slot, and Optical Camo or a Projectile Launch System the grenade slot. Every cyberware
+change ends in `Loadout.normalize`.
 `cyberdeck()` tells a missing operating system, one without quickhack slots and a cyberdeck with its
 slots apart, and `modSocketOpensAt` names the tier that opens a closed mod slot, both for the pages.
 `weaponGap(perk)` names the weapon classes a bought perk works with when no weapon of them is carried
@@ -103,8 +104,9 @@ the same way, the scope and the muzzle (radix 32) and four mods (radix
 64), per quickhack slot the quickhack (radix 32) and its tier, then the health item and the grenade
 with their tiers. Item digits have fixed radices so an item added to the end of its list moves no other
 digit. A build with everything filled is 115 characters. Decoding rebuilds the build through the
-commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code only in
-its one spelling. A field added after the last one reads as zero in every older code, which is how the
+commands of `Build`, so a code the rules would not allow is turned away, but for a health item or
+grenade in a slot a cyberware takes, which opens without the item, and it accepts a code only in its
+one spelling. A field added after the last one reads as zero in every older code, which is how the
 cyberware and the loadout joined the code without breaking a shared link, and why the skills and
 shards count down: a code from before them reads as every skill at 60 and every shard
 ([ADR 0012](adr/0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)).

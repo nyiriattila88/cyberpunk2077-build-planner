@@ -56,7 +56,6 @@ const NO_INVENTORY: InventorySources = {
   quickAccessItems: [],
   weaponSlots: [],
   quickAccessSlots: [],
-  gadgetCyberware: [],
   quickhackEffects: {},
 };
 

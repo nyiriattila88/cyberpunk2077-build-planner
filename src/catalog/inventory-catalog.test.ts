@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { CYBERWARE, type CyberwareData, type CyberwareId } from '../data/cyberware';
 import { CYBERWARE_EFFECTS } from '../data/cyberware-effects';
 import { CYBERWARE_SLOTS, CYBERWARE_SYSTEMS } from '../data/cyberware-slots';
-import { QUICK_ACCESS_SLOTS, WEAPON_SLOTS } from '../data/inventory-slots';
+import {
+  QUICK_ACCESS_SLOTS,
+  WEAPON_SLOTS,
+  type QuickAccessSlotData,
+} from '../data/inventory-slots';
 import { PERKS } from '../data/perks';
-import { COMBAT_GADGET_CYBERWARE, QUICK_ACCESS_ITEMS } from '../data/quick-access';
+import { QUICK_ACCESS_ITEMS } from '../data/quick-access';
 import { QUICKHACK_EFFECTS } from '../data/quickhack-effects';
 import { QUICKHACKS, type QuickhackData } from '../data/quickhacks';
 import { TREES } from '../data/trees';
@@ -25,7 +29,6 @@ const GAME_INVENTORY: InventorySources = {
   quickAccessItems: QUICK_ACCESS_ITEMS,
   weaponSlots: WEAPON_SLOTS,
   quickAccessSlots: QUICK_ACCESS_SLOTS,
-  gadgetCyberware: COMBAT_GADGET_CYBERWARE,
   quickhackEffects: QUICKHACK_EFFECTS,
 };
 
@@ -69,7 +72,7 @@ const quickhacksWith = (id: string, change: Partial<QuickhackData>): readonly Qu
   QUICKHACKS.map((hack): QuickhackData => (hack.id === id ? { ...hack, ...change } : hack));
 
 describe('createGameCatalog inventory', () => {
-  it('holds the weapons, mods, quickhacks, slots and the combat gadget cyberware', () => {
+  it('holds the weapons, mods, quickhacks, slots and the cyberware that takes each quick slot', () => {
     const { inventory } = catalog;
 
     expect([
@@ -77,18 +80,30 @@ describe('createGameCatalog inventory', () => {
       inventory.mods.length,
       inventory.quickhacks.length,
       inventory.weaponSlots.map((slot) => `${slot.id} ${slot.number}`),
-      inventory.quickAccessSlots.map((slot) => [slot.id, slot.items.length]),
-      inventory.gadgetCyberware.map((item) => item.id),
+      inventory.quickAccessSlots.map((slot) => [
+        slot.id,
+        slot.items.length,
+        slot.takenBy.map((item) => item.id),
+      ]),
     ]).toEqual([
       189,
       72,
       18,
       ['weapon-1 1', 'weapon-2 2', 'weapon-3 3'],
       [
-        ['health', 2],
-        ['grenade', 9],
+        ['health', 2, ['blood-pump']],
+        [
+          'grenade',
+          9,
+          [
+            'optical-camo',
+            'projectile-launch-system',
+            'electrifying-projectile-launch-system',
+            'thermal-projectile-launch-system',
+            'toxic-projectile-launch-system',
+          ],
+        ],
       ],
-      COMBAT_GADGET_CYBERWARE,
     ]);
   });
 
@@ -206,13 +221,14 @@ describe('createGameCatalog inventory', () => {
     expect(withChange({ inventory: { quickhacks } })).toThrow('which is no cyberdeck');
   });
 
-  it('refuses combat gadget cyberware that does not exist', () => {
-    const gadgetCyberware: readonly CyberwareId[] = [
-      'optical-camo',
-      'cloaking-cape' as CyberwareId,
-    ];
+  it('refuses a quick access slot taken by cyberware that does not exist', () => {
+    const quickAccessSlots = QUICK_ACCESS_SLOTS.map((slot): QuickAccessSlotData =>
+      slot.id === 'grenade'
+        ? { ...slot, takenBy: ['optical-camo', 'cloaking-cape' as CyberwareId] }
+        : slot,
+    );
 
-    expect(withChange({ inventory: { gadgetCyberware } })).toThrow('No cyberware "cloaking-cape"');
+    expect(withChange({ inventory: { quickAccessSlots } })).toThrow('No cyberware "cloaking-cape"');
   });
 
   it('refuses a cyberdeck with more quickhack slots than a build code holds', () => {

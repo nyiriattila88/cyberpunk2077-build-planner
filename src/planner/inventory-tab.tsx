@@ -3,7 +3,8 @@ import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
-import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
+import { cyberwareIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
+import { CyberwareDetails } from './cyberware-picker';
 import { ModPicker, QuickItemPicker, WeaponPicker } from './inventory-pickers';
 import { EquippedWeaponCard, QuickItemCard } from './popup-cards';
 import { PICK_WEAPON_ID, quickTileId, socketTileId, weaponTileId } from './inventory-ids';
@@ -101,13 +102,17 @@ function WeaponSlotCard({
   );
 }
 
+// A quick access slot shows its item, or the installed cyberware that takes it, as the game does. The
+// cyberware is removed on the Cyberware tab, so its tile offers no remove button.
 function QuickSlotTile({
+  catalog,
   build,
   slot,
   selected,
   onOpen,
   onChange,
 }: {
+  readonly catalog: Catalog;
   readonly build: BuildView;
   readonly slot: QuickAccessSlot;
   readonly selected: boolean;
@@ -119,10 +124,20 @@ function QuickSlotTile({
   let content: TileContent;
   let label: string;
   let caption: string;
+  let popup: (() => JSX.Element) | undefined;
   if (taken !== null) {
-    caption = quickItemBlockReason({ kind: 'gadget', cyberware: taken });
-    content = { kind: 'locked' };
-    label = `${slot.name}: ${caption}`;
+    caption = taken.item.name;
+    content = {
+      kind: 'filled',
+      picture: cyberwareIconUrl(taken.item.id),
+      rarity: tierRarity(taken.tier),
+      badge: '',
+      iconic: taken.item.iconic === true,
+    };
+    label = `${slot.name}: ${quickItemBlockReason({ kind: 'taken', cyberware: taken.item })}`;
+    popup = () => (
+      <CyberwareDetails catalog={catalog} build={build} item={taken.item} tier={taken.tier} />
+    );
   } else if (equipped === null) {
     caption = 'Empty';
     content = { kind: 'empty' };
@@ -136,6 +151,7 @@ function QuickSlotTile({
       badge: weaponTierLabel(equipped.tier),
     };
     label = `${slot.name}: ${equipped.item.name} ${weaponTierLabel(equipped.tier)}`;
+    popup = () => <QuickItemCard equipped={equipped} />;
   }
   return (
     <li className="inv-quick">
@@ -145,10 +161,10 @@ function QuickSlotTile({
         content={content}
         selected={selected}
         controls={selected ? 'inv-picker' : undefined}
-        popup={equipped === null ? undefined : () => <QuickItemCard equipped={equipped} />}
+        popup={popup}
         onOpen={onOpen}
         remove={
-          equipped === null
+          taken !== null || equipped === null
             ? undefined
             : {
                 label: `Remove ${equipped.item.name} from ${slot.name}`,
@@ -233,6 +249,7 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
               {quickAccessSlots.map((slot) => (
                 <QuickSlotTile
                   key={slot.id}
+                  catalog={catalog}
                   build={build}
                   slot={slot}
                   selected={picking?.kind === 'quick' && picking.slot === slot}

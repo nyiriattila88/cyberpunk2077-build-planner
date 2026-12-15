@@ -188,6 +188,9 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
   the second slot comes by chance, see question 9.
 - **Combat gadget slot.** Optical Camo and all four Projectile Launch Systems take it, so a build with
   one of them has no grenade.
+- **Health item slot.** The Blood Pump takes it, so a build with the Blood Pump has no health item, and
+  the game shows the cyberware that takes a quick access slot in that slot. Source: the owner's
+  in-game check, 2026-12-15.
 - **Blackwall Gateway** needs the Militech Canto.
 - **Vehicle quickhacks take no deck slot.** [Carhacker](https://cyberpunk.fandom.com/wiki/Carhacker) (rev 280453) opens them, and
   each of their pages says it comes pre-installed on every cyberdeck: [Floor It](https://cyberpunk.fandom.com/wiki/Floor_It) (rev

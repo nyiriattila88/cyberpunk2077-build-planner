@@ -123,7 +123,6 @@ describe('createCatalog effect checks', () => {
       quickAccessItems: [],
       weaponSlots: [],
       quickAccessSlots: [],
-      gadgetCyberware: [],
       quickhackEffects: change.quickhacks ?? QUICKHACK_EFFECTS,
     },
   });
