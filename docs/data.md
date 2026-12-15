@@ -19,6 +19,7 @@ which the planner already requires.
 | Attribute summaries on the attribute screen's cards | The official build planner's attribute texts, summed up in our own words                                            |
 | Perk icons and attribute emblems                    | The official build planner's images, recoloured to a white glyph that the page tints per state                      |
 | Tile faces, cables, attribute screen and backdrop   | The official build planner's images, kept as they are                                                               |
+| Favicon and app icons                               | cyberpunk.net's own favicons (16 to 310 px PNG), kept as they are                                                   |
 | Cable pieces and their positions                    | The official build planner's tree data, one cable per requirement                                                   |
 | Attribute range, points per level cap, tier levels  | The official build planner's rules (attribute 3 to 20, rows at 4, 9, 15 and 20)                                     |
 | Requirements between perks                          | The official build planner, checked against the wiki's perk pages and their changelogs                              |
