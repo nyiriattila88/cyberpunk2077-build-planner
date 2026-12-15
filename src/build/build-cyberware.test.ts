@@ -20,9 +20,16 @@ const maxWithParents = (build: Build, perk: Perk): void => {
   while (build.canAddLevel(perk)) build.addLevel(perk);
 };
 
+// Every skill at 60, so the capacity counts Engineer's 15 as the figures below do.
+const maxedBuild = (): Build => {
+  const build = new Build(catalog);
+  build.maxSkills();
+  return build;
+};
+
 // Technical Ability at 20 with the given perks maxed, and every perk they hang from.
 const technician = (...perks: readonly PerkId[]): Build => {
-  const build = new Build(catalog);
+  const build = maxedBuild();
   raiseTo(build, 'technical-ability', 20);
   for (const id of perks) maxWithParents(build, catalog.perk(id));
   return build;
@@ -194,7 +201,7 @@ describe('Build cyberware capacity', () => {
   });
 
   it('refuses an item the capacity left cannot take', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
     build.setShardCapacity(0);
     for (const [id, cyberware] of [
       ['frontal-cortex-1', 'axolotl'],
@@ -238,7 +245,7 @@ describe('Build cyberware capacity', () => {
   });
 
   it('adds Chrome Compressor at its tier and takes back what no longer fits when it goes', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
     build.setShardCapacity(0);
     build.install(slot('operating-system-1'), item('chrome-compressor'));
     const withCompressor = build.capacity();

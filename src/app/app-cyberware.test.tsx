@@ -172,6 +172,7 @@ describe('App cyberware', () => {
 
   it('marks an item the capacity cannot take with how much is missing', async () => {
     const build = new Build(catalog);
+    build.maxSkills();
     build.setShardCapacity(0);
     for (const [slot, item] of [
       ['frontal-cortex-1', 'axolotl'],

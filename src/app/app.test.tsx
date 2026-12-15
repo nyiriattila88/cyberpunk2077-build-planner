@@ -156,7 +156,13 @@ describe('App', () => {
   });
 
   it('shows the totals above the tabs and where the perk points come from', async () => {
-    const { user } = openPlanner(PAINKILLER);
+    const { user } = openPlanner(
+      codeOf((build) => {
+        build.maxSkills();
+        build.raise('body');
+        build.addLevel(catalog.perk('painkiller'));
+      }),
+    );
 
     await user.click(screen.getByRole('button', { name: /^Perk points/ }));
 
@@ -172,7 +178,11 @@ describe('App', () => {
   });
 
   it('lowers a skill from its reward bar and takes its perk points off the total', async () => {
-    const { user, shown } = openPlanner();
+    const { user, shown } = openPlanner(
+      codeOf((build) => {
+        build.maxSkills();
+      }),
+    );
     await openTab(user, 'Skills');
 
     await user.click(screen.getByRole('button', { name: 'Solo 10: +10 health' }));
@@ -181,19 +191,20 @@ describe('App', () => {
     expect(total('Perk points')).toBe('Perk points0/81');
     expect(shown.at(-1)).toBe(
       codeOf((build) => {
+        build.maxSkills();
         build.setSkill('solo', 10);
       }),
     );
   });
 
-  it('sets every skill back to 60 on Max all', async () => {
+  it('sets every skill to 60 on Max all', async () => {
     const { user } = openPlanner();
     await openTab(user, 'Skills');
-    await user.click(screen.getByRole('button', { name: 'Lower Engineer level' }));
 
     await user.click(screen.getByRole('button', { name: 'Max all' }));
 
     expect(screen.getByRole('status', { name: 'Engineer level' })).toHaveTextContent('60');
+    expect(total('Perk points')).toBe('Perk points0/83');
   });
 
   it('lists every reward of a skill once its row is opened', async () => {
@@ -236,7 +247,7 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Lower Perk shards' }));
 
-    expect(total('Perk points')).toBe('Perk points0/82');
+    expect(total('Perk points')).toBe('Perk points0/72');
     expect(shown.at(-1)).toBe(
       codeOf((build) => {
         build.setPerkShards(13);

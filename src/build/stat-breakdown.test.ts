@@ -14,6 +14,13 @@ const raiseTo = (build: Build, id: AttributeId, level: number): void => {
   while (build.attribute(id) < level && build.canRaise(id)) build.raise(id);
 };
 
+// Every skill at 60, the level the figures below count the skill rewards at.
+const maxedBuild = (): Build => {
+  const build = new Build(catalog);
+  build.maxSkills();
+  return build;
+};
+
 const maxWithParents = (build: Build, perk: Perk): void => {
   for (const parent of perk.requires) maxWithParents(build, parent);
   while (build.canAddLevel(perk)) build.addLevel(perk);
@@ -45,11 +52,11 @@ const label = (source: StatSource): string => {
 
 const rowsOf = (rows: readonly StatRow[]) => rows.map((row) => [label(row.source), row.amount]);
 
-// The owner's build on gamestegy: Body 3, Reflexes 18, the other three at 20, Solo 60, License to
-// Chrome, Renaissance Punk and Edgerunner, 352 capacity used of 356 with Epimorphic Skeleton, Spring
-// Joints and Second Heart as the only cyberware that feeds health.
+// The owner's build on gamestegy: Body 3, Reflexes 18, the other three at 20, every skill at 60,
+// License to Chrome, Renaissance Punk and Edgerunner, 352 capacity used of 356 with Epimorphic
+// Skeleton, Spring Joints and Second Heart as the only cyberware that feeds health.
 const ownersBuild = (): Build => {
-  const build = new Build(catalog);
+  const build = maxedBuild();
   raiseTo(build, 'reflexes', 18);
   for (const id of ['technical-ability', 'intelligence', 'cool'] as const) raiseTo(build, id, 20);
   maxWithParents(build, catalog.perk('renaissance-punk'));
@@ -116,7 +123,7 @@ describe('statBreakdown health', () => {
   });
 
   it('counts 460 with Body 20 and Solo 60', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
     raiseTo(build, 'body', 20);
 
     expect(of(build, 'health').total).toBe(460);
@@ -189,7 +196,7 @@ describe('statBreakdown measurements', () => {
   });
 
   it('adds Netrunner 10 and 30, Hack Queue and Queue Acceleration to RAM', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
     raiseTo(build, 'intelligence', 20);
     maxWithParents(build, catalog.perk('queue-acceleration'));
 
@@ -203,7 +210,7 @@ describe('statBreakdown measurements', () => {
   });
 
   it('counts armor from Technical Ability, Engineer and Subdermal Armor with its attunement', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
     install(build, 'integumentary-system-1', 'subdermal-armor');
 
     const armor = of(build, 'armor');
@@ -250,7 +257,7 @@ describe('statBreakdown rules', () => {
   });
 
   it('keeps a perk that needs a situation out of the total and lists it apart', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
     raiseTo(build, 'technical-ability', 20);
     maxWithParents(build, catalog.perk('edgerunner'));
 
@@ -265,7 +272,7 @@ describe('statBreakdown rules', () => {
   });
 
   it('lists Shinobi 40 with the wiki ceiling of 10% mitigation chance, out of the total', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
 
     const mitigation = of(build, 'mitigation-chance');
 
@@ -296,7 +303,7 @@ describe('statBreakdown rules', () => {
   });
 
   it('shows only V own headshot part and leaves the weapon part to the weapon', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
     raiseTo(build, 'cool', 20);
     install(build, 'legs-1', 'lynx-paws');
 

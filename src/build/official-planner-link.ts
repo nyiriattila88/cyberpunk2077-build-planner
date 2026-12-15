@@ -72,7 +72,9 @@ export function readOfficialPlannerLink(
     });
   }
 
+  // The official planner has no skills or shards, so the build keeps both at their top.
   const build = new Build(catalog);
+  build.maxSkills();
   ATTRIBUTE_ORDER.forEach((id, index) => {
     while (build.attribute(id) < (levels[index] ?? 0) && build.canRaise(id)) build.raise(id);
   });

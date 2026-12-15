@@ -2,7 +2,9 @@
 
 - Status: Accepted (2026-12-05). Amended by
   [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md) on
-  2026-12-05: Edgerunner's 50 is an overrun that costs half a percent of max health a point
+  2026-12-05: Edgerunner's 50 is an overrun that costs half a percent of max health a point.
+  Amended on 2026-12-15, see the amendment below: a new build starts every skill at 1, and a zero
+  skill digit still reads as 60
 - Date: 2026-12-05
 
 ## Context
@@ -75,6 +77,34 @@ skills or shards and gives the same defaults.
 Not verified in the game: that Edgerunner's 50 counts as capacity rather than as an allowed overrun, the
 planner follows the wiki and gamestegy. (ADR 0014 treats it as an overrun, as the perk's text says.) The capacity shards' 74 is the wiki's count of 60 in the base
 game and up to 14 in Phantom Liberty.
+
+## Amendment (2026-12-15): a new build starts every skill at 1
+
+The owner asked for a clean slate that looks like a new character. The page opened without a build
+and Reset All both make `new Build(catalog)` (`src/app/use-build.ts`), and it had every skill at 60,
+which a new character has not reached.
+
+- **A new build starts every skill at 1**, `SKILL_LEVELS.min` in `src/data/skills.ts`, the level a
+  skill starts at in the game. `Build` keeps only the skills above it, as it keeps only the attributes
+  above their start, so `isEmpty` still means nothing planned and a new build keeps the plain page
+  address. `maxSkills` sets every skill to 60, which is no longer an empty build (`src/build/build.ts`).
+- **A new build has 73 perk points and 275 capacity**: 59 + 0 + 14 and 201 + 0 + 74. A skill at 1 has
+  none of its rewards, so the Skills tab shows +0 of 10 perk points and +0 of 15 capacity, and the
+  Stats tab counts no skill reward until a skill is raised. Every skill at 60 gives the 83 and 290 of
+  the Decision again. The shards are not tied to the skills and still start at their top: 14 perk
+  shards and 74 shard capacity.
+- **The code does not change, and every code keeps its meaning.** A skill digit is still 60 minus the
+  level, so a zero still reads as 60, and a new build's code carries 59 in each skill digit. Decoding
+  walks the perks before the skill digits, so it now starts from a build with every skill at 60
+  (`maxSkills` in `src/build/build-code.ts`): the perks go in with every perk point, and a skill digit
+  then lowers its skill as before. Starting from a new build would turn away every code whose perks
+  need more than 73 points. The pinned codes in `src/build/build-code.test.ts` did not change, the
+  builds they stand for raise every skill to 60 first.
+- **The official link reader still gives every skill at 60**, as the Decision says, since the official
+  planner has no skills (`src/build/official-planner-link.ts`).
+
+Writing the skill digit as the level itself was set aside for the reason in Considered: every shared
+code would open with its skills at 1 and lose its perks.
 
 ## Sources
 

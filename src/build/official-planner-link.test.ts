@@ -8,11 +8,11 @@ const PLANNER = 'https://www.cyberpunk.net/en/build-planner';
 const read = (query: string) => readOfficialPlannerLink(catalog, `${PLANNER}?${query}`);
 
 describe('readOfficialPlannerLink', () => {
-  it('opens the planner start page as an empty build', () => {
+  it('opens the planner start page with nothing bought', () => {
     const result = read('a=33333&b=&r=&i=&t=&c=&e=');
 
-    expect(result?.build.isEmpty()).toBe(true);
-    expect(result?.skipped).toBe(0);
+    expect([result?.build.attributePointsSpent(), result?.build.perkPointsSpent()]).toEqual([0, 0]);
+    expect([result?.build.spentIn('relic'), result?.skipped]).toEqual([0, 0]);
   });
 
   // The official planner has no skills or shards, so a link means them all at their top.

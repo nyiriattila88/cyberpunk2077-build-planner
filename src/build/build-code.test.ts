@@ -43,11 +43,19 @@ const pick = <T>(roll: (below: number) => number, items: readonly T[]): T => {
   return item;
 };
 
+// A new build with every skill at 60. Every pinned build below starts from it, as its code has a
+// zero in each skill digit.
+const maxedBuild = (): Build => {
+  const build = new Build(catalog);
+  build.maxSkills();
+  return build;
+};
+
 // Whatever a player could click together: skills and shards, attribute levels, perk levels, and a
 // few taken back.
 const randomBuild = (seed: number): Build => {
   const roll = random(seed);
-  const build = new Build(catalog);
+  const build = maxedBuild();
   for (const skill of SKILLS) if (roll(3) === 0) build.setSkill(skill.id, 1 + roll(60));
   if (roll(3) === 0) build.setPerkShards(roll(15));
   if (roll(3) === 0) build.setShardCapacity(roll(75));
@@ -82,7 +90,7 @@ const randomBuild = (seed: number): Build => {
 // Every slot open and filled: Technical Ability 20 with the perks that open the slots and the
 // Cellular Adapter.
 const loadedBuild = (): Build => {
-  const build = new Build(catalog);
+  const build = maxedBuild();
   for (let level = 3; level < 20; level++) build.raise('technical-ability');
   const maxPerk = (id: PerkId): void => {
     const perk = catalog.perk(id);
@@ -207,7 +215,7 @@ const smallArmedBuild = (): Build => {
 
 // Every attribute point and every perk and Relic point spent, with as many perk shards as given.
 const fullBuild = (perkShards = 14): Build => {
-  const build = new Build(catalog);
+  const build = maxedBuild();
   build.setPerkShards(perkShards);
   for (const id of ['body', 'reflexes', 'technical-ability', 'cool'] as const) {
     for (let level = 3; level < 20; level++) build.raise(id);
@@ -228,7 +236,7 @@ const pinnedFullBuild = (): Build => {
 
 // The build of the screenshot that put Double Trouble and Ninjutsu right.
 const smallBuild = (): Build => {
-  const build = new Build(catalog);
+  const build = maxedBuild();
   for (let level = 3; level < 15; level++) build.raise('cool');
   for (const id of ['feline-footwork', 'double-trouble', 'ninjutsu'] as const) {
     const perk = catalog.perk(id);
@@ -307,8 +315,8 @@ const LOWERED_TIERS = {
 const GRENADE_DIGIT = quickhackDigit(8) * 352n;
 
 describe('createBuildCodec', () => {
-  it('writes an empty build as ~A', () => {
-    expect(codec.encode(new Build(catalog))).toBe('~A');
+  it('writes a build with every skill at 60 and nothing else as ~A', () => {
+    expect(codec.encode(maxedBuild())).toBe('~A');
   });
 
   it('reads back every random build exactly', () => {
@@ -422,6 +430,30 @@ describe('createBuildCodec', () => {
     expect(SKILLS.map((skill) => decoded?.skill(skill.id))).toEqual([60, 60, 60, 60, 60]);
     expect([decoded?.perkShards(), decoded?.shardCapacity()]).toEqual([14, 74]);
     expect([decoded?.perkPointsSpent(), decoded?.perkPointsLeft()]).toEqual([80, 3]);
+  });
+
+  it('reads a code whose skill digits are zero with every skill at 60 and every perk it holds', () => {
+    const codes = ['~A', codec.encode(fullBuild())];
+
+    const decoded = codes.map((code) => codec.decode(code));
+
+    expect(codes.map((code) => (valueOf(code) / FIRST_SKILL_DIGIT) % 60n ** 5n)).toEqual([0n, 0n]);
+    expect(decoded.map((build) => SKILLS.map((skill) => build?.skill(skill.id)))).toEqual([
+      [60, 60, 60, 60, 60],
+      [60, 60, 60, 60, 60],
+    ]);
+    expect(decoded.map((build) => build?.perkPointsSpent())).toEqual([0, 83]);
+  });
+
+  it('writes a new build with 59 in every skill digit and reads it back with every skill at 1', () => {
+    const code = codec.encode(new Build(catalog));
+
+    const decoded = codec.decode(code);
+
+    // 60 - 1 in each of the five skill digits, and 0 in every other digit.
+    expect(valueOf(code)).toBe(FIRST_SKILL_DIGIT * (60n ** 5n - 1n));
+    expect(SKILLS.map((skill) => decoded?.skill(skill.id))).toEqual([1, 1, 1, 1, 1]);
+    expect([decoded?.isEmpty(), decoded && codec.encode(decoded)]).toEqual([true, code]);
   });
 
   it('reads back a build with lowered skills and shards', () => {
@@ -691,6 +723,9 @@ describe('createBuildCodec', () => {
 
   it('rejects a second spelling of a build', () => {
     expect([codec.decode('~AA'), codec.decode('.AA')]).toEqual([null, null]);
-    expect([codec.decode('~A')?.isEmpty(), codec.decode('.A')?.isEmpty()]).toEqual([true, true]);
+    expect([codec.decode('~A'), codec.decode('.A')].map((b) => b && codec.encode(b))).toEqual([
+      '~A',
+      '~A',
+    ]);
   });
 });
