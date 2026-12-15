@@ -7,6 +7,9 @@
   does". An iconic item and a weapon mod that needs a higher tier keep saying so.
 - A skill's rewards read one under another, each level beside its reward, like the wiki's table of
   a skill's ranks.
+- An iconic cyberware item's slot is gold with circuit traces, as in the game, and its star sits in
+  the top left corner, clear of the remove button. The Cyberware picker's list keeps its height
+  whichever item's details are shown under it.
 
 ## 0.4.0 - 2026-12-15
 

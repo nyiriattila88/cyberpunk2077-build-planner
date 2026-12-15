@@ -8,6 +8,15 @@
   height: var(--tile, 88px);
 }
 
+/* An iconic item's slot is gold with circuit traces, as the game draws it. A regular one stays red. */
+.slot-tile.iconic {
+  --tile-edge: #b98a2c;
+  --tile-fill:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44'><path fill='none' stroke='%23f5c85a' stroke-opacity='.5' stroke-width='1.2' d='M0 8h14l6 6v12h24M0 26h6M34 0v10l6 6h4M0 16h4M34 36v8M8 44v-6l6-6h10M8 0v3'/><g fill='%23f5c85a' fill-opacity='.65'><circle cx='6' cy='26' r='1.6'/><circle cx='4' cy='16' r='1.6'/><circle cx='34' cy='36' r='1.6'/><circle cx='24' cy='32' r='1.6'/><circle cx='8' cy='3' r='1.6'/></g></svg>")
+      0 0 / 44px 44px,
+    linear-gradient(160deg, #7d5614, #3f2a08 75%);
+}
+
 .slot-tile-button {
   display: block;
   width: 100%;
@@ -121,9 +130,10 @@
   filter: drop-shadow(0 0 2px #000);
 }
 
+/* Top left, clear of the remove button in the top right corner. */
 .slot-tile-frame .iconic-mark {
   top: 5px;
-  right: 6px;
+  left: 8px;
   width: 16px;
   height: 16px;
 }
@@ -601,8 +611,10 @@
   cursor: default;
 }
 
+/* A fixed share of the picker, so the list above keeps its height whichever item is shown. */
 .cw-details {
-  flex: none;
+  flex: 0 0 45%;
+  overflow-y: auto;
   padding-top: 6px;
   border-top: 1px solid var(--panel-border);
 }
@@ -614,11 +626,6 @@
 
 .cw-details p {
   margin: 0 0 6px;
-}
-
-.cw-details {
-  max-height: 50%;
-  overflow-y: auto;
 }
 
 .cw-details h5,

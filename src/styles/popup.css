@@ -73,9 +73,9 @@
   margin-top: 8px;
 }
 
-/* The picker's details, without the rule and the height they have under a list. */
+/* The picker's details, without the rule and the fixed share they have under a list. */
 .popup .cw-details {
-  max-height: none;
+  flex: none;
   padding-top: 0;
   border-top: 0;
 }

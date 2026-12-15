@@ -114,13 +114,18 @@ describe('App cyberware', () => {
     );
   });
 
-  it('marks an iconic item in the list, on its slot and in its details, and no other', async () => {
+  it('marks an iconic item in the list, on its gold slot and in its details, and no other', async () => {
     const build = new Build(catalog);
     const slot = catalog.cyberware.slot('integumentary-system-1');
     build.install(slot, catalog.cyberware.item('chitin'));
+    build.install(catalog.cyberware.slot('frontal-cortex-1'), catalog.cyberware.item('ex-disk'));
     const { user } = await openCyberware(codec.encode(build));
 
     const tile = slotButton(/^Integumentary System slot 1: Chitin, Iconic$/);
+    expect(tile.closest('.slot-tile')).toHaveClass('iconic');
+    expect(slotButton(/^Frontal Cortex slot 1: Ex-Disk$/).closest('.slot-tile')).not.toHaveClass(
+      'iconic',
+    );
     await user.click(tile);
     const chitin = within(picker()).getByRole('button', { name: /^Chitin/ });
     const countershell = within(picker()).getByRole('button', { name: /^Countershell/ });

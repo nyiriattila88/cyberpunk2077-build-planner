@@ -14,7 +14,7 @@ export type TileContent =
       readonly rarity: TileRarity;
       // The tier in the corner, or empty for an item without one.
       readonly badge: string;
-      // A star on the picture, for an iconic item.
+      // A star on the picture and a gold slot, for an iconic item.
       readonly iconic?: boolean;
     };
 
@@ -65,7 +65,11 @@ export function SlotTile({
   const locked = content.kind === 'locked';
   const { trigger, popup: card } = usePopup(popup);
   return (
-    <div className={`slot-tile ${content.kind}${selected ? ' selected' : ''}`}>
+    <div
+      className={`slot-tile ${content.kind}${selected ? ' selected' : ''}${
+        content.kind === 'filled' && content.iconic === true ? ' iconic' : ''
+      }`}
+    >
       <button
         {...trigger}
         id={id}
