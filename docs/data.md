@@ -141,6 +141,11 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   already counts its own bonus to max RAM, as a note on its page says: gamestegy has 12 at T4 (the +5
   arrives there), 13 at T5, 16 at T5+ and 20 at T5++, so the 20 is the T5++ figure. The wiki's page is
   unsure whether the top is at T5 or T5++, see the contradictions below.
+- **Cyberdeck Breach Protocol buffer** per tier is in `buffer` since 2026-12-15, the infobox's
+  `cd_buffer`. It was an effect line in `src/data/cyberware-effects.ts` before, and its values moved
+  unchanged, the Rippler's pairs included (see the table of pairs below). Six decks have it, the
+  Militech Canto has none in the data, while the deck table in
+  [inventory-data.md](inventory-data.md#cyberdecks-ram-and-quickhack-slots) gives it 4.
 - **Quickhack slots** of five decks (Arasaka Shadow, Biotech Σ, Militech Paraline, Raven Microcyber and
   Tetratronic Rippler) are the wiki's, and gamestegy's differ: its plus tiers have one slot more than
   ours, so Arasaka Shadow's T1 to T5++ are 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8 there and 4, 4, 5, 5, 6, 6,
@@ -222,7 +227,9 @@ per tier for each name ([ADR 0023](adr/0023-effects-are-lines-in-our-words-with-
 The numbers are the wiki's, read from each page's infobox (`effects`, `armor`, `cd_ram`, `cd_buffer`,
 `duration`, `upload_time`) and its Overview section. No sentence is the wiki's: the wiki's text is CC
 BY-SA, so only the facts are taken. The short `effect` of `src/data/cyberware.ts` stays as the
-summary. A quickhack has none: the card beside its slot tile lists its lines at its tier.
+summary. A cyberdeck's RAM and buffer are not lines but the `ram` and `buffer` fields of
+`src/data/cyberware.ts`, see [Cyberware](#cyberware). A quickhack has none: the card beside its slot
+tile lists its lines at its tier.
 
 How the wiki's notation becomes a value per tier:
 

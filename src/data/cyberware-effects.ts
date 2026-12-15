@@ -5,12 +5,6 @@ import type { EffectLineData } from './effect-lines';
 // no line has only the short summary in `effect`. The sources and the readings are in docs/data.md.
 export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLineData<Tier>[]>> = {
   'arasaka-shadow': [
-    {
-      text: 'Breach Protocol buffer of {buffer}.',
-      values: {
-        buffer: [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4],
-      },
-    },
     { text: 'Quickhacks enemies and devices while you scan.' },
     {
       text: 'Enemies need {trace}% longer to trace you.',
@@ -46,12 +40,6 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     },
   ],
   'biotech-sigma': [
-    {
-      text: 'Breach Protocol buffer of {buffer}.',
-      values: {
-        buffer: [1, 2, 2, 3, 3, 4, 4, 4, 4],
-      },
-    },
     { text: 'Quickhacks enemies and devices while you scan.' },
     {
       text: 'Combat quickhacks last {duration}% longer.',
@@ -135,12 +123,6 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     },
   ],
   'militech-paraline': [
-    {
-      text: 'Breach Protocol buffer of {buffer}.',
-      values: {
-        buffer: [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4],
-      },
-    },
     { text: 'Quickhacks enemies and devices while you scan.' },
     { text: 'Quickhacks deal 10% more damage.', from: 'T2' },
     { text: 'Monowire deals 2% more damage for every RAM unit spent, up to 30%.', from: 'T3' },
@@ -169,7 +151,6 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     },
   ],
   'netwatch-netdriver': [
-    { text: 'Breach Protocol buffer of 4.' },
     { text: 'Quickhacks enemies and devices while you scan.' },
     { text: 'Quickhacks sent through cameras are 20% harder to trace.' },
     { text: 'Device and vehicle quickhacks cost half the RAM.' },
@@ -200,12 +181,6 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     },
   ],
   'raven-microcyber': [
-    {
-      text: 'Breach Protocol buffer of {buffer}.',
-      values: {
-        buffer: [2, 3, 3, 4, 4, 4, 4],
-      },
-    },
     { text: 'Quickhacks enemies and devices while you scan.' },
     {
       text: 'Quickhacks that spread reach {spread}% farther.',
@@ -218,12 +193,6 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     },
   ],
   'tetratronic-rippler': [
-    {
-      text: 'Breach Protocol buffer of {buffer}.',
-      values: {
-        buffer: [1, [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], 4, 4, 4],
-      },
-    },
     { text: 'Quickhacks enemies and devices while you scan.' },
     { text: 'Weapons deal 15% more damage to enemies under a non-Combat quickhack.', from: 'T2' },
     {

@@ -37,6 +37,10 @@ const picker = (): HTMLElement => screen.getByRole('region', { name: /^Cyberware
 
 const decoded = (code: string | null | undefined) => (code ? codec.decode(code) : null);
 
+// True when the first element comes before the second in the page.
+const comesBefore = (first: Element, second: Element): boolean =>
+  (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+
 describe('App cyberware', () => {
   it('installs an item at its highest tier from the slot it opens, and writes it into the link', async () => {
     const { user, shown } = await openCyberware();
@@ -115,6 +119,41 @@ describe('App cyberware', () => {
     expect(within(picker()).getByText('Cyberware capacity').nextElementSibling).toHaveTextContent(
       /^\d+$/,
     );
+  });
+
+  it("lists a regular installed item's Cyberware capacity above its Effects heading", async () => {
+    const build = new Build(catalog);
+    const slot = catalog.cyberware.slot('frontal-cortex-1');
+    build.install(slot, catalog.cyberware.item('bioconductor'));
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Frontal Cortex slot 1: Bioconductor$/));
+    const capacity = within(picker()).getByText('Cyberware capacity');
+    const heading = within(picker()).getByRole('heading', { name: 'Effects' });
+
+    expect(comesBefore(capacity, heading)).toBe(true);
+  });
+
+  it("lists an installed cyberdeck's numbers, Buffer size 4 last, above Effects that name no buffer", async () => {
+    const build = new Build(catalog);
+    const slot = catalog.cyberware.slot('operating-system-1');
+    build.install(slot, catalog.cyberware.item('arasaka-shadow'));
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Operating System: Arasaka Shadow$/));
+    const terms = Array.from(picker().querySelectorAll('.cw-details dt'));
+    const heading = within(picker()).getByRole('heading', { name: 'Effects' });
+
+    expect(terms.map((term) => term.textContent)).toEqual([
+      'Cyberware capacity',
+      'Quickhack slots',
+      'RAM',
+      'Buffer size',
+    ]);
+    expect(terms.at(-1)?.nextElementSibling).toHaveTextContent(/^4$/);
+    expect(terms.every((term) => comesBefore(term, heading))).toBe(true);
+    expect(heading.nextElementSibling).toHaveTextContent('Quickhacks enemies and devices');
+    expect(heading.nextElementSibling).not.toHaveTextContent('Breach Protocol buffer');
   });
 
   it('marks an iconic item in the list, on its gold slot and in its details, and no other', async () => {

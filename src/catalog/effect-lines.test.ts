@@ -171,6 +171,17 @@ describe('createCatalog effect checks', () => {
     );
   });
 
+  it('refuses a cyberdeck buffer list that misses a tier', () => {
+    const base = sources({});
+    const items = CYBERWARE.map((item) =>
+      item.id === 'biotech-sigma' ? { ...item, buffer: [1, 4] } : item,
+    );
+
+    const create = () => createCatalog({ ...base, cyberware: { ...base.cyberware, items } });
+
+    expect(create).toThrow('The cyberware "biotech-sigma" has 2 buffer values for 9 tiers');
+  });
+
   it('refuses an upload time list that misses a tier', () => {
     const quickhacks = {
       ...QUICKHACK_EFFECTS,
@@ -198,11 +209,9 @@ describe('effectsAt, pinned from the wiki', () => {
 
   it('opens the Arasaka Shadow lines tier by tier and raises the trace bonus on the plus tiers', () => {
     expect(cyberware('arasaka-shadow', 'T1')).toEqual([
-      'Breach Protocol buffer of 0.',
       'Quickhacks enemies and devices while you scan.',
     ]);
     expect(cyberware('arasaka-shadow', 'T5++')).toEqual([
-      'Breach Protocol buffer of 4.',
       'Quickhacks enemies and devices while you scan.',
       'Enemies need 100% longer to trace you.',
       'Covert quickhacks cost 2 RAM less.',
@@ -220,6 +229,25 @@ describe('effectsAt, pinned from the wiki', () => {
     expect(['T2', 'T4', 'T5++'].map((tier) => atTier(biotech.ram, biotech, tier as 'T2'))).toEqual([
       6, 8, 9,
     ]);
+  });
+
+  it('gives every cyberdeck but the Militech Canto its buffer as a field and in no effect line', () => {
+    const decks = catalog.cyberware.items.filter((item) => item.quickhackSlots !== undefined);
+    const shadow = catalog.cyberware.item('arasaka-shadow');
+
+    const withoutBuffer = decks.filter((deck) => deck.buffer === undefined).map((deck) => deck.id);
+    const shadowBuffer = ['T1', 'T3', 'T5++'].map((tier) =>
+      atTier(shadow.buffer, shadow, tier as 'T1'),
+    );
+    const bufferLines = catalog.cyberware.items.flatMap((item) =>
+      item.tierList
+        .flatMap((tier) => cyberware(item.id, tier))
+        .filter((line) => line.includes('Breach Protocol buffer')),
+    );
+
+    expect(withoutBuffer).toEqual(['militech-canto']);
+    expect(shadowBuffer).toEqual([0, 2, 4]);
+    expect(bufferLines).toEqual([]);
   });
 
   it('keeps the wiki top up to T5++ where gamestegy rises past it, such as Bioconductor 35%', () => {
