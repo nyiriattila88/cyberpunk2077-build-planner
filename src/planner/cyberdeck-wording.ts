@@ -6,7 +6,7 @@ export const quickhackTierLabel = (tier: QuickhackTier): string =>
   tier === 'iconic' ? 'Iconic' : `T${tier}`;
 
 export const quickhackEffectsHeading = (tier: QuickhackTier): string =>
-  `What it does at ${quickhackTierLabel(tier)}`;
+  `Effects at ${quickhackTierLabel(tier)}`;
 
 export const seconds = (value: number): string => `${value} s`;
 

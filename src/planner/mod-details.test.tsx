@@ -16,7 +16,7 @@ describe('ModDetails', () => {
   it('shows Jue with its top tier numbers and no tier written', () => {
     const { container } = render(<ModDetails mod={inventory.mod('jue')} />);
 
-    expect(screen.getByText('What it does')).toBeDefined();
+    expect(screen.getByText('Effects')).toBeDefined();
     expect(container).not.toHaveTextContent('T5');
     expect(lineTexts()).toEqual(['Zoom +1.3', 'Effective range +60%', 'Aim-down-sights time -10%']);
   });
@@ -24,7 +24,7 @@ describe('ModDetails', () => {
   it('shows the lines of an iconic mod and marks it Iconic', () => {
     const { container } = render(<ModDetails mod={inventory.mod('wallpuncher')} />);
 
-    expect(screen.getByText('What it does')).toBeDefined();
+    expect(screen.getByText('Effects')).toBeDefined();
     expect(container.querySelector('.hint')).toHaveTextContent('Iconic');
     expect(lineTexts()).toEqual([
       'Charges to 200% in the time a normal full charge takes',

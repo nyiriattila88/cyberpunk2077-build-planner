@@ -345,7 +345,7 @@ describe('App inventory', () => {
     await user.click(tile(/^Scope: empty/));
     const mods = picker(/^Mods for /);
     await user.hover(within(mods).getByRole('button', { name: /^Jue/ }));
-    const details = within(mods).getByText('What it does').closest('.inv-mod');
+    const details = within(mods).getByText('Effects').closest('.inv-mod');
     if (!(details instanceof HTMLElement)) throw new Error('No mod details');
 
     expect(details).toHaveTextContent('Zoom +1.3');
@@ -494,7 +494,7 @@ describe('App cyberdeck', () => {
 
     await user.click(tile(/^Quickhack slot 1: Overheat/));
     const heading = within(picker(/^Quickhacks for /)).getByRole('heading', {
-      name: 'What it does at T3',
+      name: 'Effects at T3',
     });
     const figures = heading.parentElement?.querySelector('dl');
 
@@ -510,7 +510,7 @@ describe('App cyberdeck', () => {
 
     await user.click(tile(/^Quickhack slot 1: Overheat/));
     const lines = within(picker(/^Quickhacks for /))
-      .getByRole('heading', { name: 'What it does at Iconic' })
+      .getByRole('heading', { name: 'Effects at Iconic' })
       .nextElementSibling?.querySelectorAll('li');
 
     expect([...(lines ?? [])].filter((line) => line.textContent.startsWith('Iconic'))).toHaveLength(

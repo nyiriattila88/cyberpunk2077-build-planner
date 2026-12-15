@@ -5,6 +5,8 @@
 - An iconic item's slot looks like the game's: gold circuit traces on a near black board, in bundles
   that bend from the diagonal up to the top, with ring pads between them. An iconic weapon's slot on
   the Inventory tab has it too.
+- The effects of a cyberware item, a mod or a quickhack are headed Effects, and a cyberware item's
+  cost reads Cyberware capacity, as the game and the wiki call it.
 
 ## 0.6.0 - 2026-12-15
 

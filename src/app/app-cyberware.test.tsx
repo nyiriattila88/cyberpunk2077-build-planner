@@ -107,10 +107,13 @@ describe('App cyberware', () => {
     const { user } = await openCyberware(codec.encode(build));
 
     await user.click(slotButton(/^Frontal Cortex slot 1: Bioconductor$/));
-    const heading = within(picker()).getByRole('heading', { name: 'What it does' });
+    const heading = within(picker()).getByRole('heading', { name: 'Effects' });
 
     expect(heading.nextElementSibling).toHaveTextContent(
       'Quickhacks can crit, with +35% crit chance.',
+    );
+    expect(within(picker()).getByText('Cyberware capacity').nextElementSibling).toHaveTextContent(
+      /^\d+$/,
     );
   });
 
@@ -157,7 +160,7 @@ describe('App cyberware', () => {
     await user.click(slotButton(/^Integumentary System slot 1: empty/));
 
     await user.hover(within(picker()).getByRole('button', { name: /^ProxiShield/ }));
-    const heading = within(picker()).getByRole('heading', { name: 'What it does' });
+    const heading = within(picker()).getByRole('heading', { name: 'Effects' });
 
     expect(heading.nextElementSibling).toHaveTextContent(
       'An enemy attacking from 3 m deals 20% less damage, fading to none at 6 m.',

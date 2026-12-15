@@ -64,7 +64,7 @@ export function CyberwareDetails({
       )}
       <dl>
         <div>
-          <dt>Cost</dt>
+          <dt>Cyberware capacity</dt>
           <dd>{build.cyberwareCost(item)}</dd>
         </div>
         {armor !== undefined && (

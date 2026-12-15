@@ -69,7 +69,7 @@ describe('popup cards', () => {
     render(<QuickhackCard slotted={{ quickhack: ping, tier: '3', ram: 5 }} />);
 
     expect(screen.getByRole('heading', { name: 'Ping' })).toBeInTheDocument();
-    expect(screen.getByText('What it does at T3')).toBeInTheDocument();
+    expect(screen.getByText('Effects at T3')).toBeInTheDocument();
     expect(
       screen.getByText('RAM by tier: T1 4 · T2 4 · T3 5 · T4 5 · T5 7 · Iconic 4'),
     ).toBeVisible();

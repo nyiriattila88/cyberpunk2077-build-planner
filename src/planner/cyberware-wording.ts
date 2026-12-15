@@ -50,7 +50,7 @@ export const ICONIC = 'Iconic';
 export const BETWEEN_TIERS =
   'The wiki gives the values at the tiers around this one, not at this one';
 
-export const EFFECTS_HEADING = 'What it does';
+export const EFFECTS_HEADING = 'Effects';
 
 export const CAPACITY_BONUS = 'Capacity';
 

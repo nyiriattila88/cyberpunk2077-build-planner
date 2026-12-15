@@ -141,7 +141,7 @@ export function modFitsText(mod: WeaponMod): string {
 
 // The labels of a mod's details.
 export const MOD_LABELS = {
-  effect: 'What it does',
+  effect: 'Effects',
   iconic: 'Iconic',
   fits: 'Fits',
   installedOn: 'Installed on',
