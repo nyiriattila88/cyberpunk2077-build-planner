@@ -82,7 +82,7 @@ describe('App inventory', () => {
 
     const restored = decoded(shown.at(-1))?.weapon(inventory.weaponSlot('weapon-1'));
     expect(chips).not.toBeInTheDocument();
-    expect(tile(/^Weapon 1: M251s Ajax T5\+\+/)).toBeInTheDocument();
+    expect(tile(/^Weapon 1: M251s Ajax$/)).toBeInTheDocument();
     expect(restored?.weapon.id).toBe('m251s-ajax');
     expect(restored?.tier).toBe('5++');
     expect(restored?.mods.scope?.id).toBe('jue');
@@ -238,7 +238,7 @@ describe('App inventory', () => {
     expect(within(detail).getByRole('list', { name: 'Notes' })).toBeInTheDocument();
   });
 
-  it('shows a mod at its top tier only', async () => {
+  it('shows a mod at its top tier only, without writing the tier', async () => {
     const build = new Build(catalog);
     const slot = inventory.weaponSlot('weapon-1');
     build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
@@ -247,11 +247,12 @@ describe('App inventory', () => {
     await user.click(tile(/^Scope: empty/));
     const mods = picker(/^Mods for /);
     await user.hover(within(mods).getByRole('button', { name: /^Jue/ }));
-    const details = within(mods).getByText('What it does at T5').closest('.inv-mod');
+    const details = within(mods).getByText('What it does').closest('.inv-mod');
     if (!(details instanceof HTMLElement)) throw new Error('No mod details');
 
     expect(details).toHaveTextContent('Zoom +1.3');
-    expect(details).toHaveTextContent('Long scope · T5');
+    expect(details).toHaveTextContent('Long scope');
+    expect(details).not.toHaveTextContent('T5');
     expect(details).not.toHaveTextContent('Zoom +1.1');
     expect(details.querySelectorAll('.mod-tier')).toHaveLength(0);
   });
@@ -404,7 +405,7 @@ describe('App cyberdeck', () => {
     const build = new Build(catalog);
     build.equipWeapon(inventory.weaponSlot('weapon-2'), inventory.weapon('catahoula'));
     await openTab('Summary', codec.encode(build));
-    const card = screen.getByRole('group', { name: /^Weapon 2: Catahoula T/ });
+    const card = screen.getByRole('group', { name: /^Weapon 2: Catahoula$/ });
 
     act(() => {
       card.focus();
@@ -426,9 +427,7 @@ describe('App cyberdeck', () => {
     const card = (name: string): HTMLElement => screen.getByRole('group', { name });
 
     expect(card('Quickhack slot 1: Overheat Iconic')).toHaveTextContent('Slot 1');
-    expect(card('Weapon 1: M251s Ajax T5++')).toHaveTextContent(
-      'M251s AjaxAssault rifle · PowerT5++',
-    );
+    expect(card('Weapon 1: M251s Ajax')).toHaveTextContent('M251s AjaxAssault rifle · Power');
     expect(
       within(screen.getByRole('list', { name: 'Mods on M251s Ajax' })).getAllByRole('group'),
     ).toEqual([card('Mod 1: Big Mag')]);

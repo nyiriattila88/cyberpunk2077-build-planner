@@ -2,17 +2,10 @@ import type { JSX } from 'react';
 import { modEffectsAt } from '../build/mod-effects';
 import type { WeaponMod } from '../catalog/inventory-catalog';
 import { EffectLineList } from './effect-line-list';
-import {
-  MOD_LABELS,
-  modEffectsHeading,
-  modFitsText,
-  modKindLabel,
-  modTopTierText,
-  preinstalledText,
-} from './inventory-wording';
+import { MOD_LABELS, modFitsText, modKindLabel, preinstalledText } from './inventory-wording';
 
 // What a scope, muzzle or mod does at its top tier, the one every weapon takes it at, and the weapons
-// it fits. An iconic mod has no tier, so its lines stand on their own.
+// it fits. The tier itself is not written: it is the top, and an iconic mod has none.
 export function ModDetails({ mod }: { readonly mod: WeaponMod }): JSX.Element {
   const preinstalled = preinstalledText(mod);
   const top = mod.tierList.at(-1) ?? null;
@@ -20,10 +13,11 @@ export function ModDetails({ mod }: { readonly mod: WeaponMod }): JSX.Element {
     <div className="inv-mod">
       <h4>{mod.name}</h4>
       <p className="hint">
-        {modKindLabel(mod.type)} · {modTopTierText(mod)}
+        {modKindLabel(mod.type)}
+        {mod.iconic && ` · ${MOD_LABELS.iconic}`}
         {mod.phantomLiberty && ` · ${MOD_LABELS.phantomLiberty}`}
       </p>
-      <h5>{top === null ? MOD_LABELS.effect : modEffectsHeading(top)}</h5>
+      <h5>{MOD_LABELS.effect}</h5>
       <EffectLineList lines={modEffectsAt(mod, top)} />
       <dl>
         <div>

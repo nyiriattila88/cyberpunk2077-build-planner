@@ -7,7 +7,7 @@ import { GUN_KINDS, type GunKind } from '../data/weapons';
 import { modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import {
   modBlockReason,
-  modTopTierText,
+  modIconicText,
   modTypeLabel,
   quickItemBlockReason,
   socketLabel,
@@ -60,8 +60,7 @@ function WeaponDetails({ weapon }: { readonly weapon: Weapon }): JSX.Element {
       <p>
         {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
         {weapon.iconic && ' · Iconic'}
-        {weapon.manufacturer !== null && ` · ${weapon.manufacturer}`} ·{' '}
-        {weaponTierRange(weapon.tiers)}
+        {weapon.manufacturer !== null && ` · ${weapon.manufacturer}`}
       </p>
       <WeaponStats weapon={weapon} />
       <WeaponFacts weapon={weapon} />
@@ -219,7 +218,7 @@ export function ModPicker({
         key: mod.id,
         name: mod.name,
         picture: modIconUrl(mod.id),
-        note: modTopTierText(mod),
+        note: modIconicText(mod),
         reason: block === null ? null : modBlockReason(block),
         current,
         details: <ModDetails key={mod.id} mod={mod} />,

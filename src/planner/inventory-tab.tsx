@@ -61,18 +61,14 @@ function WeaponSlotCard({
           kind: 'filled',
           picture: weaponIconUrl(equipped.weapon.id),
           rarity: tierRarity(equipped.tier),
-          badge: weaponTierLabel(equipped.tier),
+          badge: '',
         };
   const mods = equipped === null ? 0 : Object.keys(equipped.mods).length;
   return (
     <li className="inv-weapon">
       <SlotTile
         id={weaponTileId(slot.id)}
-        label={
-          equipped === null
-            ? `${name}: empty`
-            : `${name}: ${equipped.weapon.name} ${weaponTierLabel(equipped.tier)}`
-        }
+        label={equipped === null ? `${name}: empty` : `${name}: ${equipped.weapon.name}`}
         content={content}
         selected={selected}
         controls="inv-middle"
@@ -98,12 +94,7 @@ function WeaponSlotCard({
       <span className="inv-weapon-caption" aria-hidden="true">
         <span className="inv-weapon-slot">{name}</span>
         <span className="inv-weapon-name">{equipped?.weapon.name ?? 'Empty'}</span>
-        {equipped !== null && (
-          <small>
-            {weaponTierLabel(equipped.tier)}
-            {mods > 0 && ` · ${mods} ${mods === 1 ? 'mod' : 'mods'}`}
-          </small>
-        )}
+        {mods > 0 && <small>{`${mods} ${mods === 1 ? 'mod' : 'mods'}`}</small>}
       </span>
     </li>
   );

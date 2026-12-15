@@ -1,6 +1,7 @@
 # ADR 0029: A scope, muzzle or mod shows its top tier only
 
-- Status: Accepted (2026-12-15)
+- Status: Accepted (2026-12-15). Amended on 2026-12-15: the tier is no longer written, see
+  [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md#amendment-2026-12-15-the-top-tier-is-no-longer-written)
 - Date: 2026-12-15
 - Amends: [ADR 0025](0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md),
   [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)

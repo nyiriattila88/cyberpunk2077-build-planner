@@ -44,7 +44,7 @@ describe('App cyberware', () => {
     await user.click(slotButton(/^Nervous System slot 1: empty/));
     await user.click(within(picker()).getByRole('button', { name: /^Kerenzikov/ }));
 
-    expect(slotButton(/^Nervous System slot 1: Kerenzikov T5\+\+/)).toBeInTheDocument();
+    expect(slotButton(/^Nervous System slot 1: Kerenzikov$/)).toBeInTheDocument();
     expect(decoded(shown.at(-1))?.installed(catalog.cyberware.slot('nervous-system-1'))).toEqual({
       item: catalog.cyberware.item('kerenzikov'),
       tier: 'T5++',
@@ -106,8 +106,8 @@ describe('App cyberware', () => {
     build.install(slot, catalog.cyberware.item('bioconductor'));
     const { user } = await openCyberware(codec.encode(build));
 
-    await user.click(slotButton(/^Frontal Cortex slot 1: Bioconductor T5\+\+/));
-    const heading = within(picker()).getByRole('heading', { name: 'What it does at T5++' });
+    await user.click(slotButton(/^Frontal Cortex slot 1: Bioconductor$/));
+    const heading = within(picker()).getByRole('heading', { name: 'What it does' });
 
     expect(heading.nextElementSibling).toHaveTextContent(
       'Quickhacks can crit, with +35% crit chance.',
@@ -120,7 +120,7 @@ describe('App cyberware', () => {
     build.install(slot, catalog.cyberware.item('chitin'));
     const { user } = await openCyberware(codec.encode(build));
 
-    const tile = slotButton(/^Integumentary System slot 1: Chitin T5\+\+, Iconic$/);
+    const tile = slotButton(/^Integumentary System slot 1: Chitin, Iconic$/);
     await user.click(tile);
     const chitin = within(picker()).getByRole('button', { name: /^Chitin/ });
     const countershell = within(picker()).getByRole('button', { name: /^Countershell/ });
@@ -155,7 +155,7 @@ describe('App cyberware', () => {
     await user.click(slotButton(/^Integumentary System slot 1: empty/));
 
     await user.hover(within(picker()).getByRole('button', { name: /^ProxiShield/ }));
-    const heading = within(picker()).getByRole('heading', { name: 'What it does at T5++' });
+    const heading = within(picker()).getByRole('heading', { name: 'What it does' });
 
     expect(heading.nextElementSibling).toHaveTextContent(
       'An enemy attacking from 3 m deals 20% less damage, fading to none at 6 m.',
@@ -199,7 +199,8 @@ describe('App cyberware', () => {
     const listed = screen.getByRole('region', { name: 'Summary' }).textContent;
     await user.click(screen.getByRole('button', { name: 'Edit cyberware' }));
 
-    expect(listed).toContain('MonowireArms · T5++');
+    expect(listed).toContain('MonowireArms');
+    expect(listed).not.toContain('T5');
     expect(screen.getByRole('tab', { name: 'Cyberware' })).toHaveAttribute('aria-selected', 'true');
   });
 });

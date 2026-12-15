@@ -158,7 +158,7 @@ the name.
   category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab says why, from `Loadout.cyberdeck()`, and
   points to the Cyberware tab.
 - **Inventory:** the weapon slots as wide tiles and the quick access tiles on the left, the selected
-  weapon beside them at its highest tier with its mod sockets as tiles. A scope, muzzle or mod shows what it does at its top tier
+  weapon beside them at its highest tier with its mod sockets as tiles. A scope, muzzle or mod shows what it does at its top tier, without writing the tier
   ([ADR 0029](adr/0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)).
   A tile opens a list in place of the weapon, one click picks, and the reasons
   are the model's `*Block` results worded in `src/planner/inventory-wording.ts` and

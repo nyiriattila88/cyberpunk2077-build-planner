@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
-import { attunementText, blockReason, slotName, tierRange } from './cyberware-wording';
+import { attunementText, blockReason, slotName } from './cyberware-wording';
 
 const catalog = createGameCatalog();
 
@@ -35,13 +35,5 @@ describe('cyberware wording', () => {
     );
 
     expect(names).toEqual(['Legs', 'Hands slot 2']);
-  });
-
-  it('writes a one-tier item as its tier and the others as a range', () => {
-    const ranges = (['tattoo-together-forever', 'kerenzikov'] as const).map((id) =>
-      tierRange(catalog.cyberware.item(id)),
-    );
-
-    expect(ranges).toEqual(['T1', 'T2 to T5++']);
   });
 });

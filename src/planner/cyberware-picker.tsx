@@ -11,11 +11,10 @@ import {
   BETWEEN_TIERS,
   blockReason,
   CAPACITY_BONUS,
-  effectsHeading,
+  EFFECTS_HEADING,
   ICONIC,
   QUICKHACK_SLOTS,
   slotName,
-  tierRange,
 } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
 import { tierValueText } from './effect-line-text';
@@ -52,7 +51,7 @@ export function CyberwareDetails({
       <h4>{item.name}</h4>
       {item.iconic === true && <p className="cw-iconic">{ICONIC}</p>}
       <p>{item.effect}</p>
-      <h5>{effectsHeading(tier)}</h5>
+      <h5>{EFFECTS_HEADING}</h5>
       <EffectLineList lines={effectsAt(item, tier)} rangeNote={BETWEEN_TIERS} />
       {item.attunement !== undefined && attunement !== null && (
         <div className="cw-attunement">
@@ -68,10 +67,6 @@ export function CyberwareDetails({
         <div>
           <dt>Cost</dt>
           <dd>{build.cyberwareCost(item)}</dd>
-        </div>
-        <div>
-          <dt>Tiers</dt>
-          <dd>{tierRange(item)}</dd>
         </div>
         {armor !== undefined && (
           <div>

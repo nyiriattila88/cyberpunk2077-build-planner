@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Nothing writes the top tier any more: a cyberware tile, a weapon tile, the Summary and the popup
+  cards name the item only, the picker has no Tiers row, and "What it does at T5++" is now "What it
+  does". An iconic item and a weapon mod that needs a higher tier keep saying so.
+
 ## 0.4.0 - 2026-12-15
 
 - A cyberware item and a weapon stay at their top tier, so the Cyberware picker and the weapon panel

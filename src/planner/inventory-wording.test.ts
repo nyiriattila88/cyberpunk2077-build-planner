@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import {
-  modEffectsHeading,
   modFitsText,
+  modIconicText,
   modKindLabel,
-  modTopTierText,
   preinstalledText,
   modBlockReason,
   quickItemBlockReason,
@@ -49,15 +48,13 @@ describe('inventory wording', () => {
     expect(quickItemBlockReason({ kind: 'wrong-slot' })).toBe('Not for this slot');
   });
 
-  it('words a mod type, its top tier and the weapons it fits', () => {
+  it('words a mod type, whether it is iconic and the weapons it fits', () => {
     const { mod } = catalog.inventory;
 
     expect([
       modKindLabel(mod('gaki').type),
-      modTopTierText(mod('gaki')),
-      modTopTierText(mod('kneel')),
-      modTopTierText(mod('firecracker')),
-      modEffectsHeading('5'),
+      modIconicText(mod('gaki')),
+      modIconicText(mod('firecracker')),
       modFitsText(mod('gaki')),
       modFitsText(mod('handyman')),
       modFitsText(mod('pax')),
@@ -65,10 +62,8 @@ describe('inventory wording', () => {
       preinstalledText(mod('kanetsugu')),
     ]).toEqual([
       'Tech sniper scope',
-      'T5',
-      'T5',
-      'Iconic, no tier',
-      'What it does at T5',
+      '',
+      'Iconic',
       'Tech: Sniper rifle',
       'Pistol, Revolver, SMG, Shotgun',
       'Any weapon',

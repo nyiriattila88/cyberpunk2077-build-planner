@@ -155,7 +155,7 @@ function CyberwareSummary({
           {filled.map(({ slot, installed }) => (
             <li key={slot.id}>
               <SummaryEntry
-                label={`${slotName(catalog, slot)}: ${installed.item.name} ${installed.tier}`}
+                label={`${slotName(catalog, slot)}: ${installed.item.name}`}
                 className="summary-item"
                 popup={() => (
                   <CyberwareDetails
@@ -168,9 +168,7 @@ function CyberwareSummary({
               >
                 <img src={cyberwareIconUrl(installed.item.id)} alt="" width="40" height="40" />
                 <span className="summary-name">{installed.item.name}</span>
-                <small>
-                  {slotName(catalog, slot)} · {installed.tier}
-                </small>
+                <small>{slotName(catalog, slot)}</small>
               </SummaryEntry>
             </li>
           ))}

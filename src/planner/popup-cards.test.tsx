@@ -9,7 +9,7 @@ const { inventory } = catalog;
 const slot = inventory.weaponSlot('weapon-1');
 
 describe('popup cards', () => {
-  it('shows a weapon with its class and tier and a bar for each of its main numbers', () => {
+  it('shows a weapon with its class and a bar for each of its main numbers, and no tier', () => {
     const build = new Build(catalog);
     build.equipWeapon(slot, inventory.weapon('catahoula'));
 
@@ -17,7 +17,8 @@ describe('popup cards', () => {
 
     const bars = [...container.querySelectorAll('.pop-bars li')].map((row) => row.textContent);
     expect(screen.getByRole('heading', { name: 'Catahoula' })).toBeInTheDocument();
-    expect(container.querySelector('.pop-kind')).toHaveTextContent(/Iconic · T5\+*$/);
+    expect(container.querySelector('.pop-kind')?.textContent).not.toMatch(/T\d/);
+    expect(container.querySelector('.pop-kind')).toHaveTextContent(/Iconic$/);
     expect(bars).toEqual([
       'Damage per hit61',
       'Attacks per second5',
@@ -43,7 +44,7 @@ describe('popup cards', () => {
     expect(damageBar?.style.width).toBe(`${String((100 * 61) / highestDamage)}%`);
   });
 
-  it('shows a fitted mod at the tier the weapon takes it, with the numbers of that tier alone', () => {
+  it('shows a fitted mod with the numbers of the tier the weapon takes it at alone', () => {
     const build = new Build(catalog);
     build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
     build.fitMod(slot, 'scope', inventory.mod('jue'));
@@ -52,7 +53,8 @@ describe('popup cards', () => {
 
     const fitted = screen.getByRole('list', { name: 'Fitted mods' });
     expect(within(fitted).getByText('Scope')).toBeInTheDocument();
-    expect(fitted).toHaveTextContent('Jue T5');
+    expect(fitted).toHaveTextContent('Jue');
+    expect(fitted).not.toHaveTextContent('T5');
     expect(fitted).toHaveTextContent('Zoom +1.3Effective range +60%Aim-down-sights time -10%');
     expect(fitted).not.toHaveTextContent('+1.1');
   });

@@ -93,7 +93,7 @@ function cyberwareRule(
   unit: Unit,
 ): string {
   const { rule } = source;
-  const kind = `Cyberware, ${source.tier}`;
+  const kind = 'Cyberware';
   switch (rule.kind) {
     case 'attunement': {
       const attribute = catalog.tree(rule.attribute).name;

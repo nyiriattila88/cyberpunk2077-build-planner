@@ -1,7 +1,7 @@
 import type { WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModBlock, QuickItemBlock } from '../build/loadout';
 import type { ModSocketId } from '../data/inventory-slots';
-import type { ModSlotType, ModTier, ModType } from '../data/weapon-mods';
+import type { ModSlotType, ModType } from '../data/weapon-mods';
 import type { WeaponClass, WeaponKind, WeaponTier } from '../data/weapons';
 
 const CLASS_LABELS: Readonly<Record<WeaponClass, string>> = {
@@ -128,17 +128,6 @@ export function quickItemBlockReason(block: QuickItemBlock): string {
 // The wiki's type of a scope, muzzle or mod, such as "Short scope" or "Blade mod".
 export const modKindLabel = (type: ModType): string => MOD_KIND_LABELS[type];
 
-export const modTierLabel = (tier: ModTier): string => `T${tier}`;
-
-// The tier a mod is shown at, its highest, or that an iconic mod has none.
-export const modTopTierText = (mod: WeaponMod): string => {
-  const top = mod.tierList.at(-1);
-  return top === undefined ? 'Iconic, no tier' : modTierLabel(top);
-};
-
-// Above what a scope, muzzle or mod does at its top tier.
-export const modEffectsHeading = (tier: ModTier): string => `What it does at ${modTierLabel(tier)}`;
-
 // The weapons a mod fits, from its classes and kinds: "Pistol, Revolver" or "Power: Sniper rifle".
 export function modFitsText(mod: WeaponMod): string {
   const { classes, kinds } = mod.accepts;
@@ -152,13 +141,17 @@ export function modFitsText(mod: WeaponMod): string {
 
 // The labels of a mod's details.
 export const MOD_LABELS = {
-  effect: 'Effect',
+  effect: 'What it does',
+  iconic: 'Iconic',
   fits: 'Fits',
   installedOn: 'Installed on',
   note: 'Note',
   phantomLiberty: 'Phantom Liberty',
   fitted: 'Fitted mods',
 } as const;
+
+// Beside a mod's name in a list: only an iconic mod, which is a named piece, has a word for it.
+export const modIconicText = (mod: WeaponMod): string => (mod.iconic ? MOD_LABELS.iconic : '');
 
 // The weapons whose wiki page says they come with the mod installed.
 export const preinstalledText = (mod: WeaponMod): string =>

@@ -1,7 +1,7 @@
 import type { InstallBlock } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
-import { ATTUNEMENT_STATS, type Tier } from '../data/cyberware';
+import { ATTUNEMENT_STATS } from '../data/cyberware';
 
 const signed = (value: number): string => (value > 0 ? `+${value}` : `${value}`);
 
@@ -46,17 +46,11 @@ export const ATTUNED = 'Attuned';
 // What the game calls an item that is a named piece, with its own effect and a fixed look.
 export const ICONIC = 'Iconic';
 
-// The item's tiers as a range, or its one tier.
-export const tierRange = (item: Cyberware): string =>
-  item.tiers.lowest === item.tiers.highest
-    ? item.tiers.lowest
-    : `${item.tiers.lowest} to ${item.tiers.highest}`;
-
 // Said on hover over a range in an effect line.
 export const BETWEEN_TIERS =
   'The wiki gives the values at the tiers around this one, not at this one';
 
-export const effectsHeading = (tier: Tier): string => `What it does at ${tier}`;
+export const EFFECTS_HEADING = 'What it does';
 
 export const CAPACITY_BONUS = 'Capacity';
 

@@ -225,7 +225,7 @@ export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
             {weapons.map((breakdown) => {
               const id = dpsId(breakdown.slot.id);
               const expanded = open.has(id);
-              const name = `${breakdown.weapon.name} ${breakdown.tier}`;
+              const name = breakdown.weapon.name;
               const value = breakdown.total === null ? 'no figure' : statValue(breakdown.total, '');
               return (
                 <li key={id} className={`st-item${expanded ? ' expanded' : ''}`}>

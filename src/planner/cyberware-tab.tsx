@@ -90,10 +90,10 @@ function CyberwareSlotTile({
       kind: 'filled',
       picture: cyberwareIconUrl(installed.item.id),
       rarity: rarityOf(installed.tier),
-      badge: installed.tier,
+      badge: '',
       iconic: installed.item.iconic === true,
     };
-    label = `${name}: ${installed.item.name} ${installed.tier}${installed.item.iconic === true ? `, ${ICONIC}` : ''}`;
+    label = `${name}: ${installed.item.name}${installed.item.iconic === true ? `, ${ICONIC}` : ''}`;
   }
   return (
     <li>

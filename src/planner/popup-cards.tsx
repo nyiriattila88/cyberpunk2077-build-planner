@@ -12,7 +12,6 @@ import { EffectLineList } from './effect-line-list';
 import { PerkDescription } from './info-panel';
 import {
   MOD_LABELS,
-  modTierLabel,
   socketLabel,
   weaponClassLabel,
   weaponKindLabel,
@@ -54,7 +53,7 @@ export function PerkCard({
   );
 }
 
-// A fitted mod at the tier the weapon takes it at, with that tier's lines, or an iconic mod's lines.
+// A fitted mod with its lines at the tier the weapon takes it at, or an iconic mod's lines.
 function FittedMod({
   mod,
   tier,
@@ -65,16 +64,13 @@ function FittedMod({
   const lines = mod.iconic || tier !== null ? modEffectsAt(mod, tier) : [];
   return (
     <>
-      <p className="pop-mod-name">
-        {mod.name}
-        {tier !== null && <small> {modTierLabel(tier)}</small>}
-      </p>
+      <p className="pop-mod-name">{mod.name}</p>
       {lines.length > 0 && <EffectLineList lines={lines} />}
     </>
   );
 }
 
-// The weapon in a slot: its picture, class, tier, the wiki's main numbers as bars, its iconic and
+// The weapon in a slot: its picture, class, the wiki's main numbers as bars, its iconic and
 // intrinsic mods and the mods fitted on it.
 export function WeaponCard({
   catalog,
@@ -101,7 +97,7 @@ export function WeaponCard({
           <h4 className={tierRarity(tier)}>{weapon.name}</h4>
           <p className="pop-kind">
             {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
-            {weapon.iconic && ' · Iconic'} · {weaponTierLabel(tier)}
+            {weapon.iconic && ' · Iconic'}
           </p>
         </div>
       </div>

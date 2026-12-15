@@ -105,8 +105,8 @@ describe('sourceRule', () => {
     );
 
     expect([attunement, effect]).toEqual([
-      'Cyberware, T5++, attunement +0.5 per Body point',
-      'Cyberware, T5++, raised by License to Chrome',
+      'Cyberware, attunement +0.5 per Body point',
+      'Cyberware, raised by License to Chrome',
     ]);
   });
 });

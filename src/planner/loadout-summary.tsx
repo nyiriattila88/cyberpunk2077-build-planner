@@ -6,7 +6,6 @@ import { MOD_SOCKETS } from '../data/inventory-slots';
 import { modIconUrl, quickhackIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { cyberdeckText, quickhackSlotName, quickhackTierLabel } from './cyberdeck-wording';
 import {
-  modTierLabel,
   socketLabel,
   weaponClassLabel,
   weaponKindLabel,
@@ -18,7 +17,7 @@ import { QuickhackCard, QuickItemCard, WeaponCard } from './popup-cards';
 import { SummaryEntry } from './summary-entry';
 import { tierRarity } from './tile-rarity';
 
-// A weapon slot as a picture card with the weapon's name, type and tier, its fitted mods under it.
+// A weapon slot as a picture card with the weapon's name and type, its fitted mods under it.
 function WeaponSummary({
   catalog,
   build,
@@ -33,12 +32,12 @@ function WeaponSummary({
   const { weapon, tier } = equipped;
   const fitted = MOD_SOCKETS.flatMap((socket) => {
     const mod = equipped.mods[socket];
-    return mod === undefined ? [] : [{ socket, mod, modTier: build.modTier(slot, mod) }];
+    return mod === undefined ? [] : [{ socket, mod }];
   });
   return (
     <>
       <SummaryEntry
-        label={`${weaponSlotName(slot)}: ${weapon.name} ${weaponTierLabel(tier)}`}
+        label={`${weaponSlotName(slot)}: ${weapon.name}`}
         className="summary-weapon-card"
         popup={() => <WeaponCard catalog={catalog} build={build} slot={slot} />}
       >
@@ -48,11 +47,10 @@ function WeaponSummary({
           {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
           {weapon.iconic && ' · Iconic'}
         </small>
-        <small className="summary-weapon-tier">{weaponTierLabel(tier)}</small>
       </SummaryEntry>
       {fitted.length > 0 && (
         <ul className="summary-mods" aria-label={`Mods on ${weapon.name}`}>
-          {fitted.map(({ socket, mod, modTier }) => (
+          {fitted.map(({ socket, mod }) => (
             <li key={socket}>
               <SummaryEntry
                 label={`${socketLabel(socket)}: ${mod.name}`}
@@ -61,10 +59,7 @@ function WeaponSummary({
               >
                 <img src={modIconUrl(mod.id)} alt="" width="40" height="40" />
                 <span className="summary-name">{mod.name}</span>
-                <small>
-                  {socketLabel(socket)}
-                  {modTier !== null && ` · ${modTierLabel(modTier)}`}
-                </small>
+                <small>{socketLabel(socket)}</small>
               </SummaryEntry>
             </li>
           ))}

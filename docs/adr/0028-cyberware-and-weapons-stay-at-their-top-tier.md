@@ -2,7 +2,9 @@
 
 - Status: Accepted (2026-12-14). Amended on 2026-12-15: the top is the wiki's number, see
   [the amendment](#amendment-2026-12-15-the-top-is-the-wikis-number), and on 2026-12-15 again: so is
-  the top armor, see [the second amendment](#amendment-2026-12-15-the-top-armor-is-the-wikis-too)
+  the top armor, see [the second amendment](#amendment-2026-12-15-the-top-armor-is-the-wikis-too),
+  and on 2026-12-15 once more: the top tier is no longer written, see
+  [the third amendment](#amendment-2026-12-15-the-top-tier-is-no-longer-written)
 - Date: 2026-12-14
 - Amends: [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md),
   [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
@@ -65,3 +67,14 @@ T5++ armor is now the wiki's, eight items in all, among them Bionic Joints 130 f
 Frame 117 for 77, listed under the armor table in [docs/data.md](../data.md). The armor below the top
 stays gamestegy's. Jenkins' Tendons and Reinforced Tendons keep gamestegy's top, as the wiki gives
 each one figure for its lowest tier and no highest.
+
+## Amendment 2026-12-15: the top tier is no longer written
+
+Every item is always at its top tier, so a "T5++" on a tile, a Tiers row, a "What it does at T5++"
+heading and the tier in a weapon's caption said the same thing everywhere and told the reader
+nothing. The owner asked for them out. A cyberware tile, a weapon tile, the Summary entries and the
+popup cards name the item only, and the details heading reads "What it does". A scope, muzzle or mod
+gives the same ([ADR 0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)). What stays is
+what says something: an iconic item is marked Iconic, a mod or weapon that needs a higher weapon
+tier says so beside it ("Needs a T5 weapon", "Opens at T4"), the DPS breakdown names the tier its
+base figure is for, and quickhacks, the health item and the grenade keep their tier chips.
