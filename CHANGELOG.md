@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 - 2026-12-15
 
 - An iconic cyberware item's gold slot has denser circuit traces, closer to the game's, and the
   star on an iconic item's picture is gone: the gold slot and the word Iconic in the list mark it.
