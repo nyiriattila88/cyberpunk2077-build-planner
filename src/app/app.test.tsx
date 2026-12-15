@@ -122,6 +122,17 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: /^Painkiller,/ })).not.toBeInTheDocument();
   });
 
+  it('names the perks each row of an attribute tree opens, from Rookie at 4 to Legend at 20', async () => {
+    const { user } = openPlanner();
+
+    await openTree(user, 'Body');
+
+    expect(screen.getByTitle('Rookie perks open at 4')).toHaveTextContent('4Rookie');
+    expect(screen.getByTitle('Pro perks open at 9')).toHaveTextContent('9Pro');
+    expect(screen.getByTitle('Phenom perks open at 15')).toHaveTextContent('15Phenom');
+    expect(screen.getByTitle('Legend perks open at 20')).toHaveTextContent('20Legend');
+  });
+
   it('describes the perk under the pointer, with what it waits for', async () => {
     const { user } = openPlanner();
     await openTree(user, 'Body');

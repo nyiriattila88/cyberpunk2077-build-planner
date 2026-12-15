@@ -7,6 +7,8 @@
   the Inventory tab has it too.
 - The effects of a cyberware item, a mod or a quickhack are headed Effects, and a cyberware item's
   cost reads Cyberware capacity, as the game and the wiki call it.
+- Each row of an attribute tree names its perks under the attribute level it opens at: Rookie at 4,
+  Pro at 9, Phenom at 15 and Legend at 20.
 
 ## 0.6.0 - 2026-12-15
 

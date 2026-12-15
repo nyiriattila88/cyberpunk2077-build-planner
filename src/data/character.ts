@@ -4,6 +4,16 @@ export const ATTRIBUTE_RANGE = { min: 3, max: 20 } as const;
 // The attribute levels the rows of a tree open at, bottom to top.
 export const PERK_TIERS = [4, 9, 15, 20] as const;
 
+export type PerkTier = (typeof PERK_TIERS)[number];
+
+// The game's name for the perks of each row.
+export const PERK_TIER_NAMES: Readonly<Record<PerkTier, string>> = {
+  4: 'Rookie',
+  9: 'Pro',
+  15: 'Phenom',
+  20: 'Legend',
+};
+
 export type Budget = {
   readonly levelCap: number;
   // Attribute points to spend on top of the 3 each attribute starts with.

@@ -1,6 +1,7 @@
 import type { JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Tree } from '../catalog/catalog';
+import { PERK_TIER_NAMES } from '../data/character';
 import { isAttribute, type AttributeId } from '../data/trees';
 import { CANVAS, SCALE, TIER_LABEL_X, TIER_ROWS, toCanvas, TREE_VIEW } from './geometry';
 import { sameTarget, type InfoTarget } from './info-target';
@@ -15,7 +16,8 @@ type TreePaneProps = {
   readonly onShow: (target: InfoTarget) => void;
 };
 
-// A faint mark of the attribute level each row opens at, brighter once the attribute reaches it.
+// A faint mark of the attribute level each row opens at and the game's name for its perks, brighter
+// once the attribute reaches it.
 function TierMarks({
   attribute,
   build,
@@ -33,9 +35,10 @@ function TierMarks({
             key={row.level}
             className={`tier${level >= row.level ? ' reached' : ''}`}
             style={{ left, top }}
-            title={`Opens at ${row.level}`}
+            title={`${PERK_TIER_NAMES[row.level]} perks open at ${row.level}`}
           >
             {row.level}
+            <small>{PERK_TIER_NAMES[row.level]}</small>
           </span>
         );
       })}

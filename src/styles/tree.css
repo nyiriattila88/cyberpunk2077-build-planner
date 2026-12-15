@@ -22,7 +22,8 @@
   background-repeat: no-repeat;
 }
 
-/* The official planner has no row labels: a faint mark is all that is left of them. */
+/* The official planner has no row labels: a faint mark of the level and the row's name is all that
+   is left of them. */
 .tier {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -30,6 +31,14 @@
   font-family: Rajdhani, sans-serif;
   font-size: 40px;
   font-weight: 600;
+}
+
+.tier small {
+  display: block;
+  font-size: 20px;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .tier.reached {
