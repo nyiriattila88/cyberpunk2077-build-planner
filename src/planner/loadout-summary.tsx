@@ -57,7 +57,7 @@ function WeaponSummary({
               <SummaryEntry
                 label={`${socketLabel(socket)}: ${mod.name}`}
                 className="summary-item"
-                popup={() => <ModDetails mod={mod} weaponTop={modTier} />}
+                popup={() => <ModDetails mod={mod} />}
               >
                 <img src={modIconUrl(mod.id)} alt="" width="40" height="40" />
                 <span className="summary-name">{mod.name}</span>

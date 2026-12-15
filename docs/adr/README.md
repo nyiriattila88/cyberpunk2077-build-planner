@@ -33,6 +33,7 @@ file names read as a list of them.
 | [0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)          | The build keeps three weapons and a tilde marks the shorter code          |
 | [0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)                        | A card beside a tile replaces the browser's tooltip                       |
 | [0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md)                              | Cyberware and weapons stay at their top tier                              |
+| [0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)                             | A scope, muzzle or mod shows its top tier only                            |
 
 ## How to write one
 

@@ -9,7 +9,7 @@ import { QUICKHACKS } from '../data/quickhacks';
 import { TREES } from '../data/trees';
 import { createCatalog } from './catalog';
 import { atTier } from './cyberware-catalog';
-import { effectsAt, knownEffects, resolveEffects, type EffectLine } from './effect-lines';
+import { effectsAt, resolveEffects, type EffectLine } from './effect-lines';
 import { createGameCatalog } from './game-catalog';
 
 const catalog = createGameCatalog();
@@ -313,26 +313,7 @@ describe('effectsAt, pinned from the wiki', () => {
   });
 });
 
-describe('knownEffects', () => {
-  it('lists every tier the source gives each number of and leaves a skipped one out', () => {
-    const owner = {
-      id: 'test',
-      tierList: TIERS,
-      effects: resolveEffects(
-        TIERS,
-        [{ text: '+{crit}% crit chance.', values: { crit: [5, [5, 10], 10] } }],
-        'test',
-      ),
-    };
-
-    const known = knownEffects(owner).map(({ tier, lines }) => [tier, lines.length]);
-
-    expect(known).toEqual([
-      ['T2', 1],
-      ['T3', 1],
-    ]);
-  });
-
+describe('the top tier of a value list', () => {
   it('refuses a line without a number at the top tier, where the build keeps the item', () => {
     const lines = [{ text: '+{crit}%.', values: { crit: [5, 7, [7, 10] as const] } }];
 

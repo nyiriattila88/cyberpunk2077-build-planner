@@ -11,7 +11,7 @@ export function EffectLineList({
   markLabel,
 }: {
   readonly lines: readonly EffectLine[];
-  readonly rangeNote: string;
+  readonly rangeNote?: string;
   readonly marked?: ReadonlySet<number>;
   readonly markLabel?: string;
 }): JSX.Element {

@@ -87,24 +87,3 @@ export function effectsAt<T extends string>(
   if (lines === undefined) throw new Error(`"${owner.id}" has no tier ${tier}`);
   return lines;
 }
-
-type TieredOwner<T extends string> = {
-  readonly id: string;
-  readonly tierList: readonly T[];
-  readonly effects: TierEffects<T>;
-};
-
-// A tier's lines with every number the source gives, none of them only bracketed by its neighbours.
-const isKnown = (lines: readonly EffectLine[]): boolean =>
-  lines.every((line) => line.every((part) => part.kind !== 'range'));
-
-// Every tier the source gives each number of, from the lowest, with its lines. A tier it skips is
-// left out rather than shown as the values around it.
-export function knownEffects<T extends string>(
-  owner: TieredOwner<T>,
-): readonly { readonly tier: T; readonly lines: readonly EffectLine[] }[] {
-  return owner.tierList.flatMap((tier) => {
-    const lines = effectsAt(owner, tier);
-    return isKnown(lines) ? [{ tier, lines }] : [];
-  });
-}

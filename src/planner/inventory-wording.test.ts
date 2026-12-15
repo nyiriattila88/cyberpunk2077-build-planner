@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import {
+  modEffectsHeading,
   modFitsText,
   modKindLabel,
-  modTiersText,
-  modUnknownTierNote,
+  modTopTierText,
   preinstalledText,
   modBlockReason,
   quickItemBlockReason,
@@ -49,14 +49,15 @@ describe('inventory wording', () => {
     expect(quickItemBlockReason({ kind: 'wrong-slot' })).toBe('Not for this slot');
   });
 
-  it('words a mod type, its tiers and the weapons it fits', () => {
+  it('words a mod type, its top tier and the weapons it fits', () => {
     const { mod } = catalog.inventory;
 
     expect([
       modKindLabel(mod('gaki').type),
-      modTiersText(mod('gaki')),
-      modTiersText(mod('kneel')),
-      modTiersText(mod('firecracker')),
+      modTopTierText(mod('gaki')),
+      modTopTierText(mod('kneel')),
+      modTopTierText(mod('firecracker')),
+      modEffectsHeading('5'),
       modFitsText(mod('gaki')),
       modFitsText(mod('handyman')),
       modFitsText(mod('pax')),
@@ -64,21 +65,16 @@ describe('inventory wording', () => {
       preinstalledText(mod('kanetsugu')),
     ]).toEqual([
       'Tech sniper scope',
-      'T4 to T5',
+      'T5',
       'T5',
       'Iconic, no tier',
+      'What it does at T5',
       'Tech: Sniper rifle',
       'Pistol, Revolver, SMG, Shotgun',
       'Any weapon',
       'Blade weapons',
       'Achilles x-MOD2, The Headsman',
     ]);
-  });
-
-  it('says when the tier the weapon takes a mod at is one the wiki gives no numbers for', () => {
-    expect(modUnknownTierNote('2')).toBe(
-      'This weapon takes it at T2, a tier the wiki gives no numbers for.',
-    );
   });
 
   it('writes tiers with their T, a range or one tier, and when a socket opens', () => {

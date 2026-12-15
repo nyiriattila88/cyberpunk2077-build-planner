@@ -112,9 +112,9 @@ Beyond its name, slot, `accepts` and `stats`, each entry of `WEAPON_MODS` has:
 - `preinstalledOn`: the weapons whose page says they come with it, checked against `WEAPONS`.
 - `note`: what a line cannot hold, such as a wiki Bugs entry or how the mod is obtained.
 
-The build keeps no mod tier. The Inventory tab shows a row for each tier the data has every number
-of and marks the highest of its tiers the weapon takes (`Loadout.modTier`)
-([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)). How each value
+The build keeps no mod tier. The Inventory tab shows what a mod does at its top tier
+([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md),
+[ADR 0029](adr/0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)). How each value
 was read, the corrections and the contradictions are in [data.md](data.md#scopes-muzzles-and-mods).
 
 ### Mod slots

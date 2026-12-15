@@ -10,7 +10,8 @@
   rows (`src/planner/mod-details.tsx:20,50@5967258`, `src/planner/inventory-wording.ts:159,164@5967258`).
   Amended by [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) on 2026-12-14:
   the socket tile shows the rows in a card beside it, and a weapon's card lists each fitted mod at the
-  tier the weapon takes it
+  tier the weapon takes it. Amended by [ADR 0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)
+  on 2026-12-15: a mod shows its top tier only, with no rows by tier
 - Date: 2026-12-05
 
 ## Context

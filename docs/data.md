@@ -508,8 +508,10 @@ entries, pinned in `src/data/inventory-data.test.ts`:
 | SO-21 Saika  | crit damage 5        | crit damage 0 to 5  | At T5 the Overview swaps its ADS bonus for crit damage |
 | Silencio     | crit damage 25 to 50 | crit damage 0 to 50 | The crit damage starts at T4                           |
 
-A mod has no `effect` summary since 2026-12-14: the page shows its lines tier by tier
-([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md)).
+A mod has no `effect` summary since 2026-12-14: the page shows its lines at its top tier since
+2026-12-15, the numbers below it stay in the data
+([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md),
+[ADR 0029](adr/0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)).
 The numbers at the tiers the wiki skips are gamestegy's since 2026-12-14, where they agree with every
 number the wiki gives. Which ones, and the three mods and five top tiers left open, are in
 [inventory-data.md](inventory-data.md#what-is-missing-or-uncertain).

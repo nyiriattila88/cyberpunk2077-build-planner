@@ -7,7 +7,7 @@ import { GUN_KINDS, type GunKind } from '../data/weapons';
 import { modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import {
   modBlockReason,
-  modTiersText,
+  modTopTierText,
   modTypeLabel,
   quickItemBlockReason,
   socketLabel,
@@ -219,10 +219,10 @@ export function ModPicker({
         key: mod.id,
         name: mod.name,
         picture: modIconUrl(mod.id),
-        note: modTiersText(mod),
+        note: modTopTierText(mod),
         reason: block === null ? null : modBlockReason(block),
         current,
-        details: <ModDetails key={mod.id} mod={mod} weaponTop={build.modTier(slot, mod)} />,
+        details: <ModDetails key={mod.id} mod={mod} />,
         onPick: () => {
           onChange((draft) => {
             if (current) draft.removeMod(slot, socket);

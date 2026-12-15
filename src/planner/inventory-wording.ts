@@ -130,13 +130,14 @@ export const modKindLabel = (type: ModType): string => MOD_KIND_LABELS[type];
 
 export const modTierLabel = (tier: ModTier): string => `T${tier}`;
 
-// The tiers a mod comes in, "T1 to T5" or one tier, or that an iconic mod has none.
-export const modTiersText = (mod: WeaponMod): string => {
-  const first = mod.tierList[0];
-  const last = mod.tierList.at(-1);
-  if (first === undefined || last === undefined) return 'Iconic, no tier';
-  return first === last ? modTierLabel(first) : `${modTierLabel(first)} to ${modTierLabel(last)}`;
+// The tier a mod is shown at, its highest, or that an iconic mod has none.
+export const modTopTierText = (mod: WeaponMod): string => {
+  const top = mod.tierList.at(-1);
+  return top === undefined ? 'Iconic, no tier' : modTierLabel(top);
 };
+
+// Above what a scope, muzzle or mod does at its top tier.
+export const modEffectsHeading = (tier: ModTier): string => `What it does at ${modTierLabel(tier)}`;
 
 // The weapons a mod fits, from its classes and kinds: "Pistol, Revolver" or "Power: Sniper rifle".
 export function modFitsText(mod: WeaponMod): string {
@@ -149,18 +150,9 @@ export function modFitsText(mod: WeaponMod): string {
   return `${kindText}: ${classText}`;
 }
 
-// Beside a range in a mod's effect line: the wiki states no number for that tier.
-export const MOD_BETWEEN_TIERS = 'The wiki gives no number for this tier, only the tiers around it';
-
-// Above the tier rows when the tier the weapon takes the mod at has none: the wiki skips it.
-export const modUnknownTierNote = (tier: ModTier): string =>
-  `This weapon takes it at ${modTierLabel(tier)}, a tier the wiki gives no numbers for.`;
-
 // The labels of a mod's details.
 export const MOD_LABELS = {
   effect: 'Effect',
-  byTier: 'By tier',
-  thisWeapon: 'this weapon',
   fits: 'Fits',
   installedOn: 'Installed on',
   note: 'Note',

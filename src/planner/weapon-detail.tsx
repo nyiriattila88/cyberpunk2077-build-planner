@@ -67,11 +67,7 @@ function SocketTile({
         id={socketTileId(socket)}
         label={label}
         content={content}
-        popup={
-          mod === undefined
-            ? undefined
-            : () => <ModDetails mod={mod} weaponTop={build.modTier(slot, mod)} />
-        }
+        popup={mod === undefined ? undefined : () => <ModDetails mod={mod} />}
         onOpen={onPick}
         remove={
           mod === undefined
@@ -169,11 +165,7 @@ export function WeaponDetail({
           <h4 className="inv-detail-head">{MOD_LABELS.fitted}</h4>
           <div className="inv-fitted">
             {fitted.map((mod, index) => (
-              <ModDetails
-                key={`${String(index)}-${mod.id}-${tier}`}
-                mod={mod}
-                weaponTop={build.modTier(slot, mod)}
-              />
+              <ModDetails key={`${String(index)}-${mod.id}-${tier}`} mod={mod} />
             ))}
           </div>
         </>

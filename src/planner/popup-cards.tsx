@@ -3,7 +3,6 @@ import type { BuildView } from '../build/build';
 import type { EquippedItem, SlottedQuickhack } from '../build/loadout';
 import { modEffectsAt } from '../build/mod-effects';
 import type { Catalog, Perk } from '../catalog/catalog';
-import { knownEffects } from '../catalog/effect-lines';
 import type { WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import { MOD_SOCKETS } from '../data/inventory-slots';
 import type { ModTier } from '../data/weapon-mods';
@@ -12,7 +11,6 @@ import { quickhackRamText } from './cyberdeck-wording';
 import { EffectLineList } from './effect-line-list';
 import { PerkDescription } from './info-panel';
 import {
-  MOD_BETWEEN_TIERS,
   MOD_LABELS,
   modTierLabel,
   socketLabel,
@@ -56,8 +54,7 @@ export function PerkCard({
   );
 }
 
-// A fitted mod at the tier the weapon takes it at, with that tier's lines when the wiki gives each of
-// its numbers, or an iconic mod's lines.
+// A fitted mod at the tier the weapon takes it at, with that tier's lines, or an iconic mod's lines.
 function FittedMod({
   mod,
   tier,
@@ -65,16 +62,14 @@ function FittedMod({
   readonly mod: WeaponMod;
   readonly tier: ModTier | null;
 }): JSX.Element {
-  const lines = mod.iconic
-    ? modEffectsAt(mod, null)
-    : (knownEffects(mod).find((row) => row.tier === tier)?.lines ?? []);
+  const lines = mod.iconic || tier !== null ? modEffectsAt(mod, tier) : [];
   return (
     <>
       <p className="pop-mod-name">
         {mod.name}
         {tier !== null && <small> {modTierLabel(tier)}</small>}
       </p>
-      {lines.length > 0 && <EffectLineList lines={lines} rangeNote={MOD_BETWEEN_TIERS} />}
+      {lines.length > 0 && <EffectLineList lines={lines} />}
     </>
   );
 }
