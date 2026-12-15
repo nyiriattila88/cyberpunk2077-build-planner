@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.1 - 2026-12-15
 
 - The tab and the bookmark show cyberpunk.net's own icon, the yellow slash on black.
 - An iconic slot's circuit board reaches every edge and corner, its traces a muted metallic gold,
