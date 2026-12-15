@@ -73,6 +73,12 @@
   margin-top: 8px;
 }
 
+/* What a point of the attribute adds, under the attribute's summary. */
+.popup .pop-attribute-point {
+  margin: 8px 0 0;
+  color: var(--yellow);
+}
+
 /* The picker's details, without the rule and the fixed share they have under a list. */
 .popup .cw-details {
   flex: none;
