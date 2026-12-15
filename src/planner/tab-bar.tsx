@@ -1,6 +1,11 @@
 import type { JSX, KeyboardEvent, ReactNode } from 'react';
 
-export type TabItem<K extends string> = { readonly key: K; readonly label: string };
+export type TabItem<K extends string> = {
+  readonly key: K;
+  readonly label: string;
+  // Why the tab cannot be opened now, shown on hover. Absent while it can.
+  readonly unavailable?: string;
+};
 
 type TabBarProps<K extends string> = {
   readonly tabs: readonly TabItem<K>[];
@@ -14,7 +19,8 @@ const tabId = (key: string): string => `tab-${key}`;
 const panelId = (key: string): string => `panel-${key}`;
 const ARROW_STEP: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 };
 
-// The row of tabs over the planner card. The arrow keys move between tabs, as a tab list does.
+// The row of tabs over the planner card. The arrow keys move between tabs, as a tab list does, and
+// pass over a tab that cannot be opened.
 export function TabBar<K extends string>({
   tabs,
   current,
@@ -24,7 +30,9 @@ export function TabBar<K extends string>({
   const move = (event: KeyboardEvent, from: number): void => {
     const by = ARROW_STEP[event.key];
     if (by === undefined) return;
-    const next = tabs[(from + by + tabs.length) % tabs.length];
+    const next = tabs
+      .map((_, step) => tabs[(from + by * (step + 1) + tabs.length) % tabs.length])
+      .find((tab) => tab?.unavailable === undefined);
     if (next === undefined) return;
     event.preventDefault();
     onSelect(next.key);
@@ -44,9 +52,11 @@ export function TabBar<K extends string>({
               className="tab"
               aria-selected={selected}
               aria-controls={panelId(tab.key)}
+              aria-disabled={tab.unavailable !== undefined}
+              title={tab.unavailable}
               tabIndex={selected ? 0 : -1}
               onClick={() => {
-                onSelect(tab.key);
+                if (tab.unavailable === undefined) onSelect(tab.key);
               }}
               onKeyDown={(event) => {
                 move(event, index);

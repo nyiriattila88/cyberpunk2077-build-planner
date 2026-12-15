@@ -396,16 +396,54 @@ describe('App inventory', () => {
 });
 
 describe('App cyberdeck', () => {
-  it('says there are no quickhack slots without a cyberdeck and goes to the Cyberware tab', async () => {
+  it('greys out the Cyberdeck tab and Edit quickhacks without a cyberdeck and says why', async () => {
     const build = new Build(catalog);
     build.install(
       catalog.cyberware.slot('operating-system-1'),
       catalog.cyberware.item('dynalar-sandevistan'),
     );
-    const { user } = await openTab('Cyberdeck', codec.encode(build));
+    const { user } = await openTab('Summary', codec.encode(build));
+    const tab = screen.getByRole('tab', { name: 'Cyberdeck' });
+
+    await user.click(tab);
+
+    expect(tab).toHaveAttribute('aria-selected', 'false');
+    expect(tab).toHaveAttribute('aria-disabled', 'true');
+    expect(tab).toHaveAttribute(
+      'title',
+      'Dynalar Sandevistan is no cyberdeck, so there are no quickhack slots.',
+    );
+    expect(screen.getByRole('button', { name: 'Edit quickhacks' })).toBeDisabled();
+  });
+
+  it('passes over the greyed-out Cyberdeck tab with the arrow keys', async () => {
+    const { user } = await openTab('Cyberware');
+
+    await user.keyboard('{ArrowRight}');
+
+    expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveFocus();
+  });
+
+  it('opens the Cyberdeck tab from Edit quickhacks on the Summary with a cyberdeck', async () => {
+    const { user } = await openTab('Summary', codec.encode(deckBuild()));
+
+    await user.click(screen.getByRole('button', { name: 'Edit quickhacks' }));
+
+    expect(screen.getByRole('tab', { name: 'Cyberdeck' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Cyberdeck' })).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    );
+  });
+
+  it('says there are no quickhack slots when the cyberdeck goes while the tab is open', async () => {
+    const { user } = await openTab('Cyberdeck', codec.encode(deckBuild()));
+
+    await user.click(screen.getByRole('button', { name: 'Reset All' }));
 
     expect(screen.getByRole('region', { name: 'Operating System' })).toHaveTextContent(
-      'Dynalar Sandevistan is no cyberdeck, so there are no quickhack slots.',
+      'No operating system is installed, so there are no quickhack slots.',
     );
     expect(screen.queryByRole('region', { name: 'Quickhacks' })).not.toBeInTheDocument();
     await user.click(

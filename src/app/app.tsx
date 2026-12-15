@@ -5,6 +5,7 @@ import { GAME_VERSION } from '../data/game-version';
 import { plannerArtUrl } from '../planner/asset-urls';
 import { BuildNameField } from '../planner/build-name-field';
 import { CyberdeckTab } from '../planner/cyberdeck-tab';
+import { cyberdeckText } from '../planner/cyberdeck-wording';
 import { CyberwareTab } from '../planner/cyberware-tab';
 import { InventoryTab } from '../planner/inventory-tab';
 import { PerksTab } from '../planner/perks-tab';
@@ -57,6 +58,13 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
   const [tab, setTab] = useState<Tab>('perks');
   const [tree, setTree] = useState<Tree | null>(null);
   const name = build.name();
+  const deck = build.cyberdeck();
+  // Without quickhack slots the Cyberdeck tab has nothing to edit, so it stays closed and says why.
+  const tabs = TABS.map((item) =>
+    item.key === 'cyberdeck' && deck.kind !== 'cyberdeck'
+      ? { ...item, unavailable: cyberdeckText(deck) }
+      : item,
+  );
 
   useEffect(() => {
     document.title = name === '' ? TITLE : `${name} · ${TITLE}`;
@@ -89,7 +97,7 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
         <main className="planner">
           <BuildNameField name={name} onChange={apply} />
           <TabBar
-            tabs={TABS}
+            tabs={tabs}
             current={tab}
             onSelect={setTab}
             end={

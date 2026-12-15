@@ -8,7 +8,9 @@
   the list. Amended on 2026-12-14, see the amendment below: the Summary shows the bought perks with
   their icons and the weapons as picture cards, and each of its entries opens its card. Amended by
   the [2026-12-15 amendment of ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md#amendment-2026-12-15-the-weapon-list-opens-the-weapons-card):
-  the weapon list opens the weapon's card beside the hovered weapon, with no details under the list
+  the weapon list opens the weapon's card beside the hovered weapon, with no details under the list.
+  Amended on 2026-12-15, see the amendment below: the Cyberdeck tab and Edit quickhacks on the
+  Summary are greyed out while the operating system has no quickhack slots
 - Date: 2026-12-05
 
 ## Context
@@ -132,6 +134,28 @@ card announced through `aria-describedby` (`src/planner/summary-entry.tsx:6@7654
 keeps its way into its tab. The line under the inventory that said there was nothing in it is gone,
 three Empty slots say it. Checked in Chrome in a window 2327 CSS pixels wide and in a 416-pixel frame, where the weapon
 cards stack and the card stays inside the frame. Not verified: a real touch screen and a screen reader.
+
+## Amendment (2026-12-15): the Cyberdeck tab is greyed out without quickhack slots
+
+The owner pointed out that the Cyberdeck tab has nothing to edit while the operating system is a
+Berserk, a Sandevistan or missing: it only said so and pointed to the Cyberware tab.
+
+- **The tab is greyed out and does not open** while `Loadout.cyberdeck()` gives no cyberdeck
+  (`src/app/app.tsx`, `src/planner/tab-bar.tsx`). It keeps its place, so the row of tabs does not
+  move when a cyberdeck goes in or out, and its `title` says why in the words of `cyberdeckText`. A
+  tab's reason is one line of text, so the `title` fits here, unlike the cards of
+  [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md). The arrow keys pass over
+  it.
+- **Edit quickhacks on the Summary is greyed out with it** (`src/planner/loadout-summary.tsx`). The
+  line above the button says why.
+- **The tab's own text without a cyberdeck stays.** A tab that is open when the cyberdeck goes, after
+  Reset All for one, still says why and points to the Cyberware tab.
+
+Hiding the tab was considered and set aside: the row of tabs would change whenever the operating
+system does.
+
+Checked in a desktop browser on 2026-12-15 with no operating system, BioDyne Berserk and Arasaka
+Shadow. Not verified: a screen reader.
 
 ## Sources
 

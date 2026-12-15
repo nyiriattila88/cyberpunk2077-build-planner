@@ -131,9 +131,10 @@ export function QuickhackSummary({
   const slotted = Array.from({ length: build.quickhackSlots() }, (_, index) =>
     build.quickhack(index),
   ).flatMap((found, index) => (found === null ? [] : [{ index, found }]));
+  const deck = build.cyberdeck();
   return (
     <div className="summary-loadout">
-      <p>{cyberdeckText(build.cyberdeck())}</p>
+      <p>{cyberdeckText(deck)}</p>
       {slotted.length > 0 && (
         <ul className="summary-items">
           {slotted.map(({ index, found }) => (
@@ -155,7 +156,7 @@ export function QuickhackSummary({
           ))}
         </ul>
       )}
-      <button type="button" onClick={onEdit}>
+      <button type="button" disabled={deck.kind !== 'cyberdeck'} onClick={onEdit}>
         Edit quickhacks
       </button>
     </div>

@@ -71,6 +71,18 @@
   color: #29ffff;
 }
 
+/* A tab that cannot be opened now, its title says why. */
+.tab[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.tab[aria-disabled='true']:not([aria-selected='true']):hover {
+  border-color: transparent;
+  border-bottom-color: var(--panel-border);
+  color: var(--muted);
+}
+
 .reset-all {
   margin-bottom: 6px;
 }
