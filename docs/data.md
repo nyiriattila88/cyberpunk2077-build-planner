@@ -70,8 +70,9 @@ The cyberware capacity before cyberware:
 
 - capacity = 24 + 3 x (level cap - 1) + Engineer (5 at level 10, 10 more at 30) + Renaissance Punk (4
   for each attribute at 9 or higher) + capacity shards (0 to 74) + Edgerunner (50)
-- An empty build has 201 + 15 + 74 = 290. gamestegy shows 356 for Body 3, Reflexes 18, Technical
-  Ability, Intelligence and Cool 20 with both perks: 201 + 15 + 16 + 74 + 50, which the model gives too.
+- An empty build, every skill at 1, has 201 + 0 + 74 = 275. Engineer at 30 or higher makes it
+  201 + 15 + 74 = 290. gamestegy shows 356 for Body 3, Reflexes 18, Technical Ability, Intelligence and Cool
+  20, every skill at 60, with both perks: 201 + 15 + 16 + 74 + 50, which the model gives too.
 - The capacity shards are counted by the capacity they add, since their tier sets it. The wiki gives 60
   from the base game's shards and 13 to 14 from Phantom Liberty's.
 - Chrome Compressor adds 40 to 70 more by its tier and comes with the cyberware. The wiki caps the

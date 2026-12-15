@@ -2,10 +2,18 @@ import { describe, expect, it } from 'vitest';
 import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import { BUDGETS } from '../data/character';
+import { SKILL_LEVELS, SKILLS } from '../data/skills';
 import type { AttributeId } from '../data/trees';
 import { Build, normalizeBuildName } from './build';
 
 const catalog = createGameCatalog();
+
+// A build with every skill at 60, so it has the level cap's 83 perk points and Engineer's capacity.
+const maxedBuild = (): Build => {
+  const build = new Build(catalog);
+  build.maxSkills();
+  return build;
+};
 
 const raiseTo = (build: Build, id: AttributeId, level: number): void => {
   while (build.attribute(id) < level && build.canRaise(id)) build.raise(id);
@@ -26,10 +34,10 @@ const maxWithParents = (build: Build, perk: Perk): void => {
 const levels = (build: Build): ReadonlyMap<string, number> =>
   new Map(catalog.perks.filter((p) => build.level(p) > 0).map((p) => [p.id, build.level(p)]));
 
-// Every attribute point spent on four trees at 20 and 18, then every perk level they open, far more
-// than the 83 perk points.
+// Every skill at 60, every attribute point spent on four trees at 20 and 18, then every perk level they
+// open, far more than the 83 perk points.
 const spentBuild = (): Build => {
-  const build = new Build(catalog);
+  const build = maxedBuild();
   raiseTo(build, 'body', 20);
   raiseTo(build, 'reflexes', 20);
   raiseTo(build, 'technical-ability', 20);
@@ -177,7 +185,7 @@ describe('Build points', () => {
   });
 
   it('pays for the Relic tree with its own 15 points', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
     for (const perk of catalog.tree('relic').perks) max(build, perk.id);
 
     expect(build.relicPointsLeft()).toBe(0);
@@ -207,11 +215,19 @@ describe('Build points', () => {
 });
 
 describe('Build skills and shards', () => {
-  it('starts with every skill at 60, every shard and 83 perk points', () => {
+  it('starts a new build with every skill at 1, every shard and 73 perk points', () => {
     const build = new Build(catalog);
 
-    expect(build.skill('headhunter')).toBe(60);
+    expect(SKILLS.map(({ id }) => build.skill(id))).toEqual([1, 1, 1, 1, 1]);
+    expect(SKILLS.some(({ id }) => build.canLowerSkill(id))).toBe(false);
     expect([build.perkShards(), build.shardCapacity()]).toEqual([14, 74]);
+    expect(build.perkPointSources()).toEqual({ levels: 59, skills: 0, shards: 14 });
+    expect(build.perkPoints()).toBe(73);
+  });
+
+  it('gives the full 83 perk points once every skill is at 60', () => {
+    const build = maxedBuild();
+
     expect(build.perkPointSources()).toEqual({ levels: 59, skills: 10, shards: 14 });
     expect(build.perkPoints()).toBe(BUDGETS.phantomLiberty.perkPoints);
   });
@@ -233,7 +249,7 @@ describe('Build skills and shards', () => {
 
   it('gives a perk point at skill levels 15 and 35', () => {
     const levelsAndPoints = [35, 34, 15, 14].map((level) => {
-      const build = new Build(catalog);
+      const build = maxedBuild();
       build.setSkill('netrunner', level);
       return build.perkPoints();
     });
@@ -277,20 +293,24 @@ describe('Build skills and shards', () => {
     expect([build.perkShards(), build.canRaisePerkShards()]).toEqual([14, false]);
   });
 
-  it('sets every skill back to 60 on max', () => {
+  it('sets every skill to 60 on max, which leaves the build no longer empty', () => {
     const build = new Build(catalog);
-    build.setSkill('engineer', 3);
     build.setSkill('shinobi', 40);
-    const lowered = build.isEmpty();
 
     build.maxSkills();
 
-    expect(lowered).toBe(false);
-    expect([build.skill('engineer'), build.skill('shinobi'), build.isEmpty()]).toEqual([
-      60,
-      60,
-      true,
-    ]);
+    expect(SKILLS.map(({ id }) => build.skill(id))).toEqual([60, 60, 60, 60, 60]);
+    expect([build.perkPoints(), build.isEmpty()]).toEqual([83, false]);
+  });
+
+  it('counts a build as empty again once every skill is back at its lowest', () => {
+    const build = new Build(catalog);
+    build.setSkill('engineer', 3);
+    const raised = build.isEmpty();
+
+    build.setSkill('engineer', SKILL_LEVELS.min);
+
+    expect([raised, build.isEmpty()]).toEqual([false, true]);
   });
 
   it('leaves a clone unchanged by later skill and shard commands', () => {
@@ -301,23 +321,23 @@ describe('Build skills and shards', () => {
     build.setPerkShards(2);
     build.setShardCapacity(10);
 
-    expect([copy.skill('solo'), copy.perkShards(), copy.shardCapacity()]).toEqual([60, 14, 74]);
+    expect([copy.skill('solo'), copy.perkShards(), copy.shardCapacity()]).toEqual([1, 14, 74]);
   });
 });
 
 describe('Build capacity', () => {
-  it('counts 290 capacity for an empty build: level 60, Engineer and every shard', () => {
+  it('counts 275 capacity for an empty build: level 60 and every shard, nothing from Engineer at 1', () => {
     const build = new Build(catalog);
 
     expect(build.capacitySources()).toEqual({
       levels: 201,
-      engineer: 15,
+      engineer: 0,
       renaissancePunk: 0,
       shards: 74,
       chromeCompressor: 0,
       edgerunner: 0,
     });
-    expect(build.capacity()).toBe(290);
+    expect(build.capacity()).toBe(275);
   });
 
   it('gives Engineer 5 capacity at level 10 and 10 more at level 30', () => {
@@ -332,7 +352,7 @@ describe('Build capacity', () => {
 
   // The build gamestegy's planner shows at 356, its breakdown 201 + 15 + 16 + 74 + 50.
   it('counts Renaissance Punk for each attribute at 9 or higher and Edgerunner as 50', () => {
-    const build = new Build(catalog);
+    const build = maxedBuild();
     raiseTo(build, 'reflexes', 18);
     for (const id of ['technical-ability', 'intelligence', 'cool'] as const) raiseTo(build, id, 20);
     maxWithParents(build, catalog.perk('renaissance-punk'));
@@ -354,7 +374,7 @@ describe('Build capacity', () => {
 
     build.setShardCapacity(20);
 
-    expect(build.capacity()).toBe(236);
+    expect(build.capacity()).toBe(221);
   });
 });
 

@@ -75,8 +75,11 @@ describe('App stats', () => {
     expect(screen.queryAllByRole('button', { expanded: true })).toHaveLength(0);
   });
 
+  // Every skill at 60, so Shinobi 60 is there.
   it('lists a situational source apart and keeps it out of the total', async () => {
-    const { user } = await openStats();
+    const build = new Build(catalog);
+    build.maxSkills();
+    const { user } = await openStats(codec.encode(build));
 
     await user.click(statButton(/^Crit Chance \d/));
 

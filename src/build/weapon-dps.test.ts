@@ -177,12 +177,15 @@ describe('weaponDpsBreakdowns', () => {
     expect(breakdown.percentages.map((row) => row.kind)).toEqual(['crit']);
   });
 
-  // Every skill sits at 60 in a new build, so Solo 45 and Shinobi 45 are there.
+  // Every skill at 60, so Solo 45 and Shinobi 45 are there.
   it('lists the melee skill rewards on a melee weapon and leaves them off a gun', () => {
-    const melee = (id: WeaponId) =>
-      first(armed(id))
+    const melee = (id: WeaponId) => {
+      const build = armed(id);
+      build.maxSkills();
+      return first(build)
         .situational.filter((row) => row.kind === 'bonus' && row.source.kind === 'skill')
         .map((row) => (row.kind === 'bonus' ? row.when : null));
+    };
 
     const byWeapon = [melee('black-unicorn'), melee('knife'), melee('overture')];
 
@@ -217,8 +220,12 @@ describe('weaponDpsBreakdowns', () => {
     );
   });
 
+  // Every skill at 60, so V's own bonus is Headhunter's 10 and 15.
   it('lists the weapon headshot multiplier and V own headshot bonus apart', () => {
-    const breakdown = first(armed('overture'));
+    const build = armed('overture');
+    build.maxSkills();
+
+    const breakdown = first(build);
 
     expect(breakdown.situational.slice(0, 2)).toEqual([
       { kind: 'weapon-headshot', amount: 200, confidence: 'verified' },

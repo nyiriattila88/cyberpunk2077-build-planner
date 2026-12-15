@@ -110,7 +110,8 @@ export class Build {
   readonly #catalog: Catalog;
   readonly #attributes = new Map<AttributeId, number>();
   readonly #levels = new Map<PerkId, number>();
-  // Only the skills below their top level, as only the attributes above their start are kept.
+  // Only the skills above their lowest level, as only the attributes above their start are kept. A
+  // new build starts every skill at its lowest, as a new character does.
   readonly #skills = new Map<SkillId, number>();
   readonly #cyberware = new Map<SlotId, InstalledCyberware>();
   readonly #loadout: Loadout;
@@ -228,7 +229,7 @@ export class Build {
   // --- Skills and shards
 
   skill(id: SkillId): number {
-    return this.#skills.get(id) ?? SKILL_LEVELS.max;
+    return this.#skills.get(id) ?? SKILL_LEVELS.min;
   }
 
   canRaiseSkill(id: SkillId): boolean {
@@ -242,13 +243,13 @@ export class Build {
   // A lower skill can take perk points back, and the perks they paid for with them.
   setSkill(id: SkillId, level: number): void {
     const clamped = clamp(level, SKILL_LEVELS);
-    if (clamped === SKILL_LEVELS.max) this.#skills.delete(id);
+    if (clamped === SKILL_LEVELS.min) this.#skills.delete(id);
     else this.#skills.set(id, clamped);
     this.#normalize();
   }
 
   maxSkills(): void {
-    this.#skills.clear();
+    for (const { id } of SKILLS) this.#skills.set(id, SKILL_LEVELS.max);
   }
 
   perkShards(): number {
@@ -576,7 +577,7 @@ export class Build {
     );
   }
 
-  // Nothing planned: no name, every attribute at its start, no perk, every skill at its top, every
+  // Nothing planned: no name, every attribute at its start, no perk, every skill at its lowest, every
   // shard, no cyberware and an empty loadout.
   isEmpty(): boolean {
     return (

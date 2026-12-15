@@ -413,6 +413,10 @@ export function createBuildCodec(catalog: Catalog): BuildCodec {
     if (name === null) return null;
     let rest = value;
     const build = new Build(catalog);
+    // The perks come before the skill digits, so they go in with every skill at its top and every
+    // perk point. A skill digit then lowers its skill, and a code whose perks need more points than
+    // its skills give reads back differently and is refused.
+    build.maxSkills();
     build.rename(name);
     const digits: { readonly field: Field; readonly digit: number }[] = [];
     for (const field of read.walk) {
