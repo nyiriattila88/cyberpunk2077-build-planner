@@ -40,10 +40,11 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 ## What is easy to break
 
 - **Build codes follow the data order.** A code is a `~` and one number: the five attributes, then
-  every perk in the order of `src/data/perks.ts`, each digit with a radix of the perk's levels plus
-  one. Reordering or removing a perk, or changing its `levels`, silently changes what every shared code
-  means. A new field goes after the last one, where it reads as zero in every older code. A change that
-  cannot keep today's codes needs another mark they cannot contain, with the old layout still read:
+  every perk in the order of `src/data/perks.ts`, each digit the points spent on the perk, with a radix
+  of its `levels` times its `cost` plus one. Reordering or removing a perk, or changing its `levels` or
+  `cost`, silently changes what every shared code means. A new field goes after the last one, where
+  it reads as zero in every older code. A change that cannot keep today's codes needs another mark
+  they cannot contain, with the old layout still read:
   the `.` codes written before the alternative weapons left the build are read that way and never
   written. `.` and `~` are the only URL-safe characters outside base64url, so the next mark has two
   characters, such as `~~`. The pinned codes in `src/build/build-code.test.ts` guard this, never

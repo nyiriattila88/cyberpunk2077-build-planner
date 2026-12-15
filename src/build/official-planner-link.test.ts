@@ -47,10 +47,22 @@ describe('readOfficialPlannerLink', () => {
     expect(result?.skipped).toBe(0);
   });
 
-  it('reads the Relic tree from e', () => {
+  // The official planner gives a Relic milestone three levels of a point, so its digit is the points.
+  it('reads the Relic tree from e, a milestone at 3 as its one level bought', () => {
     const result = read('a=33333&e=3');
 
-    expect(result?.build.level(catalog.perk('emergency-cloaking'))).toBe(3);
+    expect(result?.build.level(catalog.perk('emergency-cloaking'))).toBe(1);
+    expect([result?.build.spentIn('relic'), result?.skipped]).toEqual([3, 0]);
+  });
+
+  it('reads a Relic milestone at 1 or 2 as not bought and counts it and the perk under it skipped', () => {
+    const result = read('a=33333&e=21');
+    const levels = (['emergency-cloaking', 'sensory-protocol'] as const).map((id) =>
+      result?.build.level(catalog.perk(id)),
+    );
+
+    expect(levels).toEqual([0, 0]);
+    expect(result?.skipped).toBe(3);
   });
 
   it('leaves out the levels the rules do not let in and counts them', () => {

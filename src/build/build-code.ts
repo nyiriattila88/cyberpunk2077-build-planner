@@ -250,14 +250,17 @@ function characterFields(catalog: Catalog): readonly Field[] {
         });
       },
     }));
+  // A perk's digit is the points spent on it (ADR 0003, amended), and a digit between two levels,
+  // which an older code can hold for a Relic milestone, opens the level below.
   const perks = catalog.perks.map((perk): Field => ({
-    radix: perk.levels + 1,
-    read: (build) => build.level(perk),
+    radix: perk.levels * perk.cost + 1,
+    read: (build) => build.spentOn(perk),
     write: (build, digit) => {
-      repeat(digit, () => {
+      repeat(Math.floor(digit / perk.cost), () => {
         build.addLevel(perk);
       });
     },
+    accepts: (build, digit) => Math.floor(digit / perk.cost) === build.level(perk),
   }));
   const skills = SKILLS.map(({ id }) =>
     fromTop(
@@ -385,8 +388,8 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
 // and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
 // one spelling whose every digit the result holds, but for the tier digits of the cyberware and the
-// weapons, which open a lower tier as the top. A `.` code is read the same way, past the digits of
-// the alternative weapons it had.
+// weapons, which open a lower tier as the top, and a perk digit between two levels, which opens the
+// level below. A `.` code is read the same way, past the digits of the alternative weapons it had.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
   const { current, legacy } = walks(catalog);
   const layouts = [layout(MARK, current), layout(LEGACY_MARK, legacy)];

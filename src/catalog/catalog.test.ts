@@ -62,9 +62,25 @@ describe('createGameCatalog', () => {
   });
 
   it('gives the Relic tree its 15 points across its perks', () => {
-    const levels = catalog.tree('relic').perks.reduce((total, relic) => total + relic.levels, 0);
+    const points = catalog
+      .tree('relic')
+      .perks.reduce((total, relic) => total + relic.levels * relic.cost, 0);
 
-    expect(levels).toBe(15);
+    expect(points).toBe(15);
+  });
+
+  // The owner checked it in the game on 2026-12-15, the official planner has three levels of a point.
+  it('gives each Relic milestone one level that costs 3 Relic points', () => {
+    const milestones = catalog
+      .tree('relic')
+      .perks.filter((relic) => relic.kind === 'milestone')
+      .map((relic) => [relic.id, relic.levels, relic.cost]);
+
+    expect(milestones).toEqual([
+      ['emergency-cloaking', 1, 3],
+      ['jailbreak', 1, 3],
+      ['vulnerability-analytics', 1, 3],
+    ]);
   });
 });
 
@@ -107,6 +123,20 @@ describe('createCatalog', () => {
 
     expect(master).toThrow('The master "a" opens at body 15');
     expect(relic).toThrow('The milestone "a" opens at relic 4');
+  });
+
+  it('turns away a perk whose level costs no point or part of one', () => {
+    const free = build([perk('a', { cost: 0 })]);
+    const half = build([perk('a', { cost: 1.5 })]);
+
+    expect(free).toThrow('The perk "a" costs 0 points a level');
+    expect(half).toThrow('The perk "a" costs 1.5 points a level');
+  });
+
+  it('costs a perk without a cost a point a level', () => {
+    const perks = createCatalog({ trees: TREES, perks: [perk('a'), perk('b', { cost: 3 })] }).perks;
+
+    expect(perks.map((each) => each.cost)).toEqual([1, 3]);
   });
 });
 

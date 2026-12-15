@@ -828,12 +828,18 @@ step is placed elsewhere in the trees. A requirement the planner drops takes its
 Ninjutsu has no cable. The official planner's long cable from Feline Footwork to Ninjutsu is the line
 it draws under Double Trouble.
 
+**The Relic milestones** (Emergency Cloaking, Jailbreak, Vulnerability Analytics) are one level that
+costs 3 Relic points, `levels: 1` and `cost: 3` in `src/data/perks.ts`, where the official planner gives
+each three levels of a point. The owner checked it in the game on 2026-12-15. The budget is the same:
+the three milestones at 3 and the six other Relic perks at 1 take exactly the 15 Relic points. A
+perk's digit in the build code is the points spent on it, so a milestone's digit still runs from 0 to
+3 and codes written before the correction keep their meaning
+([ADR 0003](adr/0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md#amendment-2026-12-15-a-perks-digit-is-the-points-spent-on-it)).
+
 Kept as the official planner has them, after a check against the wiki:
 
 - **Air Kerenzikov** requires both Gundancer and Aerial Acrobat. The wiki's perk page names "Aerial
   Combat", which is no perk of the game.
-- **The Relic milestones** (Emergency Cloaking, Jailbreak, Vulnerability Analytics) have three levels
-  each, so the nine Relic perks take exactly the 15 Relic points.
 - Where the wiki lists no required perk, the official planner's requirement stays: an empty field on a
   wiki page does not show that there is none.
 
@@ -978,3 +984,7 @@ character each from `0123456789abcdefghijk`, in the order Body, Reflexes, Intell
 Ability, Cool. `b`, `r`, `i`, `t` and `c` hold each tree's perk levels, one digit per perk in the order
 of `src/data/official-planner-order.ts`, with the trailing zeros left off, and `e` the Relic tree's.
 The official planner ignores a link whose `a` is not five characters, and so does this one.
+
+A Relic milestone has three levels of a point in the official planner, so its digit in `e` is the
+points, 0 to 3. The planner reads a 3 as the milestone bought and a 1 or 2 as not bought, and counts
+those points, with the perks under the milestone, among the levels the rules did not let in.

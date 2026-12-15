@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Perk } from '../catalog/catalog';
+import { createCatalog, type Catalog, type Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import { BUDGETS } from '../data/character';
+import type { PerkData } from '../data/perks';
 import { SKILL_LEVELS, SKILLS } from '../data/skills';
-import type { AttributeId } from '../data/trees';
+import { TREES, type AttributeId } from '../data/trees';
 import { Build, normalizeBuildName } from './build';
 
 const catalog = createGameCatalog();
@@ -29,6 +30,26 @@ const maxWithParents = (build: Build, perk: Perk): void => {
   for (const parent of perk.requires) maxWithParents(build, parent);
   while (build.canAddLevel(perk)) build.addLevel(perk);
 };
+
+// A catalog of a few made-up perks, for a rule the game's own data never reaches.
+const smallCatalog = (perks: readonly Partial<PerkData>[]): Catalog =>
+  createCatalog({
+    trees: TREES,
+    perks: perks.map((overrides, index) => ({
+      id: `perk-${String(index)}`,
+      name: `Perk ${String(index)}`,
+      tree: 'relic',
+      kind: 'perk',
+      attributeLevel: 0,
+      levels: 1,
+      description: '',
+      affects: null,
+      requires: [],
+      cables: [],
+      position: [0, 0],
+      ...overrides,
+    })),
+  });
 
 // The perk levels of a build, by perk, for the perks that have any.
 const levels = (build: Build): ReadonlyMap<string, number> =>
@@ -210,6 +231,66 @@ describe('Build points', () => {
       true,
       true,
       true,
+    ]);
+  });
+
+  it('buys a Relic milestone whole, one level for 3 Relic points, which opens the perks under it', () => {
+    const build = new Build(catalog);
+    const jailbreak = catalog.perk('jailbreak');
+
+    build.addLevel(jailbreak);
+
+    expect([
+      build.level(jailbreak),
+      build.isMaxed(jailbreak),
+      build.canAddLevel(jailbreak),
+    ]).toEqual([1, true, false]);
+    expect([build.spentIn('relic'), build.relicPointsLeft()]).toEqual([3, 12]);
+    expect(build.isOpen(catalog.perk('spatial-mapping'))).toBe(true);
+  });
+
+  it('gives all 3 Relic points back and takes the perks under it when a milestone is taken back', () => {
+    const build = new Build(catalog);
+    const jailbreak = catalog.perk('jailbreak');
+    build.addLevel(jailbreak);
+    build.addLevel(catalog.perk('spatial-mapping'));
+
+    build.removeLevel(jailbreak);
+
+    expect([build.level(jailbreak), build.level(catalog.perk('spatial-mapping'))]).toEqual([0, 0]);
+    expect(build.relicPointsLeft()).toBe(15);
+  });
+
+  // Every Relic perk of the game hangs from a milestone, so its data never leaves fewer than 3.
+  it('buys no Relic milestone with fewer than 3 Relic points left', () => {
+    const small = smallCatalog([{ levels: 13 }, { kind: 'milestone', cost: 3 }]);
+    const [filler, milestone] = small.perks as readonly [Perk, Perk];
+    const build = new Build(small);
+    for (let level = 0; level < 13; level++) build.addLevel(filler);
+
+    build.addLevel(milestone);
+    const short = [build.level(milestone), build.relicPointsLeft()];
+    build.removeLevel(filler);
+    build.addLevel(milestone);
+
+    expect(short).toEqual([0, 2]);
+    expect([build.level(milestone), build.relicPointsLeft()]).toEqual([1, 0]);
+  });
+
+  it('takes back whole levels of a perk that costs 2 points when fewer shards leave too few', () => {
+    const small = smallCatalog([
+      { tree: 'body', kind: 'milestone', attributeLevel: 4, levels: 40, cost: 2 },
+    ]);
+    const [costly] = small.perks as readonly [Perk];
+    const build = new Build(small);
+    build.raise('body');
+    for (let level = 0; level < 40; level++) build.addLevel(costly);
+
+    build.setPerkShards(0);
+
+    // 72 of 73 points before and 59 after: 13 too many, so 7 levels of 2 go back.
+    expect([build.level(costly), build.perkPointsSpent(), build.perkPoints()]).toEqual([
+      29, 58, 59,
     ]);
   });
 });

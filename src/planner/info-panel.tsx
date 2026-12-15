@@ -27,6 +27,15 @@ const lockText = (lock: Lock, catalog: Catalog): string =>
     ? `Raise ${catalog.tree(lock.attribute).name} to ${lock.level} to unlock it.`
     : `Max out ${lock.perks.map((perk) => perk.name).join(' and ')} first.`;
 
+// What a level costs. A single level of several points is bought whole, which the note says.
+const costText = (perk: Perk): string => {
+  const unit = perk.tree === 'relic' ? 'Relic point' : 'perk point';
+  const points = `${String(perk.cost)} ${unit}${perk.cost === 1 ? '' : 's'}`;
+  return perk.levels === 1 && perk.cost > 1
+    ? `Costs ${points} at once.`
+    : `Each level costs ${points}.`;
+};
+
 type PerkProps = {
   readonly perk: Perk;
   readonly build: BuildView;
@@ -69,13 +78,12 @@ export function PerkDescription({ perk, build, catalog }: PerkProps): JSX.Elemen
 
 function PerkInfo({ perk, build, catalog }: PerkProps): JSX.Element {
   const lock = build.lock(perk);
-  const cost = perk.tree === 'relic' ? 'Relic point' : 'perk point';
   const notes = [
     lock !== null && lockText(lock, catalog),
     perk.requires.length > 0 &&
       lock === null &&
       `Opened by ${perk.requires.map((parent) => parent.name).join(' and ')} at its last level.`,
-    `Each level costs 1 ${cost}.`,
+    costText(perk),
   ].filter((note) => typeof note === 'string');
   return (
     <>

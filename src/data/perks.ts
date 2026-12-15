@@ -49,6 +49,8 @@ export type PerkData = {
   // The attribute level that opens the perk, or 0 in the Relic tree, which has no attribute.
   readonly attributeLevel: 0 | 4 | 9 | 15 | 20;
   readonly levels: number;
+  // The points each level costs, 1 when left out.
+  readonly cost?: number;
   // The game's own text, as the official build planner shows it.
   readonly description: string;
   // The weapons the perk is limited to, in the game's words, or null when it affects everything.
@@ -2607,7 +2609,8 @@ export const PERKS = [
     tree: 'relic',
     kind: 'milestone',
     attributeLevel: 0,
-    levels: 3,
+    levels: 1,
+    cost: 3,
     description:
       'Improves Optical Camo cyberware.\n\nActivating Optical Camo during combat by pressing [Middle mouse button] will cause enemies to lose track of you, giving you a chance to exit combat.\n\nNote: To use this ability, you must have Optical Camo equipped to your Combat Gadget quickslot.',
     affects: null,
@@ -2635,7 +2638,8 @@ export const PERKS = [
     tree: 'relic',
     kind: 'milestone',
     attributeLevel: 0,
-    levels: 3,
+    levels: 1,
+    cost: 3,
     description:
       'Unlocks new abilities for Arm cyberware: Mantis Blades, Gorilla Arms, Projectile Launch System and Monowire.\n\nYou can now overcharge the Projectile Launch System by holding Middle Mouse Button. This launches a burst of 5 projectiles that cover a larger area.\n\nAttacking with Gorilla Arms now charges them up. When fully charged, a Strong Attack deals massive damage and creates a shockwave, staggering nearby enemies.\n\nNeutralizing an enemy this way will send their body flying.\n\nDismembering an enemy or performing a Finisher with Mantis Blades will charge the next Leap Attack.\n\nHold Left Mouse Button and release to perform a long-range Leap Attack.\n\nA charged Leap Attack with Mantis Blades has +30 m. longer reach and deals massive damage with a wide slash that hits the target and other nearby enemies.\n\nKilling an enemy with this attack also dismembers them.\n\nThe Monowire now has a dedicated slot for Control quickhacks.\n\nTo use the installed quickhack, charge the Monowire by holding Left Mouse Button. When fully charged, release the attack to deal damage and upload the quickhack without paying its RAM cost.',
     affects: null,
@@ -2704,7 +2708,8 @@ export const PERKS = [
     tree: 'relic',
     kind: 'milestone',
     attributeLevel: 0,
-    levels: 3,
+    levels: 1,
+    cost: 3,
     description:
       'During combat, you can now detect Vulnerabilities in enemy Armor and cyberware. Hitting Vulnerabilities gives:\n\n100% Crit Chance\n+25% Armor penetration\nWeakspot damage bonuses\n\nDealing enough damage to a Vulnerability will cause it to explode, generating an EMP blast that damages enemies within 3 m.',
     affects: null,
