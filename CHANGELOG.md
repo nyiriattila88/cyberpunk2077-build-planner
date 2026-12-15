@@ -8,6 +8,9 @@
 - Each Relic milestone, Emergency Cloaking, Jailbreak and Vulnerability Analytics, is one level that
   costs 3 Relic points at once, as in the game, not three levels of a point. A code with a milestone
   at its old top opens it bought, one with it part way opens it not bought.
+- While the Projectile Launch System or Optical Camo is installed the grenade slot shows it, and
+  while the Blood Pump is installed the health item slot shows it, as the game does. A code with a
+  health item next to the Blood Pump opens without the health item.
 
 ## 0.7.0 - 2026-12-15
 
