@@ -5,6 +5,9 @@
 - The tab and the bookmark show cyberpunk.net's own icon, the yellow slash on black.
 - An iconic slot's circuit board reaches every edge and corner, its traces a muted metallic gold,
   and an item's picture fills more of its slot.
+- Each Relic milestone, Emergency Cloaking, Jailbreak and Vulnerability Analytics, is one level that
+  costs 3 Relic points at once, as in the game, not three levels of a point. A code with a milestone
+  at its old top opens it bought, one with it part way opens it not bought.
 
 ## 0.7.0 - 2026-12-15
 
