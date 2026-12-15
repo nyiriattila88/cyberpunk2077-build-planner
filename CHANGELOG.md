@@ -5,6 +5,8 @@
 - Nothing writes the top tier any more: a cyberware tile, a weapon tile, the Summary and the popup
   cards name the item only, the picker has no Tiers row, and "What it does at T5++" is now "What it
   does". An iconic item and a weapon mod that needs a higher tier keep saying so.
+- A skill's rewards read one under another, each level beside its reward, like the wiki's table of
+  a skill's ranks.
 
 ## 0.4.0 - 2026-12-15
 

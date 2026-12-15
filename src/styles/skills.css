@@ -136,10 +136,8 @@
   background: var(--yellow);
 }
 
+/* One reward a row, the level beside its text, like the wiki's table of a skill's ranks. */
 .skill-rewards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 4px 20px;
   margin: 0;
   padding: 4px 14px 12px 40px;
   list-style: none;
@@ -147,13 +145,22 @@
   font-size: 15px;
 }
 
+.skill-rewards li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  padding: 5px 0;
+}
+
+.skill-rewards li + li {
+  border-top: 1px solid var(--panel-border);
+}
+
 .skill-rewards li.reached {
   color: var(--text);
 }
 
 .skill-rewards b {
-  display: inline-block;
-  min-width: 24px;
   color: var(--yellow);
   font-family: Rajdhani, sans-serif;
 }
