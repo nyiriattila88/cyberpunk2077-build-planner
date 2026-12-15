@@ -62,6 +62,7 @@ function WeaponSlotCard({
           picture: weaponIconUrl(equipped.weapon.id),
           rarity: tierRarity(equipped.tier),
           badge: '',
+          iconic: equipped.weapon.iconic,
         };
   const mods = equipped === null ? 0 : Object.keys(equipped.mods).length;
   return (

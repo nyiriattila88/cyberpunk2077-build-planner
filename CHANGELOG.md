@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- An iconic item's slot looks like the game's: gold circuit traces on a near black board, in bundles
+  that bend from the diagonal up to the top, with ring pads between them. An iconic weapon's slot on
+  the Inventory tab has it too.
+
 ## 0.6.0 - 2026-12-15
 
 - Hovering or focusing a weapon in the weapon list opens its card beside it, the same card with the

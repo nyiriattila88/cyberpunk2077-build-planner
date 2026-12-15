@@ -274,6 +274,17 @@ describe('App inventory', () => {
     expect(itemDetails).toContain('MaxDoc');
   });
 
+  it("draws an iconic weapon's slot gold and leaves a regular weapon's slot red", async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('crimestopper'));
+    build.equipWeapon(inventory.weaponSlot('weapon-2'), inventory.weapon('m251s-ajax'));
+
+    await openTab('Inventory', codec.encode(build));
+
+    expect(tile(/^Weapon 1: Crimestopper/).closest('.slot-tile')).toHaveClass('iconic');
+    expect(tile(/^Weapon 2: /).closest('.slot-tile')).not.toHaveClass('iconic');
+  });
+
   it('shows the equipped weapon with its stats, iconic mod, intrinsic mod and notes', async () => {
     const build = new Build(catalog);
     build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('catahoula'));
