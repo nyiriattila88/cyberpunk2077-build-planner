@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { userEvent, type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
@@ -200,6 +200,78 @@ describe('App inventory', () => {
     expect(crimestopper.querySelector('.inv-item-iconic')).toHaveTextContent('Iconic');
     expect(chao.querySelector('.inv-item-note')).toHaveTextContent('Pistol');
     expect(chao.querySelector('.inv-item-iconic')).toBeNull();
+  });
+
+  it('shows the card of a weapon hovered in the weapon list beside it, with no details panel under the list', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const list = picker(/^Weapons for Weapon 1/);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon class' }), 'pistol');
+    const crimestopper = within(list).getByRole('button', { name: /^Crimestopper/ });
+
+    await user.hover(crimestopper);
+
+    const card = screen.getByRole('tooltip');
+    expect(within(card).getByRole('heading', { name: 'Crimestopper' })).toBeInTheDocument();
+    expect(card).toHaveTextContent('Damage per hit36');
+    expect(crimestopper).toHaveAttribute('aria-describedby', card.id);
+    expect(list.querySelector('.inv-details')).toBeNull();
+  });
+
+  it('shows the card of a weapon in the weapon list when the keyboard focus reaches it', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const crimestopper = within(picker(/^Weapons for Weapon 1/)).getByRole('button', {
+      name: /^Crimestopper/,
+    });
+
+    act(() => {
+      crimestopper.focus();
+    });
+
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Damage per hit36');
+  });
+
+  it('equips a weapon with a tap in the weapon list on a touch screen, without opening its card', async () => {
+    const { user, shown } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const crimestopper = within(picker(/^Weapons for Weapon 1/)).getByRole('button', {
+      name: /^Crimestopper/,
+    });
+
+    fireEvent.pointerDown(crimestopper, { pointerType: 'touch' });
+    act(() => {
+      crimestopper.focus();
+    });
+    const cardBeforeClick = screen.queryByRole('tooltip');
+    fireEvent.click(crimestopper);
+
+    const restored = decoded(shown.at(-1))?.weapon(inventory.weaponSlot('weapon-1'));
+    expect(cardBeforeClick).toBeNull();
+    expect(restored?.weapon.id).toBe('crimestopper');
+    expect(screen.queryByRole('region', { name: /^Weapons for / })).toBeNull();
+  });
+
+  it('keeps the details under the list in the mod and quick access pickers, with no card on hover', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('m251s-ajax'));
+    const { user } = await openTab('Inventory', codec.encode(build));
+
+    await user.click(tile(/^Scope: empty/));
+    const mods = picker(/^Mods for /);
+    await user.hover(within(mods).getByRole('button', { name: /^Jue/ }));
+    const modCard = screen.queryByRole('tooltip');
+    const modDetails = mods.querySelector('.inv-details')?.textContent;
+    await user.click(tile(/^Health item: empty/));
+    const items = picker(/^Items for Health item/);
+    await user.hover(within(items).getByRole('button', { name: /^MaxDoc/ }));
+    const itemCard = screen.queryByRole('tooltip');
+    const itemDetails = items.querySelector('.inv-details')?.textContent;
+
+    expect(modCard).toBeNull();
+    expect(modDetails).toContain('Jue');
+    expect(itemCard).toBeNull();
+    expect(itemDetails).toContain('MaxDoc');
   });
 
   it('shows the equipped weapon with its stats, iconic mod, intrinsic mod and notes', async () => {

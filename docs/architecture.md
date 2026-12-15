@@ -172,7 +172,8 @@ the name.
 
 A slot tile that holds something opens a card beside it on hover and focus: a weapon's main numbers
 as bars and its fitted mods, a mod's rows, a quickhack's lines and RAM, a cyberware item's lines. So
-does every entry on the Summary, a bought perk with its description among them
+does every entry on the Summary, a bought perk with its description among them, and every weapon in
+the weapon list, which has no details under it
 (`usePopup` in `src/planner/popup.tsx`,
 [ADR 0027](adr/0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)).
 

@@ -1,11 +1,12 @@
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import type { BuildView } from '../build/build';
 import type { EquippedItem, SlottedQuickhack } from '../build/loadout';
 import { modEffectsAt } from '../build/mod-effects';
 import type { Catalog, Perk } from '../catalog/catalog';
-import type { WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
+import type { Weapon, WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import { MOD_SOCKETS } from '../data/inventory-slots';
 import type { ModTier } from '../data/weapon-mods';
+import type { WeaponTier } from '../data/weapons';
 import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { quickhackRamText } from './cyberdeck-wording';
 import { EffectLineList } from './effect-line-list';
@@ -70,25 +71,20 @@ function FittedMod({
   );
 }
 
-// The weapon in a slot: its picture, class, the wiki's main numbers as bars, its iconic and
-// intrinsic mods and the mods fitted on it.
+// A weapon: its picture, its name in its tier's colour, class, the wiki's main numbers as bars and
+// its iconic and intrinsic mods, then `children`, such as the mods fitted on it in a slot.
 export function WeaponCard({
   catalog,
-  build,
-  slot,
+  weapon,
+  tier,
+  children,
 }: {
   readonly catalog: Catalog;
-  readonly build: BuildView;
-  readonly slot: WeaponSlot;
-}): JSX.Element | null {
-  const equipped = build.weapon(slot);
-  if (equipped === null) return null;
-  const { weapon, tier } = equipped;
+  readonly weapon: Weapon;
+  readonly tier: WeaponTier;
+  readonly children?: ReactNode;
+}): JSX.Element {
   const highest = weaponStatMaxima(catalog.inventory.weapons);
-  const fitted = MOD_SOCKETS.flatMap((socket) => {
-    const mod = equipped.mods[socket];
-    return mod === undefined ? [] : [{ socket, mod }];
-  });
   return (
     <div className="pop-weapon">
       <div className="pop-head">
@@ -115,6 +111,29 @@ export function WeaponCard({
           ))}
       </ul>
       <WeaponModFacts weapon={weapon} />
+      {children}
+    </div>
+  );
+}
+
+// The weapon in a slot at its tier, with the mods fitted on it.
+export function EquippedWeaponCard({
+  catalog,
+  build,
+  slot,
+}: {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly slot: WeaponSlot;
+}): JSX.Element | null {
+  const equipped = build.weapon(slot);
+  if (equipped === null) return null;
+  const fitted = MOD_SOCKETS.flatMap((socket) => {
+    const mod = equipped.mods[socket];
+    return mod === undefined ? [] : [{ socket, mod }];
+  });
+  return (
+    <WeaponCard catalog={catalog} weapon={equipped.weapon} tier={equipped.tier}>
       {fitted.length > 0 && (
         <div className="pop-mods">
           <p className="inv-facts-head">{MOD_LABELS.fitted}</p>
@@ -128,7 +147,7 @@ export function WeaponCard({
           </ul>
         </div>
       )}
-    </div>
+    </WeaponCard>
   );
 }
 

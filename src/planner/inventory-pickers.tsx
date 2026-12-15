@@ -1,7 +1,7 @@
 import { useState, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
-import type { QuickAccessSlot, Weapon, WeaponSlot } from '../catalog/inventory-catalog';
+import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
 import { GUN_KINDS, type GunKind } from '../data/weapons';
 import { modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
@@ -19,8 +19,8 @@ import {
 } from './inventory-wording';
 import { ListPicker, type PickerEntry } from './list-picker';
 import { ModDetails } from './mod-details';
+import { WeaponCard } from './popup-cards';
 import { TierChips } from './tier-chips';
-import { WeaponFacts, WeaponStats } from './weapon-facts';
 import { weaponGroupOf, weaponGroups, type WeaponGroup } from './weapon-groups';
 
 type Change = (change: (draft: Build) => void) => void;
@@ -50,21 +50,6 @@ function SearchField({
         onChange(event.target.value);
       }}
     />
-  );
-}
-
-function WeaponDetails({ weapon }: { readonly weapon: Weapon }): JSX.Element {
-  return (
-    <>
-      <h4>{weapon.name}</h4>
-      <p>
-        {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
-        {weapon.iconic && ' · Iconic'}
-        {weapon.manufacturer !== null && ` · ${weapon.manufacturer}`}
-      </p>
-      <WeaponStats weapon={weapon} />
-      <WeaponFacts weapon={weapon} />
-    </>
   );
 }
 
@@ -107,7 +92,8 @@ export function WeaponPicker({
       iconic: weapon.iconic,
       reason: null,
       current: weapon === equipped,
-      details: <WeaponDetails weapon={weapon} />,
+      // The top tier, the one equipping gives it, so the name has the colour the tile will have.
+      details: <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,
       onPick: () => {
         onChange((draft) => {
           if (weapon === equipped) draft.unequipWeapon(slot);
@@ -123,6 +109,7 @@ export function WeaponPicker({
       label={`Weapons for ${name}`}
       title={name}
       shape="wide"
+      details="beside"
       entries={entries}
       onClose={onClose}
     >

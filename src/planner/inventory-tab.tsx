@@ -5,7 +5,7 @@ import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
 import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { ModPicker, QuickItemPicker, WeaponPicker } from './inventory-pickers';
-import { QuickItemCard, WeaponCard } from './popup-cards';
+import { EquippedWeaponCard, QuickItemCard } from './popup-cards';
 import { PICK_WEAPON_ID, quickTileId, socketTileId, weaponTileId } from './inventory-ids';
 import { quickItemBlockReason, weaponSlotName, weaponTierLabel } from './inventory-wording';
 import { SlotTile, type TileContent } from './slot-tile';
@@ -75,7 +75,7 @@ function WeaponSlotCard({
         popup={
           equipped === null
             ? undefined
-            : () => <WeaponCard catalog={catalog} build={build} slot={slot} />
+            : () => <EquippedWeaponCard catalog={catalog} build={build} slot={slot} />
         }
         onOpen={onSelect}
         remove={

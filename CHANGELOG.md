@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Hovering or focusing a weapon in the weapon list opens its card beside it, the same card with the
+  stat bars that a weapon slot shows, and the list has no details panel under it any more, so it keeps
+  its height from weapon to weapon.
 - The weapon list names the class of every weapon, an iconic one too, and marks an iconic weapon
   Iconic under its name, as the Cyberware picker does.
 

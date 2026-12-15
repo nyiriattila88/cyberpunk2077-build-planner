@@ -6,7 +6,9 @@
   [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) on 2026-12-14: a slot tile
   that holds something opens a card beside it on hover and focus, and the picker's details stay under
   the list. Amended on 2026-12-14, see the amendment below: the Summary shows the bought perks with
-  their icons and the weapons as picture cards, and each of its entries opens its card
+  their icons and the weapons as picture cards, and each of its entries opens its card. Amended by
+  the [2026-12-15 amendment of ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md#amendment-2026-12-15-the-weapon-list-opens-the-weapons-card):
+  the weapon list opens the weapon's card beside the hovered weapon, with no details under the list
 - Date: 2026-12-05
 
 ## Context

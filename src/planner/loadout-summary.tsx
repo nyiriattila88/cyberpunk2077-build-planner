@@ -13,7 +13,7 @@ import {
   weaponTierLabel,
 } from './inventory-wording';
 import { ModDetails } from './mod-details';
-import { QuickhackCard, QuickItemCard, WeaponCard } from './popup-cards';
+import { EquippedWeaponCard, QuickhackCard, QuickItemCard } from './popup-cards';
 import { SummaryEntry } from './summary-entry';
 import { tierRarity } from './tile-rarity';
 
@@ -39,7 +39,7 @@ function WeaponSummary({
       <SummaryEntry
         label={`${weaponSlotName(slot)}: ${weapon.name}`}
         className="summary-weapon-card"
-        popup={() => <WeaponCard catalog={catalog} build={build} slot={slot} />}
+        popup={() => <EquippedWeaponCard catalog={catalog} build={build} slot={slot} />}
       >
         <img src={weaponIconUrl(weapon.id)} alt="" width="240" height="120" />
         <span className={`summary-weapon-name ${tierRarity(tier)}`}>{weapon.name}</span>

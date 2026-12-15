@@ -193,15 +193,14 @@
   text-transform: uppercase;
 }
 
-/* In the picker's details too, where the shared `.inv-details dl` rules would otherwise win. */
-:is(.inv-detail, .inv-details) dl.inv-detail-stats {
+.inv-detail dl.inv-detail-stats {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 2px 28px;
   margin: 8px 0 0;
 }
 
-:is(.inv-detail, .inv-details) dl.inv-detail-stats div {
+.inv-detail dl.inv-detail-stats div {
   display: flex;
   justify-content: space-between;
   gap: 12px;

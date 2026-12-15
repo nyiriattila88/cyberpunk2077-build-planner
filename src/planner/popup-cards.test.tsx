@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
 import { createGameCatalog } from '../catalog/game-catalog';
-import { PerkCard, QuickhackCard, WeaponCard } from './popup-cards';
+import { EquippedWeaponCard, PerkCard, QuickhackCard } from './popup-cards';
 
 const catalog = createGameCatalog();
 const { inventory } = catalog;
@@ -13,7 +13,9 @@ describe('popup cards', () => {
     const build = new Build(catalog);
     build.equipWeapon(slot, inventory.weapon('catahoula'));
 
-    const { container } = render(<WeaponCard catalog={catalog} build={build} slot={slot} />);
+    const { container } = render(
+      <EquippedWeaponCard catalog={catalog} build={build} slot={slot} />,
+    );
 
     const bars = [...container.querySelectorAll('.pop-bars li')].map((row) => row.textContent);
     expect(screen.getByRole('heading', { name: 'Catahoula' })).toBeInTheDocument();
@@ -38,7 +40,9 @@ describe('popup cards', () => {
     build.equipWeapon(slot, inventory.weapon('catahoula'));
     const highestDamage = Math.max(...inventory.weapons.map((weapon) => weapon.damagePerHit));
 
-    const { container } = render(<WeaponCard catalog={catalog} build={build} slot={slot} />);
+    const { container } = render(
+      <EquippedWeaponCard catalog={catalog} build={build} slot={slot} />,
+    );
 
     const damageBar = container.querySelector<HTMLElement>('.pop-bars li .pop-bar span');
     expect(damageBar?.style.width).toBe(`${String((100 * 61) / highestDamage)}%`);
@@ -49,7 +53,7 @@ describe('popup cards', () => {
     build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
     build.fitMod(slot, 'scope', inventory.mod('jue'));
 
-    render(<WeaponCard catalog={catalog} build={build} slot={slot} />);
+    render(<EquippedWeaponCard catalog={catalog} build={build} slot={slot} />);
 
     const fitted = screen.getByRole('list', { name: 'Fitted mods' });
     expect(within(fitted).getByText('Scope')).toBeInTheDocument();

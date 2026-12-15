@@ -6,7 +6,8 @@
   Amended on 2026-12-15: a mod's card lists its top tier only, see
   [ADR 0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md), and the items of the Cyberware
   picker lost their `title` tooltip, which covered the list while the details under it already show
-  the same lines on hover
+  the same lines on hover. Amended again on 2026-12-15, see the amendment below: the weapon list opens
+  the weapon's card beside the hovered weapon in place of the details under the list
 - Date: 2026-12-14
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md),
@@ -103,6 +104,29 @@ The items of the Cyberware picker keep their `title` with the item's lines.
 
 Not verified: a real touch screen, where the tap was only tested in jsdom, a screen reader reading
 the card, and any browser other than Chrome on Windows.
+
+## Amendment (2026-12-15): the weapon list opens the weapon's card
+
+The owner disliked the details under the weapon list: their height changed from weapon to weapon, 117
+to 418 pixels as measured, so the list above them jumped. The owner preferred the card of a weapon tile.
+
+- **The weapon list opens the weapon's card beside the hovered or focused weapon.** It is the tile's
+  card, `WeaponCard`, without fitted mods, the name in the colour of the top tier that equipping gives
+  the weapon ([ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md)), opened and placed by
+  `usePopup` as on a tile (`src/planner/popup-cards.tsx`, `src/planner/inventory-pickers.tsx`). The
+  list has no panel under it, so the size of the card never moves the list.
+- **`ListPicker` stays generic.** Its `details` option puts an item's details `under` the list, the
+  default, or on a card `beside` the item (`src/planner/list-picker.tsx`). The mod, quick access and
+  quickhack lists keep their details under the list, and the reasons under Where not still hold for
+  them and for the perk tree.
+- **A click or a tap still puts the weapon in or takes it out.** The entry's own click is set after
+  the hook's props, as on a slot tile, so a tap on a touch screen does that alone and opens no card.
+
+The manufacturer, the magazine, the weight and the other numbers the details under the list showed
+are not on the card. The Inventory tab shows them once the weapon is equipped. While the pointer
+rests on a card it covers the weapons beside the hovered one, as a tile's card covers its neighbours.
+
+Checked in a desktop browser with a mouse on 2026-12-15, not on a real touch screen.
 
 ## Sources
 
