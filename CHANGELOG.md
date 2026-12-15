@@ -8,6 +8,8 @@
 - A cyberware item's top is the wiki's number where gamestegy's numbers rose past it: Bioconductor
   shows 35% crit chance, not 40%, and six more items go back to the wiki's top, among them Cogito
   Lattice, Memory Boost and Second Heart.
+- A cyberware item's armor is the wiki's highest where gamestegy's top differs: Bionic Joints 130
+  instead of 95, Kinetic Frame 117 instead of 77, Lynx Paws 34 instead of 46, and five more.
 
 ## 0.3.1 - 2026-12-14
 

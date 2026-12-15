@@ -165,7 +165,7 @@ describe('Build cyberware tiers', () => {
 
     build.install(slot('integumentary-system-1'), item('subdermal-armor'));
 
-    expect(build.cyberwareArmor()).toBe(95 + 55);
+    expect(build.cyberwareArmor()).toBe(130 + 55);
   });
 });
 

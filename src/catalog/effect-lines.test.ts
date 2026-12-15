@@ -244,6 +244,26 @@ describe('effectsAt, pinned from the wiki', () => {
     expect(missing).toEqual([]);
   });
 
+  it("gives the wiki's highest armor at T5++ where gamestegy's per-tier armor differs", () => {
+    const tops = {
+      'bionic-joints': 130,
+      carapace: 94,
+      'kinetic-frame': 117,
+      'leeroy-ligament-system': 26,
+      'lynx-paws': 34,
+      'nano-plating': 78,
+      'peripheral-inverse': 36,
+      proxishield: 36,
+    } as const;
+
+    const armor = Object.keys(tops).map((id) => {
+      const item = catalog.cyberware.item(id as keyof typeof tops);
+      return [id, atTier(item.armor, item, 'T5++')];
+    });
+
+    expect(Object.fromEntries(armor)).toEqual(tops);
+  });
+
   it('gives Subdermal Armor no line, its armor stays in the per-tier armor list', () => {
     const item = catalog.cyberware.item('subdermal-armor');
 

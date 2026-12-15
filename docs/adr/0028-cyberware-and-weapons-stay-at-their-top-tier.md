@@ -1,7 +1,8 @@
 # ADR 0028: Cyberware and weapons stay at their top tier
 
 - Status: Accepted (2026-12-14). Amended on 2026-12-15: the top is the wiki's number, see
-  [the amendment](#amendment-2026-12-15-the-top-is-the-wikis-number)
+  [the amendment](#amendment-2026-12-15-the-top-is-the-wikis-number), and on 2026-12-15 again: so is
+  the top armor, see [the second amendment](#amendment-2026-12-15-the-top-armor-is-the-wikis-too)
 - Date: 2026-12-14
 - Amends: [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md),
   [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
@@ -56,3 +57,11 @@ where the wiki says 35%. From the tier where gamestegy has the wiki's number, th
 holds to T5++, 11 cells in all, listed in [docs/data.md](../data.md). The numbers below the top stay
 gamestegy's, since the build no longer shows them. The per-tier armor is gamestegy's as before, see
 the armor table in docs/data.md.
+
+## Amendment 2026-12-15: the top armor is the wiki's too
+
+The owner asked for the wiki's highest armor as well. Where it differs from gamestegy's top, the item's
+T5++ armor is now the wiki's, eight items in all, among them Bionic Joints 130 for 95 and Kinetic
+Frame 117 for 77, listed under the armor table in [docs/data.md](../data.md). The armor below the top
+stays gamestegy's. Jenkins' Tendons and Reinforced Tendons keep gamestegy's top, as the wiki gives
+each one figure for its lowest tier and no highest.

@@ -90,7 +90,9 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   rounded to the nearest point as gamestegy rounds it. gamestegy's build of 352/356 is the planner's
   376 base cost less that cut.
 - **Armor per tier** comes from gamestegy's picker, since the wiki gives only the lowest and highest
-  value. Where the two disagree, the planner keeps gamestegy's per-tier list:
+  value. Where the two disagree, the planner keeps gamestegy's per-tier list below the top, and since
+  2026-12-15 the top is the wiki's highest, the owner's call
+  ([ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)):
 
   | Item                   | Wiki           | gamestegy      |
   | ---------------------- | -------------- | -------------- |
@@ -109,6 +111,12 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   | Reinforced Tendons     | 20, one value  | per tier       |
   | Shock-n-Awe            | T1 44          | T1 28          |
   | Spring Joints          | T2 18          | T2 16          |
+
+  So T5++ holds the wiki's figure for eight items: Bionic Joints 130, Carapace 94, Kinetic Frame 117,
+  Leeroy Ligament System 26, Lynx Paws 34, Nano-plating 78, Peripheral Inverse 36 and ProxiShield 36.
+  Cellular Adapter's 162 and Para Bellum's 150 are already gamestegy's T5++, and Defenzikov,
+  Shock-n-Awe and Spring Joints differ at their lowest tier only. Jenkins' Tendons and Reinforced
+  Tendons keep gamestegy's top: the wiki gives each one figure, its T2 armor, and no highest.
 
 - **Chrome Compressor's bonus** per tier is gamestegy's 40, 43, 47, 50, 54, 57, 61, 65 and 70, which
   matches the wiki's lowest and highest.
