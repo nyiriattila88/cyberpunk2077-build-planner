@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.0 - 2026-12-15
 
 - An iconic item's slot looks like the game's: gold circuit traces on a near black board, in bundles
   that bend from the diagonal up to the top, with ring pads between them. An iconic weapon's slot on
