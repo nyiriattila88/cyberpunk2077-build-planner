@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-12-15
 
 - A cyberware item and a weapon stay at their top tier, so the Cyberware picker and the weapon panel
   have no tier chips and show the top tier's numbers. Links shared before open with every cyberware
