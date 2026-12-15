@@ -7,6 +7,8 @@ export type PickerEntry = {
   readonly picture: string;
   // Beside the name, such as the RAM cost or the class.
   readonly note: string;
+  // Under the name, for an iconic item.
+  readonly iconic?: boolean;
   // Why the item cannot go in, or null when one click puts it in.
   readonly reason: string | null;
   // The item the slot holds now: a click on it takes it out.
@@ -82,7 +84,10 @@ export function ListPicker({
               }}
             >
               <img src={entry.picture} alt="" loading="lazy" />
-              <span className="inv-item-name">{entry.name}</span>
+              <span className="inv-item-name">
+                {entry.name}
+                {entry.iconic === true && <small className="inv-item-iconic">Iconic</small>}
+              </span>
               <span className="inv-item-note">{entry.note}</span>
               {entry.reason !== null && <span className="inv-item-reason">{entry.reason}</span>}
             </button>

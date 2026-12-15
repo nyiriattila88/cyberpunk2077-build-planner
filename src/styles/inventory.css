@@ -364,6 +364,15 @@
   font-size: 13px;
 }
 
+/* Under the name, worded and coloured as in the Cyberware picker. */
+.inv-item-iconic {
+  display: block;
+  color: var(--yellow);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
 .inv-item-reason {
   grid-area: reason;
   color: var(--red);

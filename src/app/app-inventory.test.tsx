@@ -187,6 +187,21 @@ describe('App inventory', () => {
     expect(regularOnly).toEqual([true, false]);
   });
 
+  it('names the class of an iconic weapon in the list and marks it Iconic under its name', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const list = picker(/^Weapons for Weapon 1/);
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon class' }), 'pistol');
+
+    const crimestopper = within(list).getByRole('button', { name: /^Crimestopper/ });
+    const chao = within(list).getByRole('button', { name: /^A-22B Chao/ });
+
+    expect(crimestopper.querySelector('.inv-item-note')).toHaveTextContent('Pistol');
+    expect(crimestopper.querySelector('.inv-item-iconic')).toHaveTextContent('Iconic');
+    expect(chao.querySelector('.inv-item-note')).toHaveTextContent('Pistol');
+    expect(chao.querySelector('.inv-item-iconic')).toBeNull();
+  });
+
   it('shows the equipped weapon with its stats, iconic mod, intrinsic mod and notes', async () => {
     const build = new Build(catalog);
     build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('catahoula'));

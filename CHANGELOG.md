@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The weapon list names the class of every weapon, an iconic one too, and marks an iconic weapon
+  Iconic under its name, as the Cyberware picker does.
+
 ## 0.5.1 - 2026-12-15
 
 - An iconic cyberware item's gold slot has denser circuit traces, closer to the game's, and the
