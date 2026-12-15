@@ -178,8 +178,30 @@ describe('App', () => {
     ]);
     expect(total('Capacity')).toBe('Capacity0/290');
     expect(screen.getByLabelText('Perk points sources')).toHaveTextContent(
-      'Levels 2 to 6059Skills, at levels 15 and 3510Perk shards14Perk points83',
+      'Levels 2 to 6059Skills, at levels 15 and 35+10Perk shards+14Perk points83',
     );
+  });
+
+  it('writes the cyberware capacity as a sum, each line with how it is earned', async () => {
+    const { user } = openPlanner();
+
+    await user.click(screen.getByRole('button', { name: /^Capacity/ }));
+
+    const lines = within(screen.getByLabelText('Capacity sources'))
+      .getAllByRole('term')
+      .map((term) => [term.textContent, term.nextElementSibling?.textContent]);
+    expect(lines).toEqual([
+      ['Level 6024 at level 1 and 3 more for each level after it', '201'],
+      ['Engineer skill5 at level 10 and 10 at level 30 of the skill', '+15'],
+      ['Renaissance Punk perk4 for each attribute at 9 or higher, once the perk is bought', '+0'],
+      ['Capacity shardsUp to 74 from the shards found, set on the Cyberware tab', '+74'],
+      ['Chrome CompressorOnly while it is the installed operating system', '+0'],
+      [
+        'Edgerunner perk50 over the capacity once the perk is bought, at 0.5% max health for each point used over it',
+        '+0',
+      ],
+      ['Cyberware capacity', '290'],
+    ]);
   });
 
   it('lowers a skill from its reward bar and takes its perk points off the total', async () => {

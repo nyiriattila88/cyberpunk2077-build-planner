@@ -132,29 +132,51 @@
   font-size: 16px;
 }
 
+/* A total's sources read as a sum, top to bottom, with the total under a rule. */
 .stat-sources {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 4px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(100%, 480px);
   margin: 8px 0 0;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--panel-border);
   background: var(--panel);
   font-size: 15px;
 }
 
+.stat-sources.end {
+  margin-left: auto;
+}
+
 .stat-sources div {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.stat-sources dt small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .stat-sources dd {
   margin: 0;
   color: var(--bright);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A source that adds nothing to this build stays listed, faint, so the sum still explains itself. */
+.stat-sources .stat-source-none {
+  opacity: 0.5;
 }
 
 .stat-sources-total {
+  padding-top: 6px;
+  border-top: 1px solid var(--panel-border);
   color: var(--yellow);
 }
 

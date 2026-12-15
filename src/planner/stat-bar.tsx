@@ -3,19 +3,29 @@ import type { BuildView } from '../build/build';
 import type { Tree } from '../catalog/catalog';
 import { ATTRIBUTE_RANGE, BUDGETS } from '../data/character';
 import { isAttribute } from '../data/trees';
+import { CAPACITY_SOURCES } from './stat-bar-wording';
 
 type StatBarProps = {
   readonly trees: readonly Tree[];
   readonly build: BuildView;
 };
 
+type Source = {
+  readonly label: string;
+  readonly value: number;
+  // How the line is earned, shown under its label.
+  readonly note?: string;
+};
+
 type Stat = {
   readonly key: string;
   readonly label: string;
+  // The full name the sum of the sources ends in.
+  readonly total: string;
   readonly used: number;
   readonly max: number;
   // Where the maximum comes from, line by line.
-  readonly sources: readonly (readonly [string, number])[];
+  readonly sources: readonly Source[];
 };
 
 const LIMIT = BUDGETS.phantomLiberty;
@@ -29,54 +39,52 @@ function statsOf(trees: readonly Tree[], build: BuildView): readonly Stat[] {
     {
       key: 'attributes',
       label: 'Attributes',
+      total: 'Attributes',
       used: start + build.attributePointsSpent(),
       max: start + LIMIT.attributePoints,
       sources: [
-        [`Start, ${ATTRIBUTE_RANGE.min} in each`, start],
-        ['Character creation and levels', LIMIT.attributePoints],
+        { label: `Start, ${ATTRIBUTE_RANGE.min} in each`, value: start },
+        { label: 'Character creation and levels', value: LIMIT.attributePoints },
       ],
     },
     {
       key: 'perk-points',
       label: 'Perk points',
+      total: 'Perk points',
       used: build.perkPointsSpent(),
       max: build.perkPoints(),
       sources: [
-        [`Levels 2 to ${LIMIT.levelCap}`, perk.levels],
-        ['Skills, at levels 15 and 35', perk.skills],
-        ['Perk shards', perk.shards],
+        { label: `Levels 2 to ${LIMIT.levelCap}`, value: perk.levels },
+        { label: 'Skills, at levels 15 and 35', value: perk.skills },
+        { label: 'Perk shards', value: perk.shards },
       ],
     },
     {
       key: 'relic',
       label: 'Relic',
+      total: 'Relic points',
       used: build.spentIn('relic'),
       max: LIMIT.relicPoints,
-      sources: [['Phantom Liberty', LIMIT.relicPoints]],
+      sources: [{ label: 'Phantom Liberty', value: LIMIT.relicPoints }],
     },
     {
       key: 'capacity',
       label: 'Capacity',
+      total: 'Cyberware capacity',
       used: build.capacityUsed(),
       max: build.capacity(),
-      sources: [
-        [`Level ${LIMIT.levelCap}`, capacity.levels],
-        ['Engineer skill', capacity.engineer],
-        ['Renaissance Punk', capacity.renaissancePunk],
-        ['Capacity shards', capacity.shards],
-        ['Chrome Compressor', capacity.chromeCompressor],
-        ['Edgerunner, at a cost in max health', capacity.edgerunner],
-      ],
+      sources: CAPACITY_SOURCES.map(([key, words]) => ({ ...words, value: capacity[key] })),
     },
   ];
 }
 
 // The build's totals above every tab: the level, and each budget with what is spent of it. A total
-// opens the list of where its maximum comes from.
+// opens its maximum written as a sum, one line per source, under the half of the bar it sits in.
 export function StatBar({ trees, build }: StatBarProps): JSX.Element {
   const [open, setOpen] = useState<string | null>(null);
   const stats = statsOf(trees, build);
-  const shown = stats.find((stat) => stat.key === open);
+  const shownAt = stats.findIndex((stat) => stat.key === open);
+  const shown = stats[shownAt];
   return (
     <div className="stat-bar">
       <div className="stats" role="group" aria-label="Build totals">
@@ -104,15 +112,22 @@ export function StatBar({ trees, build }: StatBarProps): JSX.Element {
         ))}
       </div>
       {shown !== undefined && (
-        <dl id="stat-sources" className="stat-sources" aria-label={`${shown.label} sources`}>
-          {shown.sources.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
+        <dl
+          id="stat-sources"
+          className={`stat-sources${shownAt >= stats.length / 2 ? ' end' : ''}`}
+          aria-label={`${shown.label} sources`}
+        >
+          {shown.sources.map((source, index) => (
+            <div key={source.label} className={source.value === 0 ? 'stat-source-none' : undefined}>
+              <dt>
+                {source.label}
+                {source.note !== undefined && <small>{source.note}</small>}
+              </dt>
+              <dd>{index === 0 ? source.value : `+${source.value}`}</dd>
             </div>
           ))}
           <div className="stat-sources-total">
-            <dt>{shown.label}</dt>
+            <dt>{shown.total}</dt>
             <dd>{shown.max}</dd>
           </div>
         </dl>

@@ -9,6 +9,9 @@
   cost reads Cyberware capacity, as the game and the wiki call it.
 - Each row of an attribute tree names its perks under the attribute level it opens at: Rookie at 4,
   Pro at 9, Phenom at 15 and Legend at 20.
+- A total in the bar above the tabs opens as a sum read top to bottom, under its own half of the
+  bar: the first line, a plus before each next one, the total under a rule. Every capacity line says
+  how it is earned, and a line that adds nothing to the build stays listed, faint.
 
 ## 0.6.0 - 2026-12-15
 
