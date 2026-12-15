@@ -18,7 +18,6 @@ import {
 } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
 import { tierValueText } from './effect-line-text';
-import { IconicMark } from './iconic-mark';
 
 type CyberwarePickerProps = {
   readonly catalog: Catalog;
@@ -168,7 +167,6 @@ export function CyberwarePicker({
                 }}
               >
                 <img src={cyberwareIconUrl(item.id)} alt="" loading="lazy" width="48" height="48" />
-                {item.iconic === true && <IconicMark />}
                 <span className="cw-item-name">
                   {item.name}
                   {item.iconic === true && <small className="cw-item-iconic">{ICONIC}</small>}

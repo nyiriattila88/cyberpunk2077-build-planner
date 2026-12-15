@@ -131,11 +131,8 @@ describe('App cyberware', () => {
     const countershell = within(picker()).getByRole('button', { name: /^Countershell/ });
 
     expect(chitin).toHaveTextContent('Iconic');
-    expect(chitin.querySelector('.iconic-mark')).not.toBeNull();
-    expect(tile.querySelector('.iconic-mark')).not.toBeNull();
     expect(picker().querySelector('.cw-iconic')).toHaveTextContent('Iconic');
     expect(countershell).not.toHaveTextContent('Iconic');
-    expect(countershell.querySelector('.iconic-mark')).toBeNull();
   });
 
   it('shows an attuned item with its attribute icon, name and what each point adds', async () => {

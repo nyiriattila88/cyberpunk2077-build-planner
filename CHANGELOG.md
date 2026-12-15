@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- An iconic cyberware item's gold slot has denser circuit traces, closer to the game's, and the
+  star on an iconic item's picture is gone: the gold slot and the word Iconic in the list mark it.
+
 ## 0.5.0 - 2026-12-15
 
 - Nothing writes the top tier any more: a cyberware tile, a weapon tile, the Summary and the popup

@@ -1,5 +1,4 @@
 import type { JSX, ReactNode } from 'react';
-import { IconicMark } from './iconic-mark';
 import { usePopup } from './popup';
 
 // The game's item rarity colours, which the tile's edge bar takes.
@@ -14,7 +13,7 @@ export type TileContent =
       readonly rarity: TileRarity;
       // The tier in the corner, or empty for an item without one.
       readonly badge: string;
-      // A star on the picture and a gold slot, for an iconic item.
+      // A gold slot, for an iconic item.
       readonly iconic?: boolean;
     };
 
@@ -96,7 +95,6 @@ export function SlotTile({
             <>
               <img src={content.picture} alt="" width="128" height="128" />
               <span className={`slot-tile-rarity ${content.rarity}`} />
-              {content.iconic === true && <IconicMark />}
               {content.badge !== '' && <span className="slot-tile-badge">{content.badge}</span>}
             </>
           )}

@@ -12,8 +12,8 @@
 .slot-tile.iconic {
   --tile-edge: #b98a2c;
   --tile-fill:
-    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44'><path fill='none' stroke='%23f5c85a' stroke-opacity='.5' stroke-width='1.2' d='M0 8h14l6 6v12h24M0 26h6M34 0v10l6 6h4M0 16h4M34 36v8M8 44v-6l6-6h10M8 0v3'/><g fill='%23f5c85a' fill-opacity='.65'><circle cx='6' cy='26' r='1.6'/><circle cx='4' cy='16' r='1.6'/><circle cx='34' cy='36' r='1.6'/><circle cx='24' cy='32' r='1.6'/><circle cx='8' cy='3' r='1.6'/></g></svg>")
-      0 0 / 44px 44px,
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24'><path fill='none' stroke='%23f5c85a' stroke-opacity='.6' stroke-width='.8' d='M0 4h7l3 3h6l3-3h5M0 18h4l3-3h7l3 3h7M2 11h6M13 10h4l2 2h3M10 21h5'/><g fill='%23f5c85a' fill-opacity='.75'><circle cx='2' cy='11' r='1.1'/><circle cx='8' cy='11' r='1.1'/><circle cx='13' cy='10' r='1.1'/><circle cx='22' cy='12' r='1.1'/><circle cx='10' cy='21' r='1.1'/><circle cx='15' cy='21' r='1.1'/><circle cx='21' cy='1' r='1.1'/></g></svg>")
+      0 0 / 24px 24px,
     linear-gradient(160deg, #7d5614, #3f2a08 75%);
 }
 
@@ -119,23 +119,6 @@
   font-size: 12px;
   line-height: 1;
   text-shadow: 0 0 3px #000;
-}
-
-/* The star on the picture of an iconic item: in a slot tile, and beside the name in the picker. */
-.iconic-mark {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  fill: var(--yellow);
-  filter: drop-shadow(0 0 2px #000);
-}
-
-/* Top left, clear of the remove button in the top right corner. */
-.slot-tile-frame .iconic-mark {
-  top: 5px;
-  left: 8px;
-  width: 16px;
-  height: 16px;
 }
 
 /* The game's small cyan mark in the cut corner of a filled slot. */
@@ -567,11 +550,6 @@
   grid-area: icon;
   width: 48px;
   height: 48px;
-}
-
-.cw-item .iconic-mark {
-  top: 4px;
-  left: 6px;
 }
 
 .cw-item-name {
