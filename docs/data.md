@@ -1,7 +1,15 @@
 # Where the game data comes from
 
-The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Update 2.5** (October
+The planner follows Cyberpunk 2077 with Phantom Liberty as it stands after **Patch 2.51** (December
 2026), the version in `src/data/game-version.ts`.
+
+Patch 2.51 changed two things the planner shows, and both follow its notes: Sihil's iconic bonus
+now hits enemies crippled by Boar Carver instead of those affected by a quickhack, and Double
+Trouble's Heywood Hurricane has a cooldown, which its description now says. The notes give no
+numbers, so Sihil keeps its 25% and the cooldown's length is open. The patch also limits the fire
+rate of dual-wielded weapons, which the planner does not compute, makes Boar Carver iconic, which
+the planner already shows, and corrects the Cellular Adapter tooltip to name Built Different,
+which the planner already requires.
 
 ## Sources
 

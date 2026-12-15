@@ -10,6 +10,9 @@
 - An iconic cyberware item's slot is gold with circuit traces, as in the game, and its star sits in
   the top left corner, clear of the remove button. The Cyberware picker's list keeps its height
   whichever item's details are shown under it.
+- The planner follows Patch 2.51 of 8 December 2026: Sihil's iconic bonus damage hits enemies
+  crippled by Boar Carver instead of those affected by a quickhack, and Double Trouble says that
+  Heywood Hurricane has a cooldown. The patch notes give no new numbers, so Sihil keeps its 25%.
 
 ## 0.4.0 - 2026-12-15
 

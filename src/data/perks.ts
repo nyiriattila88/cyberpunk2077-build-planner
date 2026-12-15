@@ -2219,7 +2219,7 @@ export const PERKS = [
     attributeLevel: 9,
     levels: 2,
     description:
-      'Level 1: Unlocks the ability to dual wield, but each weapon deals -37.5% damage.\nWhen aiming:\n-15% recoil\n-15% bullet spread\nSimultaneous shooting with both weapons.\nLevel 2: Press [Q] to perform a Heywood Hurricane, automatically firing both dual-wield weapons for 1 sec. but with +50% bullet spread.\nAmmo spent on successful shots is automatically refilled.\nReplaces Quick Melee Attack.',
+      'Level 1: Unlocks the ability to dual wield, but each weapon deals -37.5% damage.\nWhen aiming:\n-15% recoil\n-15% bullet spread\nSimultaneous shooting with both weapons.\nLevel 2: Press [Q] to perform a Heywood Hurricane, automatically firing both dual-wield weapons for 1 sec. but with +50% bullet spread.\nAmmo spent on successful shots is automatically refilled.\nReplaces Quick Melee Attack.\nHeywood Hurricane has a cooldown since Patch 2.51.',
     affects: null,
     requires: [],
     cables: [],

@@ -4819,7 +4819,7 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 8,
     iconicMod: [
-      'Attacks deal 25% more damage to enemies affected by a quickhack.',
+      'Attacks deal 25% more damage to enemies crippled by Boar Carver.',
       'A dodge or Dash opens 5 seconds of very fast melee attacks, as with Byakko.',
       'Deals 10% extra damage to drones, mechs and robots.',
     ],
