@@ -4,8 +4,10 @@ import type { Tree } from '../catalog/catalog';
 import { BUDGETS } from '../data/character';
 import { isAttribute, type TreeId } from '../data/trees';
 import { plannerArtUrl, treeIconUrl } from './asset-urls';
+import { AttributeCard } from './attribute-card';
 import { AttributeStep } from './attribute-step';
 import { HUB_SIZE } from './geometry';
+import { usePopup } from './popup';
 
 type AttributeHubProps = {
   readonly trees: readonly Tree[];
@@ -29,6 +31,33 @@ const CARD: Readonly<
 
 const art = (file: string): string => `url("${plannerArtUrl(`hub/${file}`)}")`;
 
+type CardFaceProps = {
+  readonly tree: Tree;
+  readonly plate: string;
+  readonly onOpen: (tree: Tree) => void;
+};
+
+// The card's face, which opens the tree and shows the attribute's card beside it on hover and focus.
+function CardFace({ tree, plate, onOpen }: CardFaceProps): JSX.Element {
+  const { trigger, popup } = usePopup(() => <AttributeCard tree={tree} />);
+  return (
+    <>
+      <button
+        {...trigger}
+        type="button"
+        className="hub-card-face"
+        style={{ backgroundImage: art(`${plate}.svg`) }}
+        aria-label={`Open the ${tree.name} tree`}
+        // The face's click opens the tree, so a tap on a touch screen does that alone.
+        onClick={() => {
+          onOpen(tree);
+        }}
+      />
+      {popup}
+    </>
+  );
+}
+
 // The game's attribute screen: the five attributes around the character level and the Relic below,
 // each card opening its tree, with the attribute's buttons beside it.
 export function AttributeHub({ trees, build, onOpen, onChange }: AttributeHubProps): JSX.Element {
@@ -45,15 +74,7 @@ export function AttributeHub({ trees, build, onOpen, onChange }: AttributeHubPro
         const attribute = isAttribute(tree.id) ? tree.id : null;
         return (
           <div key={tree.id} className={`hub-card tree-${tree.id}`}>
-            <button
-              type="button"
-              className="hub-card-face"
-              style={{ backgroundImage: art(`${card.plate}.svg`) }}
-              aria-label={`Open the ${tree.name} tree`}
-              onClick={() => {
-                onOpen(tree);
-              }}
-            />
+            <CardFace tree={tree} plate={card.plate} onOpen={onOpen} />
             {attribute !== null ? (
               <span className="hub-card-content">
                 <span className="hub-card-name">{tree.name}</span>

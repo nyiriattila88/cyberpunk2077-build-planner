@@ -7,7 +7,8 @@
   [ADR 0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md), and the items of the Cyberware
   picker lost their `title` tooltip, which covered the list while the details under it already show
   the same lines on hover. Amended again on 2026-12-15, see the amendment below: the weapon list opens
-  the weapon's card beside the hovered weapon in place of the details under the list
+  the weapon's card beside the hovered weapon in place of the details under the list. Amended a third
+  time on 2026-12-15, see the last amendment below: the cards of the attribute screen open a card too
 - Date: 2026-12-14
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md),
@@ -127,6 +128,25 @@ are not on the card. The Inventory tab shows them once the weapon is equipped. W
 rests on a card it covers the weapons beside the hovered one, as a tile's card covers its neighbours.
 
 Checked in a desktop browser with a mouse on 2026-12-15, not on a real touch screen.
+
+## Amendment (2026-12-15): the attribute screen's cards open a card
+
+The official planner shows a dark box with a few lines about an attribute while the pointer rests on
+its card. The planner's attribute screen had nothing like it, its cards only opened their trees.
+
+- **Each card of the attribute screen, the Relic's too, opens a card beside it on hover and focus.**
+  It names the tree, sums it up in a few sentences of our own and, for an attribute, says what its
+  points add, such as "+1 Max RAM per 4 attribute points." (`src/planner/attribute-card.tsx`,
+  `src/planner/attribute-hub.tsx`). It is opened and placed by `usePopup` as on a tile.
+- **The text is data.** The summary is the tree's `summary` in `src/data/trees.ts`, written in our
+  own words on purpose ([docs/data.md](../data.md#sources)). The line for the points is worded from
+  the attribute's row in `ATTRIBUTE_STATS` (`src/planner/attribute-wording.ts`), so the card and the
+  Stats tab never disagree on a number. The tree's panel beside the perks keeps the game's own text.
+- **A click or a tap still opens the tree.** The card face's own click is set after the hook's props,
+  as on a slot tile, so a tap on a touch screen does that alone and opens no card. The + and -
+  buttons beside a card open no card.
+
+Tested in jsdom only, not yet in a browser or on a touch screen.
 
 ## Sources
 

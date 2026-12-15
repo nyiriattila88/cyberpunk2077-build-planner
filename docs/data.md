@@ -16,6 +16,7 @@ which the planner already requires.
 | What                                                | Source                                                                                                              |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Perk names, texts, levels, rows and tree layout     | The official [build planner](https://www.cyberpunk.net/en/build-planner) at cyberpunk.net                           |
+| Attribute summaries on the attribute screen's cards | The official build planner's attribute texts, summed up in our own words                                            |
 | Perk icons and attribute emblems                    | The official build planner's images, recoloured to a white glyph that the page tints per state                      |
 | Tile faces, cables, attribute screen and backdrop   | The official build planner's images, kept as they are                                                               |
 | Cable pieces and their positions                    | The official build planner's tree data, one cable per requirement                                                   |
@@ -42,6 +43,11 @@ which the planner already requires.
 | Stats: gamestegy's figures, one input at a time     | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its numbers and breakdown layout         |
 
 The wiki's text is under CC BY-SA, so the planner takes facts from it and none of its sentences.
+
+The card beside an attribute's card on the attribute screen shows a `summary` from
+`src/data/trees.ts`, our own summary of the official planner's attribute text, never its sentences.
+The tree's panel beside the perks keeps the official text, the `description`. What a point adds is
+worded from `ATTRIBUTE_STATS` in `src/data/stats.ts`, the numbers the Stats tab counts.
 
 ## Budgets
 
