@@ -27,7 +27,7 @@
 .tier {
   position: absolute;
   transform: translate(-50%, -50%);
-  color: rgba(157, 47, 50, 0.45);
+  color: rgba(157, 47, 50, 0.6);
   font-family: Rajdhani, sans-serif;
   font-size: 40px;
   font-weight: 600;
@@ -35,12 +35,12 @@
 
 .tier small {
   display: block;
-  font-size: 20px;
-  letter-spacing: 2px;
+  font-size: 30px;
+  letter-spacing: 3px;
   text-align: center;
   text-transform: uppercase;
 }
 
 .tier.reached {
-  color: rgba(255, 216, 63, 0.45);
+  color: rgba(255, 216, 63, 0.6);
 }
