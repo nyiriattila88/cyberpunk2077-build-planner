@@ -261,11 +261,14 @@ const codeOf = (value: bigint, mark = '~'): string => {
 };
 // Cool is the fifth attribute digit, and each attribute digit has 18 values.
 const COOL_DIGIT = 18n ** 4n;
+// A perk's digit after the five attributes and the perks before it, each of radix the points it can
+// take plus one: its levels times what a level costs.
+const perkDigits = (perks: typeof catalog.perks): bigint =>
+  perks.reduce((weight, perk) => weight * BigInt(perk.levels * perk.cost + 1), 18n ** 5n);
+const perkDigit = (id: PerkId): bigint =>
+  perkDigits(catalog.perks.slice(0, catalog.perks.indexOf(catalog.perk(id))));
 // The first skill digit comes after the five attributes and every perk.
-const FIRST_SKILL_DIGIT = catalog.perks.reduce(
-  (weight, perk) => weight * BigInt(perk.levels + 1),
-  18n ** 5n,
-);
+const FIRST_SKILL_DIGIT = perkDigits(catalog.perks);
 // The first slot's item digit comes after the five skills, the perk shards and the shard capacity.
 // Each slot then has an item digit of 32 values and a tier digit of 11.
 const FIRST_SLOT_DIGIT = FIRST_SKILL_DIGIT * 60n ** 5n * 15n * 75n;
@@ -366,6 +369,36 @@ describe('createBuildCodec', () => {
 
     expect(codec.decode(code)?.level(catalog.perk('ninjutsu'))).toBe(3);
     expect(codec.decode(withoutCool)).toBeNull();
+  });
+
+  it('writes a bought Relic milestone as its 3 points and reads it back bought', () => {
+    const build = maxedBuild();
+    build.addLevel(catalog.perk('jailbreak'));
+    build.addLevel(catalog.perk('spatial-mapping'));
+
+    const code = codec.encode(build);
+    const decoded = codec.decode(code);
+
+    expect((valueOf(code) / perkDigit('jailbreak')) % 4n).toBe(3n);
+    expect([decoded?.level(catalog.perk('jailbreak')), decoded?.spentIn('relic')]).toEqual([1, 4]);
+    expect(decoded && codec.encode(decoded)).toBe(code);
+  });
+
+  // A code written while a Relic milestone had three levels of a point can hold one or two.
+  it('opens a Relic milestone digit of 1 or 2 with the milestone not bought', () => {
+    const codes = [1n, 2n].map((points) => codeOf(points * perkDigit('jailbreak')));
+
+    const decoded = codes.map((code) => codec.decode(code));
+
+    expect(decoded.map((build) => build?.level(catalog.perk('jailbreak')))).toEqual([0, 0]);
+    expect(decoded.map((build) => build && codec.encode(build))).toEqual(['~A', '~A']);
+  });
+
+  // A perk below a milestone needed it at 3 then too, so no code the planner wrote holds this.
+  it('rejects a code with a perk under a Relic milestone digit of 1 or 2', () => {
+    const code = codeOf(2n * perkDigit('jailbreak') + perkDigit('spatial-mapping'));
+
+    expect(codec.decode(code)).toBeNull();
   });
 
   // Shared links carry these. A data change that alters them breaks every link already out there.

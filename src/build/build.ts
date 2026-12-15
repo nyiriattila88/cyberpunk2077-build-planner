@@ -195,6 +195,11 @@ export class Build {
     return this.level(perk) === perk.levels;
   }
 
+  // The points spent on the perk: its level times what a level costs.
+  spentOn(perk: Perk): number {
+    return this.level(perk) * perk.cost;
+  }
+
   // What keeps the perk closed, or null when it can be bought.
   lock(perk: Perk): Lock | null {
     if (isAttribute(perk.tree) && this.attribute(perk.tree) < perk.attributeLevel) {
@@ -208,8 +213,13 @@ export class Build {
     return this.lock(perk) === null;
   }
 
+  // A level is bought whole, so it needs every point it costs.
   canAddLevel(perk: Perk): boolean {
-    return this.isOpen(perk) && this.level(perk) < perk.levels && this.pointsLeftFor(perk.tree) > 0;
+    return (
+      this.isOpen(perk) &&
+      this.level(perk) < perk.levels &&
+      this.pointsLeftFor(perk.tree) >= perk.cost
+    );
   }
 
   addLevel(perk: Perk): void {
@@ -565,7 +575,7 @@ export class Build {
   }
 
   spentIn(tree: TreeId): number {
-    return this.#catalog.tree(tree).perks.reduce((total, perk) => total + this.level(perk), 0);
+    return this.#catalog.tree(tree).perks.reduce((total, perk) => total + this.spentOn(perk), 0);
   }
 
   // More points than the base game's level cap gives, or anything in the Relic tree.
@@ -668,17 +678,18 @@ export class Build {
   }
 
   // Data order puts a parent before the perks that require it, so taking levels back from the end
-  // never closes a perk that keeps its levels.
+  // never closes a perk that keeps its levels. A level goes back whole, even when it pays back more
+  // points than were missing.
   #takeBackPerkPoints(points: number): void {
     let left = points;
     for (const perk of this.#catalog.perks.toReversed()) {
-      if (left === 0) return;
+      if (left <= 0) return;
       const level = this.level(perk);
       if (!isAttribute(perk.tree) || level === 0) continue;
-      const taken = Math.min(left, level);
+      const taken = Math.min(Math.ceil(left / perk.cost), level);
       if (taken === level) this.#levels.delete(perk.id);
       else this.#levels.set(perk.id, level - taken);
-      left -= taken;
+      left -= taken * perk.cost;
     }
   }
 }

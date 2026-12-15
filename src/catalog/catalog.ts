@@ -15,8 +15,10 @@ import type { WeaponDamageBonusData } from '../data/weapon-damage-bonuses';
 import type { WeaponLimitData } from '../data/weapon-limits';
 import { createWeaponDamageBonuses, type WeaponDamageBonus } from './weapon-damage-bonus-catalog';
 
-export type Perk = Omit<PerkData, 'id' | 'requires'> & {
+export type Perk = Omit<PerkData, 'id' | 'cost' | 'requires'> & {
   readonly id: PerkId;
+  // The points each level costs.
+  readonly cost: number;
   // Each of them has to be at its last level before this perk opens.
   readonly requires: readonly Perk[];
   // The weapons the perk's effect is limited to, or null for a perk that works with any.
@@ -83,6 +85,15 @@ const checkLevel = (perk: PerkData): void => {
   }
 };
 
+// A level costs whole points, at least one, or the points spent and the build code's digit break.
+const checkedCost = (perk: PerkData): number => {
+  const cost = perk.cost ?? 1;
+  if (!Number.isInteger(cost) || cost < 1) {
+    throw new Error(`The perk "${perk.id}" costs ${String(cost)} points a level`);
+  }
+  return cost;
+};
+
 // Joins the game data into lookups and checks every reference once, so a broken one stops the page
 // from opening instead of showing a tree that cannot be built.
 export function createCatalog(sources: CatalogSources): Catalog {
@@ -122,7 +133,13 @@ export function createCatalog(sources: CatalogSources): Catalog {
     if (stranger !== undefined) {
       throw new Error(`The perk "${id}" requires "${stranger.id}" from another tree`);
     }
-    const perk: Perk = { ...data, id, requires, weaponLimit: weaponLimit(data) };
+    const perk: Perk = {
+      ...data,
+      id,
+      cost: checkedCost(data),
+      requires,
+      weaponLimit: weaponLimit(data),
+    };
     perks.set(id, perk);
     return perk;
   };

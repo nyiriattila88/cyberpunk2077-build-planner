@@ -271,6 +271,17 @@ describe('statBreakdown rules', () => {
     ]);
   });
 
+  it('lists the 100% crit chance of Vulnerability Analytics once its one level is bought', () => {
+    const build = maxedBuild();
+    build.addLevel(catalog.perk('vulnerability-analytics'));
+
+    const crit = of(build, 'crit-chance');
+
+    expect(crit.situational.map((row) => [label(row.source), row.amount, row.when])).toContainEqual(
+      ['vulnerability-analytics', 100, 'on hits to a Vulnerability'],
+    );
+  });
+
   it('lists Shinobi 40 with the wiki ceiling of 10% mitigation chance, out of the total', () => {
     const build = maxedBuild();
 

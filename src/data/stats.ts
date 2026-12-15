@@ -310,7 +310,7 @@ export const PERK_STATS: readonly PerkStatData[] = [
   },
   {
     perk: 'vulnerability-analytics',
-    level: 3,
+    level: 1,
     stat: 'crit-chance',
     amount: 100,
     confidence: 'verified',

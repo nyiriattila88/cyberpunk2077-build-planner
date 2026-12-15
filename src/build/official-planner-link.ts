@@ -7,7 +7,8 @@ import { Build } from './build';
 
 export type OfficialPlannerBuild = {
   readonly build: Build;
-  // Perk levels the link asked for that the planner's rules did not let in.
+  // Perk levels the link asked for that the planner's rules did not let in, counted as the link
+  // counts them: a level of a point each.
   readonly skipped: number;
 };
 
@@ -78,12 +79,13 @@ export function readOfficialPlannerLink(
   ATTRIBUTE_ORDER.forEach((id, index) => {
     while (build.attribute(id) < (levels[index] ?? 0) && build.canRaise(id)) build.raise(id);
   });
-  // Data order puts a parent before the perks that require it.
+  // Data order puts a parent before the perks that require it. A digit counts the points, since the
+  // official planner gives a Relic milestone three levels of a point, so 1 or 2 buys no milestone.
   for (const perk of catalog.perks) {
-    const target = wanted.get(perk.id) ?? 0;
+    const target = Math.floor((wanted.get(perk.id) ?? 0) / perk.cost);
     while (build.level(perk) < target && build.canAddLevel(perk)) build.addLevel(perk);
   }
-  const asked = [...wanted.values()].reduce((total, level) => total + level, 0);
-  const held = catalog.perks.reduce((total, perk) => total + build.level(perk), 0);
+  const asked = [...wanted.values()].reduce((total, points) => total + points, 0);
+  const held = catalog.perks.reduce((total, perk) => total + build.spentOn(perk), 0);
   return { build, skipped: asked - held };
 }

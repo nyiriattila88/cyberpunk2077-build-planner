@@ -93,8 +93,9 @@ components get a `BuildView`, which leaves the commands out.
 ## The build code
 
 The build is a `~` and one mixed-radix number written in base64url: the five attributes first, each a digit of
-radix 18, then every perk in data order, each a digit of radix levels plus one, then the five skills,
-the perk shards and the shard capacity, each written as its top minus its value, then two digits per
+radix 18, then every perk in data order, each a digit of the points spent on it, of radix levels times
+cost plus one, then the five skills, the perk shards and the shard capacity, each written as its top
+minus its value, then two digits per
 cyberware slot in slot order: the item (radix 32, 0 for an empty slot, else its place in its system
 from 1) and the tier (radix 11, written as 0 for the item's highest tier, where a lower tier an older
 code holds opens as the highest), then the loadout: per weapon slot the weapon (radix 256), its tier
