@@ -110,7 +110,7 @@ describe('App cyberware', () => {
     const heading = within(picker()).getByRole('heading', { name: 'What it does at T5++' });
 
     expect(heading.nextElementSibling).toHaveTextContent(
-      'Quickhacks can crit, with +40% crit chance.',
+      'Quickhacks can crit, with +35% crit chance.',
     );
   });
 

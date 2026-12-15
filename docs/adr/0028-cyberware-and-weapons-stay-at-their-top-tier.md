@@ -1,6 +1,7 @@
 # ADR 0028: Cyberware and weapons stay at their top tier
 
-- Status: Accepted (2026-12-14)
+- Status: Accepted (2026-12-14). Amended on 2026-12-15: the top is the wiki's number, see
+  [the amendment](#amendment-2026-12-15-the-top-is-the-wikis-number)
 - Date: 2026-12-14
 - Amends: [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md),
   [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
@@ -46,3 +47,12 @@ few could trust.
   the wiki gives them, while the DPS breakdown and the mods are at the weapon's top tier.
 - The pinned codes written with lowered tiers stay in `src/build/build-code.test.ts` as
   `LOWERED_TIERS`, and the codes of the same builds at the top are pinned beside them.
+
+## Amendment 2026-12-15: the top is the wiki's number
+
+The owner asked for the wiki's top rather than gamestegy's. The wiki gives one top figure per line,
+and in 7 value lists gamestegy's numbers rise past it at the plus tiers, so Bioconductor showed 40%
+where the wiki says 35%. From the tier where gamestegy has the wiki's number, the wiki's number now
+holds to T5++, 11 cells in all, listed in [docs/data.md](../data.md). The numbers below the top stay
+gamestegy's, since the build no longer shows them. The per-tier armor is gamestegy's as before, see
+the armor table in docs/data.md.

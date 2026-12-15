@@ -282,7 +282,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Quickhacks can crit, with +{crit}% crit chance.',
       values: {
-        crit: [15, 17, 20, 22, 25, 27, 30, 32, 35, 37, 40],
+        crit: [15, 17, 20, 22, 25, 27, 30, 32, 35, 35, 35],
       },
     },
     { text: '4 max RAM less.' },
@@ -316,7 +316,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'kerenzikov-boost-system': [
     {
       text: 'While Kerenzikov runs: shooting costs no Stamina and time runs {slow}% slower.',
-      values: { slow: [5, 7, 10, 12, 15, 17, 19] },
+      values: { slow: [5, 7, 10, 12, 15, 15, 15] },
     },
   ],
   'mechatronic-core': [
@@ -337,7 +337,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Every neutralized enemy gives back {ram} RAM.',
       values: {
-        ram: [0.4, 0.45, 0.7, 0.75, 1, 1.05, 1.25, 1.3, 1.35],
+        ram: [0.4, 0.45, 0.7, 0.75, 1, 1.05, 1.25, 1.25, 1.25],
       },
     },
     { text: '+1 max RAM.' },
@@ -676,7 +676,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       text: 'Entering combat: {speed}% faster movement for {seconds} s.',
       values: {
         speed: [20, 20, 25, 25, 30, 30, 30],
-        seconds: [10, 15, 20, 25, 30, 35, 40],
+        seconds: [10, 15, 20, 25, 30, 35, 35],
       },
     },
   ],
@@ -784,7 +784,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: "This implant's own armor rises {bonus}% while free RAM is under {ram}. Needs a cyberdeck.",
       values: {
-        bonus: [200, 200, 210, 210, 220, 220, 230, 230, 240, 240, 250],
+        bonus: [200, 200, 210, 210, 220, 220, 230, 230, 240, 240, 240],
         ram: [2, 2, 4, 4, 6, 6, 8, 8, 10, 10, 10],
       },
     },
@@ -949,7 +949,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Ricochets deal {damage}% more damage.',
       from: 'T2',
-      values: { damage: [8, 11, 16, 18, 23, 25, 30, 33, 35] },
+      values: { damage: [8, 11, 16, 18, 23, 25, 30, 30, 30] },
     },
   ],
   'handle-wrap': [
@@ -1080,7 +1080,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'second-heart': [
     {
       text: 'When Health would reach 0 it fills up instead, cooldown {cooldown} s.',
-      values: { cooldown: [300, 280, 240, 220, 200] },
+      values: { cooldown: [300, 280, 240, 220, 220] },
     },
   ],
   threatevac: [

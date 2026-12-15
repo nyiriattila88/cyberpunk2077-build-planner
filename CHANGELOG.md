@@ -3,9 +3,11 @@
 ## Unreleased
 
 - A cyberware item and a weapon stay at their top tier, so the Cyberware picker and the weapon panel
-  have no tier chips and show the top tier's numbers, such as Bioconductor's 40% crit chance at T5++.
-  Links shared before open with every cyberware item and weapon at its top tier. Quickhacks, the
-  health item and the grenade keep their tier chips.
+  have no tier chips and show the top tier's numbers. Links shared before open with every cyberware
+  item and weapon at its top tier. Quickhacks, the health item and the grenade keep their tier chips.
+- A cyberware item's top is the wiki's number where gamestegy's numbers rose past it: Bioconductor
+  shows 35% crit chance, not 40%, and six more items go back to the wiki's top, among them Cogito
+  Lattice, Memory Boost and Second Heart.
 
 ## 0.3.1 - 2026-12-14
 

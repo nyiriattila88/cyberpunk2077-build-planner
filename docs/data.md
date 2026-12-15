@@ -252,6 +252,15 @@ is not a number the wiki gave, so gamestegy's number replaces it where gamestegy
 cells of 52 of the lists. Cogito Lattice's bonus is 240 at T5 and T5+ and 250 at T5++ now, where the
 reading held 240 at all three.
 
+**The top is the wiki's number since 2026-12-15**, the owner's call, as the build keeps every item at
+its top tier ([ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)). In 7 of those 52
+lists gamestegy's numbers rise past the wiki's top, so from the tier where gamestegy has the wiki's
+number the wiki's number holds to T5++, 11 cells: Bioconductor's crit chance 35 (gamestegy 40 at
+T5++), Kerenzikov Boost System's slow 15 (19), Memory Boost's RAM 1.25 (1.35), Adreno-Trigger's
+seconds 35 (40), Cogito Lattice's bonus 240 (250), Ballistic Coprocessor's damage 30 (35) and Second
+Heart's cooldown 220 (200). In the other 45 the wiki's number is already gamestegy's at T5++, and
+gamestegy's numbers below the top stay.
+
 29 lists of 27 items keep their pairs, because gamestegy's number at the wiki's own tier is not the
 wiki's. The wiki's ends are the infobox's, the planner keeps them, and the disagreement is for the
 owner to decide:

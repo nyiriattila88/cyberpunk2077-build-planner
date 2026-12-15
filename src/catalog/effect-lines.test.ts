@@ -222,6 +222,28 @@ describe('effectsAt, pinned from the wiki', () => {
     ]);
   });
 
+  it('keeps the wiki top up to T5++ where gamestegy rises past it, such as Bioconductor 35%', () => {
+    const tops = [
+      ['bioconductor', 'Quickhacks can crit, with +35% crit chance.'],
+      [
+        'kerenzikov-boost-system',
+        'While Kerenzikov runs: shooting costs no Stamina and time runs 15% slower.',
+      ],
+      ['memory-boost', 'Every neutralized enemy gives back 1.25 RAM.'],
+      ['adreno-trigger', 'Entering combat: 30% faster movement for 35 s.'],
+      [
+        'cogito-lattice',
+        "This implant's own armor rises 240% while free RAM is under 10. Needs a cyberdeck.",
+      ],
+      ['ballistic-coprocessor', 'Ricochets deal 30% more damage.'],
+      ['second-heart', 'When Health would reach 0 it fills up instead, cooldown 220 s.'],
+    ] as const;
+
+    const missing = tops.filter(([id, line]) => !cyberware(id, 'T5++').includes(line));
+
+    expect(missing).toEqual([]);
+  });
+
   it('gives Subdermal Armor no line, its armor stays in the per-tier armor list', () => {
     const item = catalog.cyberware.item('subdermal-armor');
 

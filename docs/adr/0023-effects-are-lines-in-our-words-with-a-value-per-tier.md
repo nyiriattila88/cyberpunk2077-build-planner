@@ -16,7 +16,9 @@
   and the RAM of five cyberdecks, so those tiers show real numbers, and the note and top-tier lines
   remain only for the items whose pairs stay, see Consequences. Amended by
   [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: a cyberware item
-  always shows its top tier, so `knownEffectsTier` and its note are gone
+  always shows its top tier, so `knownEffectsTier` and its note are gone. Amended by
+  [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md#amendment-2026-12-15-the-top-is-the-wikis-number)
+  on 2026-12-15: where gamestegy's numbers rise past the wiki's top, the wiki's top holds to T5++
 - Date: 2026-12-05
 
 ## Context
