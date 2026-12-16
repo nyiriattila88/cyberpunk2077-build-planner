@@ -1,7 +1,7 @@
 import { useState, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
-import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
+import type { QuickAccessSlot, Weapon, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
 import type { GunKind } from '../data/weapons';
 import { cyberwareIconUrl, modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
@@ -23,6 +23,8 @@ import { ModDetails } from './mod-details';
 import { MultiSelect } from './multi-select';
 import { WeaponCard } from './popup-cards';
 import { QuickItemDetails } from './quick-item-details';
+import { markForComparison } from './weapon-comparison';
+import { WeaponComparisonPanel } from './weapon-comparison-panel';
 import { filterWeapons, offeredGunKinds } from './weapon-filter';
 import { weaponGroups, type WeaponGroup } from './weapon-groups';
 
@@ -57,7 +59,9 @@ function SearchField({
 // Every weapon, filtered by groups, gun types, Iconic and name. The groups are the wiki's: the ranged
 // classes, then Blade, Blunt and Throwable. The type filter offers the kinds the chosen groups have
 // and hides when that leaves no choice, as for melee groups alone. One click equips a weapon at its
-// highest tier and goes back to the weapon, one click on the equipped weapon takes it out.
+// highest tier and goes back to the weapon, one click on the equipped weapon takes it out. With
+// Compare on a click marks a weapon instead, two at most, and the panel under the list compares them.
+// The marks are the picker's own state, never part of the address.
 export function WeaponPicker({
   catalog,
   build,
@@ -76,6 +80,8 @@ export function WeaponPicker({
   const [chosenKinds, setChosenKinds] = useState<readonly GunKind[]>([]);
   const [iconicOnly, setIconicOnly] = useState(false);
   const [query, setQuery] = useState('');
+  const [comparing, setComparing] = useState(false);
+  const [marked, setMarked] = useState<readonly Weapon[]>([]);
   const groups = weaponGroups(weapons);
   const kinds = offeredGunKinds(weapons, chosenGroups);
   const equipped = build.weapon(slot)?.weapon ?? null;
@@ -85,6 +91,12 @@ export function WeaponPicker({
     iconicOnly,
     query,
   });
+  const equip = (weapon: Weapon): void => {
+    onChange((draft) => {
+      draft.equipWeapon(slot, weapon);
+    });
+    onClose();
+  };
   const entries = shown.map((weapon): PickerEntry => ({
     key: weapon.id,
     name: weapon.name,
@@ -92,15 +104,20 @@ export function WeaponPicker({
     note: weaponClassLabel(weapon.class),
     iconic: weapon.iconic,
     reason: null,
-    current: weapon === equipped,
+    current: comparing ? marked.includes(weapon) : weapon === equipped,
     // The top tier, the one equipping gives it, so the name has the colour the tile will have.
     details: <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,
     onPick: () => {
-      onChange((draft) => {
-        if (weapon === equipped) draft.unequipWeapon(slot);
-        else draft.equipWeapon(slot, weapon);
-      });
-      onClose();
+      if (comparing) {
+        setMarked((current) => markForComparison(current, weapon));
+      } else if (weapon === equipped) {
+        onChange((draft) => {
+          draft.unequipWeapon(slot);
+        });
+        onClose();
+      } else {
+        equip(weapon);
+      }
     },
   }));
   const name = weaponSlotName(slot);
@@ -113,6 +130,16 @@ export function WeaponPicker({
       details="beside"
       entries={entries}
       onClose={onClose}
+      panel={
+        comparing ? (
+          <WeaponComparisonPanel
+            weapons={weapons}
+            marked={marked}
+            equipped={equipped}
+            onEquip={equip}
+          />
+        ) : undefined
+      }
     >
       <div className="inv-filters">
         <MultiSelect
@@ -163,6 +190,19 @@ export function WeaponPicker({
           Iconic only
         </label>
         <SearchField label="Search weapons" value={query} onChange={setQuery} />
+        <label className="inv-check">
+          <input
+            type="checkbox"
+            checked={comparing}
+            onChange={(event) => {
+              const on = event.target.checked;
+              setComparing(on);
+              // From a filled slot the comparison starts from the weapon it holds.
+              setMarked(on && equipped !== null ? [equipped] : []);
+            }}
+          />
+          Compare
+        </label>
       </div>
     </ListPicker>
   );

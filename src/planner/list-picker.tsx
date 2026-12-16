@@ -12,7 +12,8 @@ export type PickerEntry = {
   readonly iconic?: boolean;
   // Why the item cannot go in, or null when one click puts it in.
   readonly reason: string | null;
-  // The item the slot holds now: a click on it takes it out, unless it is not removable here.
+  // The item the slot holds now, or one marked for comparison: a click on it takes it out, unless it
+  // is not removable here.
   readonly current: boolean;
   readonly removable?: boolean;
   readonly details: ReactNode;
@@ -34,6 +35,9 @@ type ListPickerProps = {
   readonly onClose: () => void;
   // Above the list: tier chips, filters, search.
   readonly children?: ReactNode;
+  // Under the list, where `under` puts the details: the weapon list's comparison. The list then
+  // scrolls in a height of its own and the picker grows with the panel.
+  readonly panel?: ReactNode;
 };
 
 function PickerItem({
@@ -90,6 +94,7 @@ export function ListPicker({
   entries,
   onClose,
   children,
+  panel,
 }: ListPickerProps): JSX.Element {
   const [shown, setShown] = useState<string | null>(null);
   const described =
@@ -99,7 +104,7 @@ export function ListPicker({
   return (
     <section
       id={id}
-      className={`inv-picker ${shape}`}
+      className={`inv-picker ${shape}${panel === undefined ? '' : ' with-panel'}`}
       aria-label={label}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
@@ -133,6 +138,7 @@ export function ListPicker({
           {described.details}
         </div>
       )}
+      {panel}
     </section>
   );
 }

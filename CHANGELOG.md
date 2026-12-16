@@ -4,6 +4,9 @@
 
 - The equipped weapon's numbers on the Inventory tab are bars, as in its popup, each measured against
   the highest any weapon has, so a quick weapon reads apart from a slow one.
+- The weapon picker compares two weapons: with Compare on, a click marks a weapon, and the two marked
+  stand side by side under the list, each number with both bars and the better value marked, each
+  weapon with a button that equips it.
 
 ## 0.7.3 - 2026-12-16
 

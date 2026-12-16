@@ -77,6 +77,29 @@ const listed = (names: readonly RegExp[]): boolean[] => {
   return names.map((name) => shown.some((each) => name.test(each)));
 };
 
+// The weapon list's Compare box, which turns a click into a mark for comparison.
+const compareBox = (): HTMLElement =>
+  within(filterRow()).getByRole('checkbox', { name: 'Compare' });
+
+const comparison = (): HTMLElement => screen.getByRole('region', { name: 'Weapon comparison' });
+
+// The names of the compared weapons, left to right.
+const comparedNames = (): (string | null)[] =>
+  [...comparison().querySelectorAll('.cmp-name')].map((name) => name.textContent);
+
+// Both values of one number in the comparison, the better one worded so.
+const comparedValues = (label: string): (string | null)[] =>
+  within(within(comparison()).getByRole('row', { name: new RegExp(`^${label}`) }))
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent);
+
+// Clicks the named weapons in the weapon list of Weapon 1, in order.
+const clickWeapons = async (user: UserEvent, names: readonly RegExp[]) => {
+  for (const name of names) {
+    await user.click(within(picker(/^Weapons for Weapon 1/)).getByRole('button', { name }));
+  }
+};
+
 const decoded = (code: string | null | undefined): Build | null =>
   code ? codec.decode(code) : null;
 
@@ -324,6 +347,103 @@ describe('App inventory', () => {
     expect(cardBeforeClick).toBeNull();
     expect(restored?.weapon.id).toBe('crimestopper');
     expect(screen.queryByRole('region', { name: /^Weapons for / })).toBeNull();
+  });
+
+  it('compares two weapons marked with Compare on side by side and marks the better value of each number', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    await user.click(compareBox());
+
+    await clickWeapons(user, [/^Crimestopper/]);
+    const hint = comparison().textContent;
+    await clickWeapons(user, [/^A-22B Chao/]);
+
+    const crimestopper = within(picker(/^Weapons for Weapon 1/)).getByRole('button', {
+      name: /^Crimestopper/,
+    });
+    expect(hint).toBe('Crimestopper is marked. Pick one more weapon to compare it with.');
+    expect(crimestopper).toHaveAttribute('aria-pressed', 'true');
+    expect(comparedNames()).toEqual(['Crimestopper', 'A-22B Chao']);
+    expect(comparedValues('Damage per hit')).toEqual(['36', '44Better']);
+    expect(comparedValues('Reload')).toEqual(['1.1 sBetter', '1.4 s']);
+    expect(comparedValues('Headshot damage')).toEqual(['+85%', '+85%']);
+    expect(tile(/^Weapon 1: empty/)).toBeInTheDocument();
+  });
+
+  it('replaces the weapon marked first when a third is marked, and unmarks a marked weapon on a second click', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    await user.click(compareBox());
+
+    await clickWeapons(user, [/^Crimestopper/, /^A-22B Chao/, /^Catahoula/]);
+    const afterThird = comparedNames();
+    const crimestopper = within(picker(/^Weapons for Weapon 1/)).getByRole('button', {
+      name: /^Crimestopper/,
+    });
+    const crimestopperPressed = crimestopper.getAttribute('aria-pressed');
+    await clickWeapons(user, [/^Catahoula/]);
+
+    expect(afterThird).toEqual(['A-22B Chao', 'Catahoula']);
+    expect(crimestopperPressed).toBe('false');
+    expect(comparison()).toHaveTextContent('A-22B Chao is marked.');
+  });
+
+  it('starts Compare in a filled slot with its weapon marked and offers no Equip for it', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('crimestopper'));
+    const { user } = await openTab('Inventory', codec.encode(build));
+    await user.click(screen.getByRole('button', { name: 'Change weapon' }));
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+
+    await user.click(compareBox());
+    const hint = comparison().textContent;
+    await clickWeapons(user, [/^A-22B Chao/]);
+
+    const crimestopper = within(picker(/^Weapons for Weapon 1/)).getByRole('button', {
+      name: /^Crimestopper/,
+    });
+    expect(hint).toBe('Crimestopper is marked. Pick one more weapon to compare it with.');
+    expect(crimestopper).toHaveAttribute('aria-pressed', 'true');
+    expect(comparedNames()).toEqual(['Crimestopper', 'A-22B Chao']);
+    expect(within(comparison()).getByRole('button', { name: 'Equipped' })).toBeDisabled();
+  });
+
+  it('equips a compared weapon with its Equip button, closes the list and changes the build code', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('crimestopper'));
+    const code = codec.encode(build);
+    const { user, shown } = await openTab('Inventory', code);
+    await user.click(screen.getByRole('button', { name: 'Change weapon' }));
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    await user.click(compareBox());
+    await clickWeapons(user, [/^A-22B Chao/]);
+
+    await user.click(within(comparison()).getByRole('button', { name: 'Equip A-22B Chao' }));
+
+    const restored = decoded(shown.at(-1))?.weapon(inventory.weaponSlot('weapon-1'));
+    expect(shown.at(-1)).not.toBe(code);
+    expect(restored?.weapon.id).toBe('a-22b-chao');
+    expect(screen.queryByRole('region', { name: /^Weapons for / })).toBeNull();
+    expect(tile(/^Weapon 1: A-22B Chao$/)).toBeInTheDocument();
+  });
+
+  it('equips a weapon with a click again once Compare is cleared', async () => {
+    const { user, shown } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    await user.click(compareBox());
+    await clickWeapons(user, [/^Crimestopper/]);
+
+    await user.click(compareBox());
+    const panel = screen.queryByRole('region', { name: 'Weapon comparison' });
+    await clickWeapons(user, [/^A-22B Chao/]);
+
+    expect(panel).toBeNull();
+    expect(decoded(shown.at(-1))?.weapon(inventory.weaponSlot('weapon-1'))?.weapon.id).toBe(
+      'a-22b-chao',
+    );
   });
 
   it('keeps the details under the list in the mod and quick access pickers, with no card on hover', async () => {

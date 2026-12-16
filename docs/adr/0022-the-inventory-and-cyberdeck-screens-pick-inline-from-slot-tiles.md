@@ -12,7 +12,8 @@
   Amended on 2026-12-15, see the amendment below: the Cyberdeck tab and Edit quickhacks on the
   Summary are greyed out while the operating system has no quickhack slots. Amended on 2026-12-16,
   see the amendment below: the weapon class and type filters take several choices, and Iconic is an
-  Iconic only checkbox
+  Iconic only checkbox. Amended again on 2026-12-16, see the last amendment below: a Compare box in
+  the weapon list marks two weapons and compares them side by side
 - Date: 2026-12-05
 
 ## Context
@@ -179,6 +180,41 @@ one select each could not show.
 
 The row of chips set aside above stays set aside: the checkboxes open on demand, so the row is as
 wide as before.
+
+## Amendment (2026-12-16): two weapons are compared side by side
+
+The owner asked to pick two weapons on the Inventory tab and compare them, with the numbers drawn as
+the bars of the weapon's card, so a quick weapon reads apart from a slow one.
+
+- **A Compare box in the weapon list's filter row turns a click into a mark**
+  (`src/planner/inventory-pickers.tsx`). Two weapons at most are marked, a third replaces the one
+  marked first, and a click on a marked weapon unmarks it. A marked weapon looks like the equipped one
+  in the list and is announced as pressed. Opened from a filled slot, Compare starts with the slot's
+  weapon marked. Clearing the box goes back to equipping with a click.
+- **The comparison sits under the list,** where the other lists keep their details, through the
+  `panel` option of `ListPicker` (`src/planner/list-picker.tsx`). The list then scrolls in about six
+  rows of its own and the picker grows with the panel, so marking a weapon never moves the list.
+- **The panel shows the two weapons side by side,** the one marked first on the left
+  (`src/planner/weapon-comparison-panel.tsx`): the picture, the name in the colour of the top tier,
+  class and type, then a row for every number either weapon has with both values and both bars,
+  measured against the highest any weapon has as on the card (`StatBar` in
+  `src/planner/weapon-stat-bars.tsx`), then the iconic and intrinsic mods. The better value is
+  yellow and reads Better, so the colour is never the only cue. A number only one weapon has shows a
+  dash for the other and no winner, and a tie has no winner either.
+- **Each column has an Equip button,** which runs the same `Build` command as a click outside
+  Compare and closes the list. The weapon the slot holds reads Equipped and is disabled, since
+  equipping it again would take its mods off.
+- **Which value is better is UI logic, not a game rule.** `compareWeapons` and `markForComparison`
+  in `src/planner/weapon-comparison.ts` are pure functions with their own tests, and the numbers where
+  lower is better are listed there: reload, charge time, lock-on time, stamina cost, return time and
+  weight. The game has no such rule, so nothing goes into `Build`.
+- **The marks are component state,** as the filters are, never in the address
+  ([ADR 0001](0001-the-build-lives-in-the-page-address-and-nowhere-else.md)). A comparison is a look
+  taken while choosing, and a shared link carries the build, not the way to it.
+
+The hovered weapon still opens its card beside it while Compare is on.
+
+Tested in jsdom only, not yet in a browser or on a phone.
 
 ## Sources
 
