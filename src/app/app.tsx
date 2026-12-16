@@ -11,7 +11,7 @@ import { InventoryTab } from '../planner/inventory-tab';
 import { PerksTab } from '../planner/perks-tab';
 import { ExpansionNote } from '../planner/points-summary';
 import { ShareButton } from '../planner/share-button';
-import { SharePanel } from '../planner/share-panel';
+import { SharePanel, type PasteOutcome } from '../planner/share-panel';
 import { SkillsPanel } from '../planner/skills-panel';
 import { StatBar } from '../planner/stat-bar';
 import { StatsTab } from '../planner/stats-tab';
@@ -53,9 +53,9 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
     codec,
     address,
   );
-  // The page opens on the attribute screen, as the game does. Neither the tab nor the open tree is
-  // part of the address, which holds the build only.
-  const [tab, setTab] = useState<Tab>('perks');
+  // An empty planner opens on the attribute screen, as the game does, and a build from a link or a
+  // pasted code on its Summary. Neither the tab nor the open tree is part of the address.
+  const [tab, setTab] = useState<Tab>(() => (build.isEmpty() ? 'perks' : 'summary'));
   const [tree, setTree] = useState<Tree | null>(null);
   const name = build.name();
   const deck = build.cyberdeck();
@@ -69,6 +69,12 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
   useEffect(() => {
     document.title = name === '' ? TITLE : `${name} · ${TITLE}`;
   }, [name]);
+
+  const loadBuild = (text: string): PasteOutcome => {
+    const outcome = load(text);
+    if (outcome.kind !== 'invalid') setTab('summary');
+    return outcome;
+  };
 
   const editTree = (next: Tree): void => {
     setTree(next);
@@ -159,7 +165,7 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
           name={name}
           code={code}
           link={link}
-          onLoad={load}
+          onLoad={loadBuild}
           unreadableAddress={unreadableAddress}
         />
 

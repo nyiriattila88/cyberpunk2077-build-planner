@@ -104,6 +104,7 @@ describe('App', () => {
 
   it('takes a level back on a right-click', async () => {
     const { user, shown } = openPlanner(PAINKILLER);
+    await openTab(user, 'Attributes and Perks');
     await openTree(user, 'Body');
 
     await user.pointer({ keys: '[MouseRight]', target: perkTile('Painkiller', 1, 1) });
@@ -143,6 +144,27 @@ describe('App', () => {
     expect(screen.getByText('Raise Body to 4 to unlock it.')).toBeInTheDocument();
   });
 
+  it('opens a build from its link on the Summary tab', () => {
+    openPlanner(PAINKILLER);
+
+    expect(screen.getByRole('tab', { name: 'Summary', selected: true })).toBeVisible();
+  });
+
+  it('goes to the Summary tab once a pasted code loads, and stays where it is on a bad one', async () => {
+    const { user } = openPlanner();
+    const field = screen.getByRole('textbox', { name: 'Paste a build code' });
+
+    await user.type(field, 'not a code{Enter}');
+    const afterBad = screen.getByRole('tab', { selected: true }).textContent;
+    await user.clear(field);
+    await user.type(field, `${PAINKILLER}{Enter}`);
+
+    expect([afterBad, screen.getByRole('tab', { selected: true }).textContent]).toEqual([
+      'Attributes and Perks',
+      'Summary',
+    ]);
+  });
+
   it('loads a link of the official planner', async () => {
     const { user } = openPlanner();
 
@@ -150,6 +172,7 @@ describe('App', () => {
       screen.getByRole('textbox', { name: 'Paste a build code' }),
       'https://www.cyberpunk.net/en/build-planner?a=3333f&c=0100000000000020000000000000003{Enter}',
     );
+    await openTab(user, 'Attributes and Perks');
 
     expect(attributeLevel('Cool')).toBe('15');
     expect(screen.getByRole('status', { name: '' })).toHaveTextContent(
@@ -161,6 +184,7 @@ describe('App', () => {
     const { user, shown } = openPlanner(PAINKILLER);
 
     await user.click(screen.getByRole('button', { name: 'Reset All' }));
+    await openTab(user, 'Attributes and Perks');
 
     expect(attributeLevel('Body')).toBe('3');
     expect(shown.at(-1)).toBeNull();

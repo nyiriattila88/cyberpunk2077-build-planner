@@ -34,6 +34,8 @@ const openRelicTree = async (code = ''): Promise<Planner> => {
     },
   };
   render(<App catalog={catalog} codec={codec} address={address} />);
+  // A build from a link opens on its Summary.
+  await user.click(screen.getByRole('tab', { name: 'Attributes and Perks' }));
   await user.click(screen.getByRole('button', { name: 'Open the Relic tree' }));
   return { user, shown };
 };

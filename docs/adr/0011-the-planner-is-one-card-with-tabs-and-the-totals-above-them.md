@@ -2,7 +2,8 @@
 
 - Status: Accepted (2026-12-05). Amended by
   [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md) on
-  2026-12-05: the Cyberware tab joins after Skills, and Capacity shows used of max
+  2026-12-05: the Cyberware tab joins after Skills, and Capacity shows used of max. Amended on
+  2026-12-16: a loaded build opens on Summary, see [the amendment](#amendment-2026-12-16-a-loaded-build-opens-on-summary)
 - Date: 2026-12-05
 
 ## Context
@@ -66,9 +67,18 @@ the wording are our own, and the art stays the official planner's
 Not verified: how the page reads with a screen reader beyond the tab roles, the labels and the keyboard
 arrows between tabs, which the component tests cover.
 
+## Amendment 2026-12-16: a loaded build opens on Summary
+
+The owner asked that a loaded build always land on the Summary tab. A page whose address holds a
+build, and a build pasted as a code or an official planner link, now open on Summary, which shows
+the whole build at once. An empty planner still opens on Attributes and Perks, where a new build
+starts. Reset All and a code that cannot be read leave the tab as it is. The tab is still not part
+of the address.
+
 ## Sources
 
 - `src/app/app.tsx:31,50,94@0bc4e96`
+- The 2026-12-16 amendment: `src/app/app.tsx:58,73` (release 0.7.8) and the owner's request of that day
 - `src/planner/stat-bar.tsx:61,76@0bc4e96`
 - gamestegy's planner, looked at on 2026-12-05 for its structure only:
   <https://gamestegy.com/cyberpunk-2077/build-planner>
