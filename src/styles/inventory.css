@@ -236,24 +236,28 @@
 /* The rarity of the weapon's tier on its name, in the tiles' colours. */
 .inv-detail-name.uncommon,
 .pop-head h4.uncommon,
+.cmp-name.uncommon,
 .summary-weapon-name.uncommon {
   color: #3fd46a;
 }
 
 .inv-detail-name.rare,
 .pop-head h4.rare,
+.cmp-name.rare,
 .summary-weapon-name.rare {
   color: #3d9bff;
 }
 
 .inv-detail-name.epic,
 .pop-head h4.epic,
+.cmp-name.epic,
 .summary-weapon-name.epic {
   color: #b35cff;
 }
 
 .inv-detail-name.legendary,
 .pop-head h4.legendary,
+.cmp-name.legendary,
 .summary-weapon-name.legendary {
   color: #ff9c1a;
 }
@@ -481,6 +485,134 @@
   margin: 0 0 4px;
 }
 
+/* With the comparison under it the picker grows with the panel, and the list keeps about six rows. */
+.inv-picker.with-panel {
+  max-height: none;
+}
+
+.inv-picker.with-panel .inv-items {
+  flex: none;
+  max-height: 336px;
+}
+
+/* Two weapons side by side under the weapon list, their numbers as the popup's bars. */
+.cmp {
+  padding-top: 8px;
+  border-top: 1px solid var(--panel-border);
+}
+
+.cmp .hint {
+  margin: 0;
+}
+
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.cmp-table thead td {
+  width: clamp(90px, 18%, 180px);
+}
+
+.cmp-table thead th {
+  padding: 0 12px 10px;
+  font-weight: normal;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cmp-table thead img {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  aspect-ratio: 2;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255, 70, 80, 0.16), transparent);
+  object-fit: contain;
+}
+
+.cmp-name {
+  display: block;
+  margin-top: 6px;
+  color: var(--bright);
+  font-family: Rajdhani, sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.cmp-kind {
+  display: block;
+  margin: 2px 0 8px;
+  color: var(--cyan);
+  font-size: 13px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.cmp-table tbody tr {
+  border-top: 1px solid #1b2230;
+}
+
+.cmp-table tbody th {
+  padding: 6px 12px 6px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: normal;
+  letter-spacing: 0.5px;
+  text-align: left;
+  text-transform: uppercase;
+  vertical-align: top;
+}
+
+.cmp-table tbody td {
+  padding: 6px 12px;
+  vertical-align: top;
+}
+
+.cmp-value {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cmp-value b {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.cmp-table .pop-bar {
+  display: block;
+  margin-top: 4px;
+}
+
+/* The better value in yellow and worded, so the colour is never the only cue. */
+.cmp-better .cmp-value b,
+.cmp-value small {
+  color: var(--yellow);
+}
+
+.cmp-value small {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.cmp-better .pop-bar span {
+  background: var(--yellow);
+}
+
+.cmp-none {
+  color: var(--muted);
+}
+
+.cmp-mods .inv-facts {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 4px 0 0;
+}
+
 /* A scope, muzzle or mod at its top tier: in the picker's details and under the weapon. */
 .inv-mod h4 {
   margin: 0 0 4px;
@@ -667,6 +799,21 @@
 
   .inv-detail-hero {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A phone leaves the two compared weapons about a hundred pixels each. */
+  .cmp-table thead th,
+  .cmp-table tbody td {
+    padding-inline: 6px;
+  }
+
+  .cmp-table tbody th {
+    padding-right: 6px;
+  }
+
+  .cmp-table thead button {
+    padding: 6px 8px;
+    font-size: 14px;
   }
 
   .cd-slots {

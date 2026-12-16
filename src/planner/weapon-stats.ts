@@ -48,6 +48,9 @@ const ROWS: readonly (readonly [WeaponStatKey, string, (amount: number) => strin
   ['weight', 'Weight', String],
 ];
 
+// Every number in the infobox's order, those a given weapon has no value for included.
+export const WEAPON_STAT_KEYS: readonly WeaponStatKey[] = ROWS.map(([key]) => key);
+
 // What the wiki's infobox gives for the weapon, in its order, leaving out what the weapon has no value
 // for: a melee weapon has no magazine and a plain gun no charge time.
 export function weaponStats(weapon: Weapon): readonly WeaponStat[] {
