@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- An iconic weapon's picture stays inside its slot with a margin instead of running past the frame.
+
 ## 0.7.2 - 2026-12-16
 
 - An iconic slot's circuit is fainter, with a soft dark patch behind the item, and the item's picture

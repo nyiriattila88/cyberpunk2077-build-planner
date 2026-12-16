@@ -59,6 +59,13 @@
   height: 84px;
 }
 
+/* A weapon's picture is cropped to the gun, so on an iconic slot too it keeps a margin inside the
+   frame instead of filling it like a cyberware picture. */
+.inv-weapon .slot-tile.iconic .slot-tile-frame img {
+  width: 84%;
+  height: 80%;
+}
+
 .inv-weapon-caption,
 .inv-quick-caption {
   display: flex;
