@@ -1,3 +1,4 @@
+import type { Perk } from '../catalog/catalog';
 import type { Cyberware } from '../catalog/cyberware-catalog';
 import type {
   InventoryCatalog,
@@ -10,6 +11,7 @@ import type {
 } from '../catalog/inventory-catalog';
 import type { Tier } from '../data/cyberware';
 import {
+  DUAL_WIELD,
   MOD_SLOT_SOCKETS,
   MOD_SOCKETS,
   SCALING_MOD_SLOTS,
@@ -17,6 +19,7 @@ import {
   type QuickAccessType,
   type WeaponSlotId,
 } from '../data/inventory-slots';
+import type { PerkId } from '../data/perks';
 import type { QuickhackTier } from '../data/quickhacks';
 import type { ModSlotType, ModTier } from '../data/weapon-mods';
 import type { WeaponLimitData } from '../data/weapon-limits';
@@ -29,6 +32,14 @@ export type EquippedWeapon = {
   readonly mods: Readonly<Partial<Record<ModSocketId, WeaponMod>>>;
 };
 
+// What keeps a second hand closed: the build lacks the perk, or the first hand holds no weapon that can
+// be dual wielded.
+export type SecondHandLock =
+  { readonly kind: 'no-perk'; readonly perk: Perk } | { readonly kind: 'first-hand' };
+
+// Why a weapon cannot go into a slot. Only a second hand turns one away.
+export type WeaponBlock = SecondHandLock | { readonly kind: 'not-dual-wieldable' };
+
 // A place on the equipped weapon that is open at its tier, and the kind of mod it takes.
 export type ModSocket = { readonly id: ModSocketId; readonly type: ModSlotType };
 
@@ -38,7 +49,8 @@ export type ModBlock =
   | { readonly kind: 'closed' }
   | { readonly kind: 'wrong-socket' }
   | { readonly kind: 'wrong-weapon' }
-  | { readonly kind: 'tier'; readonly minTier: WeaponTier };
+  | { readonly kind: 'tier'; readonly minTier: WeaponTier }
+  | { readonly kind: 'in-use'; readonly slot: WeaponSlot };
 
 // The operating system as the quickhacks see it: none installed, one that holds no quickhacks (a
 // Sandevistan or a Berserk), or a cyberdeck with its slots at its tier.
@@ -80,15 +92,19 @@ type QuickSlotContent =
   | { readonly kind: 'item'; readonly equipped: EquippedItem }
   | { readonly kind: 'taker'; readonly item: Cyberware };
 
-// What the loadout reads from the build's cyberware.
-export type LoadoutCyberware = {
+// What the loadout reads from the rest of the build: its cyberware and its perks.
+export type LoadoutBuild = {
   readonly operatingSystem: () => CyberwareAtTier | null;
   readonly installed: () => readonly CyberwareAtTier[];
+  readonly perk: (id: PerkId) => { readonly perk: Perk; readonly level: number };
 };
 
 const tierIndex = (tier: WeaponTier): number => WEAPON_TIERS.indexOf(tier);
 
 const highest = <T>(tierList: readonly T[], fallback: T): T => tierList.at(-1) ?? fallback;
+
+const dualWieldable = (weapon: Weapon): boolean =>
+  weapon.kind === DUAL_WIELD.kind && DUAL_WIELD.classes.includes(weapon.class);
 
 const fits = (mod: WeaponMod, weapon: Weapon): boolean => {
   const { classes, kinds } = mod.accepts;
@@ -103,15 +119,15 @@ const fits = (mod: WeaponMod, weapon: Weapon): boolean => {
 // model while Build keeps the perks and cyberware.
 export class Loadout {
   readonly #catalog: InventoryCatalog;
-  readonly #cyberware: LoadoutCyberware;
+  readonly #build: LoadoutBuild;
   readonly #weapons = new Map<WeaponSlotId, EquippedWeapon>();
   // By the cyberdeck slot, counted from 0.
   readonly #quickhacks = new Map<number, Omit<SlottedQuickhack, 'ram'>>();
   readonly #quickSlots = new Map<QuickAccessType, QuickSlotContent>();
 
-  constructor(catalog: InventoryCatalog, cyberware: LoadoutCyberware) {
+  constructor(catalog: InventoryCatalog, build: LoadoutBuild) {
     this.#catalog = catalog;
-    this.#cyberware = cyberware;
+    this.#build = build;
   }
 
   copyInto(target: Loadout): void {
@@ -145,17 +161,37 @@ export class Loadout {
     return this.#weapons.get(slot.id) ?? null;
   }
 
-  // A new weapon comes at its highest tier without mods, in place of what the slot held.
+  // What keeps a second hand closed, or null for an open one or a slot of the wheel.
+  secondHandLock(slot: WeaponSlot): SecondHandLock | null {
+    if (slot.main === null) return null;
+    const { perk, level } = this.#build.perk(DUAL_WIELD.perk);
+    if (level < DUAL_WIELD.level) return { kind: 'no-perk', perk };
+    const first = this.weapon(slot.main);
+    return first !== null && dualWieldable(first.weapon) ? null : { kind: 'first-hand' };
+  }
+
+  // What keeps the weapon out of the slot, or null when it can go in. A slot of the wheel takes any.
+  weaponBlock(slot: WeaponSlot, weapon: Weapon): WeaponBlock | null {
+    const lock = this.secondHandLock(slot);
+    if (lock !== null) return lock;
+    return slot.main === null || dualWieldable(weapon) ? null : { kind: 'not-dual-wieldable' };
+  }
+
+  // A new weapon comes at its highest tier without mods, in place of what the slot held. A first one
+  // that cannot be dual wielded takes the second hand's out.
   equipWeapon(slot: WeaponSlot, weapon: Weapon): void {
+    if (this.weaponBlock(slot, weapon) !== null) return;
     this.#weapons.set(slot.id, {
       weapon,
       tier: highest(weapon.tierList, weapon.tiers.max),
       mods: {},
     });
+    this.#emptyClosedSecondHands();
   }
 
   unequipWeapon(slot: WeaponSlot): void {
     this.#weapons.delete(slot.id);
+    this.#emptyClosedSecondHands();
   }
 
   // The sockets the weapon has at its tier, in code order.
@@ -191,6 +227,18 @@ export class Loadout {
     if (mod.minTier !== null && tierIndex(equipped.tier) < tierIndex(mod.minTier)) {
       return { kind: 'tier', minTier: mod.minTier };
     }
+    const holder = mod.iconic ? this.#holderOf(mod, slot, socket) : null;
+    return holder === null ? null : { kind: 'in-use', slot: holder };
+  }
+
+  // The weapon slot whose weapon holds the iconic mod in another socket: the game has one of each.
+  #holderOf(mod: WeaponMod, slot: WeaponSlot, socket: ModSocketId): WeaponSlot | null {
+    for (const [id, equipped] of this.#weapons) {
+      const elsewhere = Object.entries(equipped.mods).some(
+        ([held, fitted]) => fitted.id === mod.id && (id !== slot.id || held !== socket),
+      );
+      if (elsewhere) return this.#catalog.weaponSlot(id);
+    }
     return null;
   }
 
@@ -214,7 +262,7 @@ export class Loadout {
     this.#weapons.set(slot.id, { ...equipped, mods });
   }
 
-  // True when a weapon in a slot is of a class or kind the limit names.
+  // True when a weapon in a slot or a second hand is of a class or kind the limit names.
   carries(limit: WeaponLimitData): boolean {
     return [...this.#weapons.values()].some(
       ({ weapon }) => limit.classes.includes(weapon.class) || limit.kinds.includes(weapon.kind),
@@ -224,7 +272,7 @@ export class Loadout {
   // --- Quickhacks
 
   cyberdeck(): Cyberdeck {
-    const os = this.#cyberware.operatingSystem();
+    const os = this.#build.operatingSystem();
     if (os === null) return { kind: 'no-os' };
     const slots = os.item.quickhackSlots?.[os.item.tierList.indexOf(os.tier)];
     return slots === undefined
@@ -251,7 +299,7 @@ export class Loadout {
     if (slots === 0) return { kind: 'no-deck' };
     if (index < 0 || index >= slots) return { kind: 'closed', slots };
     const { needs } = quickhack;
-    if (needs !== null && this.#cyberware.operatingSystem()?.item !== needs) {
+    if (needs !== null && this.#build.operatingSystem()?.item !== needs) {
       return { kind: 'needs-deck', deck: needs };
     }
     for (const [other, slotted] of this.#quickhacks) {
@@ -295,7 +343,7 @@ export class Loadout {
   // The installed cyberware of the slot's `takenBy`, in its data order: what the slot can show in
   // place of an item.
   quickSlotTakers(slot: QuickAccessSlot): readonly CyberwareAtTier[] {
-    const installed = this.#cyberware.installed();
+    const installed = this.#build.installed();
     return slot.takenBy.flatMap((item) => {
       const found = installed.find((each) => each.item === item);
       return found === undefined ? [] : [found];
@@ -345,10 +393,12 @@ export class Loadout {
     if (this.quickItem(slot) !== null) this.#quickSlots.delete(slot.id);
   }
 
-  // Takes out what a cyberware change has left without a place: every quickhack without a cyberdeck,
-  // the ones past the last slot of a smaller one or needing another one, and the chosen taker of a
-  // quick access slot once it is out or has become the slot's first installed taker. An item stays.
+  // Takes out what a perk or cyberware change has left without a place: the second hands' weapons
+  // without the perk, every quickhack without a cyberdeck, the ones past the last slot of a smaller
+  // one or needing another one, and the chosen taker of a quick access slot once it is out or has
+  // become the slot's first installed taker. An item stays.
   normalize(): void {
+    this.#emptyClosedSecondHands();
     for (const [index, slotted] of this.#quickhacks) {
       if (this.quickhackBlock(index, slotted.quickhack) !== null) this.#quickhacks.delete(index);
     }
@@ -357,6 +407,14 @@ export class Loadout {
       if (chosen === null) continue;
       this.#quickSlots.delete(slot.id);
       this.chooseQuickSlotTaker(slot, chosen);
+    }
+  }
+
+  #emptyClosedSecondHands(): void {
+    for (const slot of this.#catalog.secondWeaponSlots) {
+      if (this.#weapons.has(slot.id) && this.secondHandLock(slot) !== null) {
+        this.#weapons.delete(slot.id);
+      }
     }
   }
 

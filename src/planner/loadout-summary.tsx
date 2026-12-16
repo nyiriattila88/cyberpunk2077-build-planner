@@ -13,6 +13,7 @@ import {
 import { cyberdeckText, quickhackSlotName, quickhackTierLabel } from './cyberdeck-wording';
 import { CyberwareDetails } from './cyberware-picker';
 import {
+  SECOND_HAND,
   socketLabel,
   weaponClassLabel,
   weaponKindLabel,
@@ -124,8 +125,8 @@ function QuickSlotSummary({
   );
 }
 
-// The weapons slot by slot as picture cards with their mods, then what the quick access slots hold:
-// an item or an installed cyberware.
+// The weapons slot by slot as picture cards with their mods, a second hand's weapon under the first,
+// then what the quick access slots hold: an item or an installed cyberware.
 export function InventorySummary({
   catalog,
   build,
@@ -146,6 +147,12 @@ export function InventorySummary({
           <li key={slot.id} className="summary-weapon">
             <h4>{weaponSlotName(slot)}</h4>
             <WeaponSummary catalog={catalog} build={build} slot={slot} />
+            {slot.second !== null && build.weapon(slot.second) !== null && (
+              <>
+                <h5>{SECOND_HAND}</h5>
+                <WeaponSummary catalog={catalog} build={build} slot={slot.second} />
+              </>
+            )}
           </li>
         ))}
       </ul>

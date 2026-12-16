@@ -1,6 +1,8 @@
 # ADR 0026: The build keeps three weapons and a tilde marks the shorter code
 
-- Status: Accepted (2026-12-14)
+- Status: Accepted (2026-12-14). Amended by
+  [ADR 0030](0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md) on
+  2026-12-16: each of the three slots has a second hand, written last in the `~` layout
 - Date: 2026-12-14
 - Amends: [ADR 0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md),
   [ADR 0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md),

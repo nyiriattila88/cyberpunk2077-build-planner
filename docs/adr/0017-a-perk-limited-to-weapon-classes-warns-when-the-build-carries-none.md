@@ -2,7 +2,9 @@
 
 - Status: Accepted (2026-12-05). Amended by
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
-  2026-12-14: with the alternatives gone, a weapon in any of the three weapon slots counts
+  2026-12-14: with the alternatives gone, a weapon in any of the three weapon slots counts. Amended
+  on 2026-12-16, see the amendment below: installed Gorilla Arms count as a blunt weapon and Mantis
+  Blades as a blade
 - Date: 2026-12-05
 
 ## Context
@@ -57,6 +59,14 @@ shows it under the perk's own limit line (`src/planner/info-panel.tsx:73@5bebb89
 
 Not verified in the game: whether a perk for Blades reaches a thrown knife, and whether a throwable
 weapons perk reaches grenades. The table follows the data's own split.
+
+## Amendment (2026-12-16): arm cyberware that fights as a weapon
+
+The owner pointed out that the blunt perks warned with Gorilla Arms installed, and the blade perks with
+Mantis Blades, while the game counts those arms as the weapons they fight as. An arm item's
+`weaponKind` names that kind, and `weaponGap` gives no gap when an installed item's kind is in the
+perk's limit. The four Gorilla Arms are blunt, the five Mantis Blades blades. Monowire and the
+Projectile Launch System carry none, since the owner named only these two.
 
 ## Sources
 

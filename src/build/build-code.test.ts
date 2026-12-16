@@ -229,6 +229,15 @@ const smallArmedBuild = (): Build => {
   return build;
 };
 
+// The small armed build with an Overture beside its Liberty, a Pinpoint on the Overture.
+const dualArmedBuild = (): Build => {
+  const build = smallArmedBuild();
+  const second = weaponSlot('weapon-1-second');
+  build.equipWeapon(second, catalog.inventory.weapon('overture'));
+  build.fitMod(second, 'mod-1', catalog.inventory.mod('pinpoint'));
+  return build;
+};
+
 // Every attribute point and every perk and Relic point spent, with as many perk shards as given.
 const fullBuild = (perkShards = 14): Build => {
   const build = maxedBuild();
@@ -338,6 +347,13 @@ const LOWERED_TIERS = {
 } as const;
 const GRENADE_DIGIT = quickhackDigit(8) * 352n;
 const GRENADE_TIER = GRENADE_DIGIT * 32n;
+// After the grenade's tier digit of 11 come the three second hands, each with a weapon slot's digits.
+const secondWeaponDigit = (id: WeaponSlotId): bigint =>
+  GRENADE_TIER *
+  11n *
+  WEAPON_SLOT_DIGITS ** BigInt(catalog.inventory.secondWeaponSlots.indexOf(weaponSlot(id)));
+const weaponNumber = (id: WeaponId): bigint =>
+  BigInt(catalog.inventory.weapons.indexOf(catalog.inventory.weapon(id)) + 1);
 
 describe('createBuildCodec', () => {
   it('writes a build with every skill at 60 and nothing else as ~A', () => {
@@ -694,6 +710,24 @@ describe('createBuildCodec', () => {
     expect(codec.decode(codeOf(valueOf(code) + 1n * scope))).toBeNull();
   });
 
+  it('rejects a code with an iconic mod in two sockets', () => {
+    const build = new Build(catalog);
+    build.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('nekomata'));
+    build.fitMod(weaponSlot('weapon-1'), 'mod-1', catalog.inventory.mod('disjunctor'));
+    const code = codec.encode(build);
+    // The second mod digit follows the weapon, tier, scope, muzzle and first mod digits.
+    const secondMod = weaponDigit('weapon-1') * 256n * 11n * 32n * 32n * 64n;
+    const weaponMods = catalog.inventory.mods.filter((mod) => mod.slot === 'weapon-mod');
+    const number = (id: WeaponModId) =>
+      BigInt(weaponMods.indexOf(catalog.inventory.mod(id)) + 1) * secondMod;
+
+    expect(
+      codec.decode(codeOf(valueOf(code) + number('wallpuncher')))?.weapon(weaponSlot('weapon-1'))
+        ?.mods['mod-2']?.id,
+    ).toBe('wallpuncher');
+    expect(codec.decode(codeOf(valueOf(code) + number('disjunctor')))).toBeNull();
+  });
+
   it('rejects a code with a weapon past the end of the list or a tier it does not have', () => {
     const weapons = BigInt(catalog.inventory.weapons.length);
     const guts = BigInt(catalog.inventory.weapons.indexOf(catalog.inventory.weapon('guts')) + 1);
@@ -708,6 +742,46 @@ describe('createBuildCodec', () => {
         ?.weapon(weaponSlot('weapon-2'))?.tier,
     ).toBe('5+');
     expect(codec.decode(codeOf(guts * weaponDigit('weapon-2') + 10n * tier))).toBeNull();
+  });
+
+  // Shared links carry it. The second hands come last, so under them the code is the small armed
+  // build's own number.
+  it('writes a second weapon after the quick access items and reads it back in its hand', () => {
+    const second = weaponSlot('weapon-1-second');
+    const digit = secondWeaponDigit('weapon-1-second');
+
+    const code = codec.encode(dualArmedBuild());
+    const decoded = codec.decode(code);
+
+    expect(decoded?.weapon(weaponSlot('weapon-1'))?.weapon.id).toBe('liberty');
+    expect(decoded?.weapon(second)).toMatchObject({
+      weapon: { id: 'overture' },
+      tier: '5++',
+      mods: { 'mod-1': { id: 'pinpoint' } },
+    });
+    expect(decoded && codec.encode(decoded)).toBe(code);
+    expect([valueOf(code) % digit, (valueOf(code) / digit) % 256n]).toEqual([
+      valueOf(codec.encode(smallArmedBuild())),
+      weaponNumber('overture'),
+    ]);
+    expect(code).toBe(
+      '~NgZWZ44Bz_66Mb4S8cSsxX-3HUB4ox2XR1pgADOufi0VdlV7mc9oBC3LcMLKbRDLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+    );
+  });
+
+  it('rejects a code with a second weapon and no Double Trouble or no pistol or revolver first', () => {
+    const overture = weaponNumber('overture') * secondWeaponDigit('weapon-1-second');
+    const withoutPerk = maxedBuild();
+    withoutPerk.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('liberty'));
+    const rifle = smallBuild();
+    rifle.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('m251s-ajax'));
+
+    const decoded = [smallArmedBuild(), withoutPerk, rifle].map((build) =>
+      codec.decode(codeOf(valueOf(codec.encode(build)) + overture)),
+    );
+
+    expect(decoded[0]?.weapon(weaponSlot('weapon-1-second'))?.weapon.id).toBe('overture');
+    expect(decoded.slice(1)).toEqual([null, null]);
   });
 
   it('rejects a code with a quickhack and no cyberdeck', () => {

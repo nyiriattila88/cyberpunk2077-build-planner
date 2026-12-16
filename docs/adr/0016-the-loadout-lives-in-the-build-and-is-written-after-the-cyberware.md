@@ -15,7 +15,11 @@
   cyberware, whichever the player picks. Amended by
   [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md#amendment-2026-12-16-health-items-and-grenades-stay-at-their-top-tier-too)
   on 2026-12-16: the health item and the grenade stay at their highest tier too, and their tier
-  chips are gone
+  chips are gone. Amended by
+  [ADR 0030](0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md) on
+  2026-12-16: each weapon slot has a second hand for a Power pistol or revolver with Double Trouble,
+  written after the quick access items. Amended on 2026-12-16, see the amendment below: an iconic mod
+  goes into one socket of the whole loadout
 - Date: 2026-12-05
 
 ## Context
@@ -209,6 +213,15 @@ player can still choose a health item or a grenade for the slot. That replaces t
   since the cyberware comes out on the Cyberware tab (`src/planner/inventory-tab.tsx`,
   `src/planner/inventory-pickers.tsx`). The Summary lists what the slot holds
   (`src/planner/loadout-summary.tsx`).
+
+## Amendment (2026-12-16): an iconic mod goes into one socket of the loadout
+
+The owner pointed out that the planner put the same iconic mod into two sockets, while the game has
+one of each, so it sits on one weapon and in one socket while it is fitted. `modBlock` names a sixth
+reason, `in-use`, with the weapon slot that holds the mod, and the picker says "Already on" and that
+slot's name. The rule covers both hands of every slot. A mod that is not iconic stays free, as before.
+A link written before 0.7.8 with an iconic mod in two sockets is refused, as any code the build
+cannot take is.
 
 ## Sources
 

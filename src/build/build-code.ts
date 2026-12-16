@@ -310,8 +310,10 @@ function characterFields(catalog: Catalog): readonly Field[] {
 }
 
 // The digits of each layout. After the character come the weapon slots, then the quickhacks and quick
-// access items, whose slots the cyberware decides. The `.` layout had an alternative weapon slot of the
-// same digits after each of the three, which a `.` code is read past.
+// access items, whose slots the cyberware decides, then the second hands with the digits of a weapon
+// slot, last so that a code without a second weapon is the number it was before them (ADR 0030). The
+// `.` layout had an alternative weapon slot of the same digits after each of the three, which a `.`
+// code is read past, and no second hands.
 function walks(catalog: Catalog): {
   readonly current: readonly Field[];
   readonly legacy: readonly (Field | Skipped)[];
@@ -319,10 +321,13 @@ function walks(catalog: Catalog): {
   const character = characterFields(catalog);
   const weapons = catalog.inventory.weaponSlots.map((slot) => weaponFields(catalog, slot));
   const quick = quickFields(catalog);
+  const seconds = catalog.inventory.secondWeaponSlots.flatMap((slot) =>
+    weaponFields(catalog, slot),
+  );
   const alternative = (weapons[0] ?? []).map(({ radix }): Skipped => ({ radix, skipped: true }));
   const alternatives = Array.from({ length: LEGACY_ALTERNATIVE_SLOTS }, () => alternative).flat();
   return {
-    current: [...character, ...weapons.flat(), ...quick],
+    current: [...character, ...weapons.flat(), ...quick, ...seconds],
     legacy: [...character, ...weapons.flat(), ...alternatives, ...quick],
   };
 }

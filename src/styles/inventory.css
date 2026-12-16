@@ -90,6 +90,30 @@
   color: var(--yellow);
 }
 
+/* A slot of the wheel with its second hand under it, the smaller tile ending flush with the first. */
+.inv-weapon-hands {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inv-weapon.second {
+  grid-template-columns: 112px minmax(0, 1fr);
+  padding-left: 56px;
+}
+
+.inv-weapon.second .slot-tile {
+  --tile-cut: 10px;
+  width: 112px;
+  height: 56px;
+}
+
+/* Why a second hand is closed, muted like the locked tile beside it. */
+.inv-weapon-reason {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .inv-quicks {
   display: flex;
   flex-wrap: wrap;
@@ -231,6 +255,16 @@
 
 .inv-facts li + li {
   margin-top: 4px;
+}
+
+/* The effects a fact lists, one under the other, as the wiki lists them. */
+.inv-facts .inv-fact-points {
+  margin-top: 2px;
+  list-style: square;
+}
+
+.inv-facts .inv-fact-points li {
+  margin-top: 0;
 }
 
 /* The rarity of the weapon's tier on its name, in the tiles' colours. */
@@ -795,6 +829,16 @@
   .inv-weapon .slot-tile {
     width: 140px;
     height: 70px;
+  }
+
+  .inv-weapon.second {
+    grid-template-columns: 96px minmax(0, 1fr);
+    padding-left: 44px;
+  }
+
+  .inv-weapon.second .slot-tile {
+    width: 96px;
+    height: 48px;
   }
 
   .inv-detail-hero {

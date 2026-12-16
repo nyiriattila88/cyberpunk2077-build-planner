@@ -9,6 +9,7 @@ import {
   quickItemBlockReason,
   quickTakerLabel,
   socketOpensText,
+  weaponBlockReason,
   weaponSlotName,
   weaponTierLabel,
 } from './inventory-wording';
@@ -22,13 +23,39 @@ describe('inventory wording', () => {
     expect(names).toEqual(['Weapon 1', 'Weapon 2', 'Weapon 3']);
   });
 
-  it('words every reason a mod stays out, the tier one with the tier it needs', () => {
+  it('names a second hand after its slot so a screen reader tells the two apart', () => {
+    const names = catalog.inventory.secondWeaponSlots.map(weaponSlotName);
+
+    expect(names).toEqual([
+      'Weapon 1, second hand',
+      'Weapon 2, second hand',
+      'Weapon 3, second hand',
+    ]);
+  });
+
+  it('words every reason a second hand stays closed or turns a weapon away, the perk by name', () => {
+    const reasons = [
+      weaponBlockReason({ kind: 'no-perk', perk: catalog.perk('double-trouble') }),
+      weaponBlockReason({ kind: 'first-hand' }),
+      weaponBlockReason({ kind: 'not-dual-wieldable' }),
+    ];
+
+    expect(reasons).toEqual([
+      'Needs Double Trouble',
+      'Needs a Power pistol or revolver in the first hand',
+      'Not a Power pistol or revolver',
+    ]);
+  });
+
+  it('words every reason a mod stays out, with the tier it needs or the weapon that has it', () => {
     const reasons = [
       modBlockReason({ kind: 'no-weapon' }),
       modBlockReason({ kind: 'closed' }),
       modBlockReason({ kind: 'wrong-socket' }),
       modBlockReason({ kind: 'wrong-weapon' }),
       modBlockReason({ kind: 'tier', minTier: '4' }),
+      modBlockReason({ kind: 'in-use', slot: catalog.inventory.weaponSlot('weapon-2') }),
+      modBlockReason({ kind: 'in-use', slot: catalog.inventory.weaponSlot('weapon-1-second') }),
     ];
 
     expect(reasons).toEqual([
@@ -37,6 +64,8 @@ describe('inventory wording', () => {
       'Not for this slot',
       'Not for this weapon',
       'Needs a T4 weapon',
+      'Already on Weapon 2',
+      'Already on Weapon 1, second hand',
     ]);
   });
 

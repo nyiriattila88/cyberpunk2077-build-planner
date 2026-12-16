@@ -29,7 +29,9 @@ import {
   type ModSocket,
   type QuickhackBlock,
   type QuickItemBlock,
+  type SecondHandLock,
   type SlottedQuickhack,
+  type WeaponBlock,
 } from './loadout';
 import type { QueryView } from './query-view';
 
@@ -68,6 +70,7 @@ export type InstallBlock =
   | { readonly kind: 'wrong-slot' }
   | { readonly kind: 'item-locked'; readonly perk: Perk }
   | { readonly kind: 'installed'; readonly slot: CyberwareSlot }
+  | { readonly kind: 'twin'; readonly twin: Cyberware; readonly slot: CyberwareSlot }
   | { readonly kind: 'capacity'; readonly short: number };
 
 const LIMIT = BUDGETS.phantomLiberty;
@@ -126,6 +129,10 @@ export class Build {
         [...this.#cyberware.values()].find(({ item }) => item.system === 'operating-system') ??
         null,
       installed: () => [...this.#cyberware.values()],
+      perk: (id) => {
+        const perk = this.#catalog.perk(id);
+        return { perk, level: this.level(perk) };
+      },
     });
   }
 
@@ -317,6 +324,11 @@ export class Build {
     }
     const elsewhere = this.#slotHolding(item);
     if (elsewhere !== null && elsewhere !== slot) return { kind: 'installed', slot: elsewhere };
+    const twin = item.twin === null ? null : this.#catalog.cyberware.item(item.twin);
+    const twinSlot = twin === null ? null : this.#slotHolding(twin);
+    if (twin !== null && twinSlot !== null && twinSlot !== slot) {
+      return { kind: 'twin', twin, slot: twinSlot };
+    }
     const short = this.#shortfall(slot, { item, tier: highestTier(item) });
     return short > 0 ? { kind: 'capacity', short } : null;
   }
@@ -387,6 +399,14 @@ export class Build {
     return this.#loadout.weapon(slot);
   }
 
+  secondHandLock(slot: WeaponSlot): SecondHandLock | null {
+    return this.#loadout.secondHandLock(slot);
+  }
+
+  weaponBlock(slot: WeaponSlot, weapon: Weapon): WeaponBlock | null {
+    return this.#loadout.weaponBlock(slot, weapon);
+  }
+
   equipWeapon(slot: WeaponSlot, weapon: Weapon): void {
     this.#loadout.equipWeapon(slot, weapon);
   }
@@ -419,12 +439,14 @@ export class Build {
     this.#loadout.removeMod(slot, socket);
   }
 
-  // The perk's weapon limit when the build has the perk and no weapon in its three slots it works
-  // with. Null for a perk without a limit, one the build does not have, or one it can use.
+  // The perk's weapon limit when the build has the perk and no weapon in its slots it works with. Null for a perk without a limit, one the build does not have, or one it can use.
   weaponGap(perk: Perk): WeaponLimitData | null {
     const limit = perk.weaponLimit;
     if (limit === null || this.level(perk) === 0 || this.#loadout.carries(limit)) return null;
-    return limit;
+    const arms = [...this.#cyberware.values()].some(
+      ({ item }) => item.weaponKind !== undefined && limit.kinds.includes(item.weaponKind),
+    );
+    return arms ? null : limit;
   }
 
   // --- Quickhacks
@@ -651,7 +673,7 @@ export class Build {
   // Takes back every perk a change has left closed, and the last perk levels in data order while more
   // perk points are spent than there are, until nothing changes. Then the cyberware the perks no
   // longer open, the last installed in slot order while more capacity is used than there is, and the
-  // quickhacks and the chosen quick access takers the cyberware no longer makes room for.
+  // second hands' weapons, quickhacks and chosen quick access takers that lost their place.
   #normalize(): void {
     for (let changed = true; changed;) {
       changed = false;

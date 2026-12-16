@@ -50,7 +50,7 @@ panel words for the player.
 The cyberware follows the same pattern
 ([ADR 0014](adr/0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md)).
 `installBlock(slot, item)` names what keeps an item out (a locked slot, another system or slot, a
-missing perk, another slot holding it, too little capacity), `install` puts it in at its highest tier,
+missing perk, another slot holding it or its iconic twin, too little capacity), `install` puts it in at its highest tier,
 where it stays ([ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)). The capacity is a hard limit with Edgerunner's 50 counted in,
 and what goes beyond the capacity without Edgerunner costs max health. When a perk, a shard or Chrome
 Compressor lowers the capacity, `#normalize` also takes back the cyberware in the last slots first.
@@ -60,8 +60,14 @@ The loadout follows it too
 in `src/build/loadout.ts` holds the rules for what V carries, and `Build` passes its commands and
 queries through, so `Build` keeps the character and its cyberware. Three weapon slots, the game's
 weapon wheel, take any weapon at its highest tier
-([ADR 0026](adr/0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)). `modSockets` lists the scope, muzzle and mod
-slots the weapon has at its tier and `modBlock` names what keeps a mod out. A weapon stays at its
+([ADR 0026](adr/0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)). Each has a
+second hand, a `WeaponSlot` of its own, that takes a Power pistol or revolver beside one in the first
+hand while the build has Double Trouble: `secondHandLock` and `weaponBlock` name what keeps it closed
+or a weapon out, and the second weapon goes once the perk goes, the first weapon goes or the first is
+replaced by one that cannot be dual wielded
+([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md)). `modSockets` lists the scope, muzzle and mod
+slots the weapon has at its tier and `modBlock` names what keeps a mod out, an iconic mod another
+socket holds among them. A weapon stays at its
 highest tier, where every mod slot it has is open. The quickhack slots are the cyberdeck's at its tier, and
 `quickhackBlock` refuses a quickhack without a deck, past its last slot, needing another deck or
 slotted already. The health item and grenade slots take their own items at their highest tier,
@@ -105,9 +111,11 @@ code holds opens as the highest), then the loadout: per weapon slot the weapon (
 the same way, the scope and the muzzle (radix 32) and four mods (radix
 64), per quickhack slot the quickhack (radix 32) and its tier, then the health item and the grenade
 with their tiers the same way as a weapon's, where a picked cyberware other than the one the slot
-shows without a pick is written past the slot's items. Item digits have fixed radices so an item
+shows without a pick is written past the slot's items, and last each weapon slot's second hand with a
+weapon slot's digits, so a build without a second weapon keeps the number it had before them
+([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md)). Item digits have fixed radices so an item
 added to the end of its list moves no
-other digit. A build with everything filled is 113 characters. Decoding rebuilds the build through the
+other digit. A build with everything filled but the second hands is 113 characters. Decoding rebuilds the build through the
 commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code only in
 its one spelling. A field added after the last one reads as zero in every older code, which is how the
 cyberware and the loadout joined the code without breaking a shared link, and why the skills and
@@ -141,8 +149,10 @@ the name.
 
 - **Summary:** the attributes, the skills, every tree in small, a square per perk where the official
   planner puts its tile and a bought perk's icon on it, with a button into the tree, the installed
-  cyberware, the quickhacks, and the three weapons as picture cards with their mods under them.
-- **Attributes and Perks**, where the page opens, as the game does: the five attributes around the
+  cyberware, the quickhacks, and the three weapons as picture cards with their mods under them, a
+  second hand's weapon under its slot's first.
+- **Attributes and Perks**, where an empty planner opens, as the game does (a loaded build opens on
+  Summary): the five attributes around the
   character level and the Relic below, each card with its buttons, built from the official planner's
   cards and centre decoration. A card opens its tree. The tree view has a back link, the strip of trees
   with arrows and the open tree's attribute above the tree, the info panel beside it, and the perk
@@ -154,8 +164,8 @@ the name.
   the game's body render, and the armor bar on the far right. A tile opens its system's items in place
   of the body, or under the system on a narrow screen, where one click installs or removes an item. Under
   the list the item shows what it does at its highest tier, where the build keeps it, with that tier's
-  armor and a deck's RAM. Under the board, Attunements lists each installed item's attunement under
-  its attribute, in the game's attribute order, then every bonus in a total: one line per shared stat
+  armor and a deck's RAM. Under the board, Attunements lists each installed item under its attribute,
+  in the game's attribute order, with each bonus of its attunement under its name and no calculation, then every bonus in a total: one line per shared stat
   and an item's own cooldown, damage, duration or trigger chance once per item
   (`src/build/attunement-totals.ts`). Summary
   lists the installed
@@ -167,7 +177,8 @@ the name.
   category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab is greyed out and says why on hover, from
   `Loadout.cyberdeck()`. If the cyberdeck goes while the tab is open, the tab says why and points to
   the Cyberware tab.
-- **Inventory:** the weapon slots as wide tiles and the quick access tiles on the left, the selected
+- **Inventory:** the weapon slots as wide tiles, each with its second hand as a smaller tile under it,
+  greyed out with the reason while it is closed, and the quick access tiles on the left, the selected
   weapon beside them at its highest tier with its mod sockets as tiles. A scope, muzzle or mod shows what it does at its top tier, without writing the tier
   ([ADR 0029](adr/0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)).
   A tile opens a list in place of the weapon, one click picks, and the reasons

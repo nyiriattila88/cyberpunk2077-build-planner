@@ -64,8 +64,12 @@ export type QuickAccessItem = QuickAccessItemData & {
 
 export type WeaponSlot = {
   readonly id: WeaponSlotId;
-  // Its place on the weapon wheel, from 1.
+  // Its place on the weapon wheel, from 1, which a second hand shares with its slot.
   readonly number: number;
+  // A second hand's slot of the wheel, null for a slot of the wheel.
+  readonly main: WeaponSlot | null;
+  // A wheel slot's second hand, null for a second hand.
+  readonly second: WeaponSlot | null;
 };
 
 export type QuickAccessSlot = Omit<QuickAccessSlotData, 'takenBy'> & {
@@ -79,8 +83,9 @@ export type InventoryCatalog = {
   readonly weapons: readonly Weapon[];
   readonly mods: readonly WeaponMod[];
   readonly quickhacks: readonly Quickhack[];
-  // In the order a build code walks them.
+  // The slots of the weapon wheel, then their second hands, each in the order a build code walks them.
   readonly weaponSlots: readonly WeaponSlot[];
+  readonly secondWeaponSlots: readonly WeaponSlot[];
   readonly quickAccessSlots: readonly QuickAccessSlot[];
   readonly weapon: (id: WeaponId) => Weapon;
   readonly mod: (id: WeaponModId) => WeaponMod;
@@ -282,10 +287,21 @@ export function createInventoryCatalog(
   );
   if (deck !== undefined) throw new Error(`The "${deck.id}" holds more quickhacks than a code`);
 
-  const weaponSlots = sources.weaponSlots.map((data, index): WeaponSlot => ({
-    id: data.id as WeaponSlotId,
-    number: index + 1,
-  }));
+  // A wheel slot and its second hand point at each other, so the second is linked in once both exist.
+  const weaponSlots = sources.weaponSlots.map((data, index): WeaponSlot => {
+    const number = index + 1;
+    const main: { -readonly [K in keyof WeaponSlot]: WeaponSlot[K] } = {
+      id: data.id as WeaponSlotId,
+      number,
+      main: null,
+      second: null,
+    };
+    main.second = { id: data.second as WeaponSlotId, number, main, second: null };
+    return main;
+  });
+  const secondWeaponSlots = weaponSlots.flatMap((slot) =>
+    slot.second === null ? [] : [slot.second],
+  );
   const quickAccessSlots = sources.quickAccessSlots.map((data): QuickAccessSlot => {
     const own = items.filter((item) => item.type === data.id);
     if (own.length === 0) throw new Error(`The quick access slot "${data.id}" takes no item`);
@@ -297,11 +313,12 @@ export function createInventoryCatalog(
     mods,
     quickhacks,
     weaponSlots,
+    secondWeaponSlots,
     quickAccessSlots,
     weapon,
     mod: lookup(mods, 'weapon mod'),
     quickhack: lookup(quickhacks, 'quickhack'),
-    weaponSlot: lookup(weaponSlots, 'weapon slot'),
+    weaponSlot: lookup([...weaponSlots, ...secondWeaponSlots], 'weapon slot'),
     quickAccessSlot: lookup(quickAccessSlots, 'quick access slot'),
   };
 }

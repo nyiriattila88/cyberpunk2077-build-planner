@@ -13,6 +13,7 @@ import {
   QUICK_TAKER_NOTE,
   quickItemBlockReason,
   socketLabel,
+  weaponBlockReason,
   weaponClassLabel,
   weaponKindLabel,
   weaponSlotName,
@@ -56,8 +57,9 @@ function SearchField({
   );
 }
 
-// Every weapon, filtered by groups, gun types, Iconic and name. The groups are the wiki's: the ranged
-// classes, then Blade, Blunt and Throwable. The type filter offers the kinds the chosen groups have
+// Every weapon, filtered by groups, gun types, Iconic and name, a second hand's with the reason beside
+// each one it does not take. The groups are the wiki's: the ranged classes, then Blade, Blunt and
+// Throwable. The type filter offers the kinds the chosen groups have
 // and hides when that leaves no choice, as for melee groups alone. One click equips a weapon at its
 // highest tier and goes back to the weapon, one click on the equipped weapon takes it out. With
 // Compare on a click marks a weapon instead, two at most, and the panel under the list compares them.
@@ -97,29 +99,32 @@ export function WeaponPicker({
     });
     onClose();
   };
-  const entries = shown.map((weapon): PickerEntry => ({
-    key: weapon.id,
-    name: weapon.name,
-    picture: weaponIconUrl(weapon.id),
-    note: weaponClassLabel(weapon.class),
-    iconic: weapon.iconic,
-    reason: null,
-    current: comparing ? marked.includes(weapon) : weapon === equipped,
-    // The top tier, the one equipping gives it, so the name has the colour the tile will have.
-    details: <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,
-    onPick: () => {
-      if (comparing) {
-        setMarked((current) => markForComparison(current, weapon));
-      } else if (weapon === equipped) {
-        onChange((draft) => {
-          draft.unequipWeapon(slot);
-        });
-        onClose();
-      } else {
-        equip(weapon);
-      }
-    },
-  }));
+  const entries = shown.map((weapon): PickerEntry => {
+    const block = weapon === equipped ? null : build.weaponBlock(slot, weapon);
+    return {
+      key: weapon.id,
+      name: weapon.name,
+      picture: weaponIconUrl(weapon.id),
+      note: weaponClassLabel(weapon.class),
+      iconic: weapon.iconic,
+      reason: block === null ? null : weaponBlockReason(block),
+      current: comparing ? marked.includes(weapon) : weapon === equipped,
+      // The top tier, the one equipping gives it, so the name has the colour the tile will have.
+      details: <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,
+      onPick: () => {
+        if (comparing) {
+          setMarked((current) => markForComparison(current, weapon));
+        } else if (weapon === equipped) {
+          onChange((draft) => {
+            draft.unequipWeapon(slot);
+          });
+          onClose();
+        } else {
+          equip(weapon);
+        }
+      },
+    };
+  });
   const name = weaponSlotName(slot);
   return (
     <ListPicker

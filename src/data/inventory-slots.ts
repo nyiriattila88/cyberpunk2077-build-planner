@@ -1,20 +1,34 @@
 import type { CyberwareId } from './cyberware';
-import type { WeaponTier } from './weapons';
+import type { PerkId } from './perks';
+import type { GunKind, WeaponClass, WeaponTier } from './weapons';
 
 export type WeaponSlotData = {
   readonly id: string;
+  // The slot's second hand, a slot of its own that a build code walks after the quick access items.
+  readonly second: string;
 };
 
-// The three weapons of the game's weapon wheel. A build code walks the slots in this order, so a slot
-// is never moved or removed. The `.` codes also held three alternatives after these, which the build
-// no longer keeps (ADR 0026).
+// The three weapons of the game's weapon wheel, each with its second hand for dual wielding (ADR
+// 0030). A build code walks the slots in this order, so a slot is never moved or removed. The `.`
+// codes also held three alternatives after these, which the build no longer keeps (ADR 0026).
 export const WEAPON_SLOTS = [
-  { id: 'weapon-1' },
-  { id: 'weapon-2' },
-  { id: 'weapon-3' },
+  { id: 'weapon-1', second: 'weapon-1-second' },
+  { id: 'weapon-2', second: 'weapon-2-second' },
+  { id: 'weapon-3', second: 'weapon-3-second' },
 ] as const satisfies readonly WeaponSlotData[];
 
-export type WeaponSlotId = (typeof WEAPON_SLOTS)[number]['id'];
+// A slot of the weapon wheel or the second hand of one.
+export type WeaponSlotId =
+  (typeof WEAPON_SLOTS)[number]['id'] | (typeof WEAPON_SLOTS)[number]['second'];
+
+// What a second hand takes: from the perk's level, a gun of the kind and one of the classes, with one
+// in the first hand too. The two may differ, a pistol beside a revolver.
+export const DUAL_WIELD: {
+  readonly perk: PerkId;
+  readonly level: number;
+  readonly classes: readonly WeaponClass[];
+  readonly kind: GunKind;
+} = { perk: 'double-trouble', level: 1, classes: ['pistol', 'revolver'], kind: 'power' };
 
 // Where a mod goes on a weapon, in the order a build code walks them: the scope (a sniper scope on a
 // weapon that takes one), the muzzle, then the mod slots. Coronation has the most mod slots, four.

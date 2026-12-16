@@ -33,6 +33,15 @@ const armed = (id: WeaponId): Build => {
   return build;
 };
 
+// A build with Double Trouble at level 1 and the given weapon, if any, in the first slot.
+const dualWielder = (first: WeaponId | null): Build => {
+  const build = new Build(catalog);
+  while (build.attribute('cool') < 9) build.raise('cool');
+  build.addLevel(catalog.perk('double-trouble'));
+  if (first !== null) build.equipWeapon(weaponSlot('weapon-1'), weapon(first));
+  return build;
+};
+
 // A build running the given operating system at its highest tier.
 const running = (id: CyberwareId): Build => {
   const build = new Build(catalog);
@@ -161,6 +170,57 @@ describe('Build weapons', () => {
     expect(modsOf(build, 'weapon-1')).toEqual({ 'mod-1': 'disjunctor' });
   });
 
+  it('keeps an iconic mod to one socket of the whole loadout, as the game has one of each', () => {
+    const build = armed('nekomata');
+    build.equipWeapon(weaponSlot('weapon-2'), weapon('nekomata'));
+    build.fitMod(weaponSlot('weapon-1'), 'mod-1', mod('disjunctor'));
+
+    build.fitMod(weaponSlot('weapon-1'), 'mod-2', mod('disjunctor'));
+    build.fitMod(weaponSlot('weapon-2'), 'mod-1', mod('disjunctor'));
+
+    expect([modsOf(build, 'weapon-1'), modsOf(build, 'weapon-2')]).toEqual([
+      { 'mod-1': 'disjunctor' },
+      {},
+    ]);
+    expect([
+      build.modBlock(weaponSlot('weapon-1'), 'mod-2', mod('disjunctor')),
+      build.modBlock(weaponSlot('weapon-2'), 'mod-1', mod('disjunctor')),
+      build.modBlock(weaponSlot('weapon-1'), 'mod-1', mod('disjunctor')),
+      build.modBlock(weaponSlot('weapon-1'), 'mod-2', mod('wallpuncher')),
+    ]).toEqual([
+      { kind: 'in-use', slot: weaponSlot('weapon-1') },
+      { kind: 'in-use', slot: weaponSlot('weapon-1') },
+      null,
+      null,
+    ]);
+  });
+
+  it('frees an iconic mod for another weapon once it comes off or its weapon goes', () => {
+    const build = armed('nekomata');
+    build.equipWeapon(weaponSlot('weapon-2'), weapon('nekomata'));
+    build.fitMod(weaponSlot('weapon-1'), 'mod-1', mod('disjunctor'));
+    const off = build.clone();
+    const gone = build.clone();
+
+    off.removeMod(weaponSlot('weapon-1'), 'mod-1');
+    gone.unequipWeapon(weaponSlot('weapon-1'));
+    for (const each of [off, gone]) each.fitMod(weaponSlot('weapon-2'), 'mod-1', mod('disjunctor'));
+
+    expect([modsOf(off, 'weapon-2'), modsOf(gone, 'weapon-2')]).toEqual([
+      { 'mod-1': 'disjunctor' },
+      { 'mod-1': 'disjunctor' },
+    ]);
+  });
+
+  it('lets a mod that is not iconic sit in two sockets, the rule is for the iconic ones', () => {
+    const build = armed('m251s-ajax');
+
+    build.fitMod(weaponSlot('weapon-1'), 'mod-1', mod('big-mag'));
+    build.fitMod(weaponSlot('weapon-1'), 'mod-2', mod('big-mag'));
+
+    expect(modsOf(build, 'weapon-1')).toEqual({ 'mod-1': 'big-mag', 'mod-2': 'big-mag' });
+  });
+
   it('gives the highest mod tier the weapon takes, capped by the mod', () => {
     const build = armed('m251s-ajax');
     const slot = weaponSlot('weapon-1');
@@ -194,6 +254,150 @@ describe('Build weapons', () => {
 
     expect(afterOne).toBe('guts');
     expect(build.isEmpty()).toBe(true);
+  });
+});
+
+describe('Build second hands', () => {
+  const first = weaponSlot('weapon-1');
+  const second = weaponSlot('weapon-1-second');
+  const noPerk = { kind: 'no-perk', perk: catalog.perk('double-trouble') };
+
+  // A Liberty in the first hand and an Overture in the second.
+  const twoGuns = (): Build => {
+    const build = dualWielder('liberty');
+    build.equipWeapon(second, weapon('overture'));
+    return build;
+  };
+
+  it('keeps a second hand closed without Double Trouble, a Power pistol in the first hand', () => {
+    const build = armed('liberty');
+
+    build.equipWeapon(second, weapon('liberty'));
+
+    expect(build.secondHandLock(second)).toEqual(noPerk);
+    expect(build.weaponBlock(second, weapon('liberty'))).toEqual(noPerk);
+    expect(build.weapon(second)).toBeNull();
+  });
+
+  it('keeps a second hand closed while the first hand holds no Power pistol or revolver', () => {
+    const firsts = [null, 'm251s-ajax', 'crimestopper', 'coronation'] as const;
+    const builds = firsts.map(dualWielder);
+
+    for (const build of builds) build.equipWeapon(second, weapon('liberty'));
+
+    expect(builds.map((build) => build.secondHandLock(second))).toEqual(
+      firsts.map(() => ({ kind: 'first-hand' })),
+    );
+    expect(builds.map((build) => build.weapon(second))).toEqual(firsts.map(() => null));
+  });
+
+  it('takes a Power pistol or revolver into an open second hand, the first one again or another', () => {
+    const build = dualWielder('liberty');
+    const offered = ['m251s-ajax', 'crimestopper', 'coronation', 'katana', 'liberty', 'overture'];
+    const notDual = { kind: 'not-dual-wieldable' };
+
+    const blocks = offered.map((id) => build.weaponBlock(second, weapon(id as WeaponId)));
+    build.equipWeapon(second, weapon('m251s-ajax'));
+    const afterRifle = build.weapon(second);
+    build.equipWeapon(second, weapon('overture'));
+
+    expect(blocks).toEqual([notDual, notDual, notDual, notDual, null, null]);
+    expect(afterRifle).toBeNull();
+    expect(build.secondHandLock(second)).toBeNull();
+    expect(build.weapon(second)).toMatchObject({
+      weapon: weapon('overture'),
+      tier: '5++',
+      mods: {},
+    });
+  });
+
+  it('opens a slot of the wheel to any weapon with or without Double Trouble', () => {
+    const builds = [new Build(catalog), dualWielder(null)];
+
+    expect(
+      builds.flatMap((build) => [
+        build.secondHandLock(first),
+        build.weaponBlock(first, weapon('m251s-ajax')),
+      ]),
+    ).toEqual([null, null, null, null]);
+  });
+
+  it('takes the second weapon out once Double Trouble goes, by a perk, attribute or tree change', () => {
+    const changes: readonly ((build: Build) => void)[] = [
+      (build) => {
+        build.removeLevel(catalog.perk('double-trouble'));
+      },
+      (build) => {
+        build.lower('cool');
+      },
+      (build) => {
+        build.resetTree('cool');
+      },
+    ];
+
+    const builds = changes.map((change) => {
+      const build = twoGuns();
+      change(build);
+      return build;
+    });
+
+    expect(twoGuns().weapon(second)?.weapon.id).toBe('overture');
+    expect(builds.map((build) => [build.weapon(second), build.weapon(first)?.weapon.id])).toEqual(
+      changes.map(() => [null, 'liberty']),
+    );
+  });
+
+  it('takes the second weapon out when the first goes or becomes one that cannot be dual wielded', () => {
+    const removed = twoGuns();
+    const rifle = twoGuns();
+    const revolver = twoGuns();
+
+    removed.unequipWeapon(first);
+    rifle.equipWeapon(first, weapon('m251s-ajax'));
+    revolver.equipWeapon(first, weapon('overture'));
+
+    expect([removed, rifle, revolver].map((build) => build.weapon(second)?.weapon.id)).toEqual([
+      undefined,
+      undefined,
+      'overture',
+    ]);
+  });
+
+  it('empties the second hands with Remove all weapons and items', () => {
+    const build = twoGuns();
+
+    build.removeAllWeaponsAndItems();
+
+    expect(build.weapon(second)).toBeNull();
+    expect(build.isInventoryEmpty()).toBe(true);
+  });
+
+  it('gives a second weapon the sockets and mod rules of a first one, its mods its own', () => {
+    const build = dualWielder('liberty');
+    build.equipWeapon(second, weapon('liberty'));
+
+    build.fitMod(second, 'muzzle', mod('cs-1-taipan'));
+    build.fitMod(second, 'mod-1', mod('pinpoint'));
+    const fitted = modsOf(build, 'weapon-1-second');
+    build.removeMod(second, 'mod-1');
+
+    expect(build.modSockets(second)).toEqual(build.modSockets(first));
+    expect(fitted).toEqual({ muzzle: 'cs-1-taipan', 'mod-1': 'pinpoint' });
+    expect(build.modBlock(second, 'scope', mod('cs-1-taipan'))).toEqual({ kind: 'wrong-socket' });
+    expect(build.modTier(second, mod('pinpoint'))).toBe(build.modTier(first, mod('pinpoint')));
+    expect([modsOf(build, 'weapon-1-second'), modsOf(build, 'weapon-1')]).toEqual([
+      { muzzle: 'cs-1-taipan' },
+      {},
+    ]);
+  });
+
+  it('copies a second weapon with the build', () => {
+    const build = twoGuns();
+
+    const copy = build.clone();
+    build.removeAllInventory();
+
+    expect(copy.weapon(second)?.weapon.id).toBe('overture');
   });
 });
 
@@ -572,6 +776,36 @@ describe('Build perk weapon limits', () => {
     build.equipWeapon(weaponSlot('weapon-1'), weapon('katana'));
 
     expect(before).toEqual({ classes: [], kinds: ['blade'] });
+    expect(build.weaponGap(perk)).toBeNull();
+  });
+
+  it('counts Gorilla Arms as a blunt weapon and Mantis Blades as a blade, but not Monowire', () => {
+    const blunt = withPerk(catalog.perk('wrecking-ball'));
+    const blade = withPerk(catalog.perk('lead-and-steel'));
+    const wire = withPerk(catalog.perk('lead-and-steel'));
+    const arms = catalog.cyberware.slot('arms-1');
+
+    blunt.install(arms, catalog.cyberware.item('thermal-gorilla-arms'));
+    blade.install(arms, catalog.cyberware.item('maxtac-mantis-blades'));
+    wire.install(arms, catalog.cyberware.item('monowire'));
+
+    expect([
+      blunt.weaponGap(catalog.perk('wrecking-ball')),
+      blade.weaponGap(catalog.perk('lead-and-steel')),
+      wire.weaponGap(catalog.perk('lead-and-steel')),
+    ]).toEqual([null, null, { classes: [], kinds: ['blade'] }]);
+  });
+
+  it('counts a revolver in a second hand for a perk that leaves pistols out', () => {
+    const perk = catalog.perk('nerves-of-tungsten-steel');
+    const build = withPerk(perk);
+    build.addLevel(catalog.perk('double-trouble'));
+    build.equipWeapon(weaponSlot('weapon-1'), weapon('liberty'));
+    const before = build.weaponGap(perk);
+
+    build.equipWeapon(weaponSlot('weapon-1-second'), weapon('overture'));
+
+    expect(before).not.toBeNull();
     expect(build.weaponGap(perk)).toBeNull();
   });
 

@@ -8,6 +8,7 @@ import {
   MOD_LABELS,
   socketLabel,
   socketOpensText,
+  weaponBlockReason,
   weaponClassLabel,
   weaponKindLabel,
   weaponSlotName,
@@ -90,7 +91,8 @@ function SocketTile({
   );
 }
 
-// The selected weapon slot: the weapon's picture, name, class and tiers, and its mod sockets as tiles.
+// The selected weapon slot: the weapon's picture, name, class and tiers, and its mod sockets as tiles,
+// or why a second hand is closed.
 export function WeaponDetail({
   build,
   slot,
@@ -102,13 +104,20 @@ export function WeaponDetail({
   const equipped = build.weapon(slot);
   const slotName = weaponSlotName(slot);
   if (equipped === null) {
+    const lock = build.secondHandLock(slot);
     return (
       <section id="inv-detail" className="inv-detail" aria-label={`${slotName} detail`}>
         <h3 className="inv-detail-slot">{slotName}</h3>
-        <p className="hint">This slot is empty.</p>
-        <button id={PICK_WEAPON_ID} type="button" onClick={onPickWeapon}>
-          Pick a weapon
-        </button>
+        {lock === null ? (
+          <>
+            <p className="hint">This slot is empty.</p>
+            <button id={PICK_WEAPON_ID} type="button" onClick={onPickWeapon}>
+              Pick a weapon
+            </button>
+          </>
+        ) : (
+          <p className="hint">{weaponBlockReason(lock)}</p>
+        )}
       </section>
     );
   }

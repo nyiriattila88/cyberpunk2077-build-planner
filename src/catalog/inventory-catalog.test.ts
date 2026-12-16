@@ -58,12 +58,15 @@ const weaponsWith = (id: string, change: Partial<WeaponData>): readonly WeaponDa
 
 // An effect line as text, a skipped tier as its two neighbours.
 const lineText = (line: EffectLine): string =>
-  line
-    .map((part) => {
-      if (part.kind === 'text') return part.text;
-      return part.kind === 'value' ? String(part.value) : `${part.low} to ${part.high}`;
-    })
-    .join('');
+  [
+    line.parts
+      .map((part) => {
+        if (part.kind === 'text') return part.text;
+        return part.kind === 'value' ? String(part.value) : `${part.low} to ${part.high}`;
+      })
+      .join(''),
+    ...line.points.map(lineText),
+  ].join(' / ');
 
 const modsWith = (id: string, change: Partial<WeaponModData>): readonly WeaponModData[] =>
   WEAPON_MODS.map((mod): WeaponModData => (mod.id === id ? { ...mod, ...change } : mod));
@@ -105,6 +108,33 @@ describe('createGameCatalog inventory', () => {
         ],
       ],
     ]);
+  });
+
+  it('gives every weapon slot a second hand of its number, each linked to the other and found by id', () => {
+    const { weaponSlots, secondWeaponSlots, weaponSlot } = catalog.inventory;
+
+    expect(
+      secondWeaponSlots.map((slot) => [slot.id, slot.number, slot.main?.id, slot.second]),
+    ).toEqual([
+      ['weapon-1-second', 1, 'weapon-1', null],
+      ['weapon-2-second', 2, 'weapon-2', null],
+      ['weapon-3-second', 3, 'weapon-3', null],
+    ]);
+    expect(weaponSlots.map((slot) => [slot.main, slot.second])).toEqual(
+      secondWeaponSlots.map((second) => [null, second]),
+    );
+    expect(weaponSlot('weapon-2-second')).toBe(secondWeaponSlots[1]);
+  });
+
+  it('refuses a second hand that shares the id of a weapon slot', () => {
+    const weaponSlots = [
+      { id: 'weapon-1', second: 'weapon-2' },
+      { id: 'weapon-2', second: 'weapon-2-second' },
+    ];
+
+    expect(withChange({ inventory: { weaponSlots } })).toThrow(
+      'Two weapon slots share the id "weapon-2"',
+    );
   });
 
   it('lists a quickhack tier for every RAM cost and links Blackwall Gateway to Militech Canto', () => {

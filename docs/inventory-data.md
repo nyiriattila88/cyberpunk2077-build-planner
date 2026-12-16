@@ -79,7 +79,9 @@ The planner is a fan project, the same standing as the official planner's images
   and a blade no magazine.
 - `iconicMod` is the infobox's `iconic` text and `intrinsicMod` its `intrinsic` text, each as lines in our
   own words. `notes` are the facts of the page's Characteristics section that a build plan cares about,
-  such as a bonus a family of weapons gets, in our words, every number kept.
+  such as a bonus a family of weapons gets, in our words, every number kept. A fact names one effect:
+  several that share a condition are the `points` of a lead, listed under it, so a BARGHEST variant's
+  gains and costs read one by one.
 - The id is the slug of the wiki title with apostrophes dropped. The iconic crowbar shares the title
   Crowbar with the plain one, so it is `bunker-crowbar` after the wiki's navbox.
 
@@ -105,7 +107,9 @@ Beyond its name, slot, `accepts` and `stats`, each entry of `WEAPON_MODS` has:
 
 - `type`: the wiki's group, such as `long-scope`, `silencer`, `rifle-muzzle-brake`, `power` or `blade`.
   The catalog checks that it belongs to the entry's slot.
-- `minTier` and `maxTier`, `null` for the five iconic mods, and `iconic` and `phantomLiberty`.
+- `minTier` and `maxTier`, `null` for the five iconic mods, and `iconic` and `phantomLiberty`. An
+  iconic mod goes into one socket of the whole loadout while it is fitted, as in the game (the
+  owner, 2026-12-16).
 - `lines`: what it does, by tier, in the shape of
   [ADR 0023](adr/0023-effects-are-lines-in-our-words-with-a-value-per-tier.md), with the penalties as
   lines of their own.
@@ -196,6 +200,15 @@ installed does not keep a grenade out: the player picks what the slot holds
 Optical Camo and the four Projectile Launch Systems by their cyberware id. The perk Emergency Cloaking
 needs Optical Camo in that slot.
 
+### Second hands
+
+Each weapon slot in `WEAPON_SLOTS` names its second hand, `second`, which holds a second gun for dual
+wielding. `DUAL_WIELD` beside it says what opens one: Double Trouble from level 1, and a Power pistol
+or Power revolver in both hands, which may differ. That is the owner's rule of 2026-12-16
+([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md)), not
+checked in the game for Smart and Tech pistols. The second hands are written last in a build code, so
+their ids keep their order like the slots. The DPS leaves them out.
+
 ### Tier of the infobox numbers
 
 The weapon infobox gives one figure per stat and names no tier, and no wiki page gives damage per tier.
@@ -220,6 +233,10 @@ wiki's own and only the DPS and the mods are at that tier.
   weapons. `chargeSeconds` carries the second, whether the cycle time adds it is not stated.
 - **A shotgun's `damagePerHit`.** It looks like the whole shot with `projectiles` pellets, for example
   Guts at 471 with 20 projectiles. Not confirmed.
+- **Hawk's mark.** Its page says a headshot marks and weakens an enemy, and in another place that any
+  hit does. The data says a headshot.
+- **Headhunter's head attack.** Its page words the bonus as 200% damage and as 200% more damage. The
+  data says 200% damage.
 - **Fields filled in by hand.** Three weapons (Fenrir, Problem Solver, Tsunami Kyubi) have their scope and
   muzzle written in the infobox field for the number of mod slots, which is how they are read here.
 - **Blank fields.** `headshotMultiplier` is `null` for 39 weapons: the Comrade's Hammer, the Mk.31 HMG,

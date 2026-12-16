@@ -8,7 +8,13 @@ import { CyberwareDetails } from './cyberware-picker';
 import { ModPicker, QuickItemPicker, WeaponPicker } from './inventory-pickers';
 import { EquippedWeaponCard, QuickItemCard } from './popup-cards';
 import { PICK_WEAPON_ID, quickTileId, socketTileId, weaponTileId } from './inventory-ids';
-import { quickTakerLabel, weaponSlotName, weaponTierLabel } from './inventory-wording';
+import {
+  quickTakerLabel,
+  SECOND_HAND,
+  weaponBlockReason,
+  weaponSlotName,
+  weaponTierLabel,
+} from './inventory-wording';
 import { SlotTile, type TileContent } from './slot-tile';
 import { tierRarity } from './tile-rarity';
 import { WeaponDetail } from './weapon-detail';
@@ -38,6 +44,11 @@ const pickerOpener = (picking: Picking, slot: WeaponSlot): string => {
   }
 };
 
+// A slot of the wheel and its second hand, which the game fills only for dual wielding.
+const hands = (slot: WeaponSlot): readonly WeaponSlot[] =>
+  slot.second === null ? [slot] : [slot, slot.second];
+
+// A weapon slot or second hand. A closed second hand is a locked tile with the reason beside it.
 function WeaponSlotCard({
   catalog,
   build,
@@ -54,23 +65,33 @@ function WeaponSlotCard({
   readonly onChange: Change;
 }): JSX.Element {
   const equipped = build.weapon(slot);
+  const lock = build.secondHandLock(slot);
+  const reason = lock === null ? null : weaponBlockReason(lock);
   const name = weaponSlotName(slot);
-  const content: TileContent =
-    equipped === null
-      ? { kind: 'empty' }
-      : {
-          kind: 'filled',
-          picture: weaponIconUrl(equipped.weapon.id),
-          rarity: tierRarity(equipped.tier),
-          badge: '',
-          iconic: equipped.weapon.iconic,
-        };
+  let content: TileContent;
+  let label: string;
+  if (reason !== null) {
+    content = { kind: 'locked' };
+    label = `${name}: ${reason}`;
+  } else if (equipped === null) {
+    content = { kind: 'empty' };
+    label = `${name}: empty`;
+  } else {
+    content = {
+      kind: 'filled',
+      picture: weaponIconUrl(equipped.weapon.id),
+      rarity: tierRarity(equipped.tier),
+      badge: '',
+      iconic: equipped.weapon.iconic,
+    };
+    label = `${name}: ${equipped.weapon.name}`;
+  }
   const mods = equipped === null ? 0 : Object.keys(equipped.mods).length;
   return (
-    <li className="inv-weapon">
+    <div className={slot.main === null ? 'inv-weapon' : 'inv-weapon second'}>
       <SlotTile
         id={weaponTileId(slot.id)}
-        label={equipped === null ? `${name}: empty` : `${name}: ${equipped.weapon.name}`}
+        label={label}
         content={content}
         selected={selected}
         controls="inv-middle"
@@ -94,11 +115,15 @@ function WeaponSlotCard({
         }
       />
       <span className="inv-weapon-caption" aria-hidden="true">
-        <span className="inv-weapon-slot">{name}</span>
-        <span className="inv-weapon-name">{equipped?.weapon.name ?? 'Empty'}</span>
+        <span className="inv-weapon-slot">{slot.main === null ? name : SECOND_HAND}</span>
+        {reason === null ? (
+          <span className="inv-weapon-name">{equipped?.weapon.name ?? 'Empty'}</span>
+        ) : (
+          <span className="inv-weapon-reason">{reason}</span>
+        )}
         {mods > 0 && <small>{`${mods} ${mods === 1 ? 'mod' : 'mods'}`}</small>}
       </span>
-    </li>
+    </div>
   );
 }
 
@@ -228,18 +253,22 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
             <h3 className="inv-head">Weapons</h3>
             <ul className="inv-weapons">
               {weaponSlots.map((slot) => (
-                <WeaponSlotCard
-                  key={slot.id}
-                  catalog={catalog}
-                  build={build}
-                  slot={slot}
-                  selected={slot === selected && picking?.kind !== 'quick'}
-                  onSelect={() => {
-                    setSelected(slot);
-                    setPicking(build.weapon(slot) === null ? { kind: 'weapon' } : null);
-                  }}
-                  onChange={onChange}
-                />
+                <li key={slot.id} className="inv-weapon-hands">
+                  {hands(slot).map((hand) => (
+                    <WeaponSlotCard
+                      key={hand.id}
+                      catalog={catalog}
+                      build={build}
+                      slot={hand}
+                      selected={hand === selected && picking?.kind !== 'quick'}
+                      onSelect={() => {
+                        setSelected(hand);
+                        setPicking(build.weapon(hand) === null ? { kind: 'weapon' } : null);
+                      }}
+                      onChange={onChange}
+                    />
+                  ))}
+                </li>
               ))}
             </ul>
           </section>

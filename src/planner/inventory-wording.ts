@@ -1,6 +1,6 @@
 import type { Cyberware } from '../catalog/cyberware-catalog';
 import type { QuickAccessSlot, WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
-import type { ModBlock, QuickItemBlock } from '../build/loadout';
+import type { ModBlock, QuickItemBlock, WeaponBlock } from '../build/loadout';
 import type { ModSocketId } from '../data/inventory-slots';
 import type { ModSlotType, ModType } from '../data/weapon-mods';
 import type { WeaponClass, WeaponKind, WeaponTier } from '../data/weapons';
@@ -86,8 +86,24 @@ export const modTypeLabel = (type: ModSlotType): string => MOD_TYPE_LABELS[type]
 // A weapon or quick access item tier as the game writes it, such as T5++.
 export const weaponTierLabel = (tier: WeaponTier): string => `T${tier}`;
 
-// "Weapon 2" for the second slot of the weapon wheel.
-export const weaponSlotName = (slot: WeaponSlot): string => `Weapon ${slot.number}`;
+// "Weapon 2" for the second slot of the weapon wheel, "Weapon 2, second hand" for its second hand.
+export const weaponSlotName = (slot: WeaponSlot): string =>
+  slot.main === null ? `Weapon ${slot.number}` : `Weapon ${slot.number}, second hand`;
+
+// Above a second hand's weapon, or its reason when it is closed.
+export const SECOND_HAND = 'Second hand';
+
+// Why a weapon cannot go into a second hand, or why the hand is closed, in a few words.
+export function weaponBlockReason(block: WeaponBlock): string {
+  switch (block.kind) {
+    case 'no-perk':
+      return `Needs ${block.perk.name}`;
+    case 'first-hand':
+      return 'Needs a Power pistol or revolver in the first hand';
+    case 'not-dual-wieldable':
+      return 'Not a Power pistol or revolver';
+  }
+}
 
 export const socketOpensText = (tier: WeaponTier): string => `Opens at ${weaponTierLabel(tier)}`;
 
@@ -104,6 +120,8 @@ export function modBlockReason(block: ModBlock): string {
       return 'Not for this weapon';
     case 'tier':
       return `Needs a ${weaponTierLabel(block.minTier)} weapon`;
+    case 'in-use':
+      return `Already on ${weaponSlotName(block.slot)}`;
   }
 }
 
