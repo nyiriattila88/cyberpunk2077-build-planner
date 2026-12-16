@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.5 - 2026-12-16
 
 - The Cyberware tab sums the attunements under the board: each installed item's bonus under its
   attribute, the attribute level times what each point adds, then a total per stat. A cooldown,
