@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.6 - 2026-12-16
+
+- The Attunements total gathers every attunement bonus: an item's own cooldown, damage, duration or
+  trigger chance joins it too, once per item and with the item's name, since two items never add
+  those up.
+
 ## 0.7.5 - 2026-12-16
 
 - The Cyberware tab sums the attunements under the board: each installed item's bonus under its

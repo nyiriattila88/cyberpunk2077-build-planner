@@ -219,6 +219,26 @@ describe('App cyberware', () => {
     expect(lines('Total')).toEqual(['+0.8% crit chance']);
   });
 
+  it("lists an item's own cooldown in the attunement total with the item's name", async () => {
+    const build = new Build(catalog);
+    build.install(catalog.cyberware.slot('nervous-system-1'), catalog.cyberware.item('kerenzikov'));
+    build.install(
+      catalog.cyberware.slot('frontal-cortex-1'),
+      catalog.cyberware.item('camillo-ram-manager'),
+    );
+    await openCyberware(codec.encode(build));
+
+    const summary = screen.getByRole('region', { name: 'Attunements' });
+    const total = within(within(summary).getByRole('region', { name: 'Total' }))
+      .getAllByRole('listitem')
+      .map((line) => line.textContent);
+
+    expect(total).toEqual([
+      '-6 s cooldown of this cyberware Camillo RAM Manager',
+      '+0.3% crit chance',
+    ]);
+  });
+
   it('says so in the attunement summary when no attuned cyberware is installed', async () => {
     await openCyberware();
 

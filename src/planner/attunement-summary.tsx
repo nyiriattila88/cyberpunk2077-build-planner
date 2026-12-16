@@ -12,7 +12,8 @@ import {
 } from './cyberware-wording';
 
 // What the installed cyberware's attunements add: each item under its attribute, in the order of the
-// game's character screen, then what the items that share a stat add together.
+// game's character screen, then every bonus they give: what the items that share a stat add together,
+// and a bonus to an item's own cooldown, damage, duration or trigger chance with the item's name.
 export function AttunementSummary({
   catalog,
   build,
@@ -57,11 +58,17 @@ export function AttunementSummary({
             <section className="cw-attunement-group total" aria-label={ATTUNEMENT_TOTAL}>
               <h4>{ATTUNEMENT_TOTAL}</h4>
               <ul>
-                {totals.map(({ stat, amount }) => (
-                  <li key={stat}>
+                {totals.map((total) => (
+                  <li key={total.kind === 'own' ? `${total.stat}-${total.item.id}` : total.stat}>
                     <span className="cw-attunement-amount">
-                      {attunementAmountText(stat, amount)}
+                      {attunementAmountText(total.stat, total.amount)}
                     </span>
+                    {total.kind === 'own' && (
+                      <>
+                        {' '}
+                        <small className="cw-attunement-rule">{total.item.name}</small>
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>

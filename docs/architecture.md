@@ -155,7 +155,8 @@ the name.
   of the body, or under the system on a narrow screen, where one click installs or removes an item. Under
   the list the item shows what it does at its highest tier, where the build keeps it, with that tier's
   armor and a deck's RAM. Under the board, Attunements lists each installed item's attunement under
-  its attribute, in the game's attribute order, with a total per stat
+  its attribute, in the game's attribute order, then every bonus in a total: one line per shared stat
+  and an item's own cooldown, damage, duration or trigger chance once per item
   (`src/build/attunement-totals.ts`). Summary
   lists the installed
   cyberware with a way into the tab.

@@ -54,7 +54,7 @@ describe('attunement totals', () => {
 
     const { totals } = attunementTotals(build, catalog);
 
-    expect(totals).toEqual([{ stat: 'crit-chance', amount: 4 }]);
+    expect(totals).toEqual([{ kind: 'shared', stat: 'crit-chance', amount: 4 }]);
   });
 
   it('follows the attribute level when the attribute is raised', () => {
@@ -80,7 +80,7 @@ describe('attunement totals', () => {
     expect(totals.map(({ stat }) => stat)).toEqual(['crit-chance']);
   });
 
-  it('gives no total for a stat that changes only the item carrying it', () => {
+  it('lists a stat that changes only the item carrying it once per item, with the item', () => {
     const build = withItems([
       ['frontal-cortex-1', 'camillo-ram-manager'],
       ['frontal-cortex-2', 'self-ice'],
@@ -89,7 +89,10 @@ describe('attunement totals', () => {
     const { items, totals } = attunementTotals(build, catalog);
 
     expect(items.map(({ item }) => item.id)).toEqual(['camillo-ram-manager', 'self-ice']);
-    expect(totals).toEqual([]);
+    expect(totals).toEqual(
+      items.map(({ item, stat, amount }) => ({ kind: 'own', stat, amount, item })),
+    );
+    expect(new Set(totals.map(({ stat }) => stat)).size).toBe(1);
   });
 
   it('gives no items and no totals when no attuned cyberware is installed', () => {

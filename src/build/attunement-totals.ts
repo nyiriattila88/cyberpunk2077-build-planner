@@ -14,16 +14,25 @@ export type AttunedItem = {
   readonly amount: number;
 };
 
-// What the installed items that share a stat add together.
-type AttunementTotal = { readonly stat: AttunementStat; readonly amount: number };
+// What the installed items that share a stat add together, or what one item adds to a stat that
+// changes only that item.
+type AttunementTotal =
+  | { readonly kind: 'shared'; readonly stat: AttunementStat; readonly amount: number }
+  | {
+      readonly kind: 'own';
+      readonly stat: AttunementStat;
+      readonly amount: number;
+      readonly item: Cyberware;
+    };
 
 export type AttunementTotals = {
   readonly items: readonly AttunedItem[];
   readonly totals: readonly AttunementTotal[];
 };
 
-// Every installed item's attunement in slot order, and a total per stat in the order its first item
-// comes. A stat that changes only its own item gets no total. The amounts stay unrounded.
+// Every installed item's attunement in slot order, and every bonus they give in the order its first
+// item comes: one total per shared stat, and a stat that changes only its own item once per item,
+// since two items never add it up. The amounts stay unrounded.
 export function attunementTotals(build: BuildView, catalog: Catalog): AttunementTotals {
   const items = catalog.cyberware.slots.flatMap((slot): AttunedItem[] => {
     const item = build.installed(slot)?.item;
@@ -32,10 +41,21 @@ export function attunementTotals(build: BuildView, catalog: Catalog): Attunement
     const points = build.attribute(attunement.attribute);
     return [{ item, ...attunement, points, amount: points * attunement.perPoint }];
   });
-  const sums = new Map<AttunementStat, number>();
-  for (const { stat, amount } of items) {
-    if (ATTUNEMENT_STATS[stat].itemOnly === true) continue;
-    sums.set(stat, (sums.get(stat) ?? 0) + amount);
+  const totals: AttunementTotal[] = [];
+  const sharedAt = new Map<AttunementStat, number>();
+  for (const { item, stat, amount } of items) {
+    if (ATTUNEMENT_STATS[stat].itemOnly === true) {
+      totals.push({ kind: 'own', stat, amount, item });
+      continue;
+    }
+    const at = sharedAt.get(stat);
+    const earlier = at === undefined ? undefined : totals[at];
+    if (at === undefined || earlier === undefined) {
+      sharedAt.set(stat, totals.length);
+      totals.push({ kind: 'shared', stat, amount });
+    } else {
+      totals[at] = { kind: 'shared', stat, amount: earlier.amount + amount };
+    }
   }
-  return { items, totals: [...sums].map(([stat, amount]) => ({ stat, amount })) };
+  return { items, totals };
 }
