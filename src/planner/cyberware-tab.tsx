@@ -5,6 +5,7 @@ import type { Cyberware, CyberwareSlot, CyberwareSystem } from '../catalog/cyber
 import type { SystemId, Tier } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import { cyberwareIconUrl } from './asset-urls';
+import { AttunementSummary } from './attunement-summary';
 import { BodyRender } from './body-render';
 import { ArmorColumn, CapacityColumn } from './capacity-meter';
 import { CyberwareDetails, CyberwarePicker } from './cyberware-picker';
@@ -169,7 +170,7 @@ function SystemBlock({
 
 // The game's cyberware screen: the capacity on the far left, the systems on both sides of the body
 // and the armor on the far right. A slot's items open in place of the body, or under its system on a
-// narrow screen.
+// narrow screen. What the attunements add sits under it all.
 export function CyberwareTab({ catalog, build, onChange }: CyberwareTabProps): JSX.Element {
   const [selected, setSelected] = useState<CyberwareSlot | null>(null);
   const close = (): void => {
@@ -234,6 +235,7 @@ export function CyberwareTab({ catalog, build, onChange }: CyberwareTabProps): J
         )}
         <ArmorColumn catalog={catalog} build={build} />
       </div>
+      <AttunementSummary catalog={catalog} build={build} />
       <div className="cw-foot">
         <button
           type="button"
