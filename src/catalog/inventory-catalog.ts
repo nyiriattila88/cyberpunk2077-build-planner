@@ -71,7 +71,7 @@ export type WeaponSlot = {
 export type QuickAccessSlot = Omit<QuickAccessSlotData, 'takenBy'> & {
   // The items the slot takes, in data order.
   readonly items: readonly QuickAccessItem[];
-  // The cyberware that takes the slot while installed, in data order.
+  // The cyberware the slot can hold in place of an item while installed, in data order.
   readonly takenBy: readonly Cyberware[];
 };
 

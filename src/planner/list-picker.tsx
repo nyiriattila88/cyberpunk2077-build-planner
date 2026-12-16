@@ -12,8 +12,9 @@ export type PickerEntry = {
   readonly iconic?: boolean;
   // Why the item cannot go in, or null when one click puts it in.
   readonly reason: string | null;
-  // The item the slot holds now: a click on it takes it out.
+  // The item the slot holds now: a click on it takes it out, unless it is not removable here.
   readonly current: boolean;
+  readonly removable?: boolean;
   readonly details: ReactNode;
   readonly onPick: () => void;
 };
@@ -53,7 +54,7 @@ function PickerItem({
         className={`inv-item${entry.current ? ' current' : ''}${entry.reason === null ? '' : ' blocked'}`}
         aria-pressed={entry.current}
         aria-disabled={entry.reason !== null}
-        title={entry.current ? 'Click to remove' : undefined}
+        title={entry.current && entry.removable !== false ? 'Click to remove' : undefined}
         // The item's click puts it in or takes it out, so a tap on a touch screen does that alone.
         onClick={() => {
           if (entry.reason === null) entry.onPick();

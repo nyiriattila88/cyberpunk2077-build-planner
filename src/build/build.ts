@@ -332,7 +332,7 @@ export class Build {
   }
 
   // A new item goes in at its highest tier and takes the place of what the slot held. A new operating
-  // system can take quickhacks back, Optical Camo or a Projectile Launch System the grenade.
+  // system can take quickhacks back.
   install(slot: CyberwareSlot, item: Cyberware): void {
     if (!this.canInstall(slot, item)) return;
     this.#cyberware.set(slot.id, { item, tier: highestTier(item) });
@@ -467,8 +467,16 @@ export class Build {
     return this.#loadout.quickItem(slot);
   }
 
-  quickSlotTaken(slot: QuickAccessSlot): InstalledCyberware | null {
-    return this.#loadout.quickSlotTaken(slot);
+  quickSlotTakers(slot: QuickAccessSlot): readonly InstalledCyberware[] {
+    return this.#loadout.quickSlotTakers(slot);
+  }
+
+  quickSlotChosenTaker(slot: QuickAccessSlot): Cyberware | null {
+    return this.#loadout.quickSlotChosenTaker(slot);
+  }
+
+  quickSlotTaker(slot: QuickAccessSlot): InstalledCyberware | null {
+    return this.#loadout.quickSlotTaker(slot);
   }
 
   quickItemBlock(slot: QuickAccessSlot, item: QuickAccessItem): QuickItemBlock | null {
@@ -477,6 +485,10 @@ export class Build {
 
   equipQuickItem(slot: QuickAccessSlot, item: QuickAccessItem): void {
     this.#loadout.equipQuickItem(slot, item);
+  }
+
+  chooseQuickSlotTaker(slot: QuickAccessSlot, cyberware: Cyberware): void {
+    this.#loadout.chooseQuickSlotTaker(slot, cyberware);
   }
 
   removeQuickItem(slot: QuickAccessSlot): void {
@@ -647,7 +659,7 @@ export class Build {
   // Takes back every perk a change has left closed, and the last perk levels in data order while more
   // perk points are spent than there are, until nothing changes. Then the cyberware the perks no
   // longer open, the last installed in slot order while more capacity is used than there is, and the
-  // quickhacks and grenade the cyberware no longer makes room for.
+  // quickhacks and the chosen quick access takers the cyberware no longer makes room for.
   #normalize(): void {
     for (let changed = true; changed;) {
       changed = false;

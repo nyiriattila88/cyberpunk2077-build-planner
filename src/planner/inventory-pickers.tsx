@@ -4,18 +4,19 @@ import type { Catalog } from '../catalog/catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
 import { GUN_KINDS, type GunKind } from '../data/weapons';
-import { modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
+import { cyberwareIconUrl, modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
+import { CyberwareDetails } from './cyberware-picker';
 import {
   modBlockReason,
   modIconicText,
   modTypeLabel,
+  QUICK_TAKER_NOTE,
   quickItemBlockReason,
   socketLabel,
   weaponClassLabel,
   weaponKindLabel,
   weaponSlotName,
   weaponTierLabel,
-  weaponTierRange,
 } from './inventory-wording';
 import { ListPicker, type PickerEntry } from './list-picker';
 import { ModDetails } from './mod-details';
@@ -234,28 +235,53 @@ export function ModPicker({
   );
 }
 
-// The items of a quick access slot, with the equipped item's tier chips. One click equips an item at
-// its highest tier and the list stays open for its tier.
+// The installed cyberware a quick access slot can hold, then the slot's items, with the equipped item's
+// tier chips. One click puts a cyberware or an item in, an item at its highest tier, and the list
+// stays open for its tier. The cyberware the slot shows comes out on the Cyberware tab, not here.
 export function QuickItemPicker({
+  catalog,
   build,
   slot,
   onChange,
   onClose,
 }: {
+  readonly catalog: Catalog;
   readonly build: BuildView;
   readonly slot: QuickAccessSlot;
   readonly onChange: Change;
   readonly onClose: () => void;
 }): JSX.Element {
   const equipped = build.quickItem(slot);
-  const entries = slot.items.map((item): PickerEntry => {
+  const shown = build.quickSlotTaker(slot)?.item ?? null;
+  const takers = build.quickSlotTakers(slot).map(({ item, tier }): PickerEntry => {
+    const current = item === shown;
+    return {
+      key: `cyberware-${item.id}`,
+      name: item.name,
+      picture: cyberwareIconUrl(item.id),
+      note: QUICK_TAKER_NOTE,
+      iconic: item.iconic === true,
+      reason: null,
+      current,
+      removable: false,
+      details: <CyberwareDetails catalog={catalog} build={build} item={item} tier={tier} />,
+      onPick: () => {
+        if (current) return;
+        onChange((draft) => {
+          draft.chooseQuickSlotTaker(slot, item);
+        });
+      },
+    };
+  });
+  const items = slot.items.map((item): PickerEntry => {
     const current = item === equipped?.item;
     const block = current ? null : build.quickItemBlock(slot, item);
     return {
       key: item.id,
       name: item.name,
       picture: quickItemIconUrl(item.id),
-      note: weaponTierRange(item.tiers),
+      // The top tier, the one equipping gives it.
+      note: weaponTierLabel(item.tiers.max),
       reason: block === null ? null : quickItemBlockReason(block),
       current,
       details: (
@@ -278,7 +304,7 @@ export function QuickItemPicker({
       label={`Items for ${slot.name}`}
       title={slot.name}
       shape="square"
-      entries={entries}
+      entries={[...takers, ...items]}
       onClose={onClose}
     >
       {equipped !== null && (

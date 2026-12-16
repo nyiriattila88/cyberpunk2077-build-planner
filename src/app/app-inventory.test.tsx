@@ -394,7 +394,7 @@ describe('App inventory', () => {
     });
   });
 
-  it('shows the grenade slot taken while Optical Camo is installed', async () => {
+  it('shows Optical Camo in the empty grenade slot while it is installed', async () => {
     const build = new Build(catalog);
     build.install(
       catalog.cyberware.slot('integumentary-system-1'),
@@ -402,7 +402,7 @@ describe('App inventory', () => {
     );
     await openTab('Inventory', codec.encode(build));
 
-    expect(tile(/^Grenade:/)).toHaveAccessibleName('Grenade: Optical Camo takes the slot');
+    expect(tile(/^Grenade:/)).toHaveAccessibleName('Grenade: Optical Camo, installed cyberware');
   });
 });
 

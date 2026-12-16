@@ -320,33 +320,29 @@ describe('Build quick access', () => {
     expect(build.quickItem(quickSlot('health'))?.tier).toBe('5+');
   });
 
-  it('gives the combat gadget slot to Optical Camo and takes the grenade out', () => {
+  it('keeps the grenade when Optical Camo is installed and shows no cyberware over it', () => {
     const build = new Build(catalog);
-    build.equipQuickItem(quickSlot('grenade'), quickItem('grenade', 'f-gx-frag-grenade'));
-    const camo = catalog.cyberware.item('optical-camo');
-
-    build.install(cyberwareSlot('integumentary-system-1'), camo);
-
-    expect(build.quickItem(quickSlot('grenade'))).toBeNull();
-    expect(build.quickSlotTaken(quickSlot('grenade'))).toEqual({ item: camo, tier: 'T5++' });
-    expect(
-      build.quickItemBlock(quickSlot('grenade'), quickItem('grenade', 'f-gx-frag-grenade')),
-    ).toEqual({ kind: 'taken', cyberware: camo });
-  });
-
-  it('gives the slot back when the Projectile Launch System comes out', () => {
-    const build = new Build(catalog);
-    const arms = cyberwareSlot('arms-1');
-    build.install(arms, catalog.cyberware.item('toxic-projectile-launch-system'));
     const frag = quickItem('grenade', 'f-gx-frag-grenade');
     build.equipQuickItem(quickSlot('grenade'), frag);
-    const whileInstalled = build.quickItem(quickSlot('grenade'));
 
-    build.remove(arms);
-    build.equipQuickItem(quickSlot('grenade'), frag);
+    build.install(cyberwareSlot('integumentary-system-1'), catalog.cyberware.item('optical-camo'));
 
-    expect(whileInstalled).toBeNull();
     expect(build.quickItem(quickSlot('grenade'))?.item).toBe(frag);
+    expect(build.quickSlotTaker(quickSlot('grenade'))).toBeNull();
+    expect(
+      build.quickItemBlock(quickSlot('grenade'), quickItem('grenade', 'emp-grenade')),
+    ).toBeNull();
+  });
+
+  it('shows the Blood Pump at its tier in an empty health item slot', () => {
+    const build = new Build(catalog);
+    const pump = catalog.cyberware.item('blood-pump');
+
+    build.install(cyberwareSlot('circulatory-system-1'), pump);
+
+    expect(build.quickItem(quickSlot('health'))).toBeNull();
+    expect(build.quickSlotTaker(quickSlot('health'))).toEqual({ item: pump, tier: 'T5++' });
+    expect(build.quickSlotChosenTaker(quickSlot('health'))).toBeNull();
   });
 
   it('shows Optical Camo in the grenade slot while a Projectile Launch System is installed too', () => {
@@ -355,56 +351,148 @@ describe('Build quick access', () => {
 
     build.install(cyberwareSlot('integumentary-system-1'), catalog.cyberware.item('optical-camo'));
 
-    expect(build.quickSlotTaken(quickSlot('grenade'))?.item.id).toBe('optical-camo');
+    expect(build.quickSlotTakers(quickSlot('grenade')).map(({ item }) => item.id)).toEqual([
+      'optical-camo',
+      'projectile-launch-system',
+    ]);
+    expect(build.quickSlotTaker(quickSlot('grenade'))?.item.id).toBe('optical-camo');
   });
 
-  it('gives the health item slot to the Blood Pump and refuses a health item there', () => {
+  it('puts a health item over the installed Blood Pump', () => {
     const build = new Build(catalog);
-    const pump = catalog.cyberware.item('blood-pump');
-    build.install(cyberwareSlot('circulatory-system-1'), pump);
+    build.install(cyberwareSlot('circulatory-system-1'), catalog.cyberware.item('blood-pump'));
 
     build.equipQuickItem(quickSlot('health'), quickItem('health', 'maxdoc'));
 
-    expect(build.quickItem(quickSlot('health'))).toBeNull();
-    expect(build.quickSlotTaken(quickSlot('health'))).toEqual({ item: pump, tier: 'T5++' });
-    expect(build.quickItemBlock(quickSlot('health'), quickItem('health', 'bounce-back'))).toEqual({
-      kind: 'taken',
-      cyberware: pump,
+    expect(build.quickItem(quickSlot('health'))).toMatchObject({
+      item: { id: 'maxdoc' },
+      tier: '5+',
     });
+    expect(build.quickSlotTaker(quickSlot('health'))).toBeNull();
   });
 
-  it('takes the equipped health item out when the Blood Pump is installed and keeps the grenade', () => {
+  it('puts the installed Projectile Launch System back in place of the grenade when picked', () => {
     const build = new Build(catalog);
-    build.equipQuickItem(quickSlot('health'), quickItem('health', 'bounce-back'));
+    const launcher = catalog.cyberware.item('toxic-projectile-launch-system');
+    build.install(cyberwareSlot('arms-1'), launcher);
+    build.equipQuickItem(quickSlot('grenade'), quickItem('grenade', 'f-gx-frag-grenade'));
+
+    build.chooseQuickSlotTaker(quickSlot('grenade'), launcher);
+
+    expect(build.quickItem(quickSlot('grenade'))).toBeNull();
+    expect(build.quickSlotTaker(quickSlot('grenade'))?.item).toBe(launcher);
+    expect(build.quickSlotChosenTaker(quickSlot('grenade'))).toBeNull();
+  });
+
+  it('shows the chosen one of two installed takers and keeps no choice for the first', () => {
+    const build = new Build(catalog);
+    const camo = catalog.cyberware.item('optical-camo');
+    const launcher = catalog.cyberware.item('projectile-launch-system');
+    build.install(cyberwareSlot('integumentary-system-1'), camo);
+    build.install(cyberwareSlot('arms-1'), launcher);
+    const grenade = quickSlot('grenade');
+
+    build.chooseQuickSlotTaker(grenade, launcher);
+    const launcherChosen = [
+      build.quickSlotTaker(grenade)?.item,
+      build.quickSlotChosenTaker(grenade),
+    ];
+    build.chooseQuickSlotTaker(grenade, camo);
+
+    expect(launcherChosen).toEqual([launcher, launcher]);
+    expect([build.quickSlotTaker(grenade)?.item, build.quickSlotChosenTaker(grenade)]).toEqual([
+      camo,
+      null,
+    ]);
+  });
+
+  it('ignores a pick of a taker that is not installed or belongs to the other slot', () => {
+    const build = new Build(catalog);
+    build.install(cyberwareSlot('circulatory-system-1'), catalog.cyberware.item('blood-pump'));
     build.equipQuickItem(quickSlot('grenade'), quickItem('grenade', 'emp-grenade'));
 
-    build.install(cyberwareSlot('circulatory-system-1'), catalog.cyberware.item('blood-pump'));
+    build.chooseQuickSlotTaker(quickSlot('grenade'), catalog.cyberware.item('optical-camo'));
+    build.chooseQuickSlotTaker(quickSlot('grenade'), catalog.cyberware.item('blood-pump'));
 
-    expect(build.quickItem(quickSlot('health'))).toBeNull();
     expect(build.quickItem(quickSlot('grenade'))?.item.id).toBe('emp-grenade');
-    expect(build.quickSlotTaken(quickSlot('grenade'))).toBeNull();
+    expect(build.quickSlotTaker(quickSlot('grenade'))).toBeNull();
   });
 
-  it('gives the health item slot back when the Blood Pump comes out', () => {
+  it('returns the slot to its first installed taker when the item comes out', () => {
     const build = new Build(catalog);
-    const circulatory = cyberwareSlot('circulatory-system-1');
-    build.install(circulatory, catalog.cyberware.item('blood-pump'));
-    const maxdoc = quickItem('health', 'maxdoc');
+    const camo = catalog.cyberware.item('optical-camo');
+    build.install(cyberwareSlot('integumentary-system-1'), camo);
+    build.install(cyberwareSlot('arms-1'), catalog.cyberware.item('projectile-launch-system'));
+    build.equipQuickItem(quickSlot('grenade'), quickItem('grenade', 'emp-grenade'));
 
-    build.remove(circulatory);
-    build.equipQuickItem(quickSlot('health'), maxdoc);
+    build.removeQuickItem(quickSlot('grenade'));
 
-    expect(build.quickSlotTaken(quickSlot('health'))).toBeNull();
-    expect(build.quickItem(quickSlot('health'))?.item).toBe(maxdoc);
+    expect(build.quickItem(quickSlot('grenade'))).toBeNull();
+    expect(build.quickSlotTaker(quickSlot('grenade'))?.item).toBe(camo);
   });
 
-  it('leaves the health item slot free while Optical Camo takes the grenade slot', () => {
+  it('leaves the grenade slot to the next installed taker when the shown one comes out', () => {
+    const shownCamo = new Build(catalog);
+    const chosenLauncher = new Build(catalog);
+    const launcher = catalog.cyberware.item('projectile-launch-system');
+    for (const build of [shownCamo, chosenLauncher]) {
+      build.install(
+        cyberwareSlot('integumentary-system-1'),
+        catalog.cyberware.item('optical-camo'),
+      );
+      build.install(cyberwareSlot('arms-1'), launcher);
+    }
+    chosenLauncher.chooseQuickSlotTaker(quickSlot('grenade'), launcher);
+
+    shownCamo.remove(cyberwareSlot('integumentary-system-1'));
+    chosenLauncher.remove(cyberwareSlot('arms-1'));
+
+    expect(shownCamo.quickSlotTaker(quickSlot('grenade'))?.item).toBe(launcher);
+    expect(chosenLauncher.quickSlotTaker(quickSlot('grenade'))?.item.id).toBe('optical-camo');
+    expect(chosenLauncher.quickSlotChosenTaker(quickSlot('grenade'))).toBeNull();
+  });
+
+  it('forgets the chosen launcher once Optical Camo comes out and it is the only taker left', () => {
+    const build = new Build(catalog);
+    const camo = catalog.cyberware.item('optical-camo');
+    const launcher = catalog.cyberware.item('projectile-launch-system');
+    build.install(cyberwareSlot('integumentary-system-1'), camo);
+    build.install(cyberwareSlot('arms-1'), launcher);
+    build.chooseQuickSlotTaker(quickSlot('grenade'), launcher);
+
+    build.remove(cyberwareSlot('integumentary-system-1'));
+    build.install(cyberwareSlot('integumentary-system-1'), camo);
+
+    expect(build.quickSlotChosenTaker(quickSlot('grenade'))).toBeNull();
+    expect(build.quickSlotTaker(quickSlot('grenade'))?.item).toBe(camo);
+  });
+
+  it('keeps the health item and empties the slot when the Blood Pump comes out', () => {
+    const withItem = new Build(catalog);
+    const withoutItem = new Build(catalog);
+    const circulatory = cyberwareSlot('circulatory-system-1');
+    for (const build of [withItem, withoutItem]) {
+      build.install(circulatory, catalog.cyberware.item('blood-pump'));
+    }
+    withItem.equipQuickItem(quickSlot('health'), quickItem('health', 'bounce-back'));
+
+    withItem.remove(circulatory);
+    withoutItem.remove(circulatory);
+
+    expect(withItem.quickItem(quickSlot('health'))?.item.id).toBe('bounce-back');
+    expect([
+      withoutItem.quickItem(quickSlot('health')),
+      withoutItem.quickSlotTaker(quickSlot('health')),
+    ]).toEqual([null, null]);
+  });
+
+  it('leaves the health item slot free while Optical Camo is installed', () => {
     const build = new Build(catalog);
     build.install(cyberwareSlot('integumentary-system-1'), catalog.cyberware.item('optical-camo'));
 
     build.equipQuickItem(quickSlot('health'), quickItem('health', 'maxdoc'));
 
-    expect(build.quickSlotTaken(quickSlot('health'))).toBeNull();
+    expect(build.quickSlotTakers(quickSlot('health'))).toEqual([]);
     expect(build.quickItem(quickSlot('health'))?.item.id).toBe('maxdoc');
   });
 });

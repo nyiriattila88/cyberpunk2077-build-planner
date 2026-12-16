@@ -188,19 +188,37 @@ function weaponFields(catalog: Catalog, slot: WeaponSlot): readonly Field[] {
   ];
 }
 
-// A quick access digit that also holds, up to its highest value, while a cyberware takes the slot. The
-// build leaves the item out then, and a code written before the cyberware took the slot opens
-// without it.
-function heldWhileTaken(field: Field, slot: QuickAccessSlot, highest: number): Field {
+// A quick access slot's item digit: 0 for an empty slot or the taker it shows without a choice, then
+// the item's place in the slot's list, then past the items a chosen taker's place in `takenBy`, which
+// no code written before a taker could be chosen holds. Writing goes through the rules, so a taker
+// that is not installed, or that the slot shows without a choice, reads back differently and is
+// refused.
+function quickSlotField(slot: QuickAccessSlot): Field {
+  const { items, takenBy } = slot;
+  if (items.length + takenBy.length >= ITEM_RADIX) {
+    throw new Error(
+      `The ${slot.id} slot has more items and takers than a build code digit can hold`,
+    );
+  }
   return {
-    ...field,
-    accepts: (build, digit) =>
-      field.read(build) === digit || (build.quickSlotTaken(slot) !== null && digit <= highest),
+    radix: ITEM_RADIX,
+    read: (build) => {
+      const equipped = build.quickItem(slot);
+      if (equipped !== null) return items.indexOf(equipped.item) + 1;
+      const chosen = build.quickSlotChosenTaker(slot);
+      return chosen === null ? 0 : items.length + 1 + takenBy.indexOf(chosen);
+    },
+    write: (build, digit) => {
+      const item = items[digit - 1];
+      const taker = takenBy[digit - 1 - items.length];
+      if (item !== undefined) build.equipQuickItem(slot, item);
+      else if (taker !== undefined) build.chooseQuickSlotTaker(slot, taker);
+    },
   };
 }
 
-// Per cyberdeck slot the quickhack and its tier, then the health item and the grenade with their
-// tiers.
+// Per cyberdeck slot the quickhack and its tier, then the health item and the grenade slots, each its
+// item or chosen taker and the item's tier.
 function quickFields(catalog: Catalog): readonly Field[] {
   const { quickhacks, quickAccessSlots } = catalog.inventory;
   const quickhackFields = Array.from({ length: QUICKHACK_SLOTS }, (_, index): readonly Field[] => [
@@ -223,30 +241,16 @@ function quickFields(catalog: Catalog): readonly Field[] {
     ),
   ]).flat();
   const quickAccessFields = quickAccessSlots.flatMap((slot): readonly Field[] => [
-    heldWhileTaken(
-      itemField(
-        { name: `${slot.id} list`, items: slot.items, radix: ITEM_RADIX },
-        (build) => build.quickItem(slot)?.item ?? null,
-        (build, item) => {
-          build.equipQuickItem(slot, item);
-        },
-      ),
-      slot,
-      slot.items.length,
-    ),
-    heldWhileTaken(
-      tierField(
-        WEAPON_TIERS.length,
-        (build) => {
-          const equipped = build.quickItem(slot);
-          return equipped === null ? null : { ...equipped, tierList: equipped.item.tierList };
-        },
-        (build, tier) => {
-          build.setQuickItemTier(slot, tier);
-        },
-      ),
-      slot,
-      Math.max(...slot.items.map((item) => item.tierList.length)) - 1,
+    quickSlotField(slot),
+    tierField(
+      WEAPON_TIERS.length,
+      (build) => {
+        const equipped = build.quickItem(slot);
+        return equipped === null ? null : { ...equipped, tierList: equipped.item.tierList };
+      },
+      (build, tier) => {
+        build.setQuickItemTier(slot, tier);
+      },
     ),
   ]);
   return [...quickhackFields, ...quickAccessFields];
@@ -407,10 +411,8 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
 // and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
 // one spelling whose every digit the result holds, but for the tier digits of the cyberware and the
-// weapons, which open a lower tier as the top, a perk digit between two levels, which opens the
-// level below, and the item and tier digits of a quick access slot a cyberware takes, which open
-// without the item. A `.` code is read the same way, past the digits of the alternative weapons it
-// had.
+// weapons, which open a lower tier as the top, and a perk digit between two levels, which opens the
+// level below. A `.` code is read the same way, past the digits of the alternative weapons it had.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
   const { current, legacy } = walks(catalog);
   const layouts = [layout(MARK, current), layout(LEGACY_MARK, legacy)];
