@@ -10,10 +10,14 @@ import {
   modKindLabel,
   preinstalledText,
   modBlockReason,
+  modTypeLabel,
   quickItemBlockReason,
   quickTakerLabel,
+  socketLabel,
   socketOpensText,
   weaponBlockReason,
+  weaponClassLabel,
+  weaponKindLabel,
   weaponSlotName,
   weaponTierLabel,
 } from './inventory-wording';
@@ -129,6 +133,30 @@ describe('inventory wording', () => {
       'Any weapon',
       'Blade weapons',
       'Achilles x-MOD2, The Headsman',
+    ]);
+  });
+
+  it('joins the kinds a mod fits with or', () => {
+    expect(modFitsText(catalog.inventory.mod('severance'))).toBe('Blade or Blunt weapons');
+  });
+
+  it('words no weapon for a mod that no weapon comes with', () => {
+    expect(preinstalledText(catalog.inventory.mod('hyakume'))).toBe('');
+  });
+
+  it('labels a mod socket and the type of mod it takes', () => {
+    expect([
+      socketLabel('scope'),
+      socketLabel('mod-3'),
+      modTypeLabel('sniper-scope'),
+      modTypeLabel('weapon-mod'),
+    ]).toEqual(['Scope', 'Mod 3', 'Sniper scope', 'Weapon mod']);
+  });
+
+  it('labels a weapon class and kind as the weapon picker shows them', () => {
+    expect([weaponClassLabel('one-handed-club'), weaponKindLabel('throwable')]).toEqual([
+      'One-handed club',
+      'Throwable',
     ]);
   });
 

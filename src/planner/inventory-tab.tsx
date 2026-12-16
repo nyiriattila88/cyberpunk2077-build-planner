@@ -5,8 +5,9 @@ import type { CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
 import { ArmWeaponCard, ArmWeaponDetail, ArmWeaponPicker } from './arm-weapon';
-import { cyberwareIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
+import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { CyberwareDetails } from './cyberware-picker';
+import { cyberwareTile } from './cyberware-tile';
 import { ModPicker, QuickItemPicker, WeaponPicker } from './inventory-pickers';
 import { EquippedWeaponCard, QuickItemCard } from './popup-cards';
 import {
@@ -174,13 +175,7 @@ function QuickSlotTile({
   let popup: (() => JSX.Element) | undefined;
   if (taker !== null) {
     caption = taker.item.name;
-    content = {
-      kind: 'filled',
-      picture: cyberwareIconUrl(taker.item.id),
-      rarity: tierRarity(taker.tier),
-      badge: '',
-      iconic: taker.item.iconic === true,
-    };
+    content = cyberwareTile(taker);
     label = quickTakerLabel(slot, taker.item);
     popup = () => (
       <CyberwareDetails catalog={catalog} build={build} item={taker.item} tier={taker.tier} />

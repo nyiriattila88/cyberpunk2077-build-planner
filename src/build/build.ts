@@ -304,6 +304,11 @@ export class Build {
     return this.#cyberware.get(slot.id) ?? null;
   }
 
+  // Every installed item in slot order, whatever order they went in.
+  installedCyberware(): readonly InstalledCyberware[] {
+    return this.#catalog.cyberware.slots.flatMap((slot) => this.#cyberware.get(slot.id) ?? []);
+  }
+
   // The perk level the slot waits for, or null when it is open.
   slotLock(slot: CyberwareSlot): SlotLock | null {
     const { unlock } = slot;

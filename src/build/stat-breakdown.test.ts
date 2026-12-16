@@ -1,30 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import type { StatId } from '../data/stats';
-import type { AttributeId } from '../data/trees';
 import { Build } from './build';
-import { statBreakdown, statBreakdowns, type StatRow, type StatSource } from './stat-breakdown';
+import { maxedBuild, maxWithParents, raiseTo } from './build-fixtures';
+import {
+  statBreakdown,
+  statBreakdowns,
+  statConfidence,
+  statOf,
+  type StatBreakdown,
+  type StatRow,
+  type StatSource,
+} from './stat-breakdown';
 
 const catalog = createGameCatalog();
-
-const raiseTo = (build: Build, id: AttributeId, level: number): void => {
-  while (build.attribute(id) < level && build.canRaise(id)) build.raise(id);
-};
-
-// Every skill at 60, the level the figures below count the skill rewards at.
-const maxedBuild = (): Build => {
-  const build = new Build(catalog);
-  build.maxSkills();
-  return build;
-};
-
-const maxWithParents = (build: Build, perk: Perk): void => {
-  for (const parent of perk.requires) maxWithParents(build, parent);
-  while (build.canAddLevel(perk)) build.addLevel(perk);
-};
 
 const install = (build: Build, slot: SlotId, item: CyberwareId): void => {
   build.install(catalog.cyberware.slot(slot), catalog.cyberware.item(item));
@@ -56,7 +47,7 @@ const rowsOf = (rows: readonly StatRow[]) => rows.map((row) => [label(row.source
 // License to Chrome, Renaissance Punk and Edgerunner, 352 capacity used of 356 with Epimorphic
 // Skeleton, Spring Joints and Second Heart as the only cyberware that feeds health.
 const ownersBuild = (): Build => {
-  const build = maxedBuild();
+  const build = maxedBuild(catalog);
   raiseTo(build, 'reflexes', 18);
   for (const id of ['technical-ability', 'intelligence', 'cool'] as const) raiseTo(build, id, 20);
   maxWithParents(build, catalog.perk('renaissance-punk'));
@@ -123,7 +114,7 @@ describe('statBreakdown health', () => {
   });
 
   it('counts 460 with Body 20 and Solo 60', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     raiseTo(build, 'body', 20);
 
     expect(of(build, 'health').total).toBe(460);
@@ -196,7 +187,7 @@ describe('statBreakdown measurements', () => {
   });
 
   it('adds Netrunner 10 and 30, Hack Queue and Queue Acceleration to RAM', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     raiseTo(build, 'intelligence', 20);
     maxWithParents(build, catalog.perk('queue-acceleration'));
 
@@ -210,7 +201,7 @@ describe('statBreakdown measurements', () => {
   });
 
   it('counts armor from Technical Ability, Engineer and Subdermal Armor with its attunement', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     install(build, 'integumentary-system-1', 'subdermal-armor');
 
     const armor = of(build, 'armor');
@@ -257,7 +248,7 @@ describe('statBreakdown rules', () => {
   });
 
   it('keeps a perk that needs a situation out of the total and lists it apart', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     raiseTo(build, 'technical-ability', 20);
     maxWithParents(build, catalog.perk('edgerunner'));
 
@@ -272,7 +263,7 @@ describe('statBreakdown rules', () => {
   });
 
   it('lists the 100% crit chance of Vulnerability Analytics once its one level is bought', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     build.addLevel(catalog.perk('vulnerability-analytics'));
 
     const crit = of(build, 'crit-chance');
@@ -283,7 +274,7 @@ describe('statBreakdown rules', () => {
   });
 
   it('lists Shinobi 40 with the wiki ceiling of 10% mitigation chance, out of the total', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
 
     const mitigation = of(build, 'mitigation-chance');
 
@@ -314,7 +305,7 @@ describe('statBreakdown rules', () => {
   });
 
   it('shows only V own headshot part and leaves the weapon part to the weapon', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     raiseTo(build, 'cool', 20);
     install(build, 'legs-1', 'lynx-paws');
 
@@ -347,5 +338,81 @@ describe('statBreakdown rules', () => {
       'ram',
       'ram-recovery',
     ]);
+  });
+
+  it('lists an attunement that feeds a stat only in a situation apart from the total', () => {
+    const build = new Build(catalog);
+    raiseTo(build, 'reflexes', 10);
+    install(build, 'operating-system-1', 'biodyne-berserk');
+
+    const crit = of(build, 'crit-chance');
+    const attunement = (row: { readonly source: StatSource }) =>
+      label(row.source) === 'biodyne-berserk attunement';
+
+    expect(crit.rows.filter(attunement)).toEqual([]);
+    expect(crit.situational.filter(attunement).map((row) => [row.amount, row.when])).toEqual([
+      [10, 'while Berserk is active'],
+    ]);
+  });
+
+  it('keeps the overrun penalty last among the health percentages, at nothing within capacity', () => {
+    const build = new Build(catalog);
+
+    const penalty = of(build, 'health').percentages.at(-1);
+
+    expect(penalty === undefined ? null : label(penalty.source)).toBe('edgerunner');
+    expect(penalty?.amount).toBeCloseTo(0, 10);
+  });
+});
+
+describe('statOf', () => {
+  it('picks one stat out of the breakdowns', () => {
+    const breakdowns = statBreakdowns(new Build(catalog), catalog);
+
+    const armor = statOf(breakdowns, 'armor');
+
+    expect(armor.stat.id).toBe('armor');
+  });
+
+  it('stops on a stat the breakdowns do not hold', () => {
+    const breakdowns = statBreakdowns(new Build(catalog), catalog).filter(
+      (entry) => entry.stat.id !== 'armor',
+    );
+
+    expect(() => statOf(breakdowns, 'armor')).toThrow('No stat "armor"');
+  });
+});
+
+describe('statConfidence', () => {
+  const health = (): StatBreakdown => of(new Build(catalog), 'health');
+
+  it('is as sure as the way the rows combine when every row is verified', () => {
+    const { stat, rows, percentages } = health();
+    const verified = rows.map((row) => ({ ...row, confidence: 'verified' as const }));
+
+    const sure = statConfidence({
+      stat: { ...stat, formula: 'likely' },
+      rows: verified,
+      percentages,
+    });
+
+    expect(sure).toBe('likely');
+  });
+
+  it('is as sure as its least sure row or percentage', () => {
+    const { stat, rows, percentages } = health();
+    const guessed = percentages.map((row) => ({ ...row, confidence: 'guessed' as const }));
+
+    const sure = statConfidence({ stat, rows, percentages: guessed });
+
+    expect(sure).toBe('guessed');
+  });
+
+  it('marks a breakdown estimated exactly when it is less than verified', () => {
+    const breakdowns = statBreakdowns(new Build(catalog), catalog);
+
+    const marks = breakdowns.map((entry) => entry.estimated);
+
+    expect(marks).toEqual(breakdowns.map((entry) => statConfidence(entry) !== 'verified'));
   });
 });

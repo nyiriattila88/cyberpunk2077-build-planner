@@ -22,40 +22,16 @@ import {
 import { ListPicker, type PickerEntry } from './list-picker';
 import { ModDetails } from './mod-details';
 import { MultiSelect } from './multi-select';
+import { nameMatches } from './name-search';
 import { WeaponCard } from './popup-cards';
 import { QuickItemDetails } from './quick-item-details';
+import { SearchField } from './search-field';
 import { markForComparison } from './weapon-comparison';
 import { WeaponComparisonPanel } from './weapon-comparison-panel';
 import { filterWeapons, offeredGunKinds } from './weapon-filter';
 import { weaponGroups, type WeaponGroup } from './weapon-groups';
 
 type Change = (change: (draft: Build) => void) => void;
-
-const matches = (name: string, query: string): boolean =>
-  name.toLowerCase().includes(query.trim().toLowerCase());
-
-function SearchField({
-  label,
-  value,
-  onChange,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
-}): JSX.Element {
-  return (
-    <input
-      type="search"
-      className="cw-search"
-      placeholder="Search"
-      aria-label={label}
-      value={value}
-      onChange={(event) => {
-        onChange(event.target.value);
-      }}
-    />
-  );
-}
 
 // Every weapon, filtered by groups, gun types, Iconic and name, a second hand's with the reason beside
 // each one it does not take. The groups are the wiki's: the ranged classes, then Blade, Blunt and
@@ -238,7 +214,7 @@ export function ModPicker({
       const kind = build.modBlock(slot, socket, mod)?.kind;
       return kind !== 'wrong-socket' && kind !== 'wrong-weapon';
     })
-    .filter((mod) => matches(mod.name, query))
+    .filter((mod) => nameMatches(mod.name, query))
     .map((mod): PickerEntry => {
       const current = mod === fitted;
       const block = current ? null : build.modBlock(slot, socket, mod);

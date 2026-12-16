@@ -6,10 +6,10 @@ import type { SlotId } from '../data/cyberware-slots';
 import { MOD_SOCKETS, type QuickAccessType, type WeaponSlotId } from '../data/inventory-slots';
 import type { QuickAccessItemId } from '../data/quick-access';
 import type { QuickhackId } from '../data/quickhacks';
-import { isAttribute } from '../data/trees';
 import type { WeaponModId } from '../data/weapon-mods';
 import type { WeaponId } from '../data/weapons';
 import { Build } from './build';
+import { maxWithParents, raiseToRow } from './build-fixtures';
 
 const catalog = createGameCatalog();
 const { inventory } = catalog;
@@ -732,14 +732,8 @@ describe('Build perk weapon limits', () => {
   // A build with the perk at level 1, its attribute raised and every perk it hangs from maxed.
   const withPerk = (perk: Perk): Build => {
     const build = new Build(catalog);
-    const maxWithParents = (each: Perk): void => {
-      for (const parent of each.requires) maxWithParents(parent);
-      while (build.canAddLevel(each)) build.addLevel(each);
-    };
-    if (isAttribute(perk.tree)) {
-      while (build.attribute(perk.tree) < perk.attributeLevel) build.raise(perk.tree);
-    }
-    for (const parent of perk.requires) maxWithParents(parent);
+    raiseToRow(build, perk);
+    for (const parent of perk.requires) maxWithParents(build, parent);
     build.addLevel(perk);
     return build;
   };

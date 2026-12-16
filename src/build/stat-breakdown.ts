@@ -20,6 +20,7 @@ import {
 import type { AttributeId } from '../data/trees';
 import type { WeaponLimitData } from '../data/weapon-limits';
 import type { BuildView, InstalledCyberware } from './build';
+import { weakest } from './confidence';
 
 // A skill reward the stat counts: the skill level that gives it and how much.
 type SkillStep = { readonly level: number; readonly amount: number };
@@ -89,10 +90,6 @@ export type SituationalRow = {
   readonly confidence: Confidence;
 };
 
-// Whether a stat entry counts at all times, rather than in a situation or with some weapons.
-const always = (data: { readonly when?: string; readonly weapons?: WeaponLimitData }): boolean =>
-  data.when === undefined && data.weapons === undefined;
-
 export type StatBreakdown = {
   readonly stat: StatData;
   // Level, attribute, skills, perks, cyberware attunement, cyberware effects, gear, in that order.
@@ -108,7 +105,34 @@ export type StatBreakdown = {
   readonly estimated: boolean;
 };
 
+// What one kind of source adds to a stat: rows that always count, percentages applied in turn and
+// rows that count only in a situation.
+type StatParts = {
+  readonly rows: readonly StatRow[];
+  readonly percentages: readonly StatRow[];
+  readonly situational: readonly SituationalRow[];
+};
+
+// What the sources of a stat read: the build, the catalog and the installed cyberware in slot order.
+type StatContext = {
+  readonly build: BuildView;
+  readonly catalog: Catalog;
+  readonly installed: readonly InstalledCyberware[];
+};
+
+// The limits of a stat entry that counts only in a situation or with some weapons.
+type SituationData = { readonly when?: string; readonly weapons?: WeaponLimitData };
+
 const LEVEL = BUDGETS.phantomLiberty.levelCap;
+
+// Whether a stat entry counts at all times, rather than in a situation or with some weapons.
+const always = (data: SituationData): boolean =>
+  data.when === undefined && data.weapons === undefined;
+
+const situationOf = (data: SituationData): Pick<SituationalRow, 'when' | 'weapons'> => ({
+  when: data.when ?? null,
+  weapons: data.weapons ?? null,
+});
 
 // The item's value at its top tier, where the build keeps it.
 const atTop = (
@@ -118,89 +142,105 @@ const atTop = (
   confidence: data.confidence,
 });
 
-const weakest = (...levels: readonly Confidence[]): Confidence =>
-  levels.includes('guessed') ? 'guessed' : levels.includes('likely') ? 'likely' : 'verified';
+// The parts of every source in turn, so each list keeps the order of the sources.
+const joinParts = (parts: readonly Partial<StatParts>[]): StatParts => ({
+  rows: parts.flatMap((part) => part.rows ?? []),
+  percentages: parts.flatMap((part) => part.percentages ?? []),
+  situational: parts.flatMap((part) => part.situational ?? []),
+});
 
-// Every stat of the build, each with the sources that make it up.
-export function statBreakdowns(build: BuildView, catalog: Catalog): readonly StatBreakdown[] {
-  const installed = catalog.cyberware.slots
-    .map((slot) => build.installed(slot))
-    .filter((item): item is InstalledCyberware => item !== null);
-
-  const breakdown = (stat: StatData): StatBreakdown => {
-    const rows: StatRow[] = [];
-    const percentages: StatRow[] = [];
-    const situational: SituationalRow[] = [];
-
-    rows.push({
+// The stat at the level cap, from its value at level one and what each level adds.
+const levelParts = (stat: StatData): Partial<StatParts> => ({
+  rows: [
+    {
       source: { kind: 'level', level: LEVEL, ...stat.base },
       amount: stat.base.atLevelOne + stat.base.perLevel * (LEVEL - 1),
       confidence: stat.base.confidence,
-    });
+    },
+  ],
+});
 
-    for (const data of ATTRIBUTE_STATS.filter((entry) => entry.stat === stat.id)) {
-      const points = build.attribute(data.attribute);
-      rows.push({
-        source: { kind: 'attribute', ...data, points },
-        amount: Math.floor(points / data.everyPoints) * data.perPoint,
-        confidence: data.confidence,
-      });
-    }
+// What each attribute adds, a step for every so many points.
+const attributeParts = (stat: StatData, { build }: StatContext): Partial<StatParts> => ({
+  rows: ATTRIBUTE_STATS.filter((entry) => entry.stat === stat.id).map((data): StatRow => {
+    const points = build.attribute(data.attribute);
+    return {
+      source: { kind: 'attribute', ...data, points },
+      amount: Math.floor(points / data.everyPoints) * data.perPoint,
+      confidence: data.confidence,
+    };
+  }),
+});
 
-    const skillData = SKILL_STATS.filter((entry) => entry.stat === stat.id);
-    for (const skill of new Set(skillData.map((entry) => entry.skill))) {
+// One row per skill for its rewards that always count, up to its level, and each reward it has
+// reached that counts only in a situation.
+const skillParts = (stat: StatData, { build }: StatContext): Partial<StatParts> => {
+  const skillData = SKILL_STATS.filter((entry) => entry.stat === stat.id);
+  const skills = [...new Set(skillData.map((entry) => entry.skill))];
+  return joinParts(
+    skills.map((skill): Partial<StatParts> => {
       const level = build.skill(skill);
-      const counted = skillData.filter((entry) => entry.skill === skill && always(entry));
-      if (counted.length > 0) {
-        const steps = counted.map((entry) => ({ level: entry.level, amount: entry.amount ?? 0 }));
-        rows.push({
-          source: { kind: 'skill', skill, level, steps },
-          amount: steps
-            .filter((step) => step.level <= level)
-            .reduce((total, step) => total + step.amount, 0),
-          confidence: weakest(...counted.map((entry) => entry.confidence)),
-        });
-      }
-      for (const entry of skillData) {
-        if (entry.skill !== skill || always(entry) || entry.level > level) continue;
-        situational.push({
+      const entries = skillData.filter((entry) => entry.skill === skill);
+      const counted = entries.filter((entry) => always(entry));
+      const steps = counted.map((entry) => ({ level: entry.level, amount: entry.amount ?? 0 }));
+      const row: StatRow = {
+        source: { kind: 'skill', skill, level, steps },
+        amount: steps
+          .filter((step) => step.level <= level)
+          .reduce((total, step) => total + step.amount, 0),
+        confidence: weakest(...counted.map((entry) => entry.confidence)),
+      };
+      const situational = entries
+        .filter((entry) => !always(entry) && entry.level <= level)
+        .map((entry): SituationalRow => ({
           source: { kind: 'skill', skill, level, steps: [] },
           amount: entry.amount,
           percent: false,
-          when: entry.when ?? null,
-          weapons: entry.weapons ?? null,
+          ...situationOf(entry),
           confidence: entry.confidence,
-        });
-      }
-    }
+        }));
+      return { rows: counted.length === 0 ? [] : [row], situational };
+    }),
+  );
+};
 
-    // A perk that always counts gets its row even before it is bought, so the reader sees it.
-    for (const data of PERK_STATS.filter((entry) => entry.stat === stat.id)) {
-      const perk = catalog.perk(data.perk);
-      const level = build.level(perk);
-      const amount = data.amount ?? 0;
-      if (always(data)) {
-        rows.push({
-          source: { kind: 'perk', perk, level, rule: { kind: 'level', needs: data.level, amount } },
-          amount: level >= data.level ? amount : 0,
-          confidence: data.confidence,
-        });
-      } else if (level >= data.level) {
-        situational.push({
-          source: { kind: 'perk', perk, level, rule: { kind: 'level', needs: data.level, amount } },
-          amount: data.amount,
-          percent: false,
-          when: data.when ?? null,
-          weapons: data.weapons ?? null,
-          confidence: data.confidence,
-        });
-      }
+// A perk that always counts gets its row even before it is bought, so the reader sees it. One that
+// counts only in a situation joins once it has the level.
+const perkParts = (stat: StatData, { build, catalog }: StatContext): Partial<StatParts> => {
+  const rows: StatRow[] = [];
+  const situational: SituationalRow[] = [];
+  for (const data of PERK_STATS.filter((entry) => entry.stat === stat.id)) {
+    const perk = catalog.perk(data.perk);
+    const level = build.level(perk);
+    const amount = data.amount ?? 0;
+    const source: StatSource = {
+      kind: 'perk',
+      perk,
+      level,
+      rule: { kind: 'level', needs: data.level, amount },
+    };
+    if (always(data)) {
+      rows.push({ source, amount: level >= data.level ? amount : 0, confidence: data.confidence });
+    } else if (level >= data.level) {
+      situational.push({
+        source,
+        amount: data.amount,
+        percent: false,
+        ...situationOf(data),
+        confidence: data.confidence,
+      });
     }
+  }
+  return { rows, situational };
+};
 
-    const attuned = installed.flatMap(({ item, tier }) =>
-      item.attunements.map((attunement) => ({ item, tier, attunement })),
-    );
-    for (const { item, tier, attunement } of attuned) {
+// What an installed item's attunement adds to the stat it feeds, apart when it feeds it only in a
+// situation.
+const attunementParts = (stat: StatData, { build, installed }: StatContext): Partial<StatParts> => {
+  const rows: StatRow[] = [];
+  const situational: SituationalRow[] = [];
+  for (const { item, tier } of installed) {
+    for (const attunement of item.attunements) {
       const feeds = ATTUNEMENT_TO_STAT[attunement.stat];
       if (feeds?.stat !== stat.id) continue;
       const points = build.attribute(attunement.attribute);
@@ -228,46 +268,62 @@ export function statBreakdowns(build: BuildView, catalog: Catalog): readonly Sta
         });
       }
     }
+  }
+  return { rows, situational };
+};
 
-    const boostPerk = catalog.perk(SKELETON_BOOST.perk);
-    const boosted = build.level(boostPerk) >= SKELETON_BOOST.level;
-    for (const item of installed) {
-      const index = item.item.tierList.indexOf(item.tier);
-      const armor = item.item.armor?.[index];
-      if (stat.id === 'armor' && armor !== undefined) {
-        rows.push({
-          source: { kind: 'cyberware', item: item.item, tier: item.tier, rule: { kind: 'armor' } },
-          amount: armor,
-          confidence: 'likely',
-        });
-      }
-      for (const data of CYBERWARE_STATS) {
-        if (data.item !== item.item.id || data.stat !== stat.id) continue;
-        const { value, confidence } = atTop(data);
-        const boost = boosted && item.item.system === SKELETON_BOOST.system;
-        const source: StatSource = {
-          kind: 'cyberware',
-          item: item.item,
-          tier: item.tier,
-          rule: { kind: 'effect', boostedBy: boost ? boostPerk : null },
-        };
-        const amount = boost ? value * SKELETON_BOOST.factor : value;
-        const sure = boost ? weakest(confidence, SKELETON_BOOST.confidence) : confidence;
-        const percent = data.percent === true;
-        if (!always(data)) {
-          const { when = null, weapons = null } = data;
-          situational.push({ source, amount, percent, when, weapons, confidence: sure });
-        } else {
-          (percent ? percentages : rows).push({ source, amount, confidence: sure });
-        }
+// Each installed item's armor at its tier and its effects at its top tier, the skeleton's raised by
+// License to Chrome. An effect in percent applies in turn after the subtotal.
+const cyberwareParts = (
+  stat: StatData,
+  { build, catalog, installed }: StatContext,
+): Partial<StatParts> => {
+  const rows: StatRow[] = [];
+  const percentages: StatRow[] = [];
+  const situational: SituationalRow[] = [];
+  const boostPerk = catalog.perk(SKELETON_BOOST.perk);
+  const boosted = build.level(boostPerk) >= SKELETON_BOOST.level;
+  for (const { item, tier } of installed) {
+    const armor = item.armor?.[item.tierList.indexOf(tier)];
+    if (stat.id === 'armor' && armor !== undefined) {
+      rows.push({
+        source: { kind: 'cyberware', item, tier, rule: { kind: 'armor' } },
+        amount: armor,
+        confidence: 'likely',
+      });
+    }
+    for (const data of CYBERWARE_STATS) {
+      if (data.item !== item.id || data.stat !== stat.id) continue;
+      const { value, confidence } = atTop(data);
+      const boost = boosted && item.system === SKELETON_BOOST.system;
+      const source: StatSource = {
+        kind: 'cyberware',
+        item,
+        tier,
+        rule: { kind: 'effect', boostedBy: boost ? boostPerk : null },
+      };
+      const amount = boost ? value * SKELETON_BOOST.factor : value;
+      const sure = boost ? weakest(confidence, SKELETON_BOOST.confidence) : confidence;
+      const percent = data.percent === true;
+      if (!always(data)) {
+        situational.push({ source, amount, percent, ...situationOf(data), confidence: sure });
+      } else {
+        (percent ? percentages : rows).push({ source, amount, confidence: sure });
       }
     }
+  }
+  return { rows, percentages, situational };
+};
 
-    const { perk: overrunPerk, healthPenaltyPerPoint } = CAPACITY_PERKS.edgerunner;
-    if (stat.id === 'health') {
-      const perk = catalog.perk(overrunPerk);
-      const points = build.capacityOverrun();
-      percentages.push({
+// Edgerunner's overrun takes a percent of max health per point, after every other percentage.
+const overrunParts = (stat: StatData, { build, catalog }: StatContext): Partial<StatParts> => {
+  if (stat.id !== 'health') return {};
+  const { perk: overrunPerk, healthPenaltyPerPoint } = CAPACITY_PERKS.edgerunner;
+  const perk = catalog.perk(overrunPerk);
+  const points = build.capacityOverrun();
+  return {
+    percentages: [
+      {
         source: {
           kind: 'perk',
           perk,
@@ -276,33 +332,69 @@ export function statBreakdowns(build: BuildView, catalog: Catalog): readonly Sta
         },
         amount: -points * healthPenaltyPerPoint,
         confidence: 'verified',
-      });
-    }
-
-    const subtotal = rows.reduce((total, row) => total + row.amount, 0);
-    const uncapped = percentages.reduce((total, row) => total * (1 + row.amount / 100), subtotal);
-    const { cap } = stat;
-    const capped = cap !== undefined && uncapped > cap;
-    const counted = [...rows, ...percentages].map((row) => row.confidence);
-    return {
-      stat,
-      rows,
-      subtotal,
-      percentages,
-      total: capped ? cap : uncapped,
-      capped,
-      situational,
-      estimated: weakest(stat.formula, ...counted) !== 'verified',
-    };
+      },
+    ],
   };
+};
 
+// How sure a stat's total is: its weakest counted row and the way its rows combine.
+export const statConfidence = (
+  breakdown: Pick<StatBreakdown, 'stat' | 'rows' | 'percentages'>,
+): Confidence =>
+  weakest(
+    breakdown.stat.formula,
+    ...[...breakdown.rows, ...breakdown.percentages].map((row) => row.confidence),
+  );
+
+// The subtotal of the rows, then the percentages on it one after another, then the cap.
+const breakdownOf = (
+  stat: StatData,
+  { rows, percentages, situational }: StatParts,
+): StatBreakdown => {
+  const subtotal = rows.reduce((total, row) => total + row.amount, 0);
+  const uncapped = percentages.reduce((total, row) => total * (1 + row.amount / 100), subtotal);
+  const { cap } = stat;
+  const capped = cap !== undefined && uncapped > cap;
+  return {
+    stat,
+    rows,
+    subtotal,
+    percentages,
+    total: capped ? cap : uncapped,
+    capped,
+    situational,
+    estimated: statConfidence({ stat, rows, percentages }) !== 'verified',
+  };
+};
+
+// Every stat of the build, each with the sources that make it up.
+export function statBreakdowns(build: BuildView, catalog: Catalog): readonly StatBreakdown[] {
+  const context: StatContext = { build, catalog, installed: build.installedCyberware() };
   const stats: readonly StatData[] = STATS;
-  return stats.map(breakdown);
+  return stats.map((stat) =>
+    breakdownOf(
+      stat,
+      joinParts([
+        levelParts(stat),
+        attributeParts(stat, context),
+        skillParts(stat, context),
+        perkParts(stat, context),
+        attunementParts(stat, context),
+        cyberwareParts(stat, context),
+        overrunParts(stat, context),
+      ]),
+    ),
+  );
+}
+
+// One stat out of a build's breakdowns.
+export function statOf(breakdowns: readonly StatBreakdown[], id: StatId): StatBreakdown {
+  const found = breakdowns.find((entry) => entry.stat.id === id);
+  if (found === undefined) throw new Error(`No stat "${id}"`);
+  return found;
 }
 
 // One stat of the build with its sources.
 export function statBreakdown(build: BuildView, catalog: Catalog, id: StatId): StatBreakdown {
-  const found = statBreakdowns(build, catalog).find((entry) => entry.stat.id === id);
-  if (found === undefined) throw new Error(`No stat "${id}"`);
-  return found;
+  return statOf(statBreakdowns(build, catalog), id);
 }

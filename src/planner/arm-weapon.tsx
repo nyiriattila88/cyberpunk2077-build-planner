@@ -4,6 +4,7 @@ import type { Catalog } from '../catalog/catalog';
 import type { CyberwareSlot } from '../catalog/cyberware-catalog';
 import { cyberwareIconUrl } from './asset-urls';
 import { CyberwareDetails } from './cyberware-picker';
+import { cyberwareTile } from './cyberware-tile';
 import { blockReason } from './cyberware-wording';
 import { ARM_WEAPON_TILE_ID, PICK_WEAPON_ID } from './inventory-ids';
 import {
@@ -15,7 +16,6 @@ import {
 } from './inventory-wording';
 import { ListPicker, type PickerEntry } from './list-picker';
 import { SlotTile, type TileContent } from './slot-tile';
-import { tierRarity } from './tile-rarity';
 
 type Change = (change: (draft: Build) => void) => void;
 
@@ -37,16 +37,7 @@ export function ArmWeaponCard({
   readonly onChange: Change;
 }): JSX.Element {
   const armed = build.armWeapon();
-  const content: TileContent =
-    armed === null
-      ? { kind: 'empty' }
-      : {
-          kind: 'filled',
-          picture: cyberwareIconUrl(armed.item.id),
-          rarity: tierRarity(armed.tier),
-          badge: '',
-          iconic: armed.item.iconic === true,
-        };
+  const content: TileContent = armed === null ? { kind: 'empty' } : cyberwareTile(armed);
   return (
     <div className="inv-weapon">
       <SlotTile

@@ -11,6 +11,7 @@ import type { AttributeId } from '../data/trees';
 import type { WeaponModId } from '../data/weapon-mods';
 import type { WeaponId } from '../data/weapons';
 import { Build } from './build';
+import { maxedBuild, maxWithParents } from './build-fixtures';
 import { createBuildCodec } from './build-code';
 
 const catalog = createGameCatalog();
@@ -28,12 +29,13 @@ const ATTRIBUTES: readonly AttributeId[] = [
   'cool',
 ];
 
-// A seeded generator, so a failing build can be reproduced.
+// A seeded generator, so a failing build can be reproduced. It reads the state's high bits, as the
+// low bits of this generator repeat within a few steps: the lowest alone alternates.
 const random = (seed: number) => {
   let state = seed;
   return (below: number): number => {
     state = (state * 1103515245 + 12345) % 2147483648;
-    return state % below;
+    return Math.floor((state / 2147483648) * below);
   };
 };
 
@@ -43,19 +45,11 @@ const pick = <T>(roll: (below: number) => number, items: readonly T[]): T => {
   return item;
 };
 
-// A new build with every skill at 60. Every pinned build below starts from it, as its code has a
-// zero in each skill digit.
-const maxedBuild = (): Build => {
-  const build = new Build(catalog);
-  build.maxSkills();
-  return build;
-};
-
 // Whatever a player could click together: skills and shards, attribute levels, perk levels, and a
 // few taken back.
 const randomBuild = (seed: number): Build => {
   const roll = random(seed);
-  const build = maxedBuild();
+  const build = maxedBuild(catalog);
   for (const skill of SKILLS) if (roll(3) === 0) build.setSkill(skill.id, 1 + roll(60));
   if (roll(3) === 0) build.setPerkShards(roll(15));
   if (roll(3) === 0) build.setShardCapacity(roll(75));
@@ -86,14 +80,11 @@ const randomBuild = (seed: number): Build => {
 // Every slot open and filled: Technical Ability 20 with the perks that open the slots and the
 // Cellular Adapter.
 const loadedBuild = (): Build => {
-  const build = maxedBuild();
+  const build = maxedBuild(catalog);
   for (let level = 3; level < 20; level++) build.raise('technical-ability');
-  const maxPerk = (id: PerkId): void => {
-    const perk = catalog.perk(id);
-    for (const parent of perk.requires) maxPerk(parent.id);
-    while (build.canAddLevel(perk)) build.addLevel(perk);
-  };
-  for (const id of ['ambidextrous', 'built-different', 'edgerunner'] as const) maxPerk(id);
+  for (const id of ['ambidextrous', 'built-different', 'edgerunner'] as const) {
+    maxWithParents(build, catalog.perk(id));
+  }
   const loadout: readonly (readonly [SlotId, CyberwareId])[] = [
     ['operating-system-1', 'chrome-compressor'],
     ['frontal-cortex-1', 'ram-upgrade'],
@@ -208,7 +199,7 @@ const filledBuild = (): Build => {
 
 // Optical Camo and a Projectile Launch System installed, the launcher chosen for the grenade slot.
 const launcherBuild = (): Build => {
-  const build = maxedBuild();
+  const build = maxedBuild(catalog);
   build.install(slot('integumentary-system-1'), item('optical-camo'));
   build.install(slot('arms-1'), item('projectile-launch-system'));
   build.chooseQuickSlotTaker(
@@ -240,7 +231,7 @@ const dualArmedBuild = (): Build => {
 
 // Every attribute point and every perk and Relic point spent, with as many perk shards as given.
 const fullBuild = (perkShards = 14): Build => {
-  const build = maxedBuild();
+  const build = maxedBuild(catalog);
   build.setPerkShards(perkShards);
   for (const id of ['body', 'reflexes', 'technical-ability', 'cool'] as const) {
     for (let level = 3; level < 20; level++) build.raise(id);
@@ -261,7 +252,7 @@ const pinnedFullBuild = (): Build => {
 
 // The build of the screenshot that put Double Trouble and Ninjutsu right.
 const smallBuild = (): Build => {
-  const build = maxedBuild();
+  const build = maxedBuild(catalog);
   for (let level = 3; level < 15; level++) build.raise('cool');
   for (const id of ['feline-footwork', 'double-trouble', 'ninjutsu'] as const) {
     const perk = catalog.perk(id);
@@ -357,7 +348,7 @@ const weaponNumber = (id: WeaponId): bigint =>
 
 describe('createBuildCodec', () => {
   it('writes a build with every skill at 60 and nothing else as ~A', () => {
-    expect(codec.encode(maxedBuild())).toBe('~A');
+    expect(codec.encode(maxedBuild(catalog))).toBe('~A');
   });
 
   it('reads back every random build exactly', () => {
@@ -410,7 +401,7 @@ describe('createBuildCodec', () => {
   });
 
   it('writes a bought Relic milestone as its 3 points and reads it back bought', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     build.addLevel(catalog.perk('jailbreak'));
     build.addLevel(catalog.perk('spatial-mapping'));
 
@@ -771,7 +762,7 @@ describe('createBuildCodec', () => {
 
   it('rejects a code with a second weapon and no Double Trouble or no pistol or revolver first', () => {
     const overture = weaponNumber('overture') * secondWeaponDigit('weapon-1-second');
-    const withoutPerk = maxedBuild();
+    const withoutPerk = maxedBuild(catalog);
     withoutPerk.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('liberty'));
     const rifle = smallBuild();
     rifle.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('m251s-ajax'));
@@ -848,7 +839,7 @@ describe('createBuildCodec', () => {
   });
 
   it('rejects a taker digit for the taker shown without a choice, one not installed, past the takers or with a tier', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     build.install(slot('integumentary-system-1'), item('optical-camo'));
     build.install(slot('arms-1'), item('projectile-launch-system'));
     const both = valueOf(codec.encode(build));
@@ -942,6 +933,15 @@ describe('createBuildCodec', () => {
     ];
 
     expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
+  });
+
+  // Every digit the walk reads is zero, so without the digit past them it would be the build of ~A.
+  it('rejects a code whose number runs past its last digit', () => {
+    const past = secondWeaponDigit('weapon-1-second') * WEAPON_SLOT_DIGITS ** 3n;
+
+    const decoded = codec.decode(codeOf(past));
+
+    expect(decoded).toBeNull();
   });
 
   it('rejects a second spelling of a build', () => {

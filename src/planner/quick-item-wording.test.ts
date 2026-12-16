@@ -11,6 +11,13 @@ const item = (id: string): QuickAccessItem => {
   return found;
 };
 
+// No grenade in the data lacks a damage type or a radius, so the tests take one out of a real one.
+const grenade = (id: string): Extract<QuickAccessItem, { readonly type: 'grenade' }> => {
+  const found = item(id);
+  if (found.type !== 'grenade') throw new Error(`${id} is no grenade`);
+  return found;
+};
+
 describe('quickItemFacts', () => {
   it('gives a grenade its top tier damage with its type, radius and duration', () => {
     const facts = quickItemFacts(item('emp-grenade'));
@@ -32,6 +39,27 @@ describe('quickItemFacts', () => {
     const facts = quickItemFacts(item('x-22-flashbang-grenade'));
 
     expect(facts).toEqual([{ label: 'Radius', value: '7 m' }]);
+  });
+
+  it('gives the damage figure alone when the wiki names no damage type', () => {
+    const facts = quickItemFacts({ ...grenade('f-gx-frag-grenade'), damageType: null });
+
+    expect(facts).toEqual([
+      { label: 'Damage', value: '555' },
+      { label: 'Radius', value: '4 m' },
+    ]);
+  });
+
+  it('gives no fact for a grenade the wiki has no number for', () => {
+    const facts = quickItemFacts({ ...grenade('smoke-grenade'), radius: null });
+
+    expect(facts).toEqual([]);
+  });
+
+  it('gives a health item that heals only at once no row for healing over time', () => {
+    const facts = quickItemFacts(item('maxdoc'));
+
+    expect(facts).toEqual([{ label: 'Health at once', value: '126' }]);
   });
 
   it('gives a health item its top tier healing at once and over time', () => {

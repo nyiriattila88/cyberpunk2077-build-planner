@@ -19,6 +19,8 @@ import {
 } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
 import { tierValueText } from './effect-line-text';
+import { nameMatches } from './name-search';
+import { SearchField } from './search-field';
 
 type CyberwarePickerProps = {
   readonly catalog: Catalog;
@@ -126,11 +128,10 @@ export function CyberwarePicker({
   const [shown, setShown] = useState<Cyberware | null>(null);
   const installed = build.installed(slot)?.item ?? null;
   const name = slotName(catalog, slot);
-  const needle = query.trim().toLowerCase();
   const items = catalog.cyberware
     .system(slot.system)
     .items.filter((item) => build.installBlock(slot, item)?.kind !== 'wrong-slot')
-    .filter((item) => item.name.toLowerCase().includes(needle));
+    .filter((item) => nameMatches(item.name, query));
   const details = shown ?? installed ?? items[0] ?? null;
   return (
     <section
@@ -149,15 +150,10 @@ export function CyberwarePicker({
           ×
         </button>
       </div>
-      <input
-        type="search"
-        className="cw-search"
-        placeholder="Search"
-        aria-label={`Search ${catalog.cyberware.system(slot.system).name} cyberware`}
+      <SearchField
+        label={`Search ${catalog.cyberware.system(slot.system).name} cyberware`}
         value={query}
-        onChange={(event) => {
-          setQuery(event.target.value);
-        }}
+        onChange={setQuery}
       />
       <ul className="cw-items">
         {items.map((item) => {

@@ -1,5 +1,6 @@
 import type { Weapon } from '../catalog/inventory-catalog';
 import { GUN_KINDS, type GunKind } from '../data/weapons';
+import { nameMatches } from './name-search';
 import { isGunKind, weaponGroupOf, type WeaponGroup } from './weapon-groups';
 
 // What the weapon list is narrowed to. An empty choice of groups or kinds lets every weapon through.
@@ -27,14 +28,13 @@ export function offeredGunKinds(
 // in their name, in list order. The kinds are gun kinds, so a melee weapon stays in only when its group
 // was chosen: with no group chosen, a chosen kind shows guns alone.
 export function filterWeapons(weapons: readonly Weapon[], filter: WeaponFilter): readonly Weapon[] {
-  const { groups, kinds, iconicOnly } = filter;
-  const query = filter.query.trim().toLowerCase();
+  const { groups, kinds, iconicOnly, query } = filter;
   return weapons.filter(
     (weapon) =>
       inGroups(weapon, groups) &&
       (kinds.length === 0 ||
         (isGunKind(weapon.kind) ? kinds.includes(weapon.kind) : groups.length > 0)) &&
       (!iconicOnly || weapon.iconic) &&
-      weapon.name.toLowerCase().includes(query),
+      nameMatches(weapon.name, query),
   );
 }

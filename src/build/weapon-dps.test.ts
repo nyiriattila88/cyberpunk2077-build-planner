@@ -4,21 +4,22 @@ import { createGameCatalog } from '../catalog/game-catalog';
 import type { Weapon } from '../catalog/inventory-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
+import { ATTRIBUTE_RANGE } from '../data/character';
 import type { WeaponSlotId } from '../data/inventory-slots';
 import { isAttribute } from '../data/trees';
 import { ESTIMATED_BASE_DPS, WEAPON_BASE_DPS } from '../data/weapon-base-dps';
 import type { WeaponId, WeaponTier } from '../data/weapons';
 import { Build } from './build';
+import { maxWithParents, raiseTo } from './build-fixtures';
 import { weaponBaseDps, weaponDpsBreakdowns, type WeaponDpsBreakdown } from './weapon-dps';
 
 const catalog = createGameCatalog();
 const { inventory } = catalog;
 
-const maxWithParents = (build: Build, perk: Perk): void => {
-  const tree = perk.tree;
-  if (isAttribute(tree)) while (build.canRaise(tree)) build.raise(tree);
-  for (const parent of perk.requires) maxWithParents(build, parent);
-  while (build.canAddLevel(perk)) build.addLevel(perk);
+// A perk at its last level with every perk it hangs from, its attribute as high as the points go.
+const maxWithAttribute = (build: Build, perk: Perk): void => {
+  if (isAttribute(perk.tree)) raiseTo(build, perk.tree, ATTRIBUTE_RANGE.max);
+  maxWithParents(build, perk);
 };
 
 const install = (build: Build, slot: SlotId, item: CyberwareId): void => {
@@ -128,7 +129,7 @@ describe('weaponDpsBreakdowns', () => {
 
   it('applies an always-on percentage before the crit expectation', () => {
     const build = armed('hammer');
-    maxWithParents(build, catalog.perk('quake'));
+    maxWithAttribute(build, catalog.perk('quake'));
 
     const breakdown = first(build);
 
@@ -142,7 +143,7 @@ describe('weaponDpsBreakdowns', () => {
 
   it('applies two percentages one after the other, not added together', () => {
     const build = armed('hammer');
-    maxWithParents(build, catalog.perk('quake'));
+    maxWithAttribute(build, catalog.perk('quake'));
     install(build, 'circulatory-system-1', 'heal-on-kill');
 
     const breakdown = first(build);
@@ -153,7 +154,7 @@ describe('weaponDpsBreakdowns', () => {
 
   it('leaves a bonus that waits for its situation out of the total', () => {
     const build = armed('overture');
-    maxWithParents(build, catalog.perk('juggernaut'));
+    maxWithAttribute(build, catalog.perk('juggernaut'));
 
     const breakdown = first(build);
 
@@ -172,7 +173,7 @@ describe('weaponDpsBreakdowns', () => {
     const tech = armed('nekomata');
     const power = armed('overture');
     for (const build of [tech, power]) {
-      maxWithParents(build, catalog.perk('built-different'));
+      maxWithAttribute(build, catalog.perk('built-different'));
       install(build, 'integumentary-system-1', 'cellular-adapter');
     }
     const adapter = catalog.cyberware.item('cellular-adapter');
@@ -190,7 +191,7 @@ describe('weaponDpsBreakdowns', () => {
 
   it('drops a bonus for weapons of another class', () => {
     const build = armed('overture');
-    maxWithParents(build, catalog.perk('quake'));
+    maxWithAttribute(build, catalog.perk('quake'));
 
     const breakdown = first(build);
 
@@ -218,7 +219,7 @@ describe('weaponDpsBreakdowns', () => {
 
   it('keeps a Blades perk off a thrown knife, which is a throwable weapon', () => {
     const build = armed('knife');
-    maxWithParents(build, catalog.perk('finisher-bladerunner'));
+    maxWithAttribute(build, catalog.perk('finisher-bladerunner'));
 
     const breakdown = first(build);
 

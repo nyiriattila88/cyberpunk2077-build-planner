@@ -2,9 +2,10 @@ import { render, screen, within } from '@testing-library/react';
 import { userEvent, type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
+import { maxWithParents, raiseTo } from '../build/build-fixtures';
 import { createBuildCodec } from '../build/build-code';
-import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
+import { ATTRIBUTE_RANGE } from '../data/character';
 import { App } from './app';
 import type { BuildAddress } from './build-address';
 
@@ -41,12 +42,8 @@ const decoded = (code: string | null | undefined) => (code ? codec.decode(code) 
 // Technical Ability as high as the points go, Built Different and Cellular Adapter.
 const adapterBuild = (): Build => {
   const build = new Build(catalog);
-  const addWithParents = (perk: Perk): void => {
-    for (const parent of perk.requires) addWithParents(parent);
-    while (build.canAddLevel(perk)) build.addLevel(perk);
-  };
-  while (build.canRaise('technical-ability')) build.raise('technical-ability');
-  addWithParents(catalog.perk('built-different'));
+  raiseTo(build, 'technical-ability', ATTRIBUTE_RANGE.max);
+  maxWithParents(build, catalog.perk('built-different'));
   build.install(
     catalog.cyberware.slot('integumentary-system-1'),
     catalog.cyberware.item('cellular-adapter'),

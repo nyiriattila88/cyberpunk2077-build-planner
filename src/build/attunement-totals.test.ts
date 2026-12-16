@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
-import type { AttributeId } from '../data/trees';
 import { attunementTotals } from './attunement-totals';
 import { Build } from './build';
+import { maxWithParents, raiseTo } from './build-fixtures';
 
 const catalog = createGameCatalog();
 
@@ -17,20 +16,11 @@ const withItems = (items: readonly (readonly [SlotId, CyberwareId])[]): Build =>
   return build;
 };
 
-const raiseTo = (build: Build, attribute: AttributeId, level: number): void => {
-  while (build.attribute(attribute) < level) build.raise(attribute);
-};
-
-const addWithParents = (build: Build, perk: Perk): void => {
-  for (const parent of perk.requires) addWithParents(build, parent);
-  while (build.canAddLevel(perk)) build.addLevel(perk);
-};
-
 // Technical Ability at 15 with Built Different, which Cellular Adapter needs, and the adapter.
 const adapterBuild = (): Build => {
   const build = new Build(catalog);
   raiseTo(build, 'technical-ability', 15);
-  addWithParents(build, catalog.perk('built-different'));
+  maxWithParents(build, catalog.perk('built-different'));
   build.install(
     catalog.cyberware.slot('integumentary-system-1'),
     catalog.cyberware.item('cellular-adapter'),

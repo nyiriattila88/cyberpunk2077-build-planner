@@ -1,35 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { createCatalog, type Perk } from '../catalog/catalog';
+import { createCatalog } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import type { PerkId } from '../data/perks';
-import { TREES, type AttributeId } from '../data/trees';
+import { TREES } from '../data/trees';
 import { Build } from './build';
+import { maxedBuild, maxWithParents, raiseTo } from './build-fixtures';
 
 const catalog = createGameCatalog();
 const slot = (id: SlotId) => catalog.cyberware.slot(id);
 const item = (id: CyberwareId) => catalog.cyberware.item(id);
 
-const raiseTo = (build: Build, id: AttributeId, level: number): void => {
-  while (build.attribute(id) < level && build.canRaise(id)) build.raise(id);
-};
-
-const maxWithParents = (build: Build, perk: Perk): void => {
-  for (const parent of perk.requires) maxWithParents(build, parent);
-  while (build.canAddLevel(perk)) build.addLevel(perk);
-};
-
-// Every skill at 60, so the capacity counts Engineer's 15 as the figures below do.
-const maxedBuild = (): Build => {
-  const build = new Build(catalog);
-  build.maxSkills();
-  return build;
-};
-
 // Technical Ability at 20 with the given perks maxed, and every perk they hang from.
 const technician = (...perks: readonly PerkId[]): Build => {
-  const build = maxedBuild();
+  const build = maxedBuild(catalog);
   raiseTo(build, 'technical-ability', 20);
   for (const id of perks) maxWithParents(build, catalog.perk(id));
   return build;
@@ -84,9 +69,9 @@ describe('Build cyberware slots', () => {
   });
 
   it('keeps an item out while its iconic variant is installed, and the variant beside its plain item', () => {
-    const iconicFirst = maxedBuild();
+    const iconicFirst = maxedBuild(catalog);
     iconicFirst.install(slot('frontal-cortex-1'), item('axolotl'));
-    const plainFirst = maxedBuild();
+    const plainFirst = maxedBuild(catalog);
     plainFirst.install(slot('nervous-system-1'), item('reflex-tuner'));
 
     iconicFirst.install(slot('frontal-cortex-2'), item('newton-module'));
@@ -106,7 +91,7 @@ describe('Build cyberware slots', () => {
   });
 
   it('lets an iconic variant take the place of its plain item in the same slot', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     build.install(slot('frontal-cortex-1'), item('newton-module'));
 
     build.install(slot('frontal-cortex-1'), item('axolotl'));
@@ -185,6 +170,28 @@ describe('Build cyberware slots', () => {
     expect(without).toEqual({ kind: 'item-locked', perk: catalog.perk('built-different') });
     expect(before).toEqual(['cellular-adapter', 'T5++']);
     expect(installed(build, 'integumentary-system-1')).toBeNull();
+  });
+
+  it('lists the installed items in slot order, whatever order they went in', () => {
+    const build = new Build(catalog);
+    build.install(slot('legs-1'), item('reinforced-tendons'));
+    build.install(slot('nervous-system-1'), item('kerenzikov'));
+    build.install(slot('frontal-cortex-1'), item('ram-upgrade'));
+
+    const ids = build.installedCyberware().map((each) => each.item.id);
+
+    expect(ids).toEqual(['ram-upgrade', 'kerenzikov', 'reinforced-tendons']);
+  });
+
+  it('lists no installed item in a new build or after Remove all', () => {
+    const build = new Build(catalog);
+    const before = build.installedCyberware();
+    build.install(slot('nervous-system-1'), item('kerenzikov'));
+
+    build.removeAllCyberware();
+
+    expect([before, build.installedCyberware()]).toEqual([[], []]);
+    expect(build.isEmpty()).toBe(true);
   });
 });
 
@@ -299,7 +306,7 @@ describe('Build cyberware capacity', () => {
   });
 
   it('refuses an item the capacity left cannot take', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     build.setShardCapacity(0);
     for (const [id, cyberware] of [
       ['frontal-cortex-1', 'axolotl'],
@@ -343,7 +350,7 @@ describe('Build cyberware capacity', () => {
   });
 
   it('adds Chrome Compressor at its tier and takes back what no longer fits when it goes', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     build.setShardCapacity(0);
     build.install(slot('operating-system-1'), item('chrome-compressor'));
     const withCompressor = build.capacity();

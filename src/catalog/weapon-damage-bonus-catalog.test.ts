@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { SkillId } from '../data/skills';
 import {
   ATTUNEMENT_WEAPON_BONUSES,
   WEAPON_DAMAGE_BONUSES,
@@ -83,5 +84,49 @@ describe('createWeaponDamageBonuses', () => {
     const lines = [perkLine({ stacks: 0 })];
 
     expect(() => createWeaponDamageBonuses(lines, catalog.perk)).toThrow('stacks 0 times');
+  });
+
+  it('stops on a bonus that stacks a part of a time', () => {
+    const lines = [perkLine({ stacks: 1.5 })];
+
+    expect(() => createWeaponDamageBonuses(lines, catalog.perk)).toThrow(
+      'The attack-speed bonus of quake level 2 stacks 1.5 times',
+    );
+  });
+
+  it('stops on a bonus whose amount is zero or not a number', () => {
+    const zero = [perkLine({ amount: 0 })];
+    const notANumber = [perkLine({ amount: Number.NaN })];
+
+    expect(() => createWeaponDamageBonuses(zero, catalog.perk)).toThrow(
+      'The attack-speed bonus of quake level 2 has the amount 0',
+    );
+    expect(() => createWeaponDamageBonuses(notANumber, catalog.perk)).toThrow(
+      'The attack-speed bonus of quake level 2 has the amount NaN',
+    );
+  });
+
+  it('stops on a perk level below the first', () => {
+    const lines = [perkLine({ level: 0 })];
+
+    expect(() => createWeaponDamageBonuses(lines, catalog.perk)).toThrow(
+      'The perk "quake" has no level 0 for its bonus',
+    );
+  });
+
+  it('stops on a skill that does not exist', () => {
+    const lines = [perkLine({ source: 'skill', skill: 'no-such-skill' as SkillId, level: 5 })];
+
+    expect(() => createWeaponDamageBonuses(lines, catalog.perk)).toThrow(
+      'The skill "no-such-skill" has no reward at level 5',
+    );
+  });
+
+  it('names the skill and its level when it stops on a skill bonus', () => {
+    const lines = [perkLine({ source: 'skill', skill: 'solo', level: 5, stacks: 0 })];
+
+    expect(() => createWeaponDamageBonuses(lines, catalog.perk)).toThrow(
+      'The attack-speed bonus of solo level 5 stacks 0 times',
+    );
   });
 });

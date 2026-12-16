@@ -26,6 +26,10 @@ describe('statValue and signedValue', () => {
       '+0%',
     ]);
   });
+
+  it('signs a small negative amount that rounds to zero as +0', () => {
+    expect(signedValue(-0.04, '%')).toBe('+0%');
+  });
 });
 
 describe('sourceRule', () => {
@@ -35,6 +39,51 @@ describe('sourceRule', () => {
     expect([sourceName(catalog, source), sourceRule(catalog, source, '')]).toEqual([
       'Level 60',
       '100 at level 1, +5 each level after',
+    ]);
+  });
+
+  it('words the base row as what every character starts with', () => {
+    const source = { kind: 'level', level: 60, atLevelOne: 100, perLevel: 0 } as const;
+
+    expect([sourceName(catalog, source), sourceRule(catalog, source, '')]).toEqual([
+      'Base',
+      'What every character starts with',
+    ]);
+  });
+
+  it('words an attribute by its level and what a point or a step of points adds', () => {
+    const body = {
+      kind: 'attribute',
+      attribute: 'body',
+      points: 20,
+      perPoint: 2,
+      everyPoints: 1,
+    } as const;
+    const intelligence = {
+      kind: 'attribute',
+      attribute: 'intelligence',
+      points: 12,
+      perPoint: 1,
+      everyPoints: 4,
+    } as const;
+
+    expect([
+      sourceName(catalog, body),
+      sourceRule(catalog, body, ''),
+      sourceRule(catalog, intelligence, ''),
+    ]).toEqual([
+      'Body',
+      'Attribute, level 20, +2 per point',
+      'Attribute, level 12, +1 per 4 points',
+    ]);
+  });
+
+  it('words a skill without a reward for the stat by its level alone', () => {
+    const source = { kind: 'skill', skill: 'solo', level: 5, steps: [] } as const;
+
+    expect([sourceName(catalog, source), sourceRule(catalog, source, '')]).toEqual([
+      'Solo',
+      'Skill, level 5',
     ]);
   });
 
@@ -77,6 +126,70 @@ describe('sourceRule', () => {
     expect([notTaken, overrun]).toEqual([
       'Perk, not taken, +35 from level 1',
       'Perk, 46 over capacity, -0.5% each',
+    ]);
+  });
+
+  it('words a taken perk with one level by its amount alone', () => {
+    const source = {
+      kind: 'perk',
+      perk: catalog.perk('juggernaut'),
+      level: 1,
+      rule: { kind: 'level', needs: 1, amount: 10 },
+    } as const;
+
+    expect([sourceName(catalog, source), sourceRule(catalog, source, '%')]).toEqual([
+      'Juggernaut',
+      'Perk, +10%',
+    ]);
+  });
+
+  it('words a taken perk with more levels by its level of all and the level its amount needs', () => {
+    const source = {
+      kind: 'perk',
+      perk: catalog.perk('adrenaline-rush'),
+      level: 2,
+      rule: { kind: 'level', needs: 2, amount: 35 },
+    } as const;
+
+    expect(sourceRule(catalog, source, '')).toBe('Perk, level 2 of 3, +35 from level 2');
+  });
+
+  it('words the overrun of a perk that is not taken by what each point over capacity costs', () => {
+    const source = {
+      kind: 'perk',
+      perk: catalog.perk('edgerunner'),
+      level: 0,
+      rule: { kind: 'overrun', points: 0, perPoint: 0.5 },
+    } as const;
+
+    expect(sourceRule(catalog, source, '')).toBe(
+      'Perk, not taken, -0.5% for each point over capacity',
+    );
+  });
+
+  it('words the armor of a cyberware item and an effect no perk raises', () => {
+    const item = catalog.cyberware.item('dense-marrow');
+
+    const armor = sourceRule(
+      catalog,
+      { kind: 'cyberware', item, tier: 'T5', rule: { kind: 'armor' } },
+      '',
+    );
+    const effect = sourceRule(
+      catalog,
+      { kind: 'cyberware', item, tier: 'T5', rule: { kind: 'effect', boostedBy: null } },
+      '%',
+    );
+
+    expect([armor, effect]).toEqual(['Cyberware, its own armor', 'Cyberware']);
+  });
+
+  it('words gear by its own name', () => {
+    const source = { kind: 'gear', name: 'Ballistic vest' } as const;
+
+    expect([sourceName(catalog, source), sourceRule(catalog, source, '')]).toEqual([
+      'Ballistic vest',
+      'Gear',
     ]);
   });
 
@@ -126,6 +239,16 @@ describe('situationText', () => {
 
   it('keeps a situation without a weapon limit as it is', () => {
     expect(situationText('crouched', null)).toBe('crouched');
+  });
+
+  it('writes a knife in the plural as knives, the classes before the kinds', () => {
+    const limit = { classes: ['knife', 'throwing-knife'], kinds: ['blunt'] } as const;
+
+    expect(situationText(null, limit)).toBe('knives, throwing knives and blunt weapons only');
+  });
+
+  it('gives no text without a situation or a weapon limit', () => {
+    expect(situationText(null, null)).toBe('');
   });
 });
 
@@ -179,6 +302,61 @@ describe('weapon DPS wording', () => {
       'Crits',
       'Crit Chance 26.8% x Crit Damage 53.8%, with Stabber +20% Crit Chance',
     ]);
+  });
+
+  it('words the crit row with both stats alone when no extra comes with the weapon', () => {
+    const row = {
+      kind: 'crit',
+      chance: 25,
+      damage: 50,
+      extras: [],
+      amount: 12.5,
+      confidence: 'likely',
+    } as const;
+
+    expect(dpsPercentWords(catalog, row)).toEqual(['Crits', 'Crit Chance 25% x Crit Damage 50%']);
+  });
+
+  it('words a bonus row by its source, then its stat and the rule of the source', () => {
+    const row = {
+      kind: 'bonus',
+      source: {
+        kind: 'perk',
+        perk: catalog.perk('juggernaut'),
+        level: 1,
+        rule: { kind: 'level', needs: 1, amount: 10 },
+      },
+      stat: 'attack-speed',
+      amount: 10,
+      confidence: 'verified',
+    } as const;
+
+    expect(dpsPercentWords(catalog, row)).toEqual(['Juggernaut', 'Attack speed, Perk, +10%']);
+  });
+
+  it('words the headshot multiplier of the weapon and the headshot damage of V apart', () => {
+    const rows = [
+      dpsSituationWords(catalog, { kind: 'weapon-headshot', amount: 100, confidence: 'likely' }),
+      dpsSituationWords(catalog, { kind: 'headshot-stat', amount: 25, confidence: 'verified' }),
+    ];
+
+    expect(rows).toEqual([
+      ['The weapon itself', 'Headshot and weak spot multiplier, it comes with the weapon'],
+      ['Headshot Damage', "V's own, on headshots and weak spots"],
+    ]);
+  });
+
+  it('words a bonus without a situation by its stat alone', () => {
+    const row = {
+      kind: 'bonus',
+      source: { kind: 'gear', name: 'Ballistic vest' },
+      stat: 'crit-damage',
+      amount: null,
+      when: null,
+      confidence: 'guessed',
+    } as const;
+
+    expect(dpsSituationWords(catalog, row)).toEqual(['Ballistic vest', 'Crit Damage']);
   });
 
   it('words a bonus that waits for its situation with its stat and the situation', () => {

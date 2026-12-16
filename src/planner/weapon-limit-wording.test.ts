@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WEAPON_LIMITS } from '../data/weapon-limits';
-import { weaponGapText } from './weapon-limit-wording';
+import { weaponGapText, weaponNames } from './weapon-limit-wording';
 
 const limit = (affects: string) => {
   const found = WEAPON_LIMITS[affects];
@@ -21,5 +21,18 @@ describe('weapon limit wording', () => {
       'No shotgun, LMG or HMG in the build',
       'No Smart weapon in the build',
     ]);
+  });
+
+  it('names the classes before the kinds, each once, joining the last two with or', () => {
+    const mixed = { classes: ['knife'], kinds: ['blunt'] } as const;
+
+    expect([weaponNames(mixed), weaponGapText(mixed)]).toEqual([
+      ['knife', 'blunt weapon'],
+      'No knife or blunt weapon in the build',
+    ]);
+  });
+
+  it('says no weapon when a limit names none', () => {
+    expect(weaponGapText({ classes: [], kinds: [] })).toBe('No weapon in the build');
   });
 });

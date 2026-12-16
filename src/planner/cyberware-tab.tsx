@@ -2,15 +2,15 @@ import { Fragment, useState, type CSSProperties, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot, CyberwareSystem } from '../catalog/cyberware-catalog';
-import type { SystemId, Tier } from '../data/cyberware';
+import type { SystemId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
-import { cyberwareIconUrl } from './asset-urls';
 import { AttunementSummary } from './attunement-summary';
 import { BodyRender } from './body-render';
 import { ArmorColumn, CapacityColumn } from './capacity-meter';
 import { CyberwareDetails, CyberwarePicker } from './cyberware-picker';
+import { cyberwareTile } from './cyberware-tile';
 import { ICONIC, perkNeeded, slotName } from './cyberware-wording';
-import { Padlock, SlotTile, type TileContent, type TileRarity } from './slot-tile';
+import { Padlock, SlotTile, type TileContent } from './slot-tile';
 
 type CyberwareTabProps = {
   readonly catalog: Catalog;
@@ -36,17 +36,6 @@ const PLACES: Readonly<Record<SystemId, readonly [Side, number]>> = {
   'circulatory-system': ['right', 4],
   legs: ['right', 5],
 };
-
-// The game's rarity by the tier's number: T5 and its plus tiers are legendary.
-const RARITY: Readonly<Record<string, TileRarity>> = {
-  T1: 'common',
-  T2: 'uncommon',
-  T3: 'rare',
-  T4: 'epic',
-  T5: 'legendary',
-};
-
-const rarityOf = (tier: Tier): TileRarity => RARITY[tier.slice(0, 2)] ?? 'legendary';
 
 // The last word of an item's name, such as Faceplate, for a note beside a system's name.
 const shortName = (item: Cyberware): string => item.name.split(' ').at(-1) ?? item.name;
@@ -87,13 +76,7 @@ function CyberwareSlotTile({
     content = { kind: 'empty' };
     label = `${name}: empty${slot.only === null ? '' : `, ${slot.only.name} only`}`;
   } else {
-    content = {
-      kind: 'filled',
-      picture: cyberwareIconUrl(installed.item.id),
-      rarity: rarityOf(installed.tier),
-      badge: '',
-      iconic: installed.item.iconic === true,
-    };
+    content = cyberwareTile(installed);
     label = `${name}: ${installed.item.name}${installed.item.iconic === true ? `, ${ICONIC}` : ''}`;
   }
   return (

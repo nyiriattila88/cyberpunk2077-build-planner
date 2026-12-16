@@ -1,9 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
-import type { Perk } from '../catalog/catalog';
+import { maxWithParents, raiseToRow } from '../build/build-fixtures';
 import { createGameCatalog } from '../catalog/game-catalog';
-import { isAttribute } from '../data/trees';
 import { PerkTile } from './perk-tile';
 
 const catalog = createGameCatalog();
@@ -12,15 +11,8 @@ const ripAndTear = catalog.perk('rip-and-tear');
 // A build with Rip and Tear, a perk for shotguns, and every perk it hangs from.
 const shotgunner = (): Build => {
   const build = new Build(catalog);
-  const maxWithParents = (perk: Perk): void => {
-    for (const parent of perk.requires) maxWithParents(parent);
-    while (build.canAddLevel(perk)) build.addLevel(perk);
-  };
-  if (isAttribute(ripAndTear.tree)) {
-    while (build.attribute(ripAndTear.tree) < ripAndTear.attributeLevel)
-      build.raise(ripAndTear.tree);
-  }
-  maxWithParents(ripAndTear);
+  raiseToRow(build, ripAndTear);
+  maxWithParents(build, ripAndTear);
   return build;
 };
 

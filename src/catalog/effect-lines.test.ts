@@ -135,6 +135,32 @@ describe('resolveEffects', () => {
       'The point 1 of the effect line 1 of the cyberware "test" applies at tiers the effect line 1 of the cyberware "test" does not have',
     );
   });
+
+  it('refuses a line whose last tier comes before its first', () => {
+    expect(resolve([{ text: 'Backwards.', from: 'T3', to: 'T2' }])).toThrow(
+      'The effect line 1 of the cyberware "test" applies at tiers the cyberware "test" does not have',
+    );
+  });
+
+  it('refuses a line up to a tier the item does not have', () => {
+    expect(resolve([{ text: 'Early.', to: 'T5' as 'T3' }])).toThrow(
+      'The effect line 1 of the cyberware "test" applies at tiers the cyberware "test" does not have',
+    );
+  });
+
+  it('refuses a range with a bound that is not a number', () => {
+    expect(resolve([{ text: '+{crit}%.', values: { crit: [1, [2, Number.NaN], 3] } }])).toThrow(
+      'The effect line 1 of the cyberware "test" has a value of {crit} that is not a number',
+    );
+  });
+});
+
+describe('effectsAt', () => {
+  it('refuses a tier the item does not have', () => {
+    const item = { id: 'test', effects: resolveEffects(TIERS, [], 'test') };
+
+    expect(() => effectsAt(item, 'T5' as 'T3')).toThrow('"test" has no tier T5');
+  });
 });
 
 describe('createCatalog effect checks', () => {
@@ -223,6 +249,25 @@ describe('createCatalog effect checks', () => {
 
     expect(() => createCatalog(sources({ quickhacks }))).toThrow(
       'The quickhack "ping" has 2 upload time values for 6 tiers',
+    );
+  });
+
+  it('refuses a duration list that misses a tier', () => {
+    const quickhacks = {
+      ...QUICKHACK_EFFECTS,
+      ping: { lines: [], duration: [8, 8], traceability: 0 },
+    };
+
+    expect(() => createCatalog(sources({ quickhacks }))).toThrow(
+      'The quickhack "ping" has 2 duration values for 6 tiers',
+    );
+  });
+
+  it('refuses effect lines for a quickhack that does not exist', () => {
+    const quickhacks = { ...QUICKHACK_EFFECTS, 'no-such-hack': { lines: [], traceability: 0 } };
+
+    expect(() => createCatalog(sources({ quickhacks }))).toThrow(
+      'Effect lines for "no-such-hack", which is no quickhack',
     );
   });
 });
@@ -401,5 +446,23 @@ describe('the top tier of a value list', () => {
     const lines = [{ text: '+{crit}%.', values: { crit: [5, 7, [7, 10] as const] } }];
 
     expect(resolve(lines)).toThrow('has no number at the top tier');
+  });
+
+  it('refuses a point without a number at the top tier when its line reaches it', () => {
+    const points = [{ text: '+{crit}%', values: { crit: [5, 7, [7, 10] as const] } }];
+
+    expect(resolve([{ text: 'While active:', points }])).toThrow(
+      'The point 1 of the effect line 1 of the cyberware "test" has no number at the top tier, where the build keeps the item',
+    );
+  });
+
+  it('accepts a range at the last tier of a line that ends below the top tier', () => {
+    const effects = resolveEffects(
+      TIERS,
+      [{ text: '+{crit}%.', to: 'T2+', values: { crit: [5, [5, 10]] } }],
+      'test',
+    );
+
+    expect(effects.get('T2+')?.map(textOf)).toEqual(['+5 to 10%.']);
   });
 });

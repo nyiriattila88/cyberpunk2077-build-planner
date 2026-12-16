@@ -8,7 +8,7 @@ import {
   type QuickAccessSlotData,
 } from '../data/inventory-slots';
 import { PERKS } from '../data/perks';
-import { QUICK_ACCESS_ITEMS } from '../data/quick-access';
+import { QUICK_ACCESS_ITEMS, type QuickAccessItemData } from '../data/quick-access';
 import { QUICKHACK_EFFECTS } from '../data/quickhack-effects';
 import { QUICKHACKS, type QuickhackData } from '../data/quickhacks';
 import { TREES } from '../data/trees';
@@ -290,5 +290,113 @@ describe('createGameCatalog inventory', () => {
     const weaponLimits = { ...WEAPON_LIMITS, 'Only affects LMGs': { classes: [], kinds: [] } };
 
     expect(withChange({ weaponLimits })).toThrow('No weapon matches "Only affects LMGs"');
+  });
+
+  it('refuses a weapon with two muzzle slots', () => {
+    const weapons = weaponsWith('overture', { attachments: ['muzzle', 'muzzle'] });
+
+    expect(withChange({ inventory: { weapons } })).toThrow(
+      'The weapon "overture" has two slots for one attachment',
+    );
+  });
+
+  it('refuses a mod without an effect line', () => {
+    const mods = modsWith('jue', { lines: [] });
+
+    expect(withChange({ inventory: { mods } })).toThrow('The mod "jue" has no effect line');
+  });
+
+  it('refuses a mod whose tiers run backwards', () => {
+    const mods = modsWith('jue', { minTier: '5', maxTier: '4' });
+
+    expect(withChange({ inventory: { mods } })).toThrow(
+      'The mod "jue" has its tiers the wrong way round',
+    );
+  });
+
+  it('refuses an iconic mod line that starts or ends at a tier', () => {
+    const from = modsWith('severance', { lines: [{ text: 'Hits harder.', from: '4' }] });
+    const to = modsWith('severance', { lines: [{ text: 'Hits harder.', to: '4' }] });
+    const refusal = 'The mod "severance" is iconic but has a line by tier: Hits harder.';
+
+    expect(withChange({ inventory: { mods: from } })).toThrow(refusal);
+    expect(withChange({ inventory: { mods: to } })).toThrow(refusal);
+  });
+
+  it('refuses a quickhack whose lowest tier comes after tier 5', () => {
+    const quickhacks = quickhacksWith('ping', { minTier: 'iconic' });
+
+    expect(withChange({ inventory: { quickhacks } })).toThrow(
+      'The quickhack "ping" has its tiers the wrong way round',
+    );
+  });
+
+  it('refuses a quickhack with a RAM cost per tier where one tier is not its own', () => {
+    const quickhacks = quickhacksWith('ping', {
+      iconicVariant: false,
+      ramCost: { '2': 4, '3': 5, '4': 5, '5': 7, iconic: 4 },
+    });
+
+    expect(withChange({ inventory: { quickhacks } })).toThrow(
+      'The quickhack "ping" has a RAM cost for other tiers than it comes in',
+    );
+  });
+
+  it('refuses a quick access item whose tiers run backwards', () => {
+    const quickAccessItems = QUICK_ACCESS_ITEMS.map((item): QuickAccessItemData =>
+      item.id === 'maxdoc' ? { ...item, tiers: { min: '5', max: '2' } } : item,
+    );
+
+    expect(withChange({ inventory: { quickAccessItems } })).toThrow(
+      'The item "maxdoc" has its tiers the wrong way round',
+    );
+  });
+
+  it('refuses a quick access slot that takes no item', () => {
+    const quickAccessItems = QUICK_ACCESS_ITEMS.filter((item) => item.type !== 'health');
+
+    expect(withChange({ inventory: { quickAccessItems } })).toThrow(
+      'The quick access slot "health" takes no item',
+    );
+  });
+
+  it.each<[string, Partial<InventorySources>, string]>([
+    [
+      'weapons',
+      { weapons: [...WEAPONS, ...WEAPONS.filter((weapon) => weapon.id === 'overture')] },
+      'Two weapons share the id "overture"',
+    ],
+    [
+      'mods',
+      { mods: [...WEAPON_MODS, ...WEAPON_MODS.filter((mod) => mod.id === 'jue')] },
+      'Two weapon mods share the id "jue"',
+    ],
+    [
+      'quickhacks',
+      { quickhacks: [...QUICKHACKS, ...QUICKHACKS.filter((hack) => hack.id === 'ping')] },
+      'Two quickhacks share the id "ping"',
+    ],
+    [
+      'quick access items',
+      {
+        quickAccessItems: [
+          ...QUICK_ACCESS_ITEMS,
+          ...QUICK_ACCESS_ITEMS.filter((item) => item.id === 'maxdoc'),
+        ],
+      },
+      'Two quick access items share the id "maxdoc"',
+    ],
+    [
+      'quick access slots',
+      {
+        quickAccessSlots: [
+          ...QUICK_ACCESS_SLOTS,
+          ...QUICK_ACCESS_SLOTS.filter((slot) => slot.id === 'health'),
+        ],
+      },
+      'Two quick access slots share the id "health"',
+    ],
+  ])('refuses two %s with one id', (_what, inventory, refusal) => {
+    expect(withChange({ inventory })).toThrow(refusal);
   });
 });

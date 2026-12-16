@@ -4,30 +4,14 @@ import { createGameCatalog } from '../catalog/game-catalog';
 import { BUDGETS } from '../data/character';
 import type { PerkData } from '../data/perks';
 import { SKILL_LEVELS, SKILLS } from '../data/skills';
-import { TREES, type AttributeId } from '../data/trees';
+import { TREES } from '../data/trees';
 import { Build, normalizeBuildName } from './build';
+import { maxedBuild, maxWithParents, raiseTo, raiseToRow } from './build-fixtures';
 
 const catalog = createGameCatalog();
 
-// A build with every skill at 60, so it has the level cap's 83 perk points and Engineer's capacity.
-const maxedBuild = (): Build => {
-  const build = new Build(catalog);
-  build.maxSkills();
-  return build;
-};
-
-const raiseTo = (build: Build, id: AttributeId, level: number): void => {
-  while (build.attribute(id) < level && build.canRaise(id)) build.raise(id);
-};
-
 const max = (build: Build, id: Parameters<typeof catalog.perk>[0]): void => {
   const perk = catalog.perk(id);
-  while (build.canAddLevel(perk)) build.addLevel(perk);
-};
-
-// A perk at its last level, with every perk it hangs from.
-const maxWithParents = (build: Build, perk: Perk): void => {
-  for (const parent of perk.requires) maxWithParents(build, parent);
   while (build.canAddLevel(perk)) build.addLevel(perk);
 };
 
@@ -58,7 +42,7 @@ const levels = (build: Build): ReadonlyMap<string, number> =>
 // Every skill at 60, every attribute point spent on four trees at 20 and 18, then every perk level they
 // open, far more than the 83 perk points.
 const spentBuild = (): Build => {
-  const build = maxedBuild();
+  const build = maxedBuild(catalog);
   raiseTo(build, 'body', 20);
   raiseTo(build, 'reflexes', 20);
   raiseTo(build, 'technical-ability', 20);
@@ -93,6 +77,32 @@ describe('Build attributes', () => {
 
     expect(build.attributePointsLeft()).toBe(0);
     expect(build.canRaise('cool')).toBe(false);
+  });
+
+  it('ignores a raise past 20', () => {
+    const build = new Build(catalog);
+
+    for (let step = 0; step < 20; step++) build.raise('body');
+
+    expect([build.attribute('body'), build.attributePointsLeft()]).toEqual([20, 49]);
+  });
+
+  it('ignores a raise once the attribute points run out', () => {
+    const build = spentBuild();
+    const cool = build.attribute('cool');
+
+    build.raise('cool');
+
+    expect(build.attribute('cool')).toBe(cool);
+  });
+
+  it('counts a build as empty again once a raised attribute is back at 3', () => {
+    const build = new Build(catalog);
+    build.raise('cool');
+
+    build.lower('cool');
+
+    expect(build.isEmpty()).toBe(true);
   });
 });
 
@@ -169,6 +179,39 @@ describe('Build perks', () => {
     expect(build.spentIn('body')).toBe(1);
   });
 
+  it('buys no level of a closed perk and none past its last level', () => {
+    const build = maxedBuild(catalog);
+    const closed = catalog.perk('ninjutsu');
+    const open = catalog.perk('painkiller');
+    raiseToRow(build, open);
+    maxWithParents(build, open);
+
+    build.addLevel(closed);
+    build.addLevel(open);
+
+    expect([build.level(closed), build.level(open)]).toEqual([0, open.levels]);
+  });
+
+  it('ignores taking a level back from a perk that has none', () => {
+    const build = maxedBuild(catalog);
+    const before = build.perkPointsLeft();
+
+    build.removeLevel(catalog.perk('ninjutsu'));
+
+    expect([build.level(catalog.perk('ninjutsu')), build.perkPointsLeft()]).toEqual([0, before]);
+  });
+
+  // A Relic milestone waits for no attribute, so it is the one perk a new build can buy.
+  it('counts a build as empty again once its one perk level is taken back', () => {
+    const build = new Build(catalog);
+    const perk = catalog.perk('jailbreak');
+    build.addLevel(perk);
+
+    build.removeLevel(perk);
+
+    expect([build.level(perk), build.isEmpty()]).toEqual([0, true]);
+  });
+
   it('resets a tree without touching its attribute', () => {
     const build = new Build(catalog);
     raiseTo(build, 'body', 9);
@@ -206,7 +249,7 @@ describe('Build points', () => {
   });
 
   it('pays for the Relic tree with its own 15 points', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     for (const perk of catalog.tree('relic').perks) max(build, perk.id);
 
     expect(build.relicPointsLeft()).toBe(0);
@@ -307,7 +350,7 @@ describe('Build skills and shards', () => {
   });
 
   it('gives the full 83 perk points once every skill is at 60', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
 
     expect(build.perkPointSources()).toEqual({ levels: 59, skills: 10, shards: 14 });
     expect(build.perkPoints()).toBe(BUDGETS.phantomLiberty.perkPoints);
@@ -330,7 +373,7 @@ describe('Build skills and shards', () => {
 
   it('gives a perk point at skill levels 15 and 35', () => {
     const levelsAndPoints = [35, 34, 15, 14].map((level) => {
-      const build = maxedBuild();
+      const build = maxedBuild(catalog);
       build.setSkill('netrunner', level);
       return build.perkPoints();
     });
@@ -433,7 +476,7 @@ describe('Build capacity', () => {
 
   // The build gamestegy's planner shows at 356, its breakdown 201 + 15 + 16 + 74 + 50.
   it('counts Renaissance Punk for each attribute at 9 or higher and Edgerunner as 50', () => {
-    const build = maxedBuild();
+    const build = maxedBuild(catalog);
     raiseTo(build, 'reflexes', 18);
     for (const id of ['technical-ability', 'intelligence', 'cool'] as const) raiseTo(build, id, 20);
     maxWithParents(build, catalog.perk('renaissance-punk'));

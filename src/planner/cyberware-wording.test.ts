@@ -49,6 +49,30 @@ describe('cyberware wording', () => {
     );
   });
 
+  it('words every other reason an item stays out, with its perk, slot, twin or shortfall', () => {
+    const { item, slot } = catalog.cyberware;
+
+    const reasons = [
+      blockReason(catalog, { kind: 'wrong-slot' }),
+      blockReason(catalog, { kind: 'item-locked', perk: catalog.perk('built-different') }),
+      blockReason(catalog, { kind: 'installed', slot: slot('frontal-cortex-2') }),
+      blockReason(catalog, {
+        kind: 'twin',
+        twin: item('camillo-ram-manager'),
+        slot: slot('frontal-cortex-1'),
+      }),
+      blockReason(catalog, { kind: 'capacity', short: 12 }),
+    ];
+
+    expect(reasons).toEqual([
+      'Not for this slot',
+      'Needs Built Different',
+      'In Frontal Cortex slot 2',
+      'Not with Camillo RAM Manager',
+      '12 capacity short',
+    ]);
+  });
+
   it('names a slot by its number only where the system has more than one', () => {
     const names = (['legs-1', 'hands-2'] as const).map((id) =>
       slotName(catalog, catalog.cyberware.slot(id)),

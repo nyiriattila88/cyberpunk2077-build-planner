@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CyberwareId } from '../data/cyberware';
 import type { PerkData } from '../data/perks';
 import { TREES } from '../data/trees';
+import type { WeaponLimitData } from '../data/weapon-limits';
 import { createCatalog } from './catalog';
 import type { CyberwareSources } from './cyberware-catalog';
 import { createGameCatalog } from './game-catalog';
@@ -139,6 +140,58 @@ describe('createCatalog', () => {
 
     expect(perks.map((each) => each.cost)).toEqual([1, 3]);
   });
+
+  it('turns away a perk of an attribute tree that waits for no attribute level', () => {
+    expect(build([perk('a', { attributeLevel: 0 })])).toThrow('The milestone "a" opens at body 0');
+  });
+
+  it('turns away a perk that is no master on the master row', () => {
+    expect(build([perk('a', { attributeLevel: 20 })])).toThrow(
+      'The milestone "a" opens at body 20',
+    );
+  });
+
+  it('turns away a master perk in the Relic tree', () => {
+    const relic = build([perk('a', { tree: 'relic', kind: 'master', attributeLevel: 0 })]);
+
+    expect(relic).toThrow('The master "a" opens at relic 0');
+  });
+
+  it('turns away two trees with one id', () => {
+    const trees = [...TREES, ...TREES.filter((tree) => tree.id === 'body')];
+
+    expect(() => createCatalog({ trees, perks: [] })).toThrow('Two trees share the id "body"');
+  });
+
+  it('turns away a perk whose tree is not in the data', () => {
+    const trees = TREES.filter((tree) => tree.id !== 'cool');
+
+    expect(() => createCatalog({ trees, perks: [perk('a', { tree: 'cool' })] })).toThrow(
+      'The perk "a" has no tree',
+    );
+  });
+
+  it('turns away a lookup of a tree the data does not hold', () => {
+    const { tree } = createCatalog({
+      trees: TREES.filter((each) => each.id !== 'relic'),
+      perks: [],
+    });
+
+    expect(() => tree('relic')).toThrow('No tree "relic"');
+  });
+
+  // The tests that only need the perks leave the weapons out, so there is nothing to match against.
+  it('gives a perk its weapon limit unchecked when the catalog has no weapons', () => {
+    const limit: WeaponLimitData = { classes: ['lmg'], kinds: [] };
+
+    const perks = createCatalog({
+      trees: TREES,
+      perks: [perk('a', { affects: 'Only affects LMGs' })],
+      weaponLimits: { 'Only affects LMGs': limit },
+    }).perks;
+
+    expect(perks.map((each) => each.weaponLimit)).toEqual([limit]);
+  });
 });
 
 describe('createGameCatalog cyberware', () => {
@@ -248,12 +301,18 @@ describe('createCatalog cyberware checks', () => {
     capacity: 5,
     effect: '',
   } as const;
-  const withCyberware = (cyberware: Omit<CyberwareSources, 'effects'>) => () =>
-    createCatalog({
-      trees: TREES,
-      perks: [],
-      cyberware: { ...cyberware, effects: { 'lynx-paws': [] } },
-    });
+  const withArms = {
+    systems: [...systems, { id: 'arms', name: 'Arms' }],
+    slots: [...slots, { id: 'arms-1', system: 'arms' }],
+  } as const;
+  const withCyberware =
+    (cyberware: Omit<CyberwareSources, 'effects'>, perks: readonly PerkData[] = []) =>
+    () =>
+      createCatalog({
+        trees: TREES,
+        perks,
+        cyberware: { ...cyberware, effects: { 'lynx-paws': [] } },
+      });
 
   it('refuses armor values that do not match the tiers', () => {
     const items = [{ ...item, armor: [1, 2, 3] }];
@@ -334,10 +393,6 @@ describe('createCatalog cyberware checks', () => {
 
   it('refuses an arm weapon outside the arms, with the arm weapon slot in the data or without it', () => {
     const items = [{ ...item, armWeapon: { kind: 'blade' } }] as const;
-    const withArms = {
-      systems: [...systems, { id: 'arms', name: 'Arms' }],
-      slots: [...slots, { id: 'arms-1', system: 'arms' }],
-    } as const;
     const refusal = 'The cyberware "lynx-paws" is an arm weapon but cannot go into "arms-1"';
 
     expect(withCyberware({ systems, slots, items })).toThrow(refusal);
@@ -345,17 +400,11 @@ describe('createCatalog cyberware checks', () => {
   });
 
   it('takes an arm weapon of the arms into the arm weapon list and leaves an item without one out', () => {
-    const systemsWithArms = [...systems, { id: 'arms', name: 'Arms' }] as const;
-    const slotsWithArms = [...slots, { id: 'arms-1', system: 'arms' }] as const;
     const armed = { ...item, system: 'arms', armWeapon: { kind: 'blunt' } } as const;
     const plain = { ...item, system: 'arms' } as const;
 
     const lists = [armed, plain].map((each) => {
-      const { cyberware } = withCyberware({
-        systems: systemsWithArms,
-        slots: slotsWithArms,
-        items: [each],
-      })();
+      const { cyberware } = withCyberware({ ...withArms, items: [each] })();
       return [cyberware.armWeaponSlot?.id, cyberware.armWeapons.map((found) => found.armWeapon)];
     });
 
@@ -379,5 +428,121 @@ describe('createCatalog cyberware checks', () => {
     expect(withCyberware({ systems, slots: locked, items: [item] })).toThrow(
       'No perk "ambidextrous"',
     );
+  });
+
+  it('refuses a slot opened at a level its perk does not have', () => {
+    const openedAt = (level: number) =>
+      withCyberware(
+        {
+          systems,
+          slots: [{ id: 'legs-1', system: 'legs', unlock: { perk: 'ambidextrous', level } }],
+          items: [item],
+        },
+        [perk('ambidextrous')],
+      );
+    const refusal = 'The slot "legs-1" opens at a level ambidextrous does not have';
+
+    expect(openedAt(0)).toThrow(refusal);
+    expect(openedAt(2)).toThrow(refusal);
+  });
+
+  it('refuses two systems with one id', () => {
+    expect(withCyberware({ systems: [...systems, ...systems], slots, items: [item] })).toThrow(
+      'Two systems share the id "legs"',
+    );
+  });
+
+  it('refuses two slots with one id', () => {
+    expect(withCyberware({ systems, slots: [...slots, ...slots], items: [item] })).toThrow(
+      'Two slots share the id "legs-1"',
+    );
+  });
+
+  it('refuses two items with one id', () => {
+    expect(withCyberware({ systems, slots, items: [item, item] })).toThrow(
+      'Two cyberwares share the id "lynx-paws"',
+    );
+  });
+
+  it('refuses an item whose tiers run the wrong way round', () => {
+    const items = [{ ...item, tiers: { lowest: 'T5', highest: 'T2' } }] as const;
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The cyberware "lynx-paws" has its tiers the wrong way round',
+    );
+  });
+
+  it('refuses capacity bonus values that do not match the tiers', () => {
+    const items = [{ ...item, capacityBonus: [1] }];
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The cyberware "lynx-paws" has 1 capacity bonus values for 9 tiers',
+    );
+  });
+
+  it('refuses an iconic variant of an item that is iconic itself', () => {
+    const items = [
+      { ...item, iconic: true },
+      { ...item, id: 'lynx-paws-variant', iconic: true, iconicOf: 'lynx-paws' },
+    ] as const;
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The cyberware "lynx-paws-variant" cannot be the iconic variant of "lynx-paws"',
+    );
+  });
+
+  it('refuses an iconic variant of an item from another system', () => {
+    const items = [
+      item,
+      { ...item, id: 'lynx-paws-variant', system: 'arms', iconic: true, iconicOf: 'lynx-paws' },
+    ] as const;
+
+    expect(withCyberware({ ...withArms, items })).toThrow(
+      'The cyberware "lynx-paws-variant" cannot be the iconic variant of "lynx-paws"',
+    );
+  });
+
+  it('refuses a plain item with two iconic variants', () => {
+    const variant = { ...item, iconic: true, iconicOf: 'lynx-paws' } as const;
+    const items = [item, { ...variant, id: 'first-variant' }, { ...variant, id: 'second-variant' }];
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The cyberware "lynx-paws" has two iconic variants',
+    );
+  });
+
+  it('refuses a slot kept for an item of another system', () => {
+    const kept = [...slots, { id: 'arms-1', system: 'arms', only: 'lynx-paws' }] as const;
+
+    expect(withCyberware({ systems: withArms.systems, slots: kept, items: [item] })).toThrow(
+      'The slot "arms-1" takes "lynx-paws" from another system',
+    );
+  });
+
+  it('refuses a slot kept for an item that does not exist', () => {
+    const kept = [{ id: 'legs-1', system: 'legs', only: 'jenkins-tendons' }] as const;
+
+    expect(withCyberware({ systems, slots: kept, items: [item] })).toThrow(
+      'No cyberware "jenkins-tendons"',
+    );
+  });
+
+  it('refuses a slot of a system that does not exist', () => {
+    expect(withCyberware({ systems, slots: withArms.slots, items: [item] })).toThrow(
+      'The slot "arms-1" has no system "arms"',
+    );
+  });
+
+  it('refuses a system without a slot', () => {
+    expect(withCyberware({ systems: withArms.systems, slots, items: [item] })).toThrow(
+      'The system "arms" has no slot',
+    );
+  });
+
+  it('turns away a lookup of a system or a slot the catalog does not hold', () => {
+    const { cyberware } = withCyberware({ systems, slots, items: [item] })();
+
+    expect(() => cyberware.system('arms')).toThrow('No system "arms"');
+    expect(() => cyberware.slot('arms-1')).toThrow('No slot "arms-1"');
   });
 });
