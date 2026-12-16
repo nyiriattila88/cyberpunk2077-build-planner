@@ -209,6 +209,16 @@ or Power revolver in both hands, which may differ. That is the owner's rule of 2
 checked in the game for Smart and Tech pistols. The second hands are written last in a build code, so
 their ids keep their order like the slots. The DPS leaves them out.
 
+### Arm weapons
+
+The Gorilla Arms, Mantis Blades and Monowire, four, five and four items of the cyberware data, carry
+`armWeapon` in `src/data/cyberware.ts`, with the melee `kind` the perks count them as: blunt, blade,
+and none for Monowire. `ARM_WEAPON_SLOT` in `src/data/cyberware-slots.ts` names the slot the
+Inventory tab shows as a fourth weapon place, `arms-1`, and the catalog refuses an arm weapon that
+cannot go into it
+([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)). The
+Projectile Launch System is no arm weapon, the grenade slot's `takenBy` holds it.
+
 ### Tier of the infobox numbers
 
 The weapon infobox gives one figure per stat and names no tier, and no wiki page gives damage per tier.

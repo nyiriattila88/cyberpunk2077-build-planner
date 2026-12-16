@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CyberwareId } from '../data/cyberware';
 import type { PerkData } from '../data/perks';
 import { TREES } from '../data/trees';
 import { createCatalog } from './catalog';
@@ -191,6 +192,37 @@ describe('createGameCatalog cyberware', () => {
     ]);
   });
 
+  it('lists the Gorilla Arms, Mantis Blades and Monowire as the arm weapons, with the kind perks count', () => {
+    const { armWeaponSlot, armWeapons } = catalog.cyberware;
+
+    expect(armWeaponSlot).toBe(catalog.cyberware.slot('arms-1'));
+    expect(armWeapons.map((each) => [each.id, each.armWeapon?.kind])).toEqual([
+      ['electrifying-gorilla-arms', 'blunt'],
+      ['electrifying-mantis-blades', 'blade'],
+      ['electrifying-monowire', null],
+      ['gorilla-arms', 'blunt'],
+      ['mantis-blades', 'blade'],
+      ['maxtac-mantis-blades', 'blade'],
+      ['monowire', null],
+      ['thermal-gorilla-arms', 'blunt'],
+      ['thermal-mantis-blades', 'blade'],
+      ['thermal-monowire', null],
+      ['toxic-gorilla-arms', 'blunt'],
+      ['toxic-mantis-blades', 'blade'],
+      ['toxic-monowire', null],
+    ]);
+  });
+
+  it('gives a Projectile Launch System and an item of another system no arm weapon', () => {
+    const items: readonly CyberwareId[] = [
+      'projectile-launch-system',
+      'toxic-projectile-launch-system',
+      'kerenzikov',
+    ];
+
+    expect(items.map((id) => catalog.cyberware.item(id).armWeapon)).toEqual([null, null, null]);
+  });
+
   it('opens the third Skeleton and second Hands slot with perks, and keeps the faceplate apart', () => {
     const skeleton = catalog.cyberware.slot('skeleton-3');
     const hands = catalog.cyberware.slot('hands-2');
@@ -298,6 +330,45 @@ describe('createCatalog cyberware checks', () => {
       { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
       { attribute: 'reflexes', stat: 'crit-damage', perPoint: 0.2 },
     ]);
+  });
+
+  it('refuses an arm weapon outside the arms, with the arm weapon slot in the data or without it', () => {
+    const items = [{ ...item, armWeapon: { kind: 'blade' } }] as const;
+    const withArms = {
+      systems: [...systems, { id: 'arms', name: 'Arms' }],
+      slots: [...slots, { id: 'arms-1', system: 'arms' }],
+    } as const;
+    const refusal = 'The cyberware "lynx-paws" is an arm weapon but cannot go into "arms-1"';
+
+    expect(withCyberware({ systems, slots, items })).toThrow(refusal);
+    expect(withCyberware({ ...withArms, items })).toThrow(refusal);
+  });
+
+  it('takes an arm weapon of the arms into the arm weapon list and leaves an item without one out', () => {
+    const systemsWithArms = [...systems, { id: 'arms', name: 'Arms' }] as const;
+    const slotsWithArms = [...slots, { id: 'arms-1', system: 'arms' }] as const;
+    const armed = { ...item, system: 'arms', armWeapon: { kind: 'blunt' } } as const;
+    const plain = { ...item, system: 'arms' } as const;
+
+    const lists = [armed, plain].map((each) => {
+      const { cyberware } = withCyberware({
+        systems: systemsWithArms,
+        slots: slotsWithArms,
+        items: [each],
+      })();
+      return [cyberware.armWeaponSlot?.id, cyberware.armWeapons.map((found) => found.armWeapon)];
+    });
+
+    expect(lists).toEqual([
+      ['arms-1', [{ kind: 'blunt' }]],
+      ['arms-1', []],
+    ]);
+  });
+
+  it('has no arm weapon slot and no arm weapon without cyberware data', () => {
+    const { cyberware } = createCatalog({ trees: TREES, perks: [] });
+
+    expect([cyberware.armWeaponSlot, cyberware.armWeapons]).toEqual([null, []]);
   });
 
   it('refuses a slot opened by a perk that does not exist', () => {

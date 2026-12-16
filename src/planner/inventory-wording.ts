@@ -133,13 +133,40 @@ const QUICK_ITEM_BLOCK_REASONS: Readonly<Record<QuickItemBlock['kind'], string>>
 export const quickItemBlockReason = (block: QuickItemBlock): string =>
   QUICK_ITEM_BLOCK_REASONS[block.kind];
 
-// Beside a cyberware a quick access slot can show in place of an item, which comes out on the
-// Cyberware tab.
-export const QUICK_TAKER_NOTE = 'Installed cyberware';
+// Beside a cyberware that a quick access slot or the arm cyberware place shows, since it is installed
+// on the Cyberware tab rather than carried.
+export const INSTALLED_CYBERWARE_NOTE = 'Installed cyberware';
+
+const installedLabel = (place: string, cyberware: Cyberware): string =>
+  `${place}: ${cyberware.name}, installed cyberware`;
 
 // A quick access slot showing a cyberware: "Grenade: Optical Camo, installed cyberware".
 export const quickTakerLabel = (slot: QuickAccessSlot, cyberware: Cyberware): string =>
-  `${slot.name}: ${cyberware.name}, installed cyberware`;
+  installedLabel(slot.name, cyberware);
+
+// The weapon wheel's fourth place, which shows the arm weapon installed in the arms (ADR 0031).
+export const ARM_WEAPON = {
+  slot: 'Arm cyberware',
+  picker: 'Weapons for Arm cyberware',
+  detail: 'Arm cyberware detail',
+  empty: 'Empty',
+  emptyHint: 'This slot is empty.',
+  pick: 'Pick an arm weapon',
+  change: 'Change arm weapon',
+} as const;
+
+// "Arm cyberware: Mantis Blades, installed cyberware", or "Arm cyberware: empty" without one.
+export const armWeaponTileLabel = (cyberware: Cyberware | null): string =>
+  cyberware === null ? `${ARM_WEAPON.slot}: empty` : installedLabel(ARM_WEAPON.slot, cyberware);
+
+export const armWeaponRemoveLabel = (cyberware: Cyberware): string =>
+  `Remove ${cyberware.name} from ${ARM_WEAPON.slot}`;
+
+export const armWeaponSummaryLabel = (cyberware: Cyberware): string =>
+  `${ARM_WEAPON.slot}: ${cyberware.name}`;
+
+// The capacity an item takes, beside it in a list: "8 capacity".
+export const capacityNote = (cost: number): string => `${cost} capacity`;
 
 // The wiki's type of a scope, muzzle or mod, such as "Short scope" or "Blade mod".
 export const modKindLabel = (type: ModType): string => MOD_KIND_LABELS[type];

@@ -207,7 +207,7 @@
   outline-offset: 2px;
 }
 
-/* The three weapon slots side by side, one under the other on a narrow screen. */
+/* The three weapon slots and the arm weapon side by side, one under the other on a narrow screen. */
 .summary-weapons {
   display: grid;
   width: 100%;

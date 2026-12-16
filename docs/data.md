@@ -105,10 +105,13 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   Smart Link's tattoos and the elemental Gorilla Arms, and those stay free beside their item: the
   owner's rule names the iconic variant, and no game check covers the others. A link written before
   0.7.8 that holds both items of a pair is refused like any code the build cannot take.
-- **An arm item as a weapon:** the four Gorilla Arms carry `weaponKind: 'blunt'` and the five Mantis
-  Blades `'blade'`, so a perk limited to that kind counts them, as the owner pointed out on
-  2026-12-16 ([ADR 0017](adr/0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)).
-  Monowire and the Projectile Launch System carry none.
+- **An arm item as a weapon:** the four Gorilla Arms, the five Mantis Blades and the four Monowire
+  carry `armWeapon`, and the weapon row shows the one installed as a fourth place
+  ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)). Its `kind` is `'blunt'`
+  for the Gorilla Arms and `'blade'` for the Mantis Blades, so a perk limited to that kind counts them,
+  as the owner pointed out on 2026-12-16
+  ([ADR 0017](adr/0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)), and
+  null for Monowire. The Projectile Launch System carries none: the grenade slot shows it.
 - **Tiers:** the lowest tier is the wiki infobox's quality, the highest T5++. The two story tattoos,
   Johnny's Special and Together Forever, exist at T1 only. Three lowest tiers differ from the infobox,
   where the wiki's own base ids or armor and gamestegy agree: Fortified Ankles T2, RAM Reallocator T4,

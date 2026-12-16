@@ -4,7 +4,10 @@
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
   2026-12-14: with the alternatives gone, a weapon in any of the three weapon slots counts. Amended
   on 2026-12-16, see the amendment below: installed Gorilla Arms count as a blunt weapon and Mantis
-  Blades as a blade
+  Blades as a blade. Amended by
+  [ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md) on 2026-12-16:
+  the `kind` of an item's `armWeapon` replaces `weaponKind`, and `weaponGap` reads it through
+  `Build.armWeapon()`
 - Date: 2026-12-05
 
 ## Context
@@ -66,7 +69,10 @@ The owner pointed out that the blunt perks warned with Gorilla Arms installed, a
 Mantis Blades, while the game counts those arms as the weapons they fight as. An arm item's
 `weaponKind` names that kind, and `weaponGap` gives no gap when an installed item's kind is in the
 perk's limit. The four Gorilla Arms are blunt, the five Mantis Blades blades. Monowire and the
-Projectile Launch System carry none, since the owner named only these two.
+Projectile Launch System carry none, since the owner named only these two. (The `kind` of
+`armWeapon` since
+[ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md), which marks
+Monowire as an arm weapon with no kind.)
 
 ## Sources
 

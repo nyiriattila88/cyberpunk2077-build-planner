@@ -351,6 +351,14 @@ export class Build {
     this.#loadout.normalize();
   }
 
+  // The arm weapon the weapon wheel holds as a fourth weapon: the arm weapon slot's item when it is
+  // one, null while the slot is empty or holds an item that is no weapon, a Projectile Launch System.
+  armWeapon(): InstalledCyberware | null {
+    const slot = this.#catalog.cyberware.armWeaponSlot;
+    const installed = slot === null ? null : this.installed(slot);
+    return installed !== null && installed.item.armWeapon !== null ? installed : null;
+  }
+
   // Taking out Chrome Compressor lowers the capacity, which can take other cyberware back.
   remove(slot: CyberwareSlot): void {
     if (!this.#cyberware.delete(slot.id)) return;
@@ -439,14 +447,14 @@ export class Build {
     this.#loadout.removeMod(slot, socket);
   }
 
-  // The perk's weapon limit when the build has the perk and no weapon in its slots it works with. Null for a perk without a limit, one the build does not have, or one it can use.
+  // The perk's weapon limit when the build has the perk and no weapon in its slots or arm weapon it
+  // works with. Null for a perk without a limit, one the build does not have, or one it can use.
   weaponGap(perk: Perk): WeaponLimitData | null {
     const limit = perk.weaponLimit;
     if (limit === null || this.level(perk) === 0 || this.#loadout.carries(limit)) return null;
-    const arms = [...this.#cyberware.values()].some(
-      ({ item }) => item.weaponKind !== undefined && limit.kinds.includes(item.weaponKind),
-    );
-    return arms ? null : limit;
+    // An arm weapon counts as the melee kind it fights as.
+    const kind = this.armWeapon()?.item.armWeapon?.kind ?? null;
+    return kind !== null && limit.kinds.includes(kind) ? null : limit;
   }
 
   // --- Quickhacks

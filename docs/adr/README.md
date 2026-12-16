@@ -35,6 +35,7 @@ file names read as a list of them.
 | [0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md)                              | Cyberware and weapons stay at their top tier                              |
 | [0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)                             | A scope, muzzle or mod shows its top tier only                            |
 | [0030](0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md)       | A weapon slot holds a second pistol or revolver with Double Trouble       |
+| [0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)           | The weapon row shows the installed arm weapon as a fourth place           |
 
 ## How to write one
 

@@ -79,7 +79,11 @@ first one installed. Every cyberware change ends in `Loadout.normalize`.
 slots apart, and `modSocketOpensAt` names the tier that opens a closed mod slot, both for the pages.
 `weaponGap(perk)` names the weapon classes a bought perk works with when no weapon of them is carried
 ([ADR 0017](adr/0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)), which the
-perk tile and the info panel word.
+perk tile and the info panel word. An arm weapon counts by its kind. `Build.armWeapon()` gives the
+Gorilla Arms, Mantis Blades or Monowire in the arms, which the Inventory tab shows as a fourth weapon
+place: it is a view of the cyberware slot, installed and removed through `install` and `remove`, and
+the loadout and the code hold nothing of it
+([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)).
 
 The stats are read from a build, not kept in it
 ([ADR 0018](adr/0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)).
@@ -150,7 +154,7 @@ the name.
 - **Summary:** the attributes, the skills, every tree in small, a square per perk where the official
   planner puts its tile and a bought perk's icon on it, with a button into the tree, the installed
   cyberware, the quickhacks, and the three weapons as picture cards with their mods under them, a
-  second hand's weapon under its slot's first.
+  second hand's weapon under its slot's first, then the installed arm weapon.
 - **Attributes and Perks**, where an empty planner opens, as the game does (a loaded build opens on
   Summary): the five attributes around the
   character level and the Relic below, each card with its buttons, built from the official planner's
@@ -178,7 +182,9 @@ the name.
   `Loadout.cyberdeck()`. If the cyberdeck goes while the tab is open, the tab says why and points to
   the Cyberware tab.
 - **Inventory:** the weapon slots as wide tiles, each with its second hand as a smaller tile under it,
-  greyed out with the reason while it is closed, and the quick access tiles on the left, the selected
+  greyed out with the reason while it is closed, then the Arm cyberware tile, which shows the
+  installed arm weapon and picks one from the arm weapons
+  ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)), and the quick access tiles on the left, the selected
   weapon beside them at its highest tier with its mod sockets as tiles. A scope, muzzle or mod shows what it does at its top tier, without writing the tier
   ([ADR 0029](adr/0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)).
   A tile opens a list in place of the weapon, one click picks, and the reasons

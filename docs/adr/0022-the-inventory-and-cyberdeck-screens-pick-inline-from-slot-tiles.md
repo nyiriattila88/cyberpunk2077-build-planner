@@ -13,7 +13,10 @@
   Summary are greyed out while the operating system has no quickhack slots. Amended on 2026-12-16,
   see the amendment below: the weapon class and type filters take several choices, and Iconic is an
   Iconic only checkbox. Amended again on 2026-12-16, see the last amendment below: a Compare box in
-  the weapon list marks two weapons and compares them side by side
+  the weapon list marks two weapons and compares them side by side. Amended by
+  [ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md) on 2026-12-16:
+  the Weapons group ends with the arm cyberware place, which picks from the arm weapons, and the
+  Summary lists the arm weapon after the weapons
 - Date: 2026-12-05
 
 ## Context

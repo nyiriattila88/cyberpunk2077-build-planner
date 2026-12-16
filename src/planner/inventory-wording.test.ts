@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import {
+  armWeaponRemoveLabel,
+  armWeaponSummaryLabel,
+  armWeaponTileLabel,
+  capacityNote,
   modFitsText,
   modIconicText,
   modKindLabel,
@@ -82,6 +86,26 @@ describe('inventory wording', () => {
       'Health item: Blood Pump, installed cyberware',
       'Not for this slot',
     ]);
+  });
+
+  it('names the arm cyberware place by the arm weapon it shows, or empty, for its tile, remove and summary', () => {
+    const blades = catalog.cyberware.item('mantis-blades');
+
+    expect([
+      armWeaponTileLabel(blades),
+      armWeaponTileLabel(null),
+      armWeaponRemoveLabel(blades),
+      armWeaponSummaryLabel(blades),
+    ]).toEqual([
+      'Arm cyberware: Mantis Blades, installed cyberware',
+      'Arm cyberware: empty',
+      'Remove Mantis Blades from Arm cyberware',
+      'Arm cyberware: Mantis Blades',
+    ]);
+  });
+
+  it('words the capacity an item takes beside it in a list', () => {
+    expect([capacityNote(8), capacityNote(0)]).toEqual(['8 capacity', '0 capacity']);
   });
 
   it('words a mod type, whether it is iconic and the weapons it fits', () => {

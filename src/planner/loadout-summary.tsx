@@ -1,5 +1,5 @@
 import type { JSX } from 'react';
-import type { BuildView } from '../build/build';
+import type { BuildView, InstalledCyberware } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import { MOD_SOCKETS } from '../data/inventory-slots';
@@ -13,6 +13,9 @@ import {
 import { cyberdeckText, quickhackSlotName, quickhackTierLabel } from './cyberdeck-wording';
 import { CyberwareDetails } from './cyberware-picker';
 import {
+  ARM_WEAPON,
+  armWeaponSummaryLabel,
+  INSTALLED_CYBERWARE_NOTE,
   SECOND_HAND,
   socketLabel,
   weaponClassLabel,
@@ -77,6 +80,30 @@ function WeaponSummary({
   );
 }
 
+// The installed arm weapon as a picture card like a weapon's, with the cyberware's card on hover.
+function ArmWeaponSummary({
+  catalog,
+  build,
+  armed,
+}: {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly armed: InstalledCyberware;
+}): JSX.Element {
+  const { item, tier } = armed;
+  return (
+    <SummaryEntry
+      label={armWeaponSummaryLabel(item)}
+      className="summary-weapon-card"
+      popup={() => <CyberwareDetails catalog={catalog} build={build} item={item} tier={tier} />}
+    >
+      <img src={cyberwareIconUrl(item.id)} alt="" width="128" height="128" />
+      <span className={`summary-weapon-name ${tierRarity(tier)}`}>{item.name}</span>
+      <small className="summary-weapon-kind">{INSTALLED_CYBERWARE_NOTE}</small>
+    </SummaryEntry>
+  );
+}
+
 // A quick access slot's item, or the installed cyberware it holds in place of one, or nothing when it
 // is empty.
 function QuickSlotSummary({
@@ -126,7 +153,8 @@ function QuickSlotSummary({
 }
 
 // The weapons slot by slot as picture cards with their mods, a second hand's weapon under the first,
-// then what the quick access slots hold: an item or an installed cyberware.
+// the installed arm weapon after them, then what the quick access slots hold: an item or an installed
+// cyberware.
 export function InventorySummary({
   catalog,
   build,
@@ -137,6 +165,7 @@ export function InventorySummary({
   readonly onEdit: () => void;
 }): JSX.Element {
   const { weaponSlots, quickAccessSlots } = catalog.inventory;
+  const armed = build.armWeapon();
   const filled = quickAccessSlots.filter(
     (slot) => build.quickSlotTaker(slot) !== null || build.quickItem(slot) !== null,
   );
@@ -155,6 +184,12 @@ export function InventorySummary({
             )}
           </li>
         ))}
+        {armed !== null && (
+          <li className="summary-weapon">
+            <h4>{ARM_WEAPON.slot}</h4>
+            <ArmWeaponSummary catalog={catalog} build={build} armed={armed} />
+          </li>
+        )}
       </ul>
       {filled.length > 0 && (
         <ul className="summary-items">

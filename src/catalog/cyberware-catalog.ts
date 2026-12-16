@@ -1,12 +1,18 @@
 import {
   TIERS,
+  type ArmWeapon,
   type AttunementStat,
   type CyberwareData,
   type CyberwareId,
   type SystemId,
   type Tier,
 } from '../data/cyberware';
-import type { SlotData, SlotId, SystemData } from '../data/cyberware-slots';
+import {
+  ARM_WEAPON_SLOT,
+  type SlotData,
+  type SlotId,
+  type SystemData,
+} from '../data/cyberware-slots';
 import type { EffectLineData } from '../data/effect-lines';
 import type { PerkId } from '../data/perks';
 import type { AttributeId } from '../data/trees';
@@ -20,7 +26,10 @@ export type Attunement = {
   readonly perPoint: number;
 };
 
-export type Cyberware = Omit<CyberwareData, 'id' | 'needs' | 'iconicOf' | 'attunement'> & {
+export type Cyberware = Omit<
+  CyberwareData,
+  'id' | 'needs' | 'iconicOf' | 'attunement' | 'armWeapon'
+> & {
   readonly id: CyberwareId;
   // Every tier the item exists at, lowest first.
   readonly tierList: readonly Tier[];
@@ -32,6 +41,8 @@ export type Cyberware = Omit<CyberwareData, 'id' | 'needs' | 'iconicOf' | 'attun
   readonly twin: CyberwareId | null;
   // What each point of the attuned attribute adds, one entry per stat, none without an attunement.
   readonly attunements: readonly Attunement[];
+  // How the weapon wheel holds the item as a weapon, null for an item that is none.
+  readonly armWeapon: ArmWeapon | null;
   readonly effects: TierEffects<Tier>;
 };
 
@@ -54,6 +65,10 @@ export type CyberwareCatalog = {
   // In the order a build code walks them.
   readonly slots: readonly CyberwareSlot[];
   readonly items: readonly Cyberware[];
+  // The slot whose arm weapon the weapon wheel holds as a fourth weapon, null in a catalog without it.
+  readonly armWeaponSlot: CyberwareSlot | null;
+  // The items that slot holds as a weapon, in data order.
+  readonly armWeapons: readonly Cyberware[];
   readonly system: (id: SystemId) => CyberwareSystem;
   readonly slot: (id: SlotId) => CyberwareSlot;
   readonly item: (id: CyberwareId) => Cyberware;
@@ -184,6 +199,7 @@ export function createCyberwareCatalog(
       onlySlot: onlySlot === undefined ? null : (onlySlot.id as SlotId),
       twin: twins.get(data.id) ?? null,
       attunements: attunementsOf(data.id, attunement),
+      armWeapon: data.armWeapon ?? null,
       effects: resolveEffects(tierList, lines, `the cyberware "${data.id}"`),
     };
   });
@@ -210,6 +226,16 @@ export function createCyberwareCatalog(
     };
   });
 
+  // Every arm weapon goes into the one slot the weapon wheel shows, so none may come from another system.
+  const armWeaponSlot = slots.find((slot) => slot.id === ARM_WEAPON_SLOT) ?? null;
+  const armWeapons = items.filter((item) => item.armWeapon !== null);
+  const outsider = armWeapons.find((item) => item.system !== armWeaponSlot?.system);
+  if (outsider !== undefined) {
+    throw new Error(
+      `The cyberware "${outsider.id}" is an arm weapon but cannot go into "${ARM_WEAPON_SLOT}"`,
+    );
+  }
+
   const systems = sources.systems.map((data): CyberwareSystem => {
     const own = slots.filter((slot) => slot.system === data.id);
     if (own.length === 0) throw new Error(`The system "${data.id}" has no slot`);
@@ -222,6 +248,8 @@ export function createCyberwareCatalog(
     systems,
     slots,
     items,
+    armWeaponSlot,
+    armWeapons,
     system: (id) => find(systemById, id, 'system'),
     slot: (id) => find(slotById, id, 'slot'),
     item: (id) => find(itemById, id, 'cyberware'),

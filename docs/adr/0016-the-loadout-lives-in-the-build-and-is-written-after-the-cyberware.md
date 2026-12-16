@@ -19,7 +19,10 @@
   [ADR 0030](0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md) on
   2026-12-16: each weapon slot has a second hand for a Power pistol or revolver with Double Trouble,
   written after the quick access items. Amended on 2026-12-16, see the amendment below: an iconic mod
-  goes into one socket of the whole loadout
+  goes into one socket of the whole loadout. Amended by
+  [ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md) on 2026-12-16:
+  the weapon row shows the installed arm weapon as a fourth place, a view of the arms slot that is
+  not part of the loadout or its code
 - Date: 2026-12-05
 
 ## Context

@@ -114,6 +114,12 @@
   font-size: 13px;
 }
 
+/* Under the arm weapon's name: it is installed cyberware, not a weapon in the backpack. */
+.inv-weapon-note {
+  color: var(--cyan);
+  font-size: 13px;
+}
+
 .inv-quicks {
   display: flex;
   flex-wrap: wrap;

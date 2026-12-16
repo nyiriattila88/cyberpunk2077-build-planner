@@ -58,3 +58,6 @@ export const CYBERWARE_SLOTS = [
 ] as const satisfies readonly SlotData[];
 
 export type SlotId = (typeof CYBERWARE_SLOTS)[number]['id'];
+
+// The slot whose arm weapon the weapon wheel holds as a fourth weapon (ADR 0031).
+export const ARM_WEAPON_SLOT: SlotId = 'arms-1';

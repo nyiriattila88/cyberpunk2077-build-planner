@@ -1,13 +1,21 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
+import type { CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
+import { ArmWeaponCard, ArmWeaponDetail, ArmWeaponPicker } from './arm-weapon';
 import { cyberwareIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { CyberwareDetails } from './cyberware-picker';
 import { ModPicker, QuickItemPicker, WeaponPicker } from './inventory-pickers';
 import { EquippedWeaponCard, QuickItemCard } from './popup-cards';
-import { PICK_WEAPON_ID, quickTileId, socketTileId, weaponTileId } from './inventory-ids';
+import {
+  ARM_WEAPON_TILE_ID,
+  PICK_WEAPON_ID,
+  quickTileId,
+  socketTileId,
+  weaponTileId,
+} from './inventory-ids';
 import {
   quickTakerLabel,
   SECOND_HAND,
@@ -27,16 +35,30 @@ type InventoryTabProps = {
 
 type Change = InventoryTabProps['onChange'];
 
-// What the open list picks for: a weapon or a mod of the selected slot, or a quick access item.
+// The place whose detail shows beside the slots: a weapon slot, or the arm weapon slot that the weapon
+// wheel shows as a fourth weapon.
+type Place =
+  | { readonly kind: 'weapon'; readonly slot: WeaponSlot }
+  | { readonly kind: 'arm'; readonly slot: CyberwareSlot };
+
+// What the open list picks for: a weapon or a mod of the selected slot, an arm weapon, or a quick
+// access item.
 type Picking =
   | { readonly kind: 'weapon' }
   | { readonly kind: 'mod'; readonly socket: ModSocketId }
+  | { readonly kind: 'arm' }
   | { readonly kind: 'quick'; readonly slot: QuickAccessSlot };
 
-const pickerOpener = (picking: Picking, slot: WeaponSlot): string => {
+// The control that takes the focus back once the list closes. A filled place's list opens from the
+// detail's change button, an empty one's from its tile.
+const pickerOpener = (picking: Picking, place: Place, build: BuildView): string => {
   switch (picking.kind) {
     case 'weapon':
-      return weaponTileId(slot.id);
+    case 'arm':
+      if (place.kind === 'arm') {
+        return build.armWeapon() === null ? ARM_WEAPON_TILE_ID : PICK_WEAPON_ID;
+      }
+      return build.weapon(place.slot) === null ? weaponTileId(place.slot.id) : PICK_WEAPON_ID;
     case 'mod':
       return socketTileId(picking.socket);
     case 'quick':
@@ -213,9 +235,11 @@ function QuickSlotTile({
 // its tier and mod sockets beside them, and the list picker in its place while something is picked.
 export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): JSX.Element {
   const { weaponSlots, quickAccessSlots } = catalog.inventory;
-  const [selected, setSelected] = useState<WeaponSlot>(() =>
-    catalog.inventory.weaponSlot('weapon-1'),
-  );
+  const { armWeaponSlot } = catalog.cyberware;
+  const [place, setPlace] = useState<Place>(() => ({
+    kind: 'weapon',
+    slot: catalog.inventory.weaponSlot('weapon-1'),
+  }));
   const [picking, setPicking] = useState<Picking | null>(null);
   // The control to focus once the picker has closed and the detail is back.
   const returnFocus = useRef<string | null>(null);
@@ -228,11 +252,7 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
 
   const close = (): void => {
     if (picking === null) return;
-    // The weapon picker of a filled slot opens from the detail's Change weapon button.
-    returnFocus.current =
-      picking.kind === 'weapon' && build.weapon(selected) !== null
-        ? PICK_WEAPON_ID
-        : pickerOpener(picking, selected);
+    returnFocus.current = pickerOpener(picking, place, build);
     setPicking(null);
   };
 
@@ -260,9 +280,11 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
                       catalog={catalog}
                       build={build}
                       slot={hand}
-                      selected={hand === selected && picking?.kind !== 'quick'}
+                      selected={
+                        place.kind === 'weapon' && place.slot === hand && picking?.kind !== 'quick'
+                      }
                       onSelect={() => {
-                        setSelected(hand);
+                        setPlace({ kind: 'weapon', slot: hand });
                         setPicking(build.weapon(hand) === null ? { kind: 'weapon' } : null);
                       }}
                       onChange={onChange}
@@ -270,6 +292,21 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
                   ))}
                 </li>
               ))}
+              {armWeaponSlot !== null && (
+                <li>
+                  <ArmWeaponCard
+                    catalog={catalog}
+                    build={build}
+                    slot={armWeaponSlot}
+                    selected={place.kind === 'arm' && picking?.kind !== 'quick'}
+                    onOpen={() => {
+                      setPlace({ kind: 'arm', slot: armWeaponSlot });
+                      setPicking(build.armWeapon() === null ? { kind: 'arm' } : null);
+                    }}
+                    onChange={onChange}
+                  />
+                </li>
+              )}
             </ul>
           </section>
           <section className="inv-group" aria-label="Quick access">
@@ -296,10 +333,28 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
           </section>
         </div>
         <div id="inv-middle" className="inv-middle">
-          {picking === null && (
+          {place.kind === 'arm' && picking === null && (
+            <ArmWeaponDetail
+              catalog={catalog}
+              build={build}
+              onPick={() => {
+                setPicking({ kind: 'arm' });
+              }}
+            />
+          )}
+          {place.kind === 'arm' && picking?.kind === 'arm' && (
+            <ArmWeaponPicker
+              catalog={catalog}
+              build={build}
+              slot={place.slot}
+              onChange={onChange}
+              onClose={close}
+            />
+          )}
+          {place.kind === 'weapon' && picking === null && (
             <WeaponDetail
               build={build}
-              slot={selected}
+              slot={place.slot}
               weapons={catalog.inventory.weapons}
               onChange={onChange}
               onPickWeapon={() => {
@@ -310,22 +365,22 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
               }}
             />
           )}
-          {picking?.kind === 'weapon' && (
+          {place.kind === 'weapon' && picking?.kind === 'weapon' && (
             <WeaponPicker
-              key={selected.id}
+              key={place.slot.id}
               catalog={catalog}
               build={build}
-              slot={selected}
+              slot={place.slot}
               onChange={onChange}
               onClose={close}
             />
           )}
-          {picking?.kind === 'mod' && (
+          {place.kind === 'weapon' && picking?.kind === 'mod' && (
             <ModPicker
-              key={`${selected.id}-${picking.socket}`}
+              key={`${place.slot.id}-${picking.socket}`}
               catalog={catalog}
               build={build}
-              slot={selected}
+              slot={place.slot}
               socket={picking.socket}
               onChange={onChange}
               onClose={close}

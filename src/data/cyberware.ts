@@ -1,6 +1,6 @@
 import type { TierValue } from './effect-lines';
 import type { AttributeId } from './trees';
-import type { WeaponKind } from './weapons';
+import type { GunKind, WeaponKind } from './weapons';
 
 // The quality tiers in the game's order. A build code counts an item's tier down from its highest.
 export const TIERS = [
@@ -94,6 +94,10 @@ export const ATTUNEMENT_STATS: Readonly<
 
 type AttunementBonus = { readonly stat: AttunementStat; readonly perPoint: number };
 
+// An arm item the weapon wheel holds as a weapon (ADR 0031). Its kind is the melee kind the perks
+// limited to a kind count it as, null where the game counts it as none.
+export type ArmWeapon = { readonly kind: Exclude<WeaponKind, GunKind> | null };
+
 export type CyberwareData = {
   readonly id: string;
   readonly name: string;
@@ -123,8 +127,8 @@ export type CyberwareData = {
   readonly iconic?: true;
   // The plain item an iconic one is a variant of: the game installs only one of the two.
   readonly iconicOf?: string;
-  // The melee weapon kind an arm item fights as, which the perks limited to that kind count.
-  readonly weaponKind?: WeaponKind;
+  // Set on an arm item the weapon wheel holds as a weapon.
+  readonly armWeapon?: ArmWeapon;
   // Our own short words, facts from the wiki.
   readonly effect: string;
 };
@@ -446,7 +450,7 @@ export const CYBERWARE = [
     id: 'electrifying-gorilla-arms',
     name: 'Electrifying Gorilla Arms',
     system: 'arms',
-    weaponKind: 'blunt',
+    armWeapon: { kind: 'blunt' },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {
@@ -459,7 +463,7 @@ export const CYBERWARE = [
     id: 'electrifying-mantis-blades',
     name: 'Electrifying Mantis Blades',
     system: 'arms',
-    weaponKind: 'blade',
+    armWeapon: { kind: 'blade' },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {
@@ -472,6 +476,7 @@ export const CYBERWARE = [
     id: 'electrifying-monowire',
     name: 'Electrifying Monowire',
     system: 'arms',
+    armWeapon: { kind: null },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -490,7 +495,7 @@ export const CYBERWARE = [
     id: 'gorilla-arms',
     name: 'Gorilla Arms',
     system: 'arms',
-    weaponKind: 'blunt',
+    armWeapon: { kind: 'blunt' },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'body', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -500,7 +505,7 @@ export const CYBERWARE = [
     id: 'mantis-blades',
     name: 'Mantis Blades',
     system: 'arms',
-    weaponKind: 'blade',
+    armWeapon: { kind: 'blade' },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -510,7 +515,7 @@ export const CYBERWARE = [
     id: 'maxtac-mantis-blades',
     name: 'MaxTac Mantis Blades',
     system: 'arms',
-    weaponKind: 'blade',
+    armWeapon: { kind: 'blade' },
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -520,6 +525,7 @@ export const CYBERWARE = [
     id: 'monowire',
     name: 'Monowire',
     system: 'arms',
+    armWeapon: { kind: null },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {
@@ -544,7 +550,7 @@ export const CYBERWARE = [
     id: 'thermal-gorilla-arms',
     name: 'Thermal Gorilla Arms',
     system: 'arms',
-    weaponKind: 'blunt',
+    armWeapon: { kind: 'blunt' },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -554,7 +560,7 @@ export const CYBERWARE = [
     id: 'thermal-mantis-blades',
     name: 'Thermal Mantis Blades',
     system: 'arms',
-    weaponKind: 'blade',
+    armWeapon: { kind: 'blade' },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'body', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -564,6 +570,7 @@ export const CYBERWARE = [
     id: 'thermal-monowire',
     name: 'Thermal Monowire',
     system: 'arms',
+    armWeapon: { kind: null },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -585,7 +592,7 @@ export const CYBERWARE = [
     id: 'toxic-gorilla-arms',
     name: 'Toxic Gorilla Arms',
     system: 'arms',
-    weaponKind: 'blunt',
+    armWeapon: { kind: 'blunt' },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -595,7 +602,7 @@ export const CYBERWARE = [
     id: 'toxic-mantis-blades',
     name: 'Toxic Mantis Blades',
     system: 'arms',
-    weaponKind: 'blade',
+    armWeapon: { kind: 'blade' },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -605,6 +612,7 @@ export const CYBERWARE = [
     id: 'toxic-monowire',
     name: 'Toxic Monowire',
     system: 'arms',
+    armWeapon: { kind: null },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {

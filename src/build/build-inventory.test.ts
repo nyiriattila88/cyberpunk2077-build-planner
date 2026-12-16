@@ -796,6 +796,17 @@ describe('Build perk weapon limits', () => {
     ]).toEqual([null, null, { classes: [], kinds: ['blade'] }]);
   });
 
+  it('does not count an arm weapon for a perk limited to another kind', () => {
+    const build = withPerk(catalog.perk('lead-and-steel'));
+
+    build.install(catalog.cyberware.slot('arms-1'), catalog.cyberware.item('gorilla-arms'));
+
+    expect(build.weaponGap(catalog.perk('lead-and-steel'))).toEqual({
+      classes: [],
+      kinds: ['blade'],
+    });
+  });
+
   it('counts a revolver in a second hand for a perk that leaves pistols out', () => {
     const perk = catalog.perk('nerves-of-tungsten-steel');
     const build = withPerk(perk);

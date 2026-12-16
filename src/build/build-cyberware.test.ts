@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Perk } from '../catalog/catalog';
+import { createCatalog, type Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import type { PerkId } from '../data/perks';
-import type { AttributeId } from '../data/trees';
+import { TREES, type AttributeId } from '../data/trees';
 import { Build } from './build';
 
 const catalog = createGameCatalog();
@@ -185,6 +185,73 @@ describe('Build cyberware slots', () => {
     expect(without).toEqual({ kind: 'item-locked', perk: catalog.perk('built-different') });
     expect(before).toEqual(['cellular-adapter', 'T5++']);
     expect(installed(build, 'integumentary-system-1')).toBeNull();
+  });
+});
+
+describe('Build arm weapon', () => {
+  const arms = slot('arms-1');
+  const armWeaponOf = (build: Build) => {
+    const found = build.armWeapon();
+    return found === null ? null : [found.item.id, found.tier];
+  };
+
+  it('holds no arm weapon in a new build', () => {
+    expect(new Build(catalog).armWeapon()).toBeNull();
+  });
+
+  it('gives the Gorilla Arms, Mantis Blades or Monowire in the arms at its top tier', () => {
+    const builds = (['gorilla-arms', 'maxtac-mantis-blades', 'toxic-monowire'] as const).map(
+      (id) => {
+        const build = new Build(catalog);
+        build.install(arms, item(id));
+        return armWeaponOf(build);
+      },
+    );
+
+    expect(builds).toEqual([
+      ['gorilla-arms', 'T5++'],
+      ['maxtac-mantis-blades', 'T5++'],
+      ['toxic-monowire', 'T5++'],
+    ]);
+  });
+
+  it('holds none while the arms hold a Projectile Launch System', () => {
+    const build = new Build(catalog);
+
+    build.install(arms, item('thermal-projectile-launch-system'));
+
+    expect(installed(build, 'arms-1')).toEqual(['thermal-projectile-launch-system', 'T5++']);
+    expect(build.armWeapon()).toBeNull();
+  });
+
+  it('puts an arm weapon in place of the Projectile Launch System, which leaves the grenade slot', () => {
+    const build = new Build(catalog);
+    const grenade = catalog.inventory.quickAccessSlot('grenade');
+    build.install(arms, item('projectile-launch-system'));
+    const before = build.quickSlotTaker(grenade)?.item.id;
+
+    build.install(arms, item('mantis-blades'));
+
+    expect([before, armWeaponOf(build), build.quickSlotTaker(grenade)]).toEqual([
+      'projectile-launch-system',
+      ['mantis-blades', 'T5++'],
+      null,
+    ]);
+  });
+
+  it('holds none once the arm weapon is taken out', () => {
+    const build = new Build(catalog);
+    build.install(arms, item('monowire'));
+
+    build.remove(arms);
+
+    expect(build.armWeapon()).toBeNull();
+  });
+
+  it('holds none in a catalog without the arm weapon slot', () => {
+    const build = new Build(createCatalog({ trees: TREES, perks: [] }));
+
+    expect(build.armWeapon()).toBeNull();
   });
 });
 
