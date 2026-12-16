@@ -7,12 +7,11 @@ import {
   ATTUNEMENT_TOTAL,
   ATTUNEMENTS_HEADING,
   attunementAmountText,
-  attunementRuleText,
   NO_ATTUNEMENTS,
 } from './cyberware-wording';
 
 // What the installed cyberware's attunements add: each item under its attribute, in the order of the
-// game's character screen, then every bonus they give: what the items that share a stat add together,
+// game's character screen, with each of its bonuses under its name, then every bonus they give: what the items that share a stat add together,
 // and a bonus to an item's own cooldown, damage, duration or trigger chance with the item's name.
 export function AttunementSummary({
   catalog,
@@ -24,7 +23,11 @@ export function AttunementSummary({
   const { items, totals } = attunementTotals(build, catalog);
   const groups = catalog.trees.flatMap((tree) => {
     const attuned = items.filter((line) => line.attribute === tree.id);
-    return attuned.length === 0 ? [] : [{ tree, attuned }];
+    const byItem = [...new Set(attuned.map((line) => line.item))].map((item) => ({
+      item,
+      lines: attuned.filter((line) => line.item === item),
+    }));
+    return byItem.length === 0 ? [] : [{ tree, byItem }];
   });
   return (
     <section className="cw-attunements" aria-label={ATTUNEMENTS_HEADING}>
@@ -33,22 +36,21 @@ export function AttunementSummary({
         <p className="hint">{NO_ATTUNEMENTS}</p>
       ) : (
         <div className="cw-attunement-groups">
-          {groups.map(({ tree, attuned }) => (
+          {groups.map(({ tree, byItem }) => (
             <section key={tree.id} className="cw-attunement-group" aria-label={tree.name}>
               <h4>
                 <img src={treeIconUrl(tree.id)} alt="" width={24} height={24} />
                 {tree.name}
               </h4>
               <ul>
-                {attuned.map((line) => (
-                  <li key={line.item.id}>
-                    <span className="cw-attunement-item">{line.item.name}</span>
-                    <span>
-                      <span className="cw-attunement-amount">
+                {byItem.map(({ item, lines }) => (
+                  <li key={item.id}>
+                    <span className="cw-attunement-item">{item.name}</span>
+                    {lines.map((line) => (
+                      <span key={line.stat} className="cw-attunement-amount">
                         {attunementAmountText(line.stat, line.amount)}
-                      </span>{' '}
-                      <small className="cw-attunement-rule">{attunementRuleText(line)}</small>
-                    </span>
+                      </span>
+                    ))}
                   </li>
                 ))}
               </ul>

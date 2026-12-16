@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
@@ -18,6 +19,23 @@ const withItems = (items: readonly (readonly [SlotId, CyberwareId])[]): Build =>
 
 const raiseTo = (build: Build, attribute: AttributeId, level: number): void => {
   while (build.attribute(attribute) < level) build.raise(attribute);
+};
+
+const addWithParents = (build: Build, perk: Perk): void => {
+  for (const parent of perk.requires) addWithParents(build, parent);
+  while (build.canAddLevel(perk)) build.addLevel(perk);
+};
+
+// Technical Ability at 15 with Built Different, which Cellular Adapter needs, and the adapter.
+const adapterBuild = (): Build => {
+  const build = new Build(catalog);
+  raiseTo(build, 'technical-ability', 15);
+  addWithParents(build, catalog.perk('built-different'));
+  build.install(
+    catalog.cyberware.slot('integumentary-system-1'),
+    catalog.cyberware.item('cellular-adapter'),
+  );
+  return build;
 };
 
 describe('attunement totals', () => {
@@ -93,6 +111,39 @@ describe('attunement totals', () => {
       items.map(({ item, stat, amount }) => ({ kind: 'own', stat, amount, item })),
     );
     expect(new Set(totals.map(({ stat }) => stat)).size).toBe(1);
+  });
+
+  it('lists each bonus of an attunement with several on a line of its own', () => {
+    const { items, totals } = attunementTotals(adapterBuild(), catalog);
+
+    expect(
+      items.map(({ item, attribute, stat, amount }) => [item.id, attribute, stat, amount]),
+    ).toEqual([
+      ['cellular-adapter', 'technical-ability', 'explosion-resistance', 15],
+      ['cellular-adapter', 'technical-ability', 'tech-weapon-damage', 7.5],
+      ['cellular-adapter', 'technical-ability', 'health-item-recharge', 7.5],
+      ['cellular-adapter', 'technical-ability', 'grenade-recharge', 7.5],
+    ]);
+    expect(totals.map(({ kind, stat }) => [kind, stat])).toEqual([
+      ['shared', 'explosion-resistance'],
+      ['shared', 'tech-weapon-damage'],
+      ['shared', 'health-item-recharge'],
+      ['shared', 'grenade-recharge'],
+    ]);
+  });
+
+  it('adds a bonus of an attunement with several to the same stat of another item', () => {
+    const build = adapterBuild();
+    build.install(
+      catalog.cyberware.slot('circulatory-system-1'),
+      catalog.cyberware.item('feedback-circuit'),
+    );
+
+    const { totals } = attunementTotals(build, catalog);
+
+    expect(totals.find(({ stat }) => stat === 'tech-weapon-damage')?.amount).toBeCloseTo(
+      15 * 0.5 + 15 * 0.1,
+    );
   });
 
   it('gives no items and no totals when no attuned cyberware is installed', () => {

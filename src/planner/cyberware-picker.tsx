@@ -1,4 +1,4 @@
-import { useState, type JSX } from 'react';
+import { Fragment, useState, type JSX } from 'react';
 import type { BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import { atTier, type Cyberware, type CyberwareSlot } from '../catalog/cyberware-catalog';
@@ -7,7 +7,7 @@ import { effectsAt } from '../catalog/effect-lines';
 import { cyberwareIconUrl, treeIconUrl } from './asset-urls';
 import {
   ATTUNED,
-  attunementText,
+  attunementTexts,
   BETWEEN_TIERS,
   blockReason,
   BUFFER_SIZE,
@@ -42,7 +42,7 @@ export function CyberwareDetails({
   readonly item: Cyberware;
   readonly tier: Tier;
 }): JSX.Element {
-  const attunement = attunementText(item);
+  const attuned = item.attunements[0];
   const armor = atTier(item.armor, item, tier);
   const capacityBonus = atTier(item.capacityBonus, item, tier);
   const quickhackSlots = atTier(item.quickhackSlots, item, tier);
@@ -95,13 +95,17 @@ export function CyberwareDetails({
       </dl>
       <h5>{EFFECTS_HEADING}</h5>
       <EffectLineList lines={effectsAt(item, tier)} rangeNote={BETWEEN_TIERS} />
-      {item.attunement !== undefined && attunement !== null && (
+      {attuned !== undefined && (
         <div className="cw-attunement">
-          <img src={treeIconUrl(item.attunement.attribute)} alt="" width={32} height={32} />
+          <img src={treeIconUrl(attuned.attribute)} alt="" width={32} height={32} />
           <p>
-            <b>{catalog.tree(item.attunement.attribute).name}</b> {ATTUNED}
-            <br />
-            {attunement}
+            <b>{catalog.tree(attuned.attribute).name}</b> {ATTUNED}
+            {attunementTexts(item).map((text) => (
+              <Fragment key={text}>
+                <br />
+                {text}
+              </Fragment>
+            ))}
           </p>
         </div>
       )}

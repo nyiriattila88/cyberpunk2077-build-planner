@@ -168,6 +168,26 @@ describe('weaponDpsBreakdowns', () => {
     );
   });
 
+  it("adds the bonus of an attunement that reaches the weapon, Cellular Adapter's to a Tech gun", () => {
+    const tech = armed('nekomata');
+    const power = armed('overture');
+    for (const build of [tech, power]) {
+      maxWithParents(build, catalog.perk('built-different'));
+      install(build, 'integumentary-system-1', 'cellular-adapter');
+    }
+    const adapter = catalog.cyberware.item('cellular-adapter');
+    const fromAdapter = (build: Build) =>
+      first(build).percentages.filter(
+        (row) =>
+          row.kind === 'bonus' && row.source.kind === 'cyberware' && row.source.item === adapter,
+      );
+
+    expect(fromAdapter(tech).map((row) => row.amount)).toEqual([
+      tech.attribute('technical-ability') * 0.5,
+    ]);
+    expect(fromAdapter(power)).toEqual([]);
+  });
+
   it('drops a bonus for weapons of another class', () => {
     const build = armed('overture');
     maxWithParents(build, catalog.perk('quake'));

@@ -1,6 +1,6 @@
 # ADR 0014: Cyberware is installed per slot in the build and written after the shards
 
-- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them. Amended by [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: an item stays at its highest tier, `setTier` and the tier chips are gone, and a lower tier digit opens as the highest
+- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them. Amended by [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: an item stays at its highest tier, `setTier` and the tier chips are gone, and a lower tier digit opens as the highest. Amended on 2026-12-16: an item and its iconic variant are never installed together, see [the amendment](#amendment-2026-12-16-an-item-and-its-iconic-variant)
 - Date: 2026-12-05
 - Amends: [ADR 0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md),
   Edgerunner's 50 is now an overrun that costs max health, and
@@ -108,6 +108,15 @@ Not verified in the game: the rounding of All Things Cyber's cut (gamestegy roun
 point), that an item cannot be in two slots of a system at once (gamestegy refuses it), that the
 capacity is a hard limit with Edgerunner counted in, and the per-tier armor where the wiki and
 gamestegy disagree (listed in [data.md](../data.md)).
+
+## Amendment 2026-12-16: an item and its iconic variant
+
+The owner found in game that Axolotl and Newton Module cannot be installed together, and the game
+keeps every iconic item apart from its plain item. `installBlock` names a sixth reason, `twin`, with
+the twin and the slot that holds it, and the picker says "Not with" and the twin's name. An iconic
+item names its plain item in `iconicOf`, and the catalog links the two both ways as `twin`. A code
+holding both items of a pair is refused, as any code the build cannot take is. The pairs and their
+source are in [data.md](../data.md#cyberware).
 
 ## Sources
 

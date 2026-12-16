@@ -197,15 +197,17 @@ export function statBreakdowns(build: BuildView, catalog: Catalog): readonly Sta
       }
     }
 
-    for (const item of installed) {
-      const attunement = item.item.attunement;
-      const feeds = attunement === undefined ? undefined : ATTUNEMENT_TO_STAT[attunement.stat];
-      if (attunement === undefined || feeds?.stat !== stat.id) continue;
+    const attuned = installed.flatMap(({ item, tier }) =>
+      item.attunements.map((attunement) => ({ item, tier, attunement })),
+    );
+    for (const { item, tier, attunement } of attuned) {
+      const feeds = ATTUNEMENT_TO_STAT[attunement.stat];
+      if (feeds?.stat !== stat.id) continue;
       const points = build.attribute(attunement.attribute);
       const source: StatSource = {
         kind: 'cyberware',
-        item: item.item,
-        tier: item.tier,
+        item,
+        tier,
         rule: {
           kind: 'attunement',
           attribute: attunement.attribute,

@@ -5,7 +5,7 @@ import type { AttributeId } from '../data/trees';
 import type { BuildView } from './build';
 
 // An installed item's attunement: the attribute's level times what each point adds.
-export type AttunedItem = {
+type AttunedItem = {
   readonly item: Cyberware;
   readonly attribute: AttributeId;
   readonly stat: AttunementStat;
@@ -36,10 +36,11 @@ export type AttunementTotals = {
 export function attunementTotals(build: BuildView, catalog: Catalog): AttunementTotals {
   const items = catalog.cyberware.slots.flatMap((slot): AttunedItem[] => {
     const item = build.installed(slot)?.item;
-    const attunement = item?.attunement;
-    if (item === undefined || attunement === undefined) return [];
-    const points = build.attribute(attunement.attribute);
-    return [{ item, ...attunement, points, amount: points * attunement.perPoint }];
+    if (item === undefined) return [];
+    return item.attunements.map((attunement) => {
+      const points = build.attribute(attunement.attribute);
+      return { item, ...attunement, points, amount: points * attunement.perPoint };
+    });
   });
   const totals: AttunementTotal[] = [];
   const sharedAt = new Map<AttunementStat, number>();

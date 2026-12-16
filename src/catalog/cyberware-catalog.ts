@@ -1,5 +1,6 @@
 import {
   TIERS,
+  type AttunementStat,
   type CyberwareData,
   type CyberwareId,
   type SystemId,
@@ -8,16 +9,29 @@ import {
 import type { SlotData, SlotId, SystemData } from '../data/cyberware-slots';
 import type { EffectLineData } from '../data/effect-lines';
 import type { PerkId } from '../data/perks';
+import type { AttributeId } from '../data/trees';
 import type { Perk } from './catalog';
 import { resolveEffects, type TierEffects } from './effect-lines';
 
-export type Cyberware = Omit<CyberwareData, 'id' | 'needs'> & {
+// One stat an attribute point adds through an item's attunement.
+export type Attunement = {
+  readonly attribute: AttributeId;
+  readonly stat: AttunementStat;
+  readonly perPoint: number;
+};
+
+export type Cyberware = Omit<CyberwareData, 'id' | 'needs' | 'iconicOf' | 'attunement'> & {
   readonly id: CyberwareId;
   // Every tier the item exists at, lowest first.
   readonly tierList: readonly Tier[];
   readonly needs: Perk | null;
   // The one slot the item goes into, or null when any slot of its system takes it.
   readonly onlySlot: SlotId | null;
+  // The iconic variant of a plain item, or the plain item of an iconic one: the game installs only
+  // one of the two.
+  readonly twin: CyberwareId | null;
+  // What each point of the attuned attribute adds, one entry per stat, none without an attunement.
+  readonly attunements: readonly Attunement[];
   readonly effects: TierEffects<Tier>;
 };
 
@@ -96,8 +110,41 @@ const tierListOf = (data: CyberwareData): readonly Tier[] => {
   return tiers;
 };
 
+// Each iconic item and its plain item, both ways. An iconic item names a plain one of its own system,
+// and a plain item has one iconic variant at most.
+function twinsOf(items: readonly CyberwareData[]): ReadonlyMap<string, CyberwareId> {
+  const twins = new Map<string, CyberwareId>();
+  for (const data of items) {
+    if (data.iconicOf === undefined) continue;
+    const base = items.find((each) => each.id === data.iconicOf);
+    if (base === undefined) {
+      throw new Error(
+        `The cyberware "${data.id}" is a variant of "${data.iconicOf}", which is no cyberware`,
+      );
+    }
+    if (data.iconic !== true || base.iconic === true || base.system !== data.system) {
+      throw new Error(`The cyberware "${data.id}" cannot be the iconic variant of "${base.id}"`);
+    }
+    if (twins.has(base.id)) throw new Error(`The cyberware "${base.id}" has two iconic variants`);
+    twins.set(data.id, base.id as CyberwareId);
+    twins.set(base.id, data.id as CyberwareId);
+  }
+  return twins;
+}
+
 // Joins the cyberware data into lookups, resolving the perks that open a slot or an item, and stops on
 // a reference that does not resolve.
+// An item's attunement as one entry per stat. Refuses one that names no stat or a stat twice.
+function attunementsOf(id: string, data: CyberwareData['attunement']): readonly Attunement[] {
+  if (data === undefined) return [];
+  const stats = data.bonuses.map((bonus) => bonus.stat);
+  if (stats.length === 0) throw new Error(`The cyberware "${id}" is attuned to no stat`);
+  if (new Set(stats).size !== stats.length) {
+    throw new Error(`The cyberware "${id}" is attuned to a stat twice`);
+  }
+  return data.bonuses.map((bonus) => ({ attribute: data.attribute, ...bonus }));
+}
+
 export function createCyberwareCatalog(
   sources: CyberwareSources,
   perk: (id: PerkId) => Perk,
@@ -115,6 +162,8 @@ export function createCyberwareCatalog(
     ),
   );
 
+  const twins = twinsOf(sources.items);
+
   const items = sources.items.map((data): Cyberware => {
     if (!systemIds.has(data.system)) {
       throw new Error(`The cyberware "${data.id}" has no system "${data.system}"`);
@@ -126,12 +175,15 @@ export function createCyberwareCatalog(
     const lines = sources.effects[data.id];
     if (lines === undefined) throw new Error(`The cyberware "${data.id}" has no effect lines`);
     const tierList = tierListOf(data);
+    const { attunement, ...fields } = data;
     return {
-      ...data,
+      ...fields,
       id: data.id as CyberwareId,
       tierList,
       needs: data.needs === undefined ? null : perk(data.needs as PerkId),
       onlySlot: onlySlot === undefined ? null : (onlySlot.id as SlotId),
+      twin: twins.get(data.id) ?? null,
+      attunements: attunementsOf(data.id, attunement),
       effects: resolveEffects(tierList, lines, `the cyberware "${data.id}"`),
     };
   });

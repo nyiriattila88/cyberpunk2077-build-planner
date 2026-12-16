@@ -1,5 +1,6 @@
 import type { TierValue } from './effect-lines';
 import type { AttributeId } from './trees';
+import type { WeaponKind } from './weapons';
 
 // The quality tiers in the game's order. A build code counts an item's tier down from its highest.
 export const TIERS = [
@@ -43,8 +44,11 @@ export type AttunementStat =
   | 'damage'
   | 'damage-reduction'
   | 'dot-resistance'
+  | 'explosion-resistance'
+  | 'grenade-recharge'
   | 'headshot-damage'
   | 'health-item-effectiveness'
+  | 'health-item-recharge'
   | 'health-regen'
   | 'max-health'
   | 'quickhack-damage'
@@ -73,8 +77,11 @@ export const ATTUNEMENT_STATS: Readonly<
   damage: { unit: '%', label: 'damage' },
   'damage-reduction': { unit: '%', label: 'damage reduction' },
   'dot-resistance': { unit: '%', label: 'damage-over-time resistance' },
+  'explosion-resistance': { unit: '%', label: 'explosion resistance' },
+  'grenade-recharge': { unit: '%', label: 'grenade recharge speed' },
   'headshot-damage': { unit: '%', label: 'headshot and weak spot damage' },
   'health-item-effectiveness': { unit: '%', label: 'health item effectiveness' },
+  'health-item-recharge': { unit: '%', label: 'health item recharge speed' },
   'health-regen': { unit: '%', label: 'health regen rate' },
   'max-health': { unit: '', label: 'max health' },
   'quickhack-damage': { unit: '%', label: 'quickhack damage' },
@@ -84,6 +91,8 @@ export const ATTUNEMENT_STATS: Readonly<
   'tech-weapon-damage': { unit: '%', label: 'tech weapon damage' },
   'trigger-chance': { unit: '%', label: 'chance to trigger this cyberware', itemOnly: true },
 };
+
+type AttunementBonus = { readonly stat: AttunementStat; readonly perPoint: number };
 
 export type CyberwareData = {
   readonly id: string;
@@ -104,15 +113,18 @@ export type CyberwareData = {
   readonly ram?: readonly TierValue[];
   // The Breach Protocol buffer a cyberdeck gives, per tier from the lowest, a pair as in `ram`.
   readonly buffer?: readonly TierValue[];
-  // What each point of the attribute adds.
+  // The attribute the item is attuned to and what each of its points adds, one bonus per stat.
   readonly attunement?: {
     readonly attribute: AttributeId;
-    readonly stat: AttunementStat;
-    readonly perPoint: number;
+    readonly bonuses: readonly AttunementBonus[];
   };
   // A perk the item cannot be installed without.
   readonly needs?: string;
   readonly iconic?: true;
+  // The plain item an iconic one is a variant of: the game installs only one of the two.
+  readonly iconicOf?: string;
+  // The melee weapon kind an arm item fights as, which the perks limited to that kind count.
+  readonly weaponKind?: WeaponKind;
   // Our own short words, facts from the wiki.
   readonly effect: string;
 };
@@ -139,7 +151,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 20,
-    attunement: { attribute: 'reflexes', stat: 'berserk-crit-chance', perPoint: 1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'berserk-crit-chance', perPoint: 1 }] },
     effect:
       'Berserk for melee: damage reduction, faster attacks, more crit chance and crit damage.',
   },
@@ -170,7 +182,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 18,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-duration', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-duration', perPoint: 0.1 }] },
     effect: 'Sandevistan you switch on and off: slows time, adds crit chance and crit damage.',
   },
   {
@@ -179,7 +191,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T5', highest: 'T5++' },
     capacity: 44,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-duration', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-duration', perPoint: 0.1 }] },
     iconic: true,
     effect: 'Sandevistan with the strongest slowdown, more headshot and crit damage.',
   },
@@ -189,7 +201,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 35,
-    attunement: { attribute: 'body', stat: 'berserk-damage', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'berserk-damage', perPoint: 0.5 }] },
     iconic: true,
     effect: 'Berserk that makes you invulnerable while it runs, melee only.',
   },
@@ -210,7 +222,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 39,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-duration', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-duration', perPoint: 0.1 }] },
     iconic: true,
     effect: 'Sandevistan that adds damage and gives health back for takedowns.',
   },
@@ -231,7 +243,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 12,
-    attunement: { attribute: 'body', stat: 'berserk-damage', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'berserk-damage', perPoint: 0.5 }] },
     effect: 'Basic Berserk for melee with damage reduction.',
   },
   {
@@ -252,7 +264,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 14,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-duration', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-duration', perPoint: 0.1 }] },
     effect: 'Sandevistan for defense: mitigation and elemental resistance.',
   },
   {
@@ -283,7 +295,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 16,
-    attunement: { attribute: 'body', stat: 'berserk-damage', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'berserk-damage', perPoint: 0.5 }] },
     effect: 'Berserk for melee with damage reduction and less fall damage.',
   },
   {
@@ -292,7 +304,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 20,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-duration', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-duration', perPoint: 0.1 }] },
     effect: 'Sandevistan that is strongest in midair.',
   },
   {
@@ -302,6 +314,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 48,
     iconic: true,
+    iconicOf: 'newton-module',
     effect: 'Every takedown cuts the cooldown of all cyberware.',
   },
   {
@@ -310,7 +323,7 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 16,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     effect: 'Quickhacks can crit. Lowers max RAM.',
   },
   {
@@ -319,7 +332,10 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'intelligence', stat: 'cyberware-cooldown', perPoint: -2 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'cyberware-cooldown', perPoint: -2 }],
+    },
     effect: 'Refills part of your RAM when it runs low. More max RAM.',
   },
   {
@@ -328,8 +344,12 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 50,
-    attunement: { attribute: 'intelligence', stat: 'quickhack-damage', perPoint: 0.5 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'quickhack-damage', perPoint: 0.5 }],
+    },
     iconic: true,
+    iconicOf: 'bioconductor',
     effect: 'Quickhacks crit very often. Lowers max RAM.',
   },
   {
@@ -338,7 +358,7 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 10,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     effect: 'More max RAM and faster quickhack uploads.',
   },
   {
@@ -347,7 +367,7 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 3,
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'Kerenzikov slows time more and shooting costs no stamina during it.',
   },
   {
@@ -356,7 +376,7 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 5,
-    attunement: { attribute: 'technical-ability', stat: 'armor', perPoint: 0.5 },
+    attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'More damage against drones, robots, mechs and turrets. More max RAM.',
   },
   {
@@ -365,7 +385,7 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 18,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     effect: 'RAM back for every enemy taken down. More max RAM.',
   },
   {
@@ -374,7 +394,7 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 14,
-    attunement: { attribute: 'technical-ability', stat: 'armor', perPoint: 0.5 },
+    attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'Every takedown cuts the cooldown of all cyberware a little.',
   },
   {
@@ -383,7 +403,7 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T5', highest: 'T5++' },
     capacity: 45,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     iconic: true,
     effect: 'Resets the cooldown of another implant once it is used up. Shorter cooldowns.',
   },
@@ -393,8 +413,12 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 40,
-    attunement: { attribute: 'intelligence', stat: 'cyberware-cooldown', perPoint: -3 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'cyberware-cooldown', perPoint: -3 }],
+    },
     iconic: true,
+    iconicOf: 'camillo-ram-manager',
     effect: 'Refills a large part of your RAM when it runs low. More max RAM.',
   },
   {
@@ -403,7 +427,7 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     effect: 'Faster RAM recovery and more max RAM.',
   },
   {
@@ -412,25 +436,36 @@ export const CYBERWARE = [
     system: 'frontal-cortex',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 5,
-    attunement: { attribute: 'intelligence', stat: 'cyberware-cooldown', perPoint: -0.5 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'cyberware-cooldown', perPoint: -0.5 }],
+    },
     effect: 'Blocks an enemy quickhack. More max RAM.',
   },
   {
     id: 'electrifying-gorilla-arms',
     name: 'Electrifying Gorilla Arms',
     system: 'arms',
+    weaponKind: 'blunt',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'technical-ability', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: {
+      attribute: 'technical-ability',
+      bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }],
+    },
     effect: 'Gorilla Arms that deal electrical damage and can shock.',
   },
   {
     id: 'electrifying-mantis-blades',
     name: 'Electrifying Mantis Blades',
     system: 'arms',
+    weaponKind: 'blade',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'intelligence', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }],
+    },
     effect: 'Mantis Blades that deal electrical damage and can shock.',
   },
   {
@@ -439,7 +474,7 @@ export const CYBERWARE = [
     system: 'arms',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Monowire that deals electrical damage and can shock.',
   },
   {
@@ -448,34 +483,37 @@ export const CYBERWARE = [
     system: 'arms',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'cool', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Arm launcher with electrical explosive rounds.',
   },
   {
     id: 'gorilla-arms',
     name: 'Gorilla Arms',
     system: 'arms',
+    weaponKind: 'blunt',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'body', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Heavy punching arms that deal physical damage and can cause bleeding.',
   },
   {
     id: 'mantis-blades',
     name: 'Mantis Blades',
     system: 'arms',
+    weaponKind: 'blade',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Arm blades with a leap attack that deal physical damage and can cause bleeding.',
   },
   {
     id: 'maxtac-mantis-blades',
     name: 'MaxTac Mantis Blades',
     system: 'arms',
+    weaponKind: 'blade',
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'MaxTac Mantis Blades, physical damage with a higher bleeding chance.',
   },
   {
@@ -484,7 +522,10 @@ export const CYBERWARE = [
     system: 'arms',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'intelligence', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }],
+    },
     effect: 'Arm whip that reaches several enemies, physical damage and bleeding.',
   },
   {
@@ -493,25 +534,30 @@ export const CYBERWARE = [
     system: 'arms',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'technical-ability', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: {
+      attribute: 'technical-ability',
+      bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }],
+    },
     effect: 'Arm launcher with physical explosive rounds.',
   },
   {
     id: 'thermal-gorilla-arms',
     name: 'Thermal Gorilla Arms',
     system: 'arms',
+    weaponKind: 'blunt',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Gorilla Arms that deal thermal damage and can burn.',
   },
   {
     id: 'thermal-mantis-blades',
     name: 'Thermal Mantis Blades',
     system: 'arms',
+    weaponKind: 'blade',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'body', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Mantis Blades that deal thermal damage and can burn.',
   },
   {
@@ -520,7 +566,7 @@ export const CYBERWARE = [
     system: 'arms',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'cool', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Monowire that deals thermal damage and can burn.',
   },
   {
@@ -529,25 +575,30 @@ export const CYBERWARE = [
     system: 'arms',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'intelligence', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }],
+    },
     effect: 'Arm launcher with thermal explosive rounds.',
   },
   {
     id: 'toxic-gorilla-arms',
     name: 'Toxic Gorilla Arms',
     system: 'arms',
+    weaponKind: 'blunt',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'cool', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Gorilla Arms that deal chemical damage and can poison.',
   },
   {
     id: 'toxic-mantis-blades',
     name: 'Toxic Mantis Blades',
     system: 'arms',
+    weaponKind: 'blade',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'cool', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Mantis Blades that deal chemical damage and can poison.',
   },
   {
@@ -556,7 +607,10 @@ export const CYBERWARE = [
     system: 'arms',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'technical-ability', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: {
+      attribute: 'technical-ability',
+      bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }],
+    },
     effect: 'Monowire that deals chemical damage and can poison.',
   },
   {
@@ -565,7 +619,7 @@ export const CYBERWARE = [
     system: 'arms',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'body', stat: 'cyberware-damage', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
     effect: 'Arm launcher with chemical explosive rounds.',
   },
   {
@@ -575,7 +629,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 8,
     armor: [25, 30, 40, 45, 55, 60, 70, 75, 85, 90, 130],
-    attunement: { attribute: 'technical-ability', stat: 'armor', perPoint: 0.5 },
+    attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'Plain armor.',
   },
   {
@@ -585,7 +639,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 16,
     armor: [18, 24, 26, 32, 34, 40, 42, 48, 54],
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'Melee hits harder but costs more stamina.',
   },
   {
@@ -595,7 +649,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 40,
     armor: [96, 126, 126, 156, 186],
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'More max health.',
   },
   {
@@ -605,7 +659,10 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 16,
     armor: [8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38],
-    attunement: { attribute: 'intelligence', stat: 'damage-reduction', perPoint: 0.1 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'damage-reduction', perPoint: 0.1 }],
+    },
     effect: 'Much faster RAM regen while RAM is low.',
   },
   {
@@ -615,7 +672,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 16,
     armor: [17, 27, 27, 37, 37, 47, 47, 57, 57, 67, 117],
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'More mitigation chance while stamina is high.',
   },
   {
@@ -625,7 +682,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 25,
     armor: [30, 60, 60, 90, 90, 120, 150],
-    attunement: { attribute: 'technical-ability', stat: 'armor', perPoint: 0.5 },
+    attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'More armor.',
   },
   {
@@ -635,7 +692,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 14,
     armor: [10, 16, 16, 22, 22, 28, 28, 34, 34, 40, 46],
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     effect: 'Damage taken gives RAM back. More max RAM.',
   },
   {
@@ -644,8 +701,9 @@ export const CYBERWARE = [
     system: 'skeleton',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 45,
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 2 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 2 }] },
     iconic: true,
+    iconicOf: 'para-bellum',
     effect: 'More armor.',
   },
   {
@@ -655,7 +713,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 20,
     armor: [10, 16, 16, 22, 22, 28, 28, 34, 34, 40, 46],
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'More armor while below half health.',
   },
   {
@@ -665,7 +723,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 14,
     armor: [10, 16, 16, 22, 22, 28, 28, 34, 34, 40, 46],
-    attunement: { attribute: 'technical-ability', stat: 'armor', perPoint: 0.5 },
+    attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'More armor while crouched, slower movement.',
   },
   {
@@ -675,7 +733,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 16,
     armor: [16, 22, 22, 28, 28, 34, 34, 40, 46],
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'More mitigation strength.',
   },
   {
@@ -685,7 +743,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 6,
     armor: [10, 16, 16, 22, 22, 28, 28, 34, 34, 40, 46],
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'More carrying capacity.',
   },
   {
@@ -695,7 +753,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 25,
     armor: [90, 114, 114, 138, 138, 162, 186],
-    attunement: { attribute: 'technical-ability', stat: 'armor', perPoint: 0.5 },
+    attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'Health items also add armor and cut stamina costs for a few seconds.',
   },
   {
@@ -704,7 +762,7 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 6,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Faster movement for a few seconds as combat starts.',
   },
   {
@@ -713,8 +771,9 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 20,
-    attunement: { attribute: 'reflexes', stat: 'cyberware-duration', perPoint: 3 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-duration', perPoint: 3 }] },
     iconic: true,
+    iconicOf: 'adrenaline-converter',
     effect: 'Faster movement for a long stretch as combat starts.',
   },
   {
@@ -723,7 +782,7 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 5,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Out of combat, the more enemies notice you, the faster you move.',
   },
   {
@@ -732,8 +791,9 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 40,
-    attunement: { attribute: 'cool', stat: 'crit-damage', perPoint: 1 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'crit-damage', perPoint: 1 }] },
     iconic: true,
+    iconicOf: 'visual-cortex-support',
     effect: 'Crit chance grows with the distance to the enemy, up to very long range.',
   },
   {
@@ -742,7 +802,7 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 12,
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'Slows time when you aim while sliding, dodging or dashing.',
   },
   {
@@ -751,7 +811,7 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 14,
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'More mitigation chance and strength.',
   },
   {
@@ -760,7 +820,7 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 5,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Slows time when your health falls low.',
   },
   {
@@ -769,8 +829,9 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 35,
-    attunement: { attribute: 'cool', stat: 'cyberware-cooldown', perPoint: -0.25 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-cooldown', perPoint: -0.25 }] },
     iconic: true,
+    iconicOf: 'reflex-tuner',
     effect: 'Slows time without slowing you when your health falls low.',
   },
   {
@@ -779,7 +840,7 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 12,
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'More crit chance with blades and throwables.',
   },
   {
@@ -788,7 +849,7 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 5,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Slows time when enemies are about to spot you.',
   },
   {
@@ -797,7 +858,7 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Takedowns add headshot damage and movement speed for a while.',
   },
   {
@@ -806,7 +867,7 @@ export const CYBERWARE = [
     system: 'nervous-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 20,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Crit chance grows with the distance to the enemy.',
   },
   {
@@ -816,7 +877,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 16,
     armor: [38, 52, 52, 66, 66, 80, 80, 94, 94],
-    attunement: { attribute: 'technical-ability', stat: 'armor', perPoint: 0.5 },
+    attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'Armor works better against hits from the side or behind.',
   },
   {
@@ -826,6 +887,15 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 10,
     armor: [74, 82, 98, 106, 122, 130, 146, 154, 162],
+    attunement: {
+      attribute: 'technical-ability',
+      bonuses: [
+        { stat: 'explosion-resistance', perPoint: 1 },
+        { stat: 'tech-weapon-damage', perPoint: 0.5 },
+        { stat: 'health-item-recharge', perPoint: 0.5 },
+        { stat: 'grenade-recharge', perPoint: 0.5 },
+      ],
+    },
     needs: 'built-different',
     effect:
       'Each Technical Ability point adds explosion resistance, tech damage and faster recharges.',
@@ -837,9 +907,10 @@ export const CYBERWARE = [
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 50,
     armor: [140, 156, 170, 186, 200, 216, 232],
-    attunement: { attribute: 'body', stat: 'health-regen', perPoint: 10 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'health-regen', perPoint: 10 }] },
     iconic: true,
-    effect: 'Armor and faster health regen.',
+    iconicOf: 'subdermal-armor',
+    effect: 'Armor, and faster health regen with every Body point.',
   },
   {
     id: 'cogito-lattice',
@@ -848,7 +919,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 12,
     armor: [18, 22, 27, 31, 36, 40, 45, 49, 54, 58, 62],
-    attunement: { attribute: 'intelligence', stat: 'armor', perPoint: 2 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'armor', perPoint: 2 }] },
     effect: 'Much more armor from this implant while RAM is low.',
   },
   {
@@ -858,7 +929,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 12,
     armor: [17, 27, 27, 37, 37, 47, 47, 57, 57, 67, 77],
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'More mitigation chance for a moment after losing a lot of health fast.',
   },
   {
@@ -868,7 +939,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 20,
     armor: [52, 66, 66, 80, 80, 94, 108],
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'More mitigation chance for a few seconds after Kerenzikov ends.',
   },
   {
@@ -878,7 +949,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 20,
     armor: [38, 48, 48, 58, 58, 68, 68, 78, 78],
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.5 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.5 }] },
     effect: 'A chance to block incoming projectiles, higher after a dodge or dash.',
   },
   {
@@ -888,7 +959,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 20,
     armor: [15, 20, 20, 25, 25, 30, 30, 35, 40],
-    attunement: { attribute: 'cool', stat: 'cyberware-duration', perPoint: 0.1 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-duration', perPoint: 0.1 }] },
     effect: 'Turns you nearly invisible for a few seconds.',
   },
   {
@@ -898,7 +969,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 35,
     armor: [88, 108, 108, 128, 148],
-    attunement: { attribute: 'cool', stat: 'damage-reduction', perPoint: 0.1 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'damage-reduction', perPoint: 0.1 }] },
     effect: 'Less incoming damage.',
   },
   {
@@ -908,7 +979,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 30,
     armor: [114, 138, 138, 162, 186],
-    attunement: { attribute: 'body', stat: 'dot-resistance', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'dot-resistance', perPoint: 0.5 }] },
     effect: 'Turns part of the damage you take into damage over time.',
   },
   {
@@ -918,8 +989,9 @@ export const CYBERWARE = [
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 30,
     armor: [45, 50, 50, 55, 36],
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     iconic: true,
+    iconicOf: 'proxishield',
     effect: 'Enemies close to you deal much less damage.',
   },
   {
@@ -929,7 +1001,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 10,
     armor: [8, 13, 13, 18, 18, 23, 23, 28, 28, 33, 36],
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'Enemies close to you deal less damage.',
   },
   {
@@ -939,7 +1011,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 14,
     armor: [10, 16, 16, 22, 22, 28, 28, 34, 34, 40, 46],
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'More armor while no enemy is near.',
   },
   {
@@ -949,7 +1021,10 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 25,
     armor: [28, 44, 44, 60, 60, 76, 76, 92, 92, 108, 124],
-    attunement: { attribute: 'technical-ability', stat: 'trigger-chance', perPoint: 0.25 },
+    attunement: {
+      attribute: 'technical-ability',
+      bonuses: [{ stat: 'trigger-chance', perPoint: 0.25 }],
+    },
     effect: 'A chance to release an electroshock around you when hit.',
   },
   {
@@ -959,7 +1034,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 5,
     armor: [17, 20, 25, 28, 33, 36, 41, 44, 49, 52, 55],
-    attunement: { attribute: 'technical-ability', stat: 'armor', perPoint: 0.5 },
+    attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'Plain armor.',
   },
   {
@@ -968,7 +1043,7 @@ export const CYBERWARE = [
     system: 'face',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 1,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Cameras spot you more slowly, zoom when scanning.',
   },
   {
@@ -977,7 +1052,7 @@ export const CYBERWARE = [
     system: 'face',
     tiers: { lowest: 'T5', highest: 'T5++' },
     capacity: 0,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     iconic: true,
     effect: 'Changes your face to shake off a bounty up to level 4, out of combat.',
   },
@@ -987,7 +1062,7 @@ export const CYBERWARE = [
     system: 'face',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Scanning marks nearby enemies for a while.',
   },
   {
@@ -997,6 +1072,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 30,
     iconic: true,
+    iconicOf: 'basic-kiroshi-optics',
     effect: 'More crit chance.',
   },
   {
@@ -1005,7 +1081,7 @@ export const CYBERWARE = [
     system: 'face',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 2,
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'Scanning marks explosives and traps for a while.',
   },
   {
@@ -1014,7 +1090,7 @@ export const CYBERWARE = [
     system: 'face',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 2,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     effect: 'Scanning marks cameras and turrets for a while.',
   },
   {
@@ -1023,7 +1099,7 @@ export const CYBERWARE = [
     system: 'face',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 2,
-    attunement: { attribute: 'technical-ability', stat: 'armor', perPoint: 0.5 },
+    attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'With a tech weapon, aiming shows enemies behind cover.',
   },
   {
@@ -1032,7 +1108,7 @@ export const CYBERWARE = [
     system: 'face',
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 10,
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'Scanning marks enemies, cameras, turrets, explosives and traps.',
   },
   {
@@ -1041,7 +1117,10 @@ export const CYBERWARE = [
     system: 'hands',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 2,
-    attunement: { attribute: 'technical-ability', stat: 'ricochet-damage', perPoint: 0.1 },
+    attunement: {
+      attribute: 'technical-ability',
+      bonuses: [{ stat: 'ricochet-damage', perPoint: 0.1 }],
+    },
     effect: 'Power weapons ricochet more often and their ricochets hit harder.',
   },
   {
@@ -1050,7 +1129,7 @@ export const CYBERWARE = [
     system: 'hands',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 8,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'More crit chance with throwables for a few seconds after drawing or throwing one.',
   },
   {
@@ -1060,6 +1139,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 35,
     iconic: true,
+    iconicOf: 'shock-absorber',
     effect: 'Less recoil and spread, and the cover bonuses of ranged weapons everywhere.',
   },
   {
@@ -1068,7 +1148,7 @@ export const CYBERWARE = [
     system: 'hands',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 9,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     effect: 'After reloading an empty weapon, the next shot sets off an electroshock.',
   },
   {
@@ -1077,7 +1157,7 @@ export const CYBERWARE = [
     system: 'hands',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 12,
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Less recoil.',
   },
   {
@@ -1086,7 +1166,10 @@ export const CYBERWARE = [
     system: 'hands',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 4,
-    attunement: { attribute: 'intelligence', stat: 'smart-weapon-damage', perPoint: 0.1 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'smart-weapon-damage', perPoint: 0.1 }],
+    },
     effect: 'Lets you use Smart weapons, with longer target lock and more crit damage.',
   },
   {
@@ -1111,7 +1194,10 @@ export const CYBERWARE = [
     system: 'hands',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 0,
-    attunement: { attribute: 'intelligence', stat: 'smart-weapon-damage', perPoint: 0.1 },
+    attunement: {
+      attribute: 'intelligence',
+      bonuses: [{ stat: 'smart-weapon-damage', perPoint: 0.1 }],
+    },
     effect: 'Lets you use Smart weapons, with faster lock-on.',
   },
   {
@@ -1120,7 +1206,7 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 14,
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'Stamina back for every enemy taken down with a melee weapon.',
   },
   {
@@ -1131,8 +1217,7 @@ export const CYBERWARE = [
     capacity: 14,
     attunement: {
       attribute: 'technical-ability',
-      stat: 'health-item-effectiveness',
-      perPoint: 0.1,
+      bonuses: [{ stat: 'health-item-effectiveness', perPoint: 0.1 }],
     },
     effect: 'Uses your health item by itself when health falls below half.',
   },
@@ -1142,7 +1227,7 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 16,
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'Shrugs off poison damage and hits poisoned enemies harder.',
   },
   {
@@ -1153,8 +1238,7 @@ export const CYBERWARE = [
     capacity: 15,
     attunement: {
       attribute: 'technical-ability',
-      stat: 'health-item-effectiveness',
-      perPoint: 0.1,
+      bonuses: [{ stat: 'health-item-effectiveness', perPoint: 0.1 }],
     },
     effect: 'A built-in health item: heals at once, then over a few seconds.',
   },
@@ -1164,7 +1248,7 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 12,
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'Shooting costs less stamina.',
   },
   {
@@ -1173,8 +1257,12 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 40,
-    attunement: { attribute: 'technical-ability', stat: 'health-item-effectiveness', perPoint: 1 },
+    attunement: {
+      attribute: 'technical-ability',
+      bonuses: [{ stat: 'health-item-effectiveness', perPoint: 1 }],
+    },
     iconic: true,
+    iconicOf: 'feedback-circuit',
     effect: 'Health and stamina back on fully charged tech weapon hits.',
   },
   {
@@ -1183,7 +1271,10 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 14,
-    attunement: { attribute: 'technical-ability', stat: 'tech-weapon-damage', perPoint: 0.1 },
+    attunement: {
+      attribute: 'technical-ability',
+      bonuses: [{ stat: 'tech-weapon-damage', perPoint: 0.1 }],
+    },
     effect: 'Health back on fully charged tech weapon hits.',
   },
   {
@@ -1192,7 +1283,7 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 10,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     effect: 'Health back for every enemy taken down.',
   },
   {
@@ -1201,8 +1292,9 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 40,
-    attunement: { attribute: 'reflexes', stat: 'stamina-cost', perPoint: -0.5 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'stamina-cost', perPoint: -0.5 }] },
     iconic: true,
+    iconicOf: 'clutch-padding',
     effect: 'All attacks cost less stamina.',
   },
   {
@@ -1211,7 +1303,7 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 12,
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'Faster melee attacks.',
   },
   {
@@ -1220,7 +1312,7 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 30,
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'Brings you back to full health once when you would die.',
   },
   {
@@ -1229,7 +1321,7 @@ export const CYBERWARE = [
     system: 'circulatory-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 5,
-    attunement: { attribute: 'intelligence', stat: 'damage', perPoint: 0.05 },
+    attunement: { attribute: 'intelligence', bonuses: [{ stat: 'damage', perPoint: 0.05 }] },
     effect: 'Faster movement as your health falls low.',
   },
   {
@@ -1239,7 +1331,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 6,
     armor: [35, 42, 53, 60, 71, 78, 89, 96, 103],
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'Charged jumps that go further.',
   },
   {
@@ -1249,7 +1341,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 6,
     armor: [22, 30, 30, 38, 38, 46, 46, 54, 62],
-    attunement: { attribute: 'body', stat: 'max-health', perPoint: 0.5 },
+    attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'Faster sprinting that tapers off after a few seconds.',
   },
   {
@@ -1260,6 +1352,7 @@ export const CYBERWARE = [
     capacity: 8,
     armor: [14, 18, 18, 22, 22, 26, 26, 30, 26],
     iconic: true,
+    iconicOf: 'jenkins-tendons',
     effect: 'Faster movement.',
   },
   {
@@ -1269,7 +1362,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 5,
     armor: [16, 22, 22, 28, 28, 34, 34, 40, 34],
-    attunement: { attribute: 'cool', stat: 'headshot-damage', perPoint: 0.2 },
+    attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Quieter and faster crouched movement, less fall damage.',
   },
   {
@@ -1279,7 +1372,7 @@ export const CYBERWARE = [
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     armor: [4, 5, 6, 7, 8, 9, 10, 11, 12],
-    attunement: { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'Double jump.',
   },
 ] as const satisfies readonly CyberwareData[];

@@ -3,6 +3,7 @@ import { userEvent, type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
 import { createBuildCodec } from '../build/build-code';
+import type { Perk } from '../catalog/catalog';
 import { createGameCatalog } from '../catalog/game-catalog';
 import { App } from './app';
 import type { BuildAddress } from './build-address';
@@ -36,6 +37,22 @@ const slotButton = (name: RegExp): HTMLElement => screen.getByRole('button', { n
 const picker = (): HTMLElement => screen.getByRole('region', { name: /^Cyberware for / });
 
 const decoded = (code: string | null | undefined) => (code ? codec.decode(code) : null);
+
+// Technical Ability as high as the points go, Built Different and Cellular Adapter.
+const adapterBuild = (): Build => {
+  const build = new Build(catalog);
+  const addWithParents = (perk: Perk): void => {
+    for (const parent of perk.requires) addWithParents(parent);
+    while (build.canAddLevel(perk)) build.addLevel(perk);
+  };
+  while (build.canRaise('technical-ability')) build.raise('technical-ability');
+  addWithParents(catalog.perk('built-different'));
+  build.install(
+    catalog.cyberware.slot('integumentary-system-1'),
+    catalog.cyberware.item('cellular-adapter'),
+  );
+  return build;
+};
 
 // True when the first element comes before the second in the page.
 const comesBefore = (first: Element, second: Element): boolean =>
@@ -121,6 +138,29 @@ describe('App cyberware', () => {
     );
   });
 
+  it('lists each bonus of a line on a point of its own under it, as the wiki does', async () => {
+    const build = new Build(catalog);
+    const slot = catalog.cyberware.slot('operating-system-1');
+    build.install(slot, catalog.cyberware.item('militech-apogee'));
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Operating System: Militech Apogee/));
+    const effects = picker().querySelector('.effect-lines');
+    const active = [...(effects?.querySelectorAll(':scope > li') ?? [])].find((li) =>
+      li.textContent.startsWith('While active:'),
+    );
+    const points = [...(active?.querySelectorAll('.effect-points > li') ?? [])].map(
+      (li) => li.textContent,
+    );
+
+    expect(points).toEqual([
+      'Time runs 85% slower for everyone but you',
+      '+20% headshot damage',
+      '+20% crit chance',
+      '+20% crit damage',
+    ]);
+  });
+
   it("lists a regular installed item's Cyberware capacity above its Effects heading", async () => {
     const build = new Build(catalog);
     const slot = catalog.cyberware.slot('frontal-cortex-1');
@@ -194,6 +234,23 @@ describe('App cyberware', () => {
     );
   });
 
+  it('shows each bonus of an attunement with several on a line of its own, and no effect line', async () => {
+    const { user } = await openCyberware(codec.encode(adapterBuild()));
+
+    await user.click(slotButton(/^Integumentary System slot 1: Cellular Adapter/));
+    const attunement = picker().querySelector('.cw-attunement');
+
+    expect(attunement).toHaveTextContent(
+      'Technical Ability Attuned' +
+        '+1% explosion resistance per attribute point' +
+        '+0.5% tech weapon damage per attribute point' +
+        '+0.5% health item recharge speed per attribute point' +
+        '+0.5% grenade recharge speed per attribute point',
+    );
+    expect(attunement?.querySelectorAll('br')).toHaveLength(4);
+    expect(picker()).not.toHaveTextContent('Each Technical Ability point:');
+  });
+
   it('sums the attunements of the installed items under their attribute and follows a raised attribute', async () => {
     const build = new Build(catalog);
     build.install(catalog.cyberware.slot('nervous-system-1'), catalog.cyberware.item('kerenzikov'));
@@ -212,11 +269,32 @@ describe('App cyberware', () => {
     await user.click(screen.getByRole('tab', { name: 'Cyberware' }));
 
     expect(reflexes).toEqual([
-      'Kerenzikov+0.3% crit chance 3 × +0.1%',
-      'Reinforced Tendons+0.3% crit chance 3 × +0.1%',
+      'Kerenzikov+0.3% crit chance',
+      'Reinforced Tendons+0.3% crit chance',
     ]);
     expect(total).toEqual(['+0.6% crit chance']);
     expect(lines('Total')).toEqual(['+0.8% crit chance']);
+  });
+
+  it('names an item with several attunement bonuses once, each bonus under it, with no calculation', async () => {
+    const build = adapterBuild();
+    const points = build.attribute('technical-ability');
+    await openCyberware(codec.encode(build));
+
+    const technical = within(
+      within(screen.getByRole('region', { name: 'Attunements' })).getByRole('region', {
+        name: 'Technical Ability',
+      }),
+    ).getAllByRole('listitem');
+
+    expect(technical.map((line) => line.textContent)).toEqual([
+      'Cellular Adapter' +
+        `+${points}% explosion resistance` +
+        `+${points / 2}% tech weapon damage` +
+        `+${points / 2}% health item recharge speed` +
+        `+${points / 2}% grenade recharge speed`,
+    ]);
+    expect(technical[0]?.querySelectorAll('.cw-attunement-amount')).toHaveLength(4);
   });
 
   it("lists an item's own cooldown in the attunement total with the item's name", async () => {
@@ -261,6 +339,18 @@ describe('App cyberware', () => {
     expect(within(picker()).getByText('Armor').nextElementSibling).toHaveTextContent(
       String(catalog.cyberware.item('proxishield').armor?.at(-1)),
     );
+  });
+
+  it('marks the plain item of an installed iconic variant as one the game does not take beside it', async () => {
+    const build = new Build(catalog);
+    build.install(catalog.cyberware.slot('frontal-cortex-1'), catalog.cyberware.item('axolotl'));
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Frontal Cortex slot 2: empty/));
+    const newton = within(picker()).getByRole('button', { name: /^Newton Module/ });
+
+    expect(newton).toHaveAttribute('aria-disabled', 'true');
+    expect(newton).toHaveTextContent('Not with Axolotl');
   });
 
   it('marks an item the capacity cannot take with how much is missing', async () => {

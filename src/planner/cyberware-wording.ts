@@ -1,4 +1,3 @@
-import type { AttunedItem } from '../build/attunement-totals';
 import type { InstallBlock } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
@@ -31,28 +30,26 @@ export function blockReason(catalog: Catalog, block: InstallBlock): string {
       return `Needs ${perkNeeded(block.perk)}`;
     case 'installed':
       return `In ${slotName(catalog, block.slot)}`;
+    case 'twin':
+      return `Not with ${block.twin.name}`;
     case 'capacity':
       return `${block.short} capacity short`;
   }
 }
 
-// What each point of the attribute adds, such as "+0.1% crit chance per Reflexes point".
-export function attunementText(item: Cyberware): string | null {
-  if (item.attunement === undefined) return null;
-  const { stat, perPoint } = item.attunement;
-  const { unit, label } = ATTUNEMENT_STATS[stat];
-  return `${signed(perPoint)}${unit} ${label} per attribute point`;
-}
+// What each point of the attribute adds, one line per stat, such as "+0.1% crit chance per
+// attribute point".
+export const attunementTexts = (item: Cyberware): string[] =>
+  item.attunements.map(({ stat, perPoint }) => {
+    const { unit, label } = ATTUNEMENT_STATS[stat];
+    return `${signed(perPoint)}${unit} ${label} per attribute point`;
+  });
 
 // What an attunement adds, such as "+1.5% crit chance" or "-10 s cooldown of this cyberware".
 export function attunementAmountText(stat: AttunementStat, amount: number): string {
   const { unit, label } = ATTUNEMENT_STATS[stat];
   return `${signed(rounded(amount))}${unit} ${label}`;
 }
-
-// How an item's amount follows from its attribute's level, such as "15 × +0.1%".
-export const attunementRuleText = (attuned: AttunedItem): string =>
-  `${attuned.points} × ${signed(attuned.perPoint)}${ATTUNEMENT_STATS[attuned.stat].unit}`;
 
 export const ATTUNEMENTS_HEADING = 'Attunements';
 
@@ -68,7 +65,7 @@ export const ICONIC = 'Iconic';
 
 // Said on hover over a range in an effect line.
 export const BETWEEN_TIERS =
-  'The wiki gives the values at the tiers around this one, not at this one';
+  'Only the values at the tiers around this one are known, not the one at this tier';
 
 export const EFFECTS_HEADING = 'Effects';
 

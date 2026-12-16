@@ -96,6 +96,19 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   takes only the Behavioral Imprint-synced Faceplate, as gamestegy labels it. The wiki says that slot
   opens during the main quest Birds with Broken Wings. The planner plans the finished game and leaves
   it open.
+- **An item beside its iconic variant:** the game installs only one of the two, as the owner found
+  in game on 2026-12-16 with Axolotl and Newton Module. An iconic item's `iconicOf` names its plain
+  item, taken from the cyberware list at the foot of every item page, which nests each iconic variant
+  under its plain item ([Axolotl](https://cyberpunk.fandom.com/wiki/Axolotl), revision 313404, read on
+  2026-12-16). That gives 14 pairs. Quantum Tuner, the Behavioral Imprint-synced Faceplate and the
+  iconic operating systems stand alone there. The list also nests variants that are not iconic, such as
+  Smart Link's tattoos and the elemental Gorilla Arms, and those stay free beside their item: the
+  owner's rule names the iconic variant, and no game check covers the others. A link written before
+  0.7.8 that holds both items of a pair is refused like any code the build cannot take.
+- **An arm item as a weapon:** the four Gorilla Arms carry `weaponKind: 'blunt'` and the five Mantis
+  Blades `'blade'`, so a perk limited to that kind counts them, as the owner pointed out on
+  2026-12-16 ([ADR 0017](adr/0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)).
+  Monowire and the Projectile Launch System carry none.
 - **Tiers:** the lowest tier is the wiki infobox's quality, the highest T5++. The two story tattoos,
   Johnny's Special and Together Forever, exist at T1 only. Three lowest tiers differ from the infobox,
   where the wiki's own base ids or armor and gamestegy agree: Fortified Ankles T2, RAM Reallocator T4,
@@ -139,7 +152,10 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
 - **Attunement:** the stat each point of an attribute adds, from the infobox. Where the infobox leaves
   it empty, gamestegy's figure fills it: Bioconductor, Defenzikov, Ex-Disk, Kerenzikov Boost System,
   Mechatronic Core, Memory Boost, Newton Module, Quantum Tuner, RAM Upgrade, Self-ICE and Titanium
-  Bones. Cellular Adapter has none, its whole effect is attunement. The cooldown, damage, duration and
+  Bones. An attunement names one attribute and one or more bonuses: Cellular Adapter's Technical
+  Ability gives four, explosion resistance, tech weapon damage and the health item and grenade
+  recharge speeds, each on its own line as the wiki lists them, and the item has no effect line
+  besides (the owner, 2026-12-16). The cooldown, damage, duration and
   trigger chance an attunement gives belong to the item itself (`itemOnly` in `ATTUNEMENT_STATS`), so
   two items never add them up: the Attunements total lists them once per item, with its name.
 - **Cyberdeck RAM** per tier is in `ram`. A deck's infobox gives the RAM at the lowest and the highest
@@ -243,7 +259,9 @@ The numbers are the wiki's, read from each page's infobox (`effects`, `armor`, `
 BY-SA, so only the facts are taken. The short `effect` of `src/data/cyberware.ts` stays as the
 summary. A cyberdeck's RAM and buffer are not lines but the `ram` and `buffer` fields of
 `src/data/cyberware.ts`, see [Cyberware](#cyberware). A quickhack has none: the card beside its slot
-tile lists its lines at its tier.
+tile lists its lines at its tier. A line names one bonus: several that share a condition are the
+line's `points`, listed under it as the wiki lists what "When active:" gives, and a duration and a
+cooldown are lines of their own.
 
 How the wiki's notation becomes a value per tier:
 
@@ -266,12 +284,19 @@ How the wiki's notation becomes a value per tier:
 
 What the data holds:
 
-- **Cyberware:** 107 of the 121 items have at least one number that changes with the tier. 12 have
+- **Cyberware:** 107 of the 121 items have at least one number that changes with the tier. 10 have
   lines whose numbers are the same at every tier or that have no number: Militech Canto, the four
-  Projectile Launch Systems, Cellular Adapter (its effect is all attunement), Chitin (the wiki gives no
-  figure for its Health regeneration), Tattoo: Johnny's Special, Tattoo: Together Forever, Fortified
-  Ankles, Jenkins' Tendons and Reinforced Tendons. Bionic Joints and Subdermal Armor have no line at
-  all: their whole effect is the armor, which `src/data/cyberware.ts` holds per tier.
+  Projectile Launch Systems, Tattoo: Johnny's Special, Tattoo: Together Forever, Fortified Ankles,
+  Jenkins' Tendons and Reinforced Tendons. Bionic Joints, Cellular Adapter, Chitin and Subdermal Armor
+  have no line at all: their effect is the armor and the attunement, which
+  `src/data/cyberware.ts` holds per tier, and Chitin's Health regeneration is its Body attunement.
+  The wiki's description of Chitin names extra Health regen without a figure, and the owner checked in
+  game on 2026-12-16 that the attunement is all of it.
+- **No source in a shown text.** A line, a fact or a summary says what the game does and never names
+  the wiki, gamestegy or a disagreement between them: that belongs here and in
+  [inventory-data.md](inventory-data.md#what-is-missing-or-uncertain). `src/data/shown-texts.test.ts`
+  holds the data to it. The Stats tab's DPS estimate still says what it was estimated from, see
+  [ADR 0024](adr/0024-a-weapon-gamestegy-does-not-list-gets-a-base-calibrated-from-the-wiki.md).
 - **Quickhacks:** 16 of the 18 have a number that changes with the tier. Bait and Blackwall Gateway
   have the same numbers at every tier. The wiki gives no cooldown for any quickhack, so the data has
   none. It gives an upload time for 17 and a duration for 13: Suicide's only upload time, 12.5 s, is

@@ -141,6 +141,33 @@ describe('createCatalog', () => {
 });
 
 describe('createGameCatalog cyberware', () => {
+  it('pairs each iconic variant with its plain item both ways, as the wiki nests them in its cyberware list', () => {
+    const pairs = catalog.cyberware.items.flatMap((each) =>
+      each.iconic === true && each.twin !== null ? [[each.id, each.twin] as const] : [],
+    );
+    const back = pairs.filter(([iconic, plain]) => catalog.cyberware.item(plain).twin !== iconic);
+
+    expect([Object.fromEntries(pairs), back]).toEqual([
+      {
+        'ram-reallocator': 'camillo-ram-manager',
+        'cox-2-cybersomatic-optimizer': 'bioconductor',
+        axolotl: 'newton-module',
+        'rara-avis': 'para-bellum',
+        'adreno-trigger': 'adrenaline-converter',
+        'deep-field-visual-interface': 'visual-cortex-support',
+        revulsor: 'reflex-tuner',
+        chitin: 'subdermal-armor',
+        'peripheral-inverse': 'proxishield',
+        'kiroshi-cockatrice-optics': 'basic-kiroshi-optics',
+        'immovable-force': 'shock-absorber',
+        'electromag-recycler': 'feedback-circuit',
+        'isometric-stabilizer': 'clutch-padding',
+        'leeroy-ligament-system': 'jenkins-tendons',
+      },
+      [],
+    ]);
+  });
+
   it('holds 121 items in 22 slots across the ten systems', () => {
     const systems = catalog.cyberware.systems.map((system) => [
       system.id,
@@ -210,6 +237,67 @@ describe('createCatalog cyberware checks', () => {
     expect(withCyberware({ systems, slots, items })).toThrow(
       'The cyberware "lynx-paws" has no system "arms"',
     );
+  });
+
+  it('refuses an iconic variant of an item that does not exist', () => {
+    const items = [{ ...item, iconic: true as const, iconicOf: 'jenkins-tendons' }];
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The cyberware "lynx-paws" is a variant of "jenkins-tendons", which is no cyberware',
+    );
+  });
+
+  it('refuses a variant that is not iconic', () => {
+    const items = [{ ...item, iconicOf: 'lynx-paws' }];
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The cyberware "lynx-paws" cannot be the iconic variant of "lynx-paws"',
+    );
+  });
+
+  it('refuses an attunement that names no stat or one stat twice', () => {
+    const none = [{ ...item, attunement: { attribute: 'body', bonuses: [] } }] as const;
+    const twice = [
+      {
+        ...item,
+        attunement: {
+          attribute: 'body',
+          bonuses: [
+            { stat: 'armor', perPoint: 1 },
+            { stat: 'armor', perPoint: 2 },
+          ],
+        },
+      },
+    ] as const;
+
+    expect(withCyberware({ systems, slots, items: none })).toThrow(
+      'The cyberware "lynx-paws" is attuned to no stat',
+    );
+    expect(withCyberware({ systems, slots, items: twice })).toThrow(
+      'The cyberware "lynx-paws" is attuned to a stat twice',
+    );
+  });
+
+  it("gives each bonus of an attunement the attunement's attribute", () => {
+    const items = [
+      {
+        ...item,
+        attunement: {
+          attribute: 'reflexes',
+          bonuses: [
+            { stat: 'crit-chance', perPoint: 0.1 },
+            { stat: 'crit-damage', perPoint: 0.2 },
+          ],
+        },
+      },
+    ] as const;
+
+    expect(
+      withCyberware({ systems, slots, items })().cyberware.item('lynx-paws').attunements,
+    ).toEqual([
+      { attribute: 'reflexes', stat: 'crit-chance', perPoint: 0.1 },
+      { attribute: 'reflexes', stat: 'crit-damage', perPoint: 0.2 },
+    ]);
   });
 
   it('refuses a slot opened by a perk that does not exist', () => {

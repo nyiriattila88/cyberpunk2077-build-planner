@@ -83,6 +83,37 @@ describe('Build cyberware slots', () => {
     expect(installed(build, 'frontal-cortex-2')).toBeNull();
   });
 
+  it('keeps an item out while its iconic variant is installed, and the variant beside its plain item', () => {
+    const iconicFirst = maxedBuild();
+    iconicFirst.install(slot('frontal-cortex-1'), item('axolotl'));
+    const plainFirst = maxedBuild();
+    plainFirst.install(slot('nervous-system-1'), item('reflex-tuner'));
+
+    iconicFirst.install(slot('frontal-cortex-2'), item('newton-module'));
+    plainFirst.install(slot('nervous-system-2'), item('revulsor'));
+
+    expect([
+      iconicFirst.installBlock(slot('frontal-cortex-2'), item('newton-module')),
+      plainFirst.installBlock(slot('nervous-system-2'), item('revulsor')),
+      installed(iconicFirst, 'frontal-cortex-2'),
+      installed(plainFirst, 'nervous-system-2'),
+    ]).toEqual([
+      { kind: 'twin', twin: item('axolotl'), slot: slot('frontal-cortex-1') },
+      { kind: 'twin', twin: item('reflex-tuner'), slot: slot('nervous-system-1') },
+      null,
+      null,
+    ]);
+  });
+
+  it('lets an iconic variant take the place of its plain item in the same slot', () => {
+    const build = maxedBuild();
+    build.install(slot('frontal-cortex-1'), item('newton-module'));
+
+    build.install(slot('frontal-cortex-1'), item('axolotl'));
+
+    expect(installed(build, 'frontal-cortex-1')?.[0]).toBe('axolotl');
+  });
+
   it('replaces the item a slot holds with another one', () => {
     const build = new Build(catalog);
     build.install(slot('arms-1'), item('mantis-blades'));

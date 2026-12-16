@@ -1,25 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
-import {
-  attunementAmountText,
-  attunementRuleText,
-  attunementText,
-  blockReason,
-  slotName,
-} from './cyberware-wording';
+import { attunementAmountText, attunementTexts, blockReason, slotName } from './cyberware-wording';
 
 const catalog = createGameCatalog();
 
 describe('cyberware wording', () => {
   it('words an attunement with its sign and unit, per attribute point', () => {
-    const texts = (['kerenzikov', 'camillo-ram-manager', 'bionic-joints'] as const).map((id) =>
-      attunementText(catalog.cyberware.item(id)),
-    );
+    const texts = (
+      ['kerenzikov', 'camillo-ram-manager', 'bionic-joints', 'chrome-compressor'] as const
+    ).map((id) => attunementTexts(catalog.cyberware.item(id)));
 
     expect(texts).toEqual([
-      '+0.1% crit chance per attribute point',
-      '-2 s cooldown of this cyberware per attribute point',
-      '+0.5 armor per attribute point',
+      ['+0.1% crit chance per attribute point'],
+      ['-2 s cooldown of this cyberware per attribute point'],
+      ['+0.5 armor per attribute point'],
+      [],
+    ]);
+  });
+
+  it('words each bonus of an attunement on a line of its own', () => {
+    expect(attunementTexts(catalog.cyberware.item('cellular-adapter'))).toEqual([
+      '+1% explosion resistance per attribute point',
+      '+0.5% tech weapon damage per attribute point',
+      '+0.5% health item recharge speed per attribute point',
+      '+0.5% grenade recharge speed per attribute point',
     ]);
   });
 
@@ -31,32 +35,6 @@ describe('cyberware wording', () => {
     ];
 
     expect(texts).toEqual(['+0.3% crit chance', '-10 s cooldown of this cyberware', '+3.33 armor']);
-  });
-
-  it("words how an attunement's amount follows from the attribute level and the value per point", () => {
-    const kerenzikov = catalog.cyberware.item('kerenzikov');
-    const camillo = catalog.cyberware.item('camillo-ram-manager');
-
-    const texts = [
-      attunementRuleText({
-        item: kerenzikov,
-        attribute: 'reflexes',
-        stat: 'crit-chance',
-        points: 15,
-        perPoint: 0.1,
-        amount: 1.5,
-      }),
-      attunementRuleText({
-        item: camillo,
-        attribute: 'intelligence',
-        stat: 'cyberware-cooldown',
-        points: 5,
-        perPoint: -2,
-        amount: -10,
-      }),
-    ];
-
-    expect(texts).toEqual(['15 × +0.1%', '5 × -2 s']);
   });
 
   it('names a locked slot by its perk and the level a perk with levels needs', () => {

@@ -41,7 +41,7 @@ describe('createWeaponDamageBonuses', () => {
 
   it('maps only attunement stats that some cyberware item carries', () => {
     const carried = new Set<string | undefined>(
-      catalog.cyberware.items.map((item) => item.attunement?.stat),
+      catalog.cyberware.items.flatMap((item) => item.attunements.map((each) => each.stat)),
     );
 
     const unused = Object.keys(ATTUNEMENT_WEAPON_BONUSES).filter((stat) => !carried.has(stat));

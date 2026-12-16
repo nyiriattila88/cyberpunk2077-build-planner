@@ -1,4 +1,5 @@
 import type { Catalog } from '../catalog/catalog';
+import type { Attunement } from '../catalog/cyberware-catalog';
 import type { WeaponDamageBonus } from '../catalog/weapon-damage-bonus-catalog';
 import type { Weapon, WeaponSlot } from '../catalog/inventory-catalog';
 import type { Confidence, StatId } from '../data/stats';
@@ -161,10 +162,9 @@ export function weaponDpsBreakdowns(
     const steps = [{ level: bonus.level, amount }];
     return { ...kept, source: { kind: 'skill', skill: bonus.skill, level, steps } };
   };
-  const attuned = (item: InstalledCyberware): OwnedBonus | null => {
-    const attunement = item.item.attunement;
-    const feeds = attunement === undefined ? undefined : ATTUNEMENT_WEAPON_BONUSES[attunement.stat];
-    if (attunement === undefined || feeds === undefined) return null;
+  const attuned = (item: InstalledCyberware, attunement: Attunement): OwnedBonus | null => {
+    const feeds = ATTUNEMENT_WEAPON_BONUSES[attunement.stat];
+    if (feeds === undefined) return null;
     const points = build.attribute(attunement.attribute);
     const rule = { kind: 'attunement', ...attunement, points } as const;
     return {
@@ -174,9 +174,12 @@ export function weaponDpsBreakdowns(
       source: { kind: 'cyberware', item: item.item, tier: item.tier, rule },
     };
   };
-  const bonuses = [...catalog.weaponDamageBonuses.map(owned), ...installed.map(attuned)].filter(
-    (bonus): bonus is OwnedBonus => bonus !== null,
-  );
+  const bonuses = [
+    ...catalog.weaponDamageBonuses.map(owned),
+    ...installed.flatMap((item) =>
+      item.item.attunements.map((attunement) => attuned(item, attunement)),
+    ),
+  ].filter((bonus): bonus is OwnedBonus => bonus !== null);
 
   return catalog.inventory.weaponSlots.flatMap((slot): readonly WeaponDpsBreakdown[] => {
     const equipped = build.weapon(slot);

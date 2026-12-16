@@ -14,17 +14,20 @@ import { createGameCatalog } from './game-catalog';
 
 const catalog = createGameCatalog();
 
-// The line as it reads, a range as "low to high".
+// The line as it reads, a range as "low to high", each of its points after a slash.
 const textOf = (line: EffectLine): string =>
-  line
-    .map((part) =>
-      part.kind === 'text'
-        ? part.text
-        : part.kind === 'value'
-          ? String(part.value)
-          : `${part.low} to ${part.high}`,
-    )
-    .join('');
+  [
+    line.parts
+      .map((part) =>
+        part.kind === 'text'
+          ? part.text
+          : part.kind === 'value'
+            ? String(part.value)
+            : `${part.low} to ${part.high}`,
+      )
+      .join(''),
+    ...line.points.map(textOf),
+  ].join(' / ');
 
 const cyberware = (id: Parameters<typeof catalog.cyberware.item>[0], tier: string) => {
   const item = catalog.cyberware.item(id);
@@ -99,6 +102,37 @@ describe('resolveEffects', () => {
   it('refuses a value that is not a number', () => {
     expect(resolve([{ text: '+{crit}%.', values: { crit: [1, Number.NaN, 3] } }])).toThrow(
       'The effect line 1 of the cyberware "test" has a value of {crit} that is not a number',
+    );
+  });
+
+  it('lists the points under their line at the tiers of the line, each with its own values', () => {
+    const effects = resolveEffects(
+      TIERS,
+      [
+        {
+          text: 'While active:',
+          from: 'T2+',
+          points: [
+            { text: '+{crit}% crit chance', values: { crit: [10, 15] } },
+            { text: 'No Stamina cost', from: 'T3' },
+          ],
+        },
+      ],
+      'test',
+    );
+
+    expect(TIERS.map((tier) => effects.get(tier)?.map(textOf))).toEqual([
+      [],
+      ['While active: / +10% crit chance'],
+      ['While active: / +15% crit chance / No Stamina cost'],
+    ]);
+  });
+
+  it('refuses a point from a tier its line does not have', () => {
+    expect(
+      resolve([{ text: 'Early:', to: 'T2', points: [{ text: 'Late.', from: 'T3' }] }]),
+    ).toThrow(
+      'The point 1 of the effect line 1 of the cyberware "test" applies at tiers the effect line 1 of the cyberware "test" does not have',
     );
   });
 });
@@ -263,7 +297,7 @@ describe('effectsAt, pinned from the wiki', () => {
         "This implant's own armor rises 240% while free RAM is under 10. Needs a cyberdeck.",
       ],
       ['ballistic-coprocessor', 'Ricochets deal 30% more damage.'],
-      ['second-heart', 'When Health would reach 0 it fills up instead, cooldown 220 s.'],
+      ['second-heart', 'Cooldown 220 s.'],
     ] as const;
 
     const missing = tops.filter(([id, line]) => !cyberware(id, 'T5++').includes(line));
@@ -291,18 +325,40 @@ describe('effectsAt, pinned from the wiki', () => {
     expect(Object.fromEntries(armor)).toEqual(tops);
   });
 
+  it('gives Chitin no line of its own, its health regen is its Body attunement', () => {
+    const item = catalog.cyberware.item('chitin');
+
+    expect([cyberware('chitin', 'T5++'), item.attunements.map((each) => each.stat)]).toEqual([
+      [],
+      ['health-regen'],
+    ]);
+  });
+
+  it('gives Cellular Adapter no line of its own, its four bonuses are its Technical Ability attunement', () => {
+    const item = catalog.cyberware.item('cellular-adapter');
+
+    expect(cyberware('cellular-adapter', 'T5++')).toEqual([]);
+    expect(item.attunements).toEqual([
+      { attribute: 'technical-ability', stat: 'explosion-resistance', perPoint: 1 },
+      { attribute: 'technical-ability', stat: 'tech-weapon-damage', perPoint: 0.5 },
+      { attribute: 'technical-ability', stat: 'health-item-recharge', perPoint: 0.5 },
+      { attribute: 'technical-ability', stat: 'grenade-recharge', perPoint: 0.5 },
+    ]);
+  });
+
   it('gives Subdermal Armor no line, its armor stays in the per-tier armor list', () => {
     const item = catalog.cyberware.item('subdermal-armor');
 
     expect([cyberware('subdermal-armor', 'T3'), item.armor?.length]).toEqual([[], 11]);
   });
 
-  it('words the Militech Apogee with its middle tier from the wiki, not a straight line', () => {
+  it('words the Militech Apogee with its middle tier from the wiki, each bonus on its own point', () => {
     expect(cyberware('militech-apogee', 'T5+')).toEqual([
-      'Starts at any charge. While active: time runs 85% slower for everyone but you.',
-      'While active: +17% headshot damage, crit chance and crit damage.',
-      'A kill while active: 10% more duration and 22% Stamina.',
-      'Lasts up to 6 s, cooldown 25 s.',
+      'Starts at any charge.',
+      'While active: / Time runs 85% slower for everyone but you / +17% headshot damage / +17% crit chance / +17% crit damage',
+      'A kill while active: / 10% more duration / +22% Stamina',
+      'Lasts up to 6 s.',
+      'Cooldown 25 s.',
     ]);
   });
 
