@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.9 - 2026-12-16
+
+- The weapon row of the Inventory tab has a fourth place, Arm cyberware, for the arm the build fights
+  with: Gorilla Arms, Mantis Blades or Monowire. It shows the arms slot of the Cyberware tab, so
+  picking one there installs it, removing it takes it out, and the Summary lists it after the
+  weapons. The Projectile Launch System stays on the grenade slot.
+- The stat and weapon damage breakdowns, the cyberware tiles and the search of every list were
+  reorganised with no visible change, and the tests grew from 579 to 692, covering every refusal of
+  the catalog.
+
 ## 0.7.8 - 2026-12-16
 
 - An effect that lists several bonuses shows each on a point of its own under its condition, as the
