@@ -10,7 +10,9 @@
   [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: a weapon stays at
   its highest tier, and `setWeaponTier` and its tier chips are gone. Amended on 2026-12-15, see the
   amendment below: the Blood Pump takes the health item slot, and a quick access slot that a
-  cyberware takes shows that cyberware
+  cyberware takes shows that cyberware. Amended on 2026-12-16, see the amendment below, which
+  replaces the lock of 2026-12-15: a quick access slot holds an item or one of its installed
+  cyberware, whichever the player picks
 - Date: 2026-12-05
 
 ## Context
@@ -169,6 +171,42 @@ grenade's slot.
   test that opens without the Bounce Back, and a new pinned build with Clutch Padding in place of the
   Blood Pump keeps both quick access items (`src/build/build-code.test.ts`).
 
+## Amendment (2026-12-16): a quick access slot holds an item or an installed cyberware, as the player picks
+
+The owner checked in the game on 2026-12-16: with the Blood Pump or a grenade launcher installed the
+player can still choose a health item or a grenade for the slot. That replaces the lock of the
+2026-12-15 amendment. Its `takenBy` data, and the slot showing an installed cyberware, stay.
+
+- **A slot holds an item or one of its installed takers.** `Loadout` (`src/build/loadout.ts`) keeps per
+  quick access slot either an item at its tier or a chosen installed cyberware of the slot's `takenBy`.
+  `quickSlotTaker` gives the cyberware the slot shows: none while it holds an item, else the chosen
+  one, else the first installed in data order, as before. `equipQuickItem` puts an item in over an
+  installed cyberware, and `chooseQuickSlotTaker` puts an installed one back, either one when Optical
+  Camo and a Projectile Launch System are both installed. `removeQuickItem` takes the item out and
+  leaves the slot to the first installed cyberware.
+- **No item is refused for a cyberware any more.** The block kind `taken` is gone and `quickItemBlock`
+  keeps `wrong-slot`. `normalize` leaves an item where it is, and drops a chosen cyberware once it is
+  out, so the slot falls back to the next installed one or to empty, or once it is the first installed
+  one, which the slot shows without a choice.
+- **One spelling in the code.** The item digit keeps its meaning, and 0 is an empty slot or the first
+  installed cyberware, which is what 0.7.1 wrote. A chosen other cyberware is written past the items,
+  as the number of items plus 1 plus its place in `takenBy`, a value no older code holds: after the
+  nine grenades that is 10 for Optical Camo and 11 for the Projectile Launch System. The radix stays
+  32, so a slot's items and `takenBy` entries together stay under 32, and the codec stops on more
+  (`quickSlotField` in `src/build/build-code.ts`). `heldWhileTaken` is gone: an item digit with a
+  cyberware installed opens with the item again. That is what a code with the Blood Pump and a health
+  item written before 0.7.1 meant, and a code with Optical Camo and a grenade, refused before 0.7.1,
+  now opens with the grenade.
+- **The pinned full build** with the Blood Pump and a Bounce Back opens with its Bounce Back again, and a
+  new pinned code holds Optical Camo and a Projectile Launch System with the launcher chosen
+  (`src/build/build-code.test.ts`).
+- **The pages.** The quick access tile shows what the slot holds, the cyberware or the item. Its list
+  starts with the slot's installed cyberware, each with its picture, its name and a note that it is
+  installed cyberware, then every item, none refused. A slot showing a cyberware has no remove button,
+  since the cyberware comes out on the Cyberware tab (`src/planner/inventory-tab.tsx`,
+  `src/planner/inventory-pickers.tsx`). The Summary lists what the slot holds
+  (`src/planner/loadout-summary.tsx`).
+
 ## Sources
 
 - `src/data/inventory-slots.ts:13,28,35,51,61@aafe73e`, `src/data/cyberware.ts:96,120@aafe73e`,
@@ -185,3 +223,5 @@ grenade's slot.
   slot, as the data branch read them on 2026-12-05
 - The owner's in-game check, 2026-12-15: the Blood Pump in the health item slot, the cyberware shown
   in the slot it takes
+- The owner's in-game check, 2026-12-16: a health item or a grenade can be chosen while the Blood Pump
+  or a grenade launcher is installed

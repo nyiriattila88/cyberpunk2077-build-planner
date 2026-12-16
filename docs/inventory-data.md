@@ -190,7 +190,9 @@ RAM when it is uploaded, so the planner can compare the costs in `ramCost` with 
 
 The planner's quick access has a health item slot and a combat gadget slot. The combat gadget slot holds
 one of a grenade, Optical Camo or the Projectile Launch System, the wiki says Optical Camo and the
-grenades cannot be installed together. The grenade slot's `takenBy` in `src/data/inventory-slots.ts` lists
+grenades cannot be installed together. The owner's in-game check of 2026-12-16 found that having one
+installed does not keep a grenade out: the player picks what the slot holds
+([data.md](data.md)). The grenade slot's `takenBy` in `src/data/inventory-slots.ts` lists
 Optical Camo and the four Projectile Launch Systems by their cyberware id. The perk Emergency Cloaking
 needs Optical Camo in that slot.
 

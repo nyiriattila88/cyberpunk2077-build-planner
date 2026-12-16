@@ -132,9 +132,9 @@ type ArmedWeapon = readonly [
   readonly (readonly [ModSocketId, WeaponModId])[],
 ];
 
-// Every cyberware slot, weapon, mod socket and quickhack slot filled: the loaded build with a cyberdeck
-// for Chrome Compressor and no cyberware in the combat gadget slot. Its Blood Pump takes the health
-// item slot, so the Bounce Back its codes hold is left out, see filledBuild.
+// Every slot filled, cyberware, weapons, mods, quickhacks and quick access items: the loaded build with
+// a cyberdeck for Chrome Compressor, no cyberware in the combat gadget slot and a Bounce Back in place
+// of its Blood Pump.
 const armedBuild = (): Build => {
   const build = loadedBuild();
   build.install(slot('integumentary-system-3'), item('proxishield'));
@@ -203,15 +203,23 @@ const armedBuild = (): Build => {
   return build;
 };
 
-// Every slot filled, both quick access items too: the armed build with Clutch Padding in place of the
-// Blood Pump, which leaves the health item slot to the Bounce Back.
+// The armed build with Clutch Padding in place of the Blood Pump, pinned while the Blood Pump kept a
+// health item out of its slot.
 const filledBuild = (): Build => {
   const build = armedBuild();
   build.install(slot('circulatory-system-2'), item('clutch-padding'));
-  const health = catalog.inventory.quickAccessSlot('health');
-  const bounceBack = health.items.find((each) => each.id === 'bounce-back');
-  if (bounceBack !== undefined) build.equipQuickItem(health, bounceBack);
-  build.setQuickItemTier(health, '5');
+  return build;
+};
+
+// Optical Camo and a Projectile Launch System installed, the launcher chosen for the grenade slot.
+const launcherBuild = (): Build => {
+  const build = maxedBuild();
+  build.install(slot('integumentary-system-1'), item('optical-camo'));
+  build.install(slot('arms-1'), item('projectile-launch-system'));
+  build.chooseQuickSlotTaker(
+    catalog.inventory.quickAccessSlot('grenade'),
+    item('projectile-launch-system'),
+  );
   return build;
 };
 
@@ -636,18 +644,21 @@ describe('createBuildCodec', () => {
     expect(code.length).toBe(115);
   });
 
-  it('opens the full build written before the Blood Pump took the health item slot without the item', () => {
+  it('reads back the full build with a Bounce Back in place of its Blood Pump, the health item kept', () => {
     const health = catalog.inventory.quickAccessSlot('health');
+    const written =
+      '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdoYb2lNaMgX-bkKjXuFwIx9tHqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE';
 
-    const decoded = codec.decode(
-      '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdoYb2lNaMgX-bkKjXuFwIx9tHqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
-    );
+    const decoded = codec.decode(written);
 
-    expect([decoded?.quickSlotTaken(health)?.item.id, decoded?.quickItem(health)]).toEqual([
-      'blood-pump',
+    expect([decoded?.quickItem(health)?.item.id, decoded?.quickSlotTaker(health)]).toEqual([
+      'bounce-back',
       null,
     ]);
-    expect(decoded && codec.encode(decoded)).toBe(codec.encode(armedBuild()));
+    expect([decoded && codec.encode(decoded), codec.encode(armedBuild())]).toEqual([
+      written,
+      written,
+    ]);
   });
 
   it('rejects a code with a mod the weapon does not take', () => {
@@ -691,36 +702,55 @@ describe('createBuildCodec', () => {
     expect(codec.decode(codeOf(quickhackDigit(0)))).toBeNull();
   });
 
-  it('opens a code with a grenade while Optical Camo takes the combat gadget slot without the grenade', () => {
+  it('opens a code with a grenade while Optical Camo is installed with the grenade', () => {
     const build = new Build(catalog);
     build.install(slot('integumentary-system-3'), item('optical-camo'));
-    const withCamo = codec.encode(build);
+    const withGrenade = codeOf(valueOf(codec.encode(build)) + GRENADE_DIGIT + 2n * GRENADE_TIER);
     const grenade = catalog.inventory.quickAccessSlot('grenade');
 
-    const decoded = codec.decode(codeOf(valueOf(withCamo) + GRENADE_DIGIT + 2n * GRENADE_TIER));
-
-    expect(codec.decode(codeOf(GRENADE_DIGIT))?.quickItem(grenade)?.item.id).toBe(
-      'char-incendiary-grenade',
-    );
-    expect([decoded?.quickSlotTaken(grenade)?.item.id, decoded?.quickItem(grenade)]).toEqual([
-      'optical-camo',
-      null,
-    ]);
-    expect(decoded && codec.encode(decoded)).toBe(withCamo);
-  });
-
-  it('rejects a grenade past the end of its list or a tier no grenade has while Optical Camo takes its slot', () => {
-    const build = new Build(catalog);
-    build.install(slot('integumentary-system-3'), item('optical-camo'));
-    const withCamo = valueOf(codec.encode(build));
-    const grenades = BigInt(catalog.inventory.quickAccessSlot('grenade').items.length);
+    const decoded = codec.decode(withGrenade);
 
     expect([
-      codec.decode(codeOf(withCamo + grenades * GRENADE_DIGIT)),
-      codec.decode(codeOf(withCamo + (grenades + 1n) * GRENADE_DIGIT)),
-      codec.decode(codeOf(withCamo + GRENADE_DIGIT + 9n * GRENADE_TIER)),
-      codec.decode(codeOf(withCamo + GRENADE_DIGIT + 10n * GRENADE_TIER)),
-    ]).toEqual([expect.any(Build), null, expect.any(Build), null]);
+      decoded?.quickItem(grenade)?.item.id,
+      decoded?.quickItem(grenade)?.tier,
+      decoded?.quickSlotTaker(grenade),
+    ]).toEqual(['char-incendiary-grenade', '4+', null]);
+    expect(decoded && codec.encode(decoded)).toBe(withGrenade);
+  });
+
+  // Shared links carry it. The launcher's digit is past the nine grenades: 10 for Optical Camo, 11 for
+  // the Projectile Launch System.
+  it('writes a chosen launcher past the grenades and reads it back chosen', () => {
+    const grenade = catalog.inventory.quickAccessSlot('grenade');
+    const shownCamo = launcherBuild();
+    shownCamo.chooseQuickSlotTaker(grenade, item('optical-camo'));
+
+    const code = codec.encode(launcherBuild());
+    const decoded = codec.decode(code);
+
+    expect(decoded?.quickSlotTaker(grenade)?.item.id).toBe('projectile-launch-system');
+    expect(valueOf(code) - valueOf(codec.encode(shownCamo))).toBe(11n * GRENADE_DIGIT);
+    expect(decoded && codec.encode(decoded)).toBe(code);
+    expect(code).toBe(
+      '~En1f_AGqNsP0e8spUXzX1qiuhPpFuwAAAAAAAAAAAAAAAAAAAAJDQIpTKWNMOJb1mopAzOM-fIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+    );
+  });
+
+  it('rejects a taker digit for the taker shown without a choice, one not installed, past the takers or with a tier', () => {
+    const build = maxedBuild();
+    build.install(slot('integumentary-system-1'), item('optical-camo'));
+    build.install(slot('arms-1'), item('projectile-launch-system'));
+    const both = valueOf(codec.encode(build));
+    const { items, takenBy } = catalog.inventory.quickAccessSlot('grenade');
+    const taker = (index: number): bigint => BigInt(items.length + 1 + index) * GRENADE_DIGIT;
+
+    expect([
+      codec.decode(codeOf(both + taker(1))),
+      codec.decode(codeOf(both + taker(0))),
+      codec.decode(codeOf(both + taker(2))),
+      codec.decode(codeOf(both + taker(takenBy.length))),
+      codec.decode(codeOf(both + taker(1) + GRENADE_TIER)),
+    ]).toEqual([expect.any(Build), null, null, null, null]);
   });
 
   it('reads back a named build, accents and an emoji included', () => {

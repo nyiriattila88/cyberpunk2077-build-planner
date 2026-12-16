@@ -50,8 +50,9 @@ export type QuickAccessType = 'health' | 'grenade';
 export type QuickAccessSlotData = {
   readonly id: QuickAccessType;
   readonly name: string;
-  // The cyberware that takes the slot while installed, so the slot holds no item then. The first one
-  // installed in this order is the one the slot shows.
+  // The cyberware the slot can hold in place of an item while installed, its takers. Without an item or
+  // a choice the slot shows the first one installed in this order. Build codes write a chosen taker
+  // by its place here, so a new one goes at the end and an entry is never moved or removed.
   readonly takenBy: readonly CyberwareId[];
 };
 

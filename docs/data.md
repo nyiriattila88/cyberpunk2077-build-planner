@@ -186,11 +186,12 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
   NetWatch Netdriver 8, the one value the wiki gives each.
 - **Mod slots of a plain weapon.** None at tier 1 and two from tier 2, the most the game can roll:
   the second slot comes by chance, see question 9.
-- **Combat gadget slot.** Optical Camo and all four Projectile Launch Systems take it, so a build with
-  one of them has no grenade.
-- **Health item slot.** The Blood Pump takes it, so a build with the Blood Pump has no health item, and
-  the game shows the cyberware that takes a quick access slot in that slot. Source: the owner's
-  in-game check, 2026-12-15.
+- **Combat gadget slot.** It holds a grenade, Optical Camo or one of the four Projectile Launch
+  Systems, whichever the player picks: having one of them installed does not keep a grenade out.
+  Source: the owner's in-game check, 2026-12-16.
+- **Health item slot.** It holds a health item or the Blood Pump, whichever the player picks, and the
+  game shows the cyberware in the slot that holds it. Sources: the owner's in-game checks, 2026-12-15
+  for the Blood Pump in the slot and 2026-12-16 for a health item in its place.
 - **Blackwall Gateway** needs the Militech Canto.
 - **Vehicle quickhacks take no deck slot.** [Carhacker](https://cyberpunk.fandom.com/wiki/Carhacker) (rev 280453) opens them, and
   each of their pages says it comes pre-installed on every cyberdeck: [Floor It](https://cyberpunk.fandom.com/wiki/Floor_It) (rev

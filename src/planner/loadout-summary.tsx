@@ -76,8 +76,8 @@ function WeaponSummary({
   );
 }
 
-// A quick access slot's item, or the installed cyberware that takes the slot, or nothing when it is
-// empty.
+// A quick access slot's item, or the installed cyberware it holds in place of one, or nothing when it
+// is empty.
 function QuickSlotSummary({
   catalog,
   build,
@@ -87,19 +87,19 @@ function QuickSlotSummary({
   readonly build: BuildView;
   readonly slot: QuickAccessSlot;
 }): JSX.Element | null {
-  const taken = build.quickSlotTaken(slot);
-  if (taken !== null) {
+  const taker = build.quickSlotTaker(slot);
+  if (taker !== null) {
     return (
       <li>
         <SummaryEntry
-          label={`${slot.name}: ${taken.item.name}`}
+          label={`${slot.name}: ${taker.item.name}`}
           className="summary-item"
           popup={() => (
-            <CyberwareDetails catalog={catalog} build={build} item={taken.item} tier={taken.tier} />
+            <CyberwareDetails catalog={catalog} build={build} item={taker.item} tier={taker.tier} />
           )}
         >
-          <img src={cyberwareIconUrl(taken.item.id)} alt="" width="40" height="40" />
-          <span className="summary-name">{taken.item.name}</span>
+          <img src={cyberwareIconUrl(taker.item.id)} alt="" width="40" height="40" />
+          <span className="summary-name">{taker.item.name}</span>
           <small>{slot.name}</small>
         </SummaryEntry>
       </li>
@@ -124,8 +124,8 @@ function QuickSlotSummary({
   );
 }
 
-// The weapons slot by slot as picture cards with their mods, then the quick access items and the
-// cyberware that takes a quick access slot.
+// The weapons slot by slot as picture cards with their mods, then what the quick access slots hold:
+// an item or an installed cyberware.
 export function InventorySummary({
   catalog,
   build,
@@ -137,7 +137,7 @@ export function InventorySummary({
 }): JSX.Element {
   const { weaponSlots, quickAccessSlots } = catalog.inventory;
   const filled = quickAccessSlots.filter(
-    (slot) => build.quickSlotTaken(slot) !== null || build.quickItem(slot) !== null,
+    (slot) => build.quickSlotTaker(slot) !== null || build.quickItem(slot) !== null,
   );
   return (
     <div className="summary-loadout">

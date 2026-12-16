@@ -1,4 +1,5 @@
-import type { WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
+import type { Cyberware } from '../catalog/cyberware-catalog';
+import type { QuickAccessSlot, WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModBlock, QuickItemBlock } from '../build/loadout';
 import type { ModSocketId } from '../data/inventory-slots';
 import type { ModSlotType, ModType } from '../data/weapon-mods';
@@ -85,15 +86,6 @@ export const modTypeLabel = (type: ModSlotType): string => MOD_TYPE_LABELS[type]
 // A weapon or quick access item tier as the game writes it, such as T5++.
 export const weaponTierLabel = (tier: WeaponTier): string => `T${tier}`;
 
-// A weapon's or item's tiers as a range, or its one tier: "T2 to T5++".
-export const weaponTierRange = (tiers: {
-  readonly min: WeaponTier;
-  readonly max: WeaponTier;
-}): string =>
-  tiers.min === tiers.max
-    ? weaponTierLabel(tiers.min)
-    : `${weaponTierLabel(tiers.min)} to ${weaponTierLabel(tiers.max)}`;
-
 // "Weapon 2" for the second slot of the weapon wheel.
 export const weaponSlotName = (slot: WeaponSlot): string => `Weapon ${slot.number}`;
 
@@ -115,16 +107,21 @@ export function modBlockReason(block: ModBlock): string {
   }
 }
 
-// Why an item cannot go into a quick access slot: the Blood Pump takes the health item slot, Optical
-// Camo or a Projectile Launch System the grenade slot.
-export function quickItemBlockReason(block: QuickItemBlock): string {
-  switch (block.kind) {
-    case 'wrong-slot':
-      return 'Not for this slot';
-    case 'taken':
-      return `${block.cyberware.name} takes the slot`;
-  }
-}
+const QUICK_ITEM_BLOCK_REASONS: Readonly<Record<QuickItemBlock['kind'], string>> = {
+  'wrong-slot': 'Not for this slot',
+};
+
+// Why an item cannot go into a quick access slot.
+export const quickItemBlockReason = (block: QuickItemBlock): string =>
+  QUICK_ITEM_BLOCK_REASONS[block.kind];
+
+// Beside a cyberware a quick access slot can show in place of an item, which comes out on the
+// Cyberware tab.
+export const QUICK_TAKER_NOTE = 'Installed cyberware';
+
+// A quick access slot showing a cyberware: "Grenade: Optical Camo, installed cyberware".
+export const quickTakerLabel = (slot: QuickAccessSlot, cyberware: Cyberware): string =>
+  `${slot.name}: ${cyberware.name}, installed cyberware`;
 
 // The wiki's type of a scope, muzzle or mod, such as "Short scope" or "Blade mod".
 export const modKindLabel = (type: ModType): string => MOD_KIND_LABELS[type];

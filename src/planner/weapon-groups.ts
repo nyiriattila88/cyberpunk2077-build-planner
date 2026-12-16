@@ -7,7 +7,8 @@ export type MeleeKind = Exclude<WeaponKind, GunKind>;
 // melee weapon by its kind alone, so a throwing knife and a throwing axe are both Throwable.
 export type WeaponGroup = WeaponClass | MeleeKind;
 
-const isGunKind = (kind: WeaponKind): kind is GunKind => GUN_KINDS.some((gun) => gun === kind);
+export const isGunKind = (kind: WeaponKind): kind is GunKind =>
+  GUN_KINDS.some((gun) => gun === kind);
 
 export const weaponGroupOf = (weapon: Pick<Weapon, 'class' | 'kind'>): WeaponGroup =>
   isGunKind(weapon.kind) ? weapon.class : weapon.kind;

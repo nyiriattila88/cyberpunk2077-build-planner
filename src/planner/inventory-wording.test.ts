@@ -7,9 +7,10 @@ import {
   preinstalledText,
   modBlockReason,
   quickItemBlockReason,
+  quickTakerLabel,
   socketOpensText,
   weaponSlotName,
-  weaponTierRange,
+  weaponTierLabel,
 } from './inventory-wording';
 
 const catalog = createGameCatalog();
@@ -39,17 +40,19 @@ describe('inventory wording', () => {
     ]);
   });
 
-  it('names the cyberware that takes the grenade or the health item slot', () => {
-    const camo = catalog.cyberware.item('optical-camo');
-    const pump = catalog.cyberware.item('blood-pump');
+  it('names the installed cyberware a grenade or health item slot shows, and an item of the other slot', () => {
+    const { quickAccessSlot } = catalog.inventory;
+    const { item } = catalog.cyberware;
 
-    expect(quickItemBlockReason({ kind: 'taken', cyberware: camo })).toBe(
-      'Optical Camo takes the slot',
-    );
-    expect(quickItemBlockReason({ kind: 'taken', cyberware: pump })).toBe(
-      'Blood Pump takes the slot',
-    );
-    expect(quickItemBlockReason({ kind: 'wrong-slot' })).toBe('Not for this slot');
+    expect([
+      quickTakerLabel(quickAccessSlot('grenade'), item('optical-camo')),
+      quickTakerLabel(quickAccessSlot('health'), item('blood-pump')),
+      quickItemBlockReason({ kind: 'wrong-slot' }),
+    ]).toEqual([
+      'Grenade: Optical Camo, installed cyberware',
+      'Health item: Blood Pump, installed cyberware',
+      'Not for this slot',
+    ]);
   });
 
   it('words a mod type, whether it is iconic and the weapons it fits', () => {
@@ -76,9 +79,8 @@ describe('inventory wording', () => {
     ]);
   });
 
-  it('writes tiers with their T, a range or one tier, and when a socket opens', () => {
-    expect(weaponTierRange({ min: '2', max: '5++' })).toBe('T2 to T5++');
-    expect(weaponTierRange({ min: '5', max: '5' })).toBe('T5');
+  it('writes tiers with their T, and when a socket opens', () => {
+    expect(weaponTierLabel('5++')).toBe('T5++');
     expect(socketOpensText('4')).toBe('Opens at T4');
   });
 });

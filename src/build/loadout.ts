@@ -68,13 +68,17 @@ export type QuickhackBlock =
 
 export type EquippedItem = { readonly item: QuickAccessItem; readonly tier: WeaponTier };
 
-// Why an item cannot go into a quick access slot: it is for the other slot, or an installed cyberware
-// takes the slot.
-export type QuickItemBlock =
-  { readonly kind: 'wrong-slot' } | { readonly kind: 'taken'; readonly cyberware: Cyberware };
+// Why an item cannot go into a quick access slot: it is for the other slot.
+export type QuickItemBlock = { readonly kind: 'wrong-slot' };
 
 // An installed cyberware item at its tier.
 type CyberwareAtTier = { readonly item: Cyberware; readonly tier: Tier };
+
+// What the player put into a quick access slot: an item at its tier, or one of the slot's installed
+// takers other than the one the slot shows without a choice.
+type QuickSlotContent =
+  | { readonly kind: 'item'; readonly equipped: EquippedItem }
+  | { readonly kind: 'taker'; readonly item: Cyberware };
 
 // What the loadout reads from the build's cyberware.
 export type LoadoutCyberware = {
@@ -103,7 +107,7 @@ export class Loadout {
   readonly #weapons = new Map<WeaponSlotId, EquippedWeapon>();
   // By the cyberdeck slot, counted from 0.
   readonly #quickhacks = new Map<number, Omit<SlottedQuickhack, 'ram'>>();
-  readonly #items = new Map<QuickAccessType, EquippedItem>();
+  readonly #quickSlots = new Map<QuickAccessType, QuickSlotContent>();
 
   constructor(catalog: InventoryCatalog, cyberware: LoadoutCyberware) {
     this.#catalog = catalog;
@@ -113,22 +117,22 @@ export class Loadout {
   copyInto(target: Loadout): void {
     for (const [id, equipped] of this.#weapons) target.#weapons.set(id, equipped);
     for (const [index, slotted] of this.#quickhacks) target.#quickhacks.set(index, slotted);
-    for (const [id, equipped] of this.#items) target.#items.set(id, equipped);
+    for (const [id, content] of this.#quickSlots) target.#quickSlots.set(id, content);
   }
 
   isEmpty(): boolean {
-    return this.#weapons.size === 0 && this.#quickhacks.size === 0 && this.#items.size === 0;
+    return this.#weapons.size === 0 && this.#quickhacks.size === 0 && this.#quickSlots.size === 0;
   }
 
   clear(): void {
     this.#weapons.clear();
     this.#quickhacks.clear();
-    this.#items.clear();
+    this.#quickSlots.clear();
   }
 
   clearWeaponsAndItems(): void {
     this.#weapons.clear();
-    this.#items.clear();
+    this.#quickSlots.clear();
   }
 
   clearQuickhacks(): void {
@@ -282,34 +286,63 @@ export class Loadout {
 
   // --- Quick access
 
+  // The item in the slot, or null when the slot shows a taker or is empty.
   quickItem(slot: QuickAccessSlot): EquippedItem | null {
-    return this.#items.get(slot.id) ?? null;
+    const content = this.#quickSlots.get(slot.id);
+    return content?.kind === 'item' ? content.equipped : null;
   }
 
-  // The installed cyberware that takes the slot, the first in the slot's data order, or null when the
-  // slot is free.
-  quickSlotTaken(slot: QuickAccessSlot): CyberwareAtTier | null {
+  // The installed cyberware of the slot's `takenBy`, in its data order: what the slot can show in
+  // place of an item.
+  quickSlotTakers(slot: QuickAccessSlot): readonly CyberwareAtTier[] {
     const installed = this.#cyberware.installed();
-    for (const item of slot.takenBy) {
+    return slot.takenBy.flatMap((item) => {
       const found = installed.find((each) => each.item === item);
-      if (found !== undefined) return found;
-    }
-    return null;
+      return found === undefined ? [] : [found];
+    });
+  }
+
+  // The taker the player chose for the slot, or null when it holds an item, is empty or shows the
+  // first installed taker, which needs no choice.
+  quickSlotChosenTaker(slot: QuickAccessSlot): Cyberware | null {
+    const content = this.#quickSlots.get(slot.id);
+    return content?.kind === 'taker' ? content.item : null;
+  }
+
+  // The taker the slot shows: none while it holds an item, else the chosen one, else the first
+  // installed in the slot's data order, or null when none is installed.
+  quickSlotTaker(slot: QuickAccessSlot): CyberwareAtTier | null {
+    if (this.quickItem(slot) !== null) return null;
+    const takers = this.quickSlotTakers(slot);
+    const chosen = this.quickSlotChosenTaker(slot);
+    return takers.find((each) => each.item === chosen) ?? takers[0] ?? null;
   }
 
   quickItemBlock(slot: QuickAccessSlot, item: QuickAccessItem): QuickItemBlock | null {
-    if (item.type !== slot.id) return { kind: 'wrong-slot' };
-    const taken = this.quickSlotTaken(slot);
-    return taken === null ? null : { kind: 'taken', cyberware: taken.item };
+    return item.type === slot.id ? null : { kind: 'wrong-slot' };
   }
 
+  // The item goes in at its highest tier, in place of what the slot held or showed.
   equipQuickItem(slot: QuickAccessSlot, item: QuickAccessItem): void {
     if (this.quickItemBlock(slot, item) !== null) return;
-    this.#items.set(slot.id, { item, tier: highest(item.tierList, item.tiers.max) });
+    this.#quickSlots.set(slot.id, {
+      kind: 'item',
+      equipped: { item, tier: highest(item.tierList, item.tiers.max) },
+    });
   }
 
+  // Puts an installed taker of the slot in place of its item. The first installed one is what the
+  // slot shows without a choice, so choosing it keeps none.
+  chooseQuickSlotTaker(slot: QuickAccessSlot, cyberware: Cyberware): void {
+    const takers = this.quickSlotTakers(slot);
+    if (!takers.some((each) => each.item === cyberware)) return;
+    if (takers[0]?.item === cyberware) this.#quickSlots.delete(slot.id);
+    else this.#quickSlots.set(slot.id, { kind: 'taker', item: cyberware });
+  }
+
+  // Takes the item out, which leaves the slot to its first installed taker, or empty.
   removeQuickItem(slot: QuickAccessSlot): void {
-    this.#items.delete(slot.id);
+    if (this.quickItem(slot) !== null) this.#quickSlots.delete(slot.id);
   }
 
   canSetQuickItemTier(slot: QuickAccessSlot, tier: WeaponTier): boolean {
@@ -319,22 +352,21 @@ export class Loadout {
   setQuickItemTier(slot: QuickAccessSlot, tier: WeaponTier): void {
     const equipped = this.quickItem(slot);
     if (equipped === null || !this.canSetQuickItemTier(slot, tier)) return;
-    this.#items.set(slot.id, { ...equipped, tier });
+    this.#quickSlots.set(slot.id, { kind: 'item', equipped: { ...equipped, tier } });
   }
 
   // Takes out what a cyberware change has left without a place: every quickhack without a cyberdeck,
-  // the ones past the last slot of a smaller one or needing another one, and the item of a quick
-  // access slot a cyberware takes: the grenade for Optical Camo or a Projectile Launch System, the
-  // health item for the Blood Pump.
+  // the ones past the last slot of a smaller one or needing another one, and the chosen taker of a
+  // quick access slot once it is out or has become the slot's first installed taker. An item stays.
   normalize(): void {
     for (const [index, slotted] of this.#quickhacks) {
       if (this.quickhackBlock(index, slotted.quickhack) !== null) this.#quickhacks.delete(index);
     }
     for (const slot of this.#catalog.quickAccessSlots) {
-      const equipped = this.quickItem(slot);
-      if (equipped !== null && this.quickItemBlock(slot, equipped.item) !== null) {
-        this.#items.delete(slot.id);
-      }
+      const chosen = this.quickSlotChosenTaker(slot);
+      if (chosen === null) continue;
+      this.#quickSlots.delete(slot.id);
+      this.chooseQuickSlotTaker(slot, chosen);
     }
   }
 

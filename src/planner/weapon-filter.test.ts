@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { createGameCatalog } from '../catalog/game-catalog';
+import type { Weapon } from '../catalog/inventory-catalog';
+import { filterWeapons, offeredGunKinds, type WeaponFilter } from './weapon-filter';
+
+const { weapons } = createGameCatalog().inventory;
+
+const NO_FILTER: WeaponFilter = { groups: [], kinds: [], iconicOnly: false, query: '' };
+
+const ids = (list: readonly Weapon[]): readonly string[] => list.map((weapon) => weapon.id);
+
+describe('filterWeapons', () => {
+  it('lets every weapon through in list order when nothing is chosen', () => {
+    const shown = filterWeapons(weapons, NO_FILTER);
+
+    expect(ids(shown)).toEqual(ids(weapons));
+  });
+
+  it('shows the weapons of either chosen class', () => {
+    const shown = filterWeapons(weapons, { ...NO_FILTER, groups: ['pistol', 'revolver'] });
+
+    expect(new Set(shown.map((weapon) => weapon.class))).toEqual(new Set(['pistol', 'revolver']));
+    expect(shown.length).toBe(
+      weapons.filter((weapon) => weapon.class === 'pistol' || weapon.class === 'revolver').length,
+    );
+  });
+
+  it('shows the guns of either chosen kind', () => {
+    const shown = filterWeapons(weapons, {
+      ...NO_FILTER,
+      groups: ['pistol'],
+      kinds: ['tech', 'power'],
+    });
+
+    expect(new Set(shown.map((weapon) => weapon.kind))).toEqual(new Set(['tech', 'power']));
+    expect(ids(shown)).not.toContain('a-22b-chao');
+  });
+
+  it('keeps the melee weapons of a chosen melee group whatever gun kinds are chosen', () => {
+    const shown = filterWeapons(weapons, {
+      ...NO_FILTER,
+      groups: ['pistol', 'blade'],
+      kinds: ['smart'],
+    });
+
+    expect(new Set(shown.map((weapon) => weapon.kind))).toEqual(new Set(['smart', 'blade']));
+  });
+
+  it('shows only iconic weapons when asked, and both kinds otherwise', () => {
+    const pistols = { ...NO_FILTER, groups: ['pistol'] } as const;
+
+    const iconicOnly = filterWeapons(weapons, { ...pistols, iconicOnly: true });
+    const all = filterWeapons(weapons, pistols);
+
+    expect(iconicOnly.every((weapon) => weapon.iconic)).toBe(true);
+    expect(ids(iconicOnly)).toContain('crimestopper');
+    expect(ids(all)).toEqual(expect.arrayContaining(['crimestopper', 'a-22b-chao']));
+  });
+
+  it('matches the search anywhere in the name, ignoring case and surrounding spaces', () => {
+    const shown = filterWeapons(weapons, { ...NO_FILTER, query: '  CRIME ' });
+
+    expect(ids(shown)).toEqual(['crimestopper']);
+  });
+});
+
+describe('offeredGunKinds', () => {
+  it('offers every gun kind without a chosen group, and only those the chosen groups have', () => {
+    expect([
+      offeredGunKinds(weapons, []),
+      offeredGunKinds(weapons, ['revolver']),
+      offeredGunKinds(weapons, ['blade']),
+    ]).toEqual([['power', 'smart', 'tech'], ['power', 'tech'], []]);
+  });
+});
