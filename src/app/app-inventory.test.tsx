@@ -36,6 +36,47 @@ const tile = (name: RegExp): HTMLElement => screen.getByRole('button', { name })
 
 const picker = (name: RegExp): HTMLElement => screen.getByRole('region', { name });
 
+// The weapon list's row of filters. Queries stay inside it, since naming every button of a list of
+// some 180 weapons is slow.
+const filterRow = (): HTMLElement => {
+  const row = document.querySelector<HTMLElement>('.inv-filters');
+  if (row === null) throw new Error('The weapon list has no filters');
+  return row;
+};
+
+// The button of a weapon filter with several choices, named by the filter and what it holds.
+const filterButton = (filter: string): HTMLElement =>
+  within(filterRow()).getByRole('button', { name: new RegExp(`^${filter}:`) });
+
+const boxLabels = (scope: HTMLElement): (string | undefined)[] =>
+  within(scope)
+    .getAllByRole('checkbox')
+    .map((box) => box.closest('label')?.textContent);
+
+// Clicks the named boxes of a weapon filter with several choices, then closes its list.
+const toggleIn = async (user: UserEvent, filter: string, labels: readonly string[]) => {
+  await user.click(filterButton(filter));
+  const list = screen.getByRole('dialog', { name: filter });
+  for (const label of labels) await user.click(within(list).getByRole('checkbox', { name: label }));
+  await user.keyboard('{Escape}');
+};
+
+// The boxes a weapon filter offers.
+const filterOptions = async (user: UserEvent, filter: string) => {
+  await user.click(filterButton(filter));
+  const labels = boxLabels(screen.getByRole('dialog', { name: filter }));
+  await user.keyboard('{Escape}');
+  return labels;
+};
+
+// Whether the weapon list shows each named weapon, read from the names the list shows.
+const listed = (names: readonly RegExp[]): boolean[] => {
+  const shown = [...picker(/^Weapons for Weapon 1/).querySelectorAll('.inv-item-name')].map(
+    (name) => name.textContent,
+  );
+  return names.map((name) => shown.some((each) => name.test(each)));
+};
+
 const decoded = (code: string | null | undefined): Build | null =>
   code ? codec.decode(code) : null;
 
@@ -67,10 +108,7 @@ describe('App inventory', () => {
     const { user, shown } = await openTab('Inventory');
 
     await user.click(tile(/^Weapon 1: empty/));
-    await user.selectOptions(
-      screen.getByRole('combobox', { name: 'Weapon class' }),
-      'assault-rifle',
-    );
+    await toggleIn(user, 'Weapon class', ['Assault rifle']);
     await user.click(
       within(picker(/^Weapons for Weapon 1/)).getByRole('button', { name: /^M251s Ajax/ }),
     );
@@ -92,106 +130,142 @@ describe('App inventory', () => {
   it('filters the weapon list by gun type together with the class and the search', async () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
-    const list = picker(/^Weapons for Weapon 1/);
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon class' }), 'pistol');
-    const type = screen.getByRole('combobox', { name: 'Weapon type' });
-    const options = within(type)
-      .getAllByRole('option')
-      .map((option) => option.textContent);
-    await user.selectOptions(type, 'smart');
-    const smartPistols = [/^A-22B Chao/, /^Crimestopper/, /^3516/, /^Catahoula/].map(
-      (name) => within(list).queryByRole('button', { name }) !== null,
-    );
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    const options = await filterOptions(user, 'Weapon type');
+    await toggleIn(user, 'Weapon type', ['Smart']);
+    const smartPistols = listed([/^A-22B Chao/, /^Crimestopper/, /^3516/, /^Catahoula/]);
     await user.type(screen.getByRole('searchbox', { name: 'Search weapons' }), 'crime');
 
-    expect(options).toEqual(['All types', 'Power', 'Smart', 'Tech']);
+    expect(options).toEqual(['Power', 'Smart', 'Tech']);
     expect(smartPistols).toEqual([true, true, false, false]);
-    expect(within(list).queryByRole('button', { name: /^A-22B Chao/ })).toBeNull();
-    expect(within(list).getByRole('button', { name: /^Crimestopper/ })).toBeInTheDocument();
+    expect(listed([/^A-22B Chao/, /^Crimestopper/])).toEqual([false, true]);
   });
 
-  it('offers only the types the class has and hides the type filter when that leaves no choice', async () => {
+  it('shows the weapons of both classes chosen and names them on the filter', async () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
-    const classSelect = screen.getByRole('combobox', { name: 'Weapon class' });
-    const typeOptions = (): (string | null)[] =>
-      within(screen.getByRole('combobox', { name: 'Weapon type' }))
-        .getAllByRole('option')
-        .map((option) => option.textContent);
+    const unfiltered = filterButton('Weapon class').textContent;
 
-    await user.selectOptions(classSelect, 'revolver');
-    const revolverTypes = typeOptions();
-    await user.selectOptions(classSelect, 'hmg');
-    const hmgFilter = screen.queryByRole('combobox', { name: 'Weapon type' });
-    await user.selectOptions(classSelect, 'blade');
+    await toggleIn(user, 'Weapon class', ['Pistol', 'Revolver']);
 
-    expect(revolverTypes).toEqual(['All types', 'Power', 'Tech']);
+    expect(unfiltered).toBe('All classes');
+    expect(filterButton('Weapon class')).toHaveTextContent('Pistol, Revolver');
+    expect(listed([/^Crimestopper/, /^Amnesty/, /^Coronation/, /^Pizdets/, /^Byakko/])).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it('shows the guns of both types chosen and none of the third', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    const unfiltered = filterButton('Weapon type').textContent;
+
+    await toggleIn(user, 'Weapon type', ['Tech', 'Power']);
+
+    expect(unfiltered).toBe('All types');
+    expect(filterButton('Weapon type')).toHaveTextContent('Power, Tech');
+    expect(listed([/^3516/, /^Catahoula/, /^A-22B Chao/, /^Crimestopper/])).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it('offers only the types the classes have and hides the type filter when that leaves no choice', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+
+    await toggleIn(user, 'Weapon class', ['Revolver']);
+    const revolverTypes = await filterOptions(user, 'Weapon type');
+    await toggleIn(user, 'Weapon class', ['Revolver', 'HMG']);
+    const hmgFilter = screen.queryByRole('button', { name: /^Weapon type:/ });
+    await toggleIn(user, 'Weapon class', ['HMG', 'Blade']);
+
+    expect(revolverTypes).toEqual(['Power', 'Tech']);
     expect(hmgFilter).toBeNull();
-    expect(screen.queryByRole('combobox', { name: 'Weapon type' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Weapon type:/ })).toBeNull();
   });
 
-  it('drops the gun type when a melee group is chosen', async () => {
+  it('forgets a chosen gun type once the classes have none, so it hides no gun chosen later', async () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
-    const classSelect = screen.getByRole('combobox', { name: 'Weapon class' });
-    await user.selectOptions(classSelect, 'pistol');
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon type' }), 'tech');
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    await toggleIn(user, 'Weapon type', ['Tech']);
+    await toggleIn(user, 'Weapon class', ['Pistol', 'Blade']);
+    const blades = listed([/^Byakko/, /^Catahoula/]);
 
-    await user.selectOptions(classSelect, 'blade');
+    await toggleIn(user, 'Weapon class', ['Pistol']);
 
-    expect(
-      within(picker(/^Weapons for Weapon 1/)).getByRole('button', { name: /^Byakko/ }),
-    ).toBeInTheDocument();
+    expect(blades).toEqual([true, false]);
+    expect(filterButton('Weapon type')).toHaveTextContent('All types');
+    expect(listed([/^Byakko/, /^Catahoula/, /^A-22B Chao/])).toEqual([true, true, true]);
   });
 
   it('groups the melee weapons as Blade, Blunt and Throwable, as the wiki does', async () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
-    const classSelect = screen.getByRole('combobox', { name: 'Weapon class' });
-    const group = (label: string): (string | null)[] =>
-      within(within(classSelect).getByRole('group', { name: label }))
-        .getAllByRole('option')
-        .map((option) => option.textContent);
 
-    await user.selectOptions(classSelect, 'throwable');
-    const list = picker(/^Weapons for Weapon 1/);
-    const thrown = [/^Fang/, /^Tomahawk/, /^Katana/].map(
-      (name) => within(list).queryByRole('button', { name }) !== null,
-    );
+    await user.click(filterButton('Weapon class'));
+    const list = screen.getByRole('dialog', { name: 'Weapon class' });
+    const melee = boxLabels(within(list).getByRole('group', { name: 'Melee' }));
+    const ranged = boxLabels(within(list).getByRole('group', { name: 'Ranged' }));
+    await user.click(within(list).getByRole('checkbox', { name: 'Throwable' }));
 
-    expect(group('Melee')).toEqual(['Blade', 'Blunt', 'Throwable']);
-    expect(group('Ranged')).toHaveLength(9);
-    expect(thrown).toEqual([true, true, false]);
+    expect(melee).toEqual(['Blade', 'Blunt', 'Throwable']);
+    expect(ranged).toHaveLength(9);
+    expect(listed([/^Fang/, /^Tomahawk/, /^Katana/])).toEqual([true, true, false]);
   });
 
-  it('filters the weapon list to the iconic or the regular weapons', async () => {
+  it('narrows the weapon list to the iconic weapons with Iconic only, and back once it is cleared', async () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
-    const list = picker(/^Weapons for Weapon 1/);
-    const iconic = screen.getByRole('combobox', { name: 'Iconic' });
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon class' }), 'pistol');
-    const shown = (): boolean[] =>
-      [/^A-22B Chao/, /^Crimestopper/].map(
-        (name) => within(list).queryByRole('button', { name }) !== null,
-      );
+    const iconicOnly = screen.getByRole('checkbox', { name: 'Iconic only' });
+    await toggleIn(user, 'Weapon class', ['Pistol']);
 
-    const both = shown();
-    await user.selectOptions(iconic, 'iconic');
-    const iconicOnly = shown();
-    await user.selectOptions(iconic, 'regular');
-    const regularOnly = shown();
+    const both = listed([/^A-22B Chao/, /^Crimestopper/]);
+    await user.click(iconicOnly);
+    const iconic = listed([/^A-22B Chao/, /^Crimestopper/]);
+    await user.click(iconicOnly);
 
     expect(both).toEqual([true, true]);
-    expect(iconicOnly).toEqual([false, true]);
-    expect(regularOnly).toEqual([true, false]);
+    expect(iconic).toEqual([false, true]);
+    expect(listed([/^A-22B Chao/, /^Crimestopper/])).toEqual([true, true]);
+  });
+
+  it('shows the whole weapon list again once every filter is cleared', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    const items = (): number =>
+      picker(/^Weapons for Weapon 1/).querySelectorAll('.inv-items > li:not(.hint)').length;
+    const iconicOnly = screen.getByRole('checkbox', { name: 'Iconic only' });
+    const everything = items();
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    await toggleIn(user, 'Weapon type', ['Tech']);
+    await user.click(iconicOnly);
+    const narrowed = items();
+
+    await user.click(iconicOnly);
+    await toggleIn(user, 'Weapon type', ['Tech']);
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+
+    expect(everything).toBe(inventory.weapons.length);
+    expect(narrowed).toBeLessThan(everything);
+    expect(items()).toBe(everything);
+    expect(filterButton('Weapon class')).toHaveTextContent('All classes');
   });
 
   it('names the class of an iconic weapon in the list and marks it Iconic under its name', async () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
     const list = picker(/^Weapons for Weapon 1/);
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon class' }), 'pistol');
+    await toggleIn(user, 'Weapon class', ['Pistol']);
 
     const crimestopper = within(list).getByRole('button', { name: /^Crimestopper/ });
     const chao = within(list).getByRole('button', { name: /^A-22B Chao/ });
@@ -206,7 +280,7 @@ describe('App inventory', () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
     const list = picker(/^Weapons for Weapon 1/);
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Weapon class' }), 'pistol');
+    await toggleIn(user, 'Weapon class', ['Pistol']);
     const crimestopper = within(list).getByRole('button', { name: /^Crimestopper/ });
 
     await user.hover(crimestopper);

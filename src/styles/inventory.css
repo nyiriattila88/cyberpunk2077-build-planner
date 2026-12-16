@@ -310,6 +310,72 @@
   font: inherit;
 }
 
+/* A filter with several choices: a button that reads like the selects and opens a checkbox list. */
+.inv-multi {
+  position: relative;
+}
+
+.inv-multi-button {
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.inv-multi-button::after {
+  margin-left: 10px;
+  content: '\25BE';
+}
+
+.inv-multi-list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 2px);
+  left: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 100%;
+  max-height: 340px;
+  padding: 8px 10px;
+  overflow-y: auto;
+  border: 1px solid var(--field-border);
+  background: var(--field);
+  color: var(--bright);
+}
+
+.inv-multi-group {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.inv-multi-group legend {
+  margin-bottom: 4px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.inv-multi-group label,
+.inv-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  accent-color: var(--red);
+}
+
+.inv-check {
+  padding: 6px 8px;
+  border: 1px solid var(--field-border);
+  background: var(--field);
+  color: var(--bright);
+}
+
 .inv-items {
   display: grid;
   flex: 1 1 auto;

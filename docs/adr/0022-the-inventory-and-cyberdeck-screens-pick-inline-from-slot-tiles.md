@@ -10,7 +10,9 @@
   the [2026-12-15 amendment of ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md#amendment-2026-12-15-the-weapon-list-opens-the-weapons-card):
   the weapon list opens the weapon's card beside the hovered weapon, with no details under the list.
   Amended on 2026-12-15, see the amendment below: the Cyberdeck tab and Edit quickhacks on the
-  Summary are greyed out while the operating system has no quickhack slots
+  Summary are greyed out while the operating system has no quickhack slots. Amended on 2026-12-16,
+  see the amendment below: the weapon class and type filters take several choices, and Iconic is an
+  Iconic only checkbox
 - Date: 2026-12-05
 
 ## Context
@@ -156,6 +158,27 @@ system does.
 
 Checked in a desktop browser on 2026-12-15 with no operating system, BioDyne Berserk and Arasaka
 Shadow. Not verified: a screen reader.
+
+## Amendment (2026-12-16): the weapon filters take several choices
+
+The owner asked to see two classes at once, Pistol and Revolver, or two types, Tech and Power, which
+one select each could not show.
+
+- **Class and type are each a `MultiSelect`** (`src/planner/multi-select.tsx`): a button styled like
+  the selects, with `aria-haspopup` and `aria-expanded`, that opens a list of labelled checkboxes. The
+  class list keeps its Ranged and Melee headings. Nothing chosen lets every weapon through and the
+  button reads All classes or All types, a choice is named on the button, or counted when the names do
+  not fit. The list closes on Escape, which leaves the weapon list open, on a click outside and on
+  the focus moving out, and the arrow keys move between its boxes.
+- **A weapon shows when it is in any chosen group and of any chosen type.** The types are gun types,
+  so a melee group chosen beside a gun class keeps its weapons. The type filter offers the types the
+  chosen groups have, and a chosen type they no longer have is forgotten. The filtering is a pure
+  function, `filterWeapons` in `src/planner/weapon-filter.ts`.
+- **Iconic is an Iconic only checkbox,** checked for the iconic weapons alone. Not iconic is gone.
+- **The filters stay component state,** as the rest of the picker's state, never in the address.
+
+The row of chips set aside above stays set aside: the checkboxes open on demand, so the row is as
+wide as before.
 
 ## Sources
 
