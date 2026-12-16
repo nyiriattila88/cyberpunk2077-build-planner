@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The equipped weapon's numbers on the Inventory tab are bars, as in its popup, each measured against
+  the highest any weapon has, so a quick weapon reads apart from a slow one.
+
 ## 0.7.3 - 2026-12-16
 
 - An iconic weapon's picture stays inside its slot with a margin instead of running past the frame.

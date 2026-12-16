@@ -1,20 +1,5 @@
 import type { JSX } from 'react';
 import type { Weapon } from '../catalog/inventory-catalog';
-import { weaponStats } from './weapon-stats';
-
-// The wiki's infobox numbers of a weapon, as a list of label and value.
-export function WeaponStats({ weapon }: { readonly weapon: Weapon }): JSX.Element {
-  return (
-    <dl className="inv-detail-stats">
-      {weaponStats(weapon).map(({ label, value }) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 type FactBlock = { readonly title: string; readonly lines: readonly string[] };
 

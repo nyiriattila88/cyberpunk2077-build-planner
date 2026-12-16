@@ -200,27 +200,12 @@
   text-transform: uppercase;
 }
 
-.inv-detail dl.inv-detail-stats {
-  display: grid;
+/* The equipped weapon's numbers as the popup's bars, in columns across the detail. */
+.inv-detail-title .pop-bars {
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 2px 28px;
+  gap: 8px 28px;
   margin: 8px 0 0;
-}
-
-.inv-detail dl.inv-detail-stats div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid rgba(255, 92, 83, 0.18);
-}
-
-.inv-detail-stats dt {
-  color: var(--muted);
-}
-
-.inv-detail-stats dd {
-  margin: 0;
-  color: var(--bright);
+  font-size: 14px;
 }
 
 /* What a weapon does beyond its numbers: the iconic mod, the intrinsic mod and the notes. */

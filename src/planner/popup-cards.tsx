@@ -22,7 +22,8 @@ import { QuickItemDetails } from './quick-item-details';
 import { QuickhackDetails } from './quickhack-details';
 import { tierRarity } from './tile-rarity';
 import { WeaponModFacts } from './weapon-facts';
-import { weaponStatMaxima, weaponStats, type WeaponStatKey } from './weapon-stats';
+import { WeaponStatBars } from './weapon-stat-bars';
+import type { WeaponStatKey } from './weapon-stats';
 
 // The numbers a weapon's popup draws as bars. The rest stay on the Inventory tab.
 const BAR_STATS: ReadonlySet<WeaponStatKey> = new Set([
@@ -34,10 +35,6 @@ const BAR_STATS: ReadonlySet<WeaponStatKey> = new Set([
   'headshotMultiplier',
   'armorPenetration',
 ]);
-
-// A bar's length in percent of the highest value any weapon has.
-const barLength = (amount: number, highest: number | undefined): number =>
-  highest === undefined || highest <= 0 ? 0 : Math.max(0, Math.min(100, (100 * amount) / highest));
 
 export function PerkCard({
   perk,
@@ -85,7 +82,6 @@ export function WeaponCard({
   readonly tier: WeaponTier;
   readonly children?: ReactNode;
 }): JSX.Element {
-  const highest = weaponStatMaxima(catalog.inventory.weapons);
   return (
     <div className="pop-weapon">
       <div className="pop-head">
@@ -98,19 +94,7 @@ export function WeaponCard({
           </p>
         </div>
       </div>
-      <ul className="pop-bars">
-        {weaponStats(weapon)
-          .filter(({ key }) => BAR_STATS.has(key))
-          .map(({ key, label, value, amount }) => (
-            <li key={key}>
-              <span>{label}</span>
-              <b>{value}</b>
-              <span className="pop-bar" aria-hidden="true">
-                <span style={{ width: `${String(barLength(amount, highest.get(key)))}%` }} />
-              </span>
-            </li>
-          ))}
-      </ul>
+      <WeaponStatBars weapon={weapon} weapons={catalog.inventory.weapons} only={BAR_STATS} />
       <WeaponModFacts weapon={weapon} />
       {children}
     </div>
