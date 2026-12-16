@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- An iconic slot's circuit is fainter, with a soft dark patch behind the item, and the item's picture
+  fills the whole slot, so the item stands out against the board as it does in the game.
+
 ## 0.7.1 - 2026-12-15
 
 - The tab and the bookmark show cyberpunk.net's own icon, the yellow slash on black.

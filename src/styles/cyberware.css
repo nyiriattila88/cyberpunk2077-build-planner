@@ -13,7 +13,14 @@
 .slot-tile.iconic {
   --tile-edge: #8a6a2c;
   --tile-fill:
+    radial-gradient(closest-side, rgba(20, 12, 5, 0.6), rgba(20, 12, 5, 0.25) 65%, transparent),
     url('./iconic-circuit.svg') center / cover, linear-gradient(160deg, #2b1d0d, #140c05 75%);
+}
+
+/* The item's picture fills an iconic slot, as in the game, so the circuit stays behind it. */
+.slot-tile.iconic .slot-tile-frame img {
+  width: 100%;
+  height: 100%;
 }
 
 .slot-tile-button {
