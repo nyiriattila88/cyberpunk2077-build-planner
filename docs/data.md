@@ -823,16 +823,13 @@ Where the sources disagree about a line between two perks, they count in this or
 3. the wiki's perk page and its changelog,
 4. the official planner's data.
 
-| Perk           | Official planner            | Planner                  | Why                                                                                                 |
-| -------------- | --------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------- |
-| Ninjutsu       | requires Feline Footwork    | no requirement           | The wiki's changelog: Update 2.5 dropped the requirement. An in-game screenshot agrees              |
-| Double Trouble | a line from Feline Footwork | no requirement           | The same screenshot. The official planner draws the line, its data has no requirement               |
-| Scorpion Sting | no requirement              | requires Killer Instinct | The wiki's perk page names Killer Instinct (rev 285651). Its cable is drawn like Slippery's to Dash |
+| Perk           | Official planner            | Planner        | Why                                                                                    |
+| -------------- | --------------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| Ninjutsu       | requires Feline Footwork    | no requirement | The wiki's changelog: Update 2.5 dropped the requirement. An in-game screenshot agrees |
+| Double Trouble | a line from Feline Footwork | no requirement | The same screenshot. The official planner draws the line, its data has no requirement  |
 
-A requirement the planner adds brings a cable of the official planner's art, placed as the same
-step is placed elsewhere in the trees. A requirement the planner drops takes its cable with it, so
-Ninjutsu has no cable. The official planner's long cable from Feline Footwork to Ninjutsu is the line
-it draws under Double Trouble.
+A requirement the planner drops takes its cable with it, so Ninjutsu has no cable. The official
+planner's long cable from Feline Footwork to Ninjutsu is the line it draws under Double Trouble.
 
 **The Relic milestones** (Emergency Cloaking, Jailbreak, Vulnerability Analytics) are one level that
 costs 3 Relic points, `levels: 1` and `cost: 3` in `src/data/perks.ts`, where the official planner gives
@@ -846,6 +843,8 @@ Kept as the official planner has them, after a check against the wiki:
 
 - **Air Kerenzikov** requires both Gundancer and Aerial Acrobat. The wiki's perk page names "Aerial
   Combat", which is no perk of the game.
+- **Scorpion Sting** requires nothing. The wiki's perk page names Killer Instinct (rev 285651), but the
+  owner checked in the game on 2026-12-16 that Scorpion Sting opens without it.
 - Where the wiki lists no required perk, the official planner's requirement stays: an empty field on a
   wiki page does not show that there is none.
 
@@ -853,8 +852,8 @@ Kept as the official planner has them, after a check against the wiki:
 
 An in-game screenshot settles each of these. Each keeps the number it had when the list was made, a
 missing number is a question the wiki settled, see
-[Questions the wiki settled](#questions-the-wiki-settled). Questions 1 and 2 are settled there,
-question 3 by the owner and question 9 by the patch notes.
+[Questions the wiki settled](#questions-the-wiki-settled). Question 1 is settled there, questions 2
+and 3 by the owner and question 9 by the patch notes.
 
 4. Is the line from Die! Die! Die! to Spontaneous Obliteration a real requirement in Update 2.5? The
    wiki's page names none (rev 286083), and an empty field does not show that there is none, so the
@@ -930,9 +929,10 @@ Read on 2026-12-05 from the wiki's pages, each fact in our own words. A value th
   their perks open after the one below is fully unlocked, Spontaneous Obliteration's three levels
   included ([Kinetic Absorption](https://cyberpunk.fandom.com/wiki/Kinetic_Absorption) rev 283111, [Rush
   Of Blood](https://cyberpunk.fandom.com/wiki/Rush_Of_Blood) rev 285468). The planner already does this.
-- **2. Does Scorpion Sting require Killer Instinct?** Yes ([Scorpion
-  Sting](https://cyberpunk.fandom.com/wiki/Scorpion_Sting), rev 285651). The requirement and its cable
-  are added, see the table above.
+- **2. Does Scorpion Sting require Killer Instinct?** No: the owner checked it in the game on
+  2026-12-16. The wiki's perk page names Killer Instinct ([Scorpion
+  Sting](https://cyberpunk.fandom.com/wiki/Scorpion_Sting), rev 285651), which the planner does not
+  follow. It keeps the official planner's data: no requirement and no cable.
 - **3. Does Acquisition Specialist open at Intelligence 9 or 15?** At 9, as the official planner draws
   it: the owner confirmed it on 2026-12-05. The wiki's perk page says 15 (rev 278769), which the planner
   does not follow.
