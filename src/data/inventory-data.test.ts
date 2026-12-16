@@ -186,8 +186,10 @@ describe('quick access items', () => {
     expect(ids(broken)).toEqual([]);
   });
 
-  it('names the tier of a number in an effect rather than giving a range between two', () => {
-    const ranged = QUICK_ACCESS_ITEMS.filter((item) => /\d\s+to\s+[-+]?\d/.test(item.effect));
+  it('words every effect at the highest tier, without a range or another tier', () => {
+    const ranged = QUICK_ACCESS_ITEMS.filter((item) =>
+      item.effects.some((effect) => /\d\s*(to|-)\s*\d|tier/i.test(effect)),
+    );
 
     expect(ids(ranged)).toEqual([]);
   });

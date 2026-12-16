@@ -22,6 +22,7 @@ import { ListPicker, type PickerEntry } from './list-picker';
 import { ModDetails } from './mod-details';
 import { MultiSelect } from './multi-select';
 import { WeaponCard } from './popup-cards';
+import { QuickItemDetails } from './quick-item-details';
 import { TierChips } from './tier-chips';
 import { filterWeapons, offeredGunKinds } from './weapon-filter';
 import { weaponGroups, type WeaponGroup } from './weapon-groups';
@@ -281,7 +282,7 @@ export function QuickItemPicker({
       details: (
         <>
           <h4>{item.name}</h4>
-          <p>{item.effect}</p>
+          <QuickItemDetails item={item} />
         </>
       ),
       onPick: () => {

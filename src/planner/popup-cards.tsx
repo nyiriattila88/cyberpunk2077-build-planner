@@ -18,6 +18,7 @@ import {
   weaponKindLabel,
   weaponTierLabel,
 } from './inventory-wording';
+import { QuickItemDetails } from './quick-item-details';
 import { QuickhackDetails } from './quickhack-details';
 import { tierRarity } from './tile-rarity';
 import { WeaponModFacts } from './weapon-facts';
@@ -161,7 +162,7 @@ export function QuickhackCard({ slotted }: { readonly slotted: SlottedQuickhack 
   );
 }
 
-// A quick access item at its tier and what it does.
+// A quick access item at its tier, its numbers and what it does.
 export function QuickItemCard({ equipped }: { readonly equipped: EquippedItem }): JSX.Element {
   return (
     <div className="pop-item">
@@ -172,7 +173,7 @@ export function QuickItemCard({ equipped }: { readonly equipped: EquippedItem })
           <p className="pop-kind">{weaponTierLabel(equipped.tier)}</p>
         </div>
       </div>
-      <p className="info-text">{equipped.item.effect}</p>
+      <QuickItemDetails item={equipped.item} />
     </div>
   );
 }

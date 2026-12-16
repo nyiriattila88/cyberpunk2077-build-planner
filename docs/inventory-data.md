@@ -270,9 +270,13 @@ wiki's own and only the DPS and the mods are at that tier.
 - **Quick access.** MaxDoc and Bounce Back are the health items. Black Lace is an inhaler too but a
   damage booster, so it is left out, and the long-lasting boosters are not quick items. The
   tier range of an item comes from the labels of the wiki's value range (MaxDoc up to 5+, Bounce Back up
-  to 5++, grenades up to 5+) and its lowest tier from the infobox quality. A value the wiki gives as
-  two ends is written with both tiers, such as 5 s at tier 2 and 15 s at tier 5+, and the tiers between
-  get no number.
+  to 5++, grenades up to 5+) and its lowest tier from the infobox quality. The planner shows an item at
+  its highest tier only, so a value the wiki gives as two ends is written as its high end, read as the
+  highest tier's (checked 2026-12-16). A grenade's damage, radius and duration follow the Stats rows of
+  its infobox, its damage type the Overview. Two readings to know: the CHAR Incendiary Grenade has no
+  instant damage figure and its Burn of 4-8% of Health a second is taken as a tier range, so 8%, and the
+  GASH Antipersonnel Grenade's infobox gives a radius of 3-4 m while its Overview says 5-6 m, so the
+  infobox's 4 m is used.
 - **Not captured at all:** the damage types, weapon weight, prices, sources, crafting and the weapons'
   durations and ranges.
 

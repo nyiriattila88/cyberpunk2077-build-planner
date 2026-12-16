@@ -3,6 +3,15 @@
 ## Unreleased
 
 - An iconic weapon's picture stays inside its slot with a margin instead of running past the frame.
+- A quick access slot keeps every item on offer while the Blood Pump, Optical Camo or a Projectile
+  Launch System is installed: the cyberware is one of the choices, the first installed one shown until
+  an item or another one is picked. A code with a health item next to the Blood Pump opens with the
+  health item again, as before 0.7.1.
+- The quick access picker names an item's highest tier alone.
+- A health item's and a grenade's card gives its highest tier numbers from the wiki, the damage with
+  its type, the radius and the duration, then its effects.
+- The weapon picker filters by several classes and several types at once, and Iconic only is a
+  checkbox.
 
 ## 0.7.2 - 2026-12-16
 

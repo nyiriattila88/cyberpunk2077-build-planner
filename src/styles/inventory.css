@@ -461,6 +461,26 @@
   opacity: 0.55;
 }
 
+/* A health item's or grenade's numbers before its Effects heading, in the picker and in its card. */
+.quick-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 12px;
+  margin: 0 0 8px;
+}
+
+.quick-facts div {
+  display: contents;
+}
+
+.quick-facts dt {
+  color: var(--muted);
+}
+
+.quick-facts dd {
+  margin: 0;
+}
+
 .inv-details {
   flex: none;
   padding-top: 6px;
