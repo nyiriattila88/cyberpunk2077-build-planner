@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.7.8 - 2026-12-16
+
+- An effect that lists several bonuses shows each on a point of its own under its condition, as the
+  wiki does: cyberware, mods, quickhacks and the facts of a weapon.
+- No text in the planner names a source any more. Chitin has no effect line, its faster health regen
+  is its Body attunement.
+- A build opened from a link or a pasted code lands on the Summary tab.
+- An iconic cyberware and its plain item no longer go in together, as in the game: Axolotl and Newton
+  Module, and 13 more pairs. A link that holds both is refused.
+- Every weapon slot has a second hand for dual wield. It takes a weapon with Double Trouble when both
+  hands hold a Power pistol or revolver, in any mix, and the second weapon has its own mods.
+- An iconic mod goes into one socket of the whole loadout while it is fitted. A link that holds one
+  twice is refused.
+- Installed Gorilla Arms count as a blunt weapon and Mantis Blades as a blade, so the perks for those
+  no longer warn.
+- Cellular Adapter's four bonuses are its Technical Ability attunement, one per line, and they count
+  in the Attunements total and in a Tech weapon's damage.
+- The Attunements list shows what each item adds without the calculation, and names an item with
+  several bonuses once, its bonuses under it.
+
 ## 0.7.7 - 2026-12-16
 
 - Scorpion Sting no longer waits for Killer Instinct, as in the game and the official planner: the
