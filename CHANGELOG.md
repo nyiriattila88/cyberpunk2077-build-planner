@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.7.2 - 2026-12-16
 
 - An iconic slot's circuit is fainter, with a soft dark patch behind the item, and the item's picture
   fills the whole slot, so the item stands out against the board as it does in the game.
