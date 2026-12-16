@@ -658,6 +658,22 @@
   border-left: 2px solid var(--cyan-dim);
 }
 
+/* A line's bonuses, one under the other below it, as the wiki lists them. */
+.effect-points {
+  margin: 2px 0 0;
+  padding-left: 14px;
+  list-style: square;
+}
+
+.effect-lines .effect-points li {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.effect-points li::marker {
+  color: var(--cyan-dim);
+}
+
 .effect-value {
   color: var(--cyan);
   font-weight: 600;

@@ -1,4 +1,4 @@
-import { effectsAt, type EffectLine } from '../catalog/effect-lines';
+import { effectsAt, plainLine, type EffectLine } from '../catalog/effect-lines';
 import type { WeaponMod } from '../catalog/inventory-catalog';
 import { MOD_TIERS, type ModTier } from '../data/weapon-mods';
 import type { WeaponTier } from '../data/weapons';
@@ -17,6 +17,6 @@ export function topModTier(mod: WeaponMod, tier: WeaponTier): ModTier | null {
 // The mod's effect lines at one of its tiers. An iconic mod has no tier (null), and its lines are
 // its text as it stands.
 export function modEffectsAt(mod: WeaponMod, tier: ModTier | null): readonly EffectLine[] {
-  if (tier === null) return mod.lines.map((line) => [{ kind: 'text', text: line.text }]);
+  if (tier === null) return mod.lines.map(plainLine);
   return effectsAt(mod, tier);
 }

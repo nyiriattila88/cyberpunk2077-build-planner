@@ -889,12 +889,10 @@ export const WEAPON_MODS = [
     preinstalledOn: [],
     lines: [
       {
-        text: '{convert}% of damage becomes Thermal damage, with a {burn}% chance to apply Burn',
-        values: {
-          convert: [15, 20, 25, 30, 50],
-          burn: [3, 6, 9, 12, 15],
-        },
+        text: '{convert}% of damage becomes Thermal damage',
+        values: { convert: [15, 20, 25, 30, 50] },
       },
+      { text: '{burn}% chance to apply Burn', values: { burn: [3, 6, 9, 12, 15] } },
     ],
     stats: {},
   },

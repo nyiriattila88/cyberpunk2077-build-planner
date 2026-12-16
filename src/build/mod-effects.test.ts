@@ -8,9 +8,9 @@ const { inventory } = createGameCatalog();
 // The number of the mod's line that starts with the words, at the tier.
 const numberAt = (id: WeaponModId, tier: ModTier, words: string): number | undefined => {
   const line = modEffectsAt(inventory.mod(id), tier).find(
-    (parts) => parts[0]?.kind === 'text' && parts[0].text.startsWith(words),
+    ({ parts }) => parts[0]?.kind === 'text' && parts[0].text.startsWith(words),
   );
-  const part = line?.find((piece) => piece.kind === 'value');
+  const part = line?.parts.find((piece) => piece.kind === 'value');
   return part?.kind === 'value' ? part.value : undefined;
 };
 
@@ -19,16 +19,19 @@ describe('mod effects', () => {
     const lines = modEffectsAt(inventory.mod('wallpuncher'), null);
 
     expect(lines).toEqual([
-      [{ kind: 'text', text: 'Charges to 200% in the time a normal full charge takes' }],
-      [{ kind: 'text', text: 'Armor penetration +100%' }],
-      [{ kind: 'text', text: 'No penalty for shooting through cover' }],
+      {
+        parts: [{ kind: 'text', text: 'Charges to 200% in the time a normal full charge takes' }],
+        points: [],
+      },
+      { parts: [{ kind: 'text', text: 'Armor penetration +100%' }], points: [] },
+      { parts: [{ kind: 'text', text: 'No penalty for shooting through cover' }], points: [] },
     ]);
   });
 
   it('gives a tier no source has a number for the two numbers around it', () => {
     const [zoom] = modEffectsAt(inventory.mod('os-1-gimleteye'), '3');
 
-    expect(zoom).toEqual([
+    expect(zoom?.parts).toEqual([
       { kind: 'text', text: 'Zoom +' },
       { kind: 'range', low: 0.2, high: 0.5 },
     ]);
@@ -52,7 +55,7 @@ describe('mod effects', () => {
 
   it('drops a penalty from the tier the wiki removes it at', () => {
     const at = (tier: '4' | '5') =>
-      modEffectsAt(inventory.mod('rc-7-dybbuk'), tier).map((line) => line[0]);
+      modEffectsAt(inventory.mod('rc-7-dybbuk'), tier).map((line) => line.parts[0]);
 
     expect(at('4')).toEqual([
       { kind: 'text', text: 'Crit Chance -' },

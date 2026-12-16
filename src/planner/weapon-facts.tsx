@@ -1,7 +1,10 @@
 import type { JSX } from 'react';
 import type { Weapon } from '../catalog/inventory-catalog';
+import type { WeaponFact } from '../data/weapons';
 
-type FactBlock = { readonly title: string; readonly lines: readonly string[] };
+type FactBlock = { readonly title: string; readonly lines: readonly WeaponFact[] };
+
+const factText = (fact: WeaponFact): string => (typeof fact === 'string' ? fact : fact.text);
 
 const modBlocks = (weapon: Weapon): readonly FactBlock[] => [
   { title: 'Iconic mod', lines: weapon.iconicMod },
@@ -23,7 +26,16 @@ function FactBlocks({
           <p className="inv-facts-head">{title}</p>
           <ul aria-label={title}>
             {lines.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={factText(line)}>
+                {factText(line)}
+                {typeof line !== 'string' && (
+                  <ul className="inv-fact-points">
+                    {line.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
             ))}
           </ul>
         </div>

@@ -21,7 +21,8 @@
   on 2026-12-15: where gamestegy's numbers rise past the wiki's top, the wiki's top holds to T5++.
   Amended on 2026-12-15: a cyberdeck's Breach Protocol buffer is a field like its RAM, not an effect
   line, and the Cyberware picker's details list an item's numbers before its effects, see
-  Consequences
+  Consequences. Amended on 2026-12-16: a line names one bonus, several go on points under a line,
+  the owner's call, see [the amendment](#amendment-2026-12-16-one-bonus-a-point)
 - Date: 2026-12-05
 
 ## Context
@@ -130,6 +131,26 @@ its tier and marks the line its iconic variant words differently from tier 5
 Not verified in the game: the readings above (a T5 top holding at T5+ and T5++, a step holding until the
 next named tier), the values where the wiki contradicts itself, and the wording of each effect against
 the game's own tooltip.
+
+## Amendment 2026-12-16: one bonus a point
+
+A line such as "While active: +20% headshot damage, crit chance and crit damage" packed three bonuses
+into one sentence, and the owner found it hard to read next to the wiki, which lists what "When
+active:" gives one bonus under the other. A line now names one bonus. Where several share a
+condition, the line holds the condition and `points` (`src/data/effect-lines.ts`) list the bonuses
+under it, each with its own values, and a duration and a cooldown are lines of their own. A point
+applies at the tiers of its line only, its `from`, `to` and value lists count from the line's first
+tier, and the catalog stops on a point from a tier its line lacks. A resolved line carries its parts
+and its points, and the page lists the points under the line. A weapon's iconic mod, intrinsic mod and
+notes follow the same rule: a fact is a sentence, or a lead with its points (`WeaponFact` in
+`src/data/weapons.ts`). One value for several stats is split too, so "+20% crit chance and crit
+damage" becomes two points. A bonus against several enemy kinds, such as Mechatronic Core's damage
+against drones, robots, mechs and turrets, stays one point: it is one stat.
+
+No line names a source. Chitin's line said the wiki gives no figure for its Health regen, and the
+owner saw in game that the regen is its Body attunement, so Chitin has no line now, like Bionic Joints
+and Subdermal Armor. The hover note on a range says only the tiers around it are known, without
+naming the wiki.
 
 ## Sources
 

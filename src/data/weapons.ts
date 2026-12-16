@@ -37,6 +37,9 @@ export type WeaponTier = (typeof WEAPON_TIERS)[number];
 // A scope slot takes a scope (short, long or sniper by the weapon), a muzzle slot a silencer or a brake.
 export type AttachmentSlot = 'scope' | 'sniper-scope' | 'muzzle';
 
+// A fact about a weapon in our words, or a lead with the effects it lists, one on each point.
+export type WeaponFact = string | { readonly text: string; readonly points: readonly string[] };
+
 export type WeaponData = {
   readonly id: string;
   readonly name: string;
@@ -75,9 +78,9 @@ export type WeaponData = {
   readonly weight: number | null;
   // The lines below are our own wording of the wiki's facts, with every number kept. An iconic weapon's
   // modifier, the built-in intrinsic mod, and what else the Characteristics section says about play.
-  readonly iconicMod: readonly string[];
-  readonly intrinsicMod: readonly string[];
-  readonly notes: readonly string[];
+  readonly iconicMod: readonly WeaponFact[];
+  readonly intrinsicMod: readonly WeaponFact[];
+  readonly notes: readonly WeaponFact[];
 };
 
 // Grouped by class and by id within a class. Build codes will walk this order, so a new weapon goes
@@ -208,7 +211,10 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.3,
     iconicMod: [
-      'Below 25% Health: attack speed +40%, damage +50%, reload time -15%.',
+      {
+        text: 'Below 25% Health:',
+        points: ['Attack speed +40%', 'Damage +50%', 'Reload time -15%'],
+      },
       'The item description also says charged shots deal twice as much damage.',
     ],
     intrinsicMod: [],
@@ -496,7 +502,15 @@ export const WEAPONS = [
     notes: [
       'Has a 30-round magazine.',
       'No Scope or Muzzle attachment can be installed.',
-      'BARGHEST variant: +25% Armor Penetration and more damage, with shorter effective range and worse handling.',
+      {
+        text: 'BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          'More damage',
+          'Shorter effective range',
+          'Worse handling',
+        ],
+      },
     ],
   },
   {
@@ -525,9 +539,15 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.3,
     iconicMod: [
-      'While Optical Camo is active, Crit Chance +100% and weapon spread drops to 0%.',
+      {
+        text: 'While Optical Camo is active:',
+        points: ['Crit Chance +100%', 'Weapon spread drops to 0%'],
+      },
       'During Optical Camo, shots also get perfect accuracy, guaranteed headshot crits and more damage.',
-      'Comes with a unique silencer: +150% damage when shooting from stealth, but 10% lower base damage.',
+      {
+        text: 'Comes with a unique silencer:',
+        points: ['+150% damage when shooting from stealth', '10% lower base damage'],
+      },
     ],
     intrinsicMod: [],
     notes: [],
@@ -850,8 +870,16 @@ export const WEAPONS = [
     notes: [
       'Fully automatic with a 20-round magazine.',
       'A Short Scope and a Muzzle can be installed.',
-      'BARGHEST variant: +25% Armor Penetration, +25% attack speed and a slight damage increase.',
-      'BARGHEST variant also has reduced weapon handling and 25% reduced Headshot Damage Multiplier.',
+      {
+        text: 'BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          '+25% attack speed',
+          'Slightly more damage',
+          'Reduced weapon handling',
+          '25% reduced Headshot Damage Multiplier',
+        ],
+      },
     ],
   },
   {
@@ -975,7 +1003,10 @@ export const WEAPONS = [
     weight: 4.3,
     iconicMod: [
       'The weapon is silenced and shots deal 200% increased damage while in Stealth.',
-      'Each headshot cuts reload time by 0.033 seconds and Tech charge time by 9% for 10 seconds, up to 6 stacks.',
+      {
+        text: 'Each headshot, for 10 seconds, up to 6 stacks:',
+        points: ['Reload time -0.033 seconds', 'Tech charge time -9%'],
+      },
     ],
     intrinsicMod: ['A charged shot releases 3 rounds together, and every round does full damage.'],
     notes: [],
@@ -1042,7 +1073,7 @@ export const WEAPONS = [
     ],
     intrinsicMod: [],
     notes: [
-      'Crit Damage +100% and damage against Elite enemies +10% at all times.',
+      { text: 'At all times:', points: ['Crit Damage +100%', 'Damage against Elite enemies +10%'] },
       'Magazine size is reduced by 4 rounds.',
     ],
   },
@@ -1102,7 +1133,8 @@ export const WEAPONS = [
     weight: 4.3,
     iconicMod: [
       'Has a Mk.2x Grandstand Long Scope and an XC-10 Strix Muzzle that cannot be removed.',
-      'Magazine capacity 30 rounds and Crit Damage +50%.',
+      'Magazine capacity 30 rounds.',
+      'Crit Damage +50%.',
       "Each successful hit grants 'Definition of Madness' for 0.3 seconds: Crit Chance +10%, but Recoil Angle and Recoil Direction +10% per stack.",
       'Stacks up to 10 times and resets when a shot misses.',
     ],
@@ -1510,7 +1542,9 @@ export const WEAPONS = [
     weight: 4.6,
     iconicMod: [
       'Charging briefly while aiming enables full auto mode.',
-      'Lower recoil and bullet spread, but a lower fire rate.',
+      'Lower recoil.',
+      'Lower bullet spread.',
+      'Lower fire rate.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -1704,7 +1738,7 @@ export const WEAPONS = [
       'After entering combat, the stealth bonus of 250% increased damage stays active for 6 seconds.',
     ],
     intrinsicMod: [],
-    notes: ['+50% effective range, but rounds cannot ricochet.'],
+    notes: ['+50% effective range.', 'Rounds cannot ricochet.'],
   },
   {
     id: 'metel',
@@ -1761,8 +1795,14 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.6,
     iconicMod: [
-      'For 10 seconds after swapping to it, Headshot Damage Multiplier is +50% and effective range is +30%.',
-      'Headshots gain +1% Crit Chance and +1.2% damage per 1 meter of distance, up to 35 meters.',
+      {
+        text: 'For 10 seconds after swapping to it:',
+        points: ['Headshot Damage Multiplier +50%', 'Effective range +30%'],
+      },
+      {
+        text: 'Headshots, per 1 meter of distance, up to 35 meters:',
+        points: ['+1% Crit Chance', '+1.2% damage'],
+      },
     ],
     intrinsicMod: ['+50% Crit Damage.', '+10% effective range at all times.'],
     notes: ['Comes with a Type 2067 Short Scope that cannot be removed.'],
@@ -2017,7 +2057,8 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 5,
     iconicMod: [
-      '+20% damage, but +20% weapon spread.',
+      '+20% damage.',
+      '+20% weapon spread.',
       'Highly effective against enemies with low Health.',
       'Guaranteed upload of the Blackwall Gateway quickhack to normal enemies below 33% Health, neutralizing them instantly.',
       '5% chance at any Health to upload the Cyberware Malfunction quickhack, 1% against Bosses.',
@@ -2176,7 +2217,15 @@ export const WEAPONS = [
     intrinsicMod: ['Fire rate rises on every consecutive shot.'],
     notes: [
       '30-round magazine, Smart Targeting module can lock on to enemies.',
-      'BARGHEST variant: +25% Armor Penetration, +10% damage, 0.15 second shorter lock-on time, but 25% reduced effective range.',
+      {
+        text: 'BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          '+10% damage',
+          '0.15 second shorter lock-on time',
+          '25% reduced effective range',
+        ],
+      },
     ],
   },
   {
@@ -2208,7 +2257,15 @@ export const WEAPONS = [
     intrinsicMod: [],
     notes: [
       'A Short Scope and a Muzzle attachment can be installed.',
-      'BARGHEST variant: +25% Armor Penetration, +25% Headshot Damage Multiplier, +10% base damage, but a magazine smaller by 10 rounds.',
+      {
+        text: 'BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          '+25% Headshot Damage Multiplier',
+          '+10% base damage',
+          'Magazine smaller by 10 rounds',
+        ],
+      },
     ],
   },
   {
@@ -2560,7 +2617,12 @@ export const WEAPONS = [
       'The blast can also hurt the user.',
       'At low Health, reload speed and Burn chance are increased.',
     ],
-    intrinsicMod: ['Heavy weapon: slightly lowers movement speed and jump height.'],
+    intrinsicMod: [
+      {
+        text: 'Heavy weapon:',
+        points: ['Slightly lower movement speed', 'Slightly lower jump height'],
+      },
+    ],
     notes: [],
   },
   {
@@ -2589,8 +2651,13 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 9.6,
     iconicMod: [
-      'Dismemberment chance is 6% per projectile, Bleed chance +20%, Knockdown chance +10%.',
-      'Dismembering an enemy gives +10% Crit Chance and 6% shorter reload time for 10 seconds, stacking up to 5 times.',
+      'Dismemberment chance is 6% per projectile.',
+      'Bleed chance +20%.',
+      'Knockdown chance +10%.',
+      {
+        text: 'Dismembering an enemy gives, for 10 seconds, stacking up to 5 times:',
+        points: ['+10% Crit Chance', '6% shorter reload time'],
+      },
     ],
     intrinsicMod: [],
     notes: [],
@@ -2621,7 +2688,12 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 9.6,
     iconicMod: [],
-    intrinsicMod: ['Heavy weapon: slightly lowers movement speed and jump height.'],
+    intrinsicMod: [
+      {
+        text: 'Heavy weapon:',
+        points: ['Slightly lower movement speed', 'Slightly lower jump height'],
+      },
+    ],
     notes: [
       '4 gauge pump-action shotgun holding 4 shells with 10 projectiles each.',
       'Slow fire rate and reload speed.',
@@ -2658,8 +2730,18 @@ export const WEAPONS = [
     notes: [
       'Fully automatic 12-gauge shotgun with a 12-round magazine and 5 pellets per shell, usable one-handed.',
       'A Short Scope can be installed, a Muzzle cannot.',
-      'BARGHEST variant: +25% Armor Penetration, 33% more range, slightly more base damage, 15% more headshot damage.',
-      'BARGHEST variant drawbacks: worse handling, 4 less magazine capacity, 2 less pellets per shell.',
+      {
+        text: 'BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          '33% more range',
+          'Slightly more base damage',
+          '15% more headshot damage',
+          'Worse handling',
+          '4 less magazine capacity',
+          '2 less pellets per shell',
+        ],
+      },
     ],
   },
   {
@@ -2818,12 +2900,23 @@ export const WEAPONS = [
     weight: 9.6,
     iconicMod: [
       'Neutralizing an enemy with Health at 40% or higher applies a unique Burn to the user for 10 seconds.',
-      'While burning, the user takes 2% of maximum Health per 0.5 seconds, but has +20% Movement Speed and +10% Mitigation Chance.',
+      {
+        text: 'While burning:',
+        points: [
+          'The user takes 2% of maximum Health per 0.5 seconds',
+          '+20% Movement Speed',
+          '+10% Mitigation Chance',
+        ],
+      },
     ],
     intrinsicMod: ['Fires explosive rounds.'],
     notes: [
-      '33% reduced range and 20% increased reload time.',
-      '+400% chance to dismember and wound, +25% Armor Penetration, +10% chance to inflict a Burn.',
+      '33% reduced range.',
+      '20% increased reload time.',
+      '+400% chance to dismember.',
+      '+400% chance to wound.',
+      '+25% Armor Penetration.',
+      '+10% chance to inflict a Burn.',
     ],
   },
   {
@@ -2853,10 +2946,28 @@ export const WEAPONS = [
     weight: 9.8,
     iconicMod: [
       'Increased chance to wound and dismember enemies.',
-      'Each neutralization gives +15% damage, +10% Crit Chance and 6.6% faster attack speed and reload, but +18% weapon spread.',
-      'The buff lasts 15 seconds and stacks up to 5 times: +75% damage, +50% Crit Chance, 33% attack speed and reload gain, +90% spread.',
+      {
+        text: 'Each neutralization gives:',
+        points: [
+          '+15% damage',
+          '+10% Crit Chance',
+          '6.6% faster attack speed',
+          '6.6% faster reload',
+          '+18% weapon spread',
+        ],
+      },
+      {
+        text: 'The buff lasts 15 seconds and stacks up to 5 times, at most:',
+        points: [
+          '+75% damage',
+          '+50% Crit Chance',
+          '33% faster attack speed',
+          '33% faster reload',
+          '+90% spread',
+        ],
+      },
     ],
-    intrinsicMod: ['Heavy weapon: movement speed and jump height are reduced by 15%.'],
+    intrinsicMod: [{ text: 'Heavy weapon:', points: ['Movement speed -15%', 'Jump height -15%'] }],
     notes: ['Heavy recoil knocks the user back when firing, crouching cancels it.'],
   },
   {
@@ -2885,7 +2996,9 @@ export const WEAPONS = [
     lockOnSeconds: 1.15,
     weight: null,
     iconicMod: [],
-    intrinsicMod: ['Heavy weapon: lowers movement speed and jump height.'],
+    intrinsicMod: [
+      { text: 'Heavy weapon:', points: ['Lower movement speed', 'Lower jump height'] },
+    ],
     notes: [
       'Four cartridges with 8 Smart projectiles each fire simultaneously in a rectangular pattern, each projectile can lock on to its own target.',
       'Full Smart capabilities need a Smart Link cyberware implant.',
@@ -2921,8 +3034,17 @@ export const WEAPONS = [
     intrinsicMod: [],
     notes: [
       'Pump-action shotgun holding up to 8 shells with 6 pellets each, a Short Scope can be installed.',
-      'BARGHEST variant: +25% Armor Penetration, +2 magazine capacity, 4 more projectiles per round.',
-      'BARGHEST variant drawbacks: 10% reduced damage, 33% reduced range, slightly worse handling.',
+      {
+        text: 'BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          '+2 magazine capacity',
+          '4 more projectiles per round',
+          '10% reduced damage',
+          '33% reduced range',
+          'Slightly worse handling',
+        ],
+      },
     ],
   },
   {
@@ -3080,7 +3202,14 @@ export const WEAPONS = [
     weight: 9.6,
     iconicMod: [
       'Fires a single round instead of pellets, and a unique scope gives very high accuracy for its range.',
-      'Headshots momentarily increase reload speed and accuracy, and the next headshot deals Crit Damage.',
+      {
+        text: 'A headshot:',
+        points: [
+          'Momentarily raises reload speed',
+          'Momentarily raises accuracy',
+          'Makes the next headshot deal Crit Damage',
+        ],
+      },
     ],
     intrinsicMod: [],
     notes: [],
@@ -3211,8 +3340,16 @@ export const WEAPONS = [
     notes: [
       'Fully automatic assault rifle for mid range, 30 rounds in the magazine.',
       'A Scope and a Muzzle attachment can be installed.',
-      'Hansen Armory BARGHEST variant: +25% Armor Penetration, +20% fire rate and a 50 round magazine.',
-      'That variant costs 15% damage and 40% effective range.',
+      {
+        text: 'Hansen Armory BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          '+20% fire rate',
+          '50 round magazine',
+          '15% less damage',
+          '40% less effective range',
+        ],
+      },
     ],
   },
   {
@@ -3344,13 +3481,21 @@ export const WEAPONS = [
     weight: 7.2,
     iconicMod: [
       'Headshots mark and weaken enemies for 15 seconds.',
-      'A weakened enemy is 50% slower, loses abilities like Kerenzikov and Sandevistan, and does 34% less damage.',
-      'Weakened enemies are more prone to losing their balance, and their attacks cost 25% more Stamina.',
+      {
+        text: 'A weakened enemy:',
+        points: [
+          'Is 50% slower',
+          'Loses abilities like Kerenzikov and Sandevistan',
+          'Does 34% less damage',
+          'Loses its balance more easily',
+          'Pays 25% more Stamina for its attacks',
+        ],
+      },
     ],
     intrinsicMod: [],
     notes: [
-      'Magazine capacity is reduced by 20% and the Headshot Damage Multiplier is increased by 50%.',
-      'The wiki is not consistent on whether any hit, not only a headshot, applies the mark.',
+      'Magazine capacity is reduced by 20%.',
+      'Headshot Damage Multiplier is increased by 50%.',
     ],
   },
   {
@@ -3379,7 +3524,8 @@ export const WEAPONS = [
     lockOnSeconds: 1,
     weight: 7.2,
     iconicMod: [
-      'Has a chance to severely Poison enemies, and Poisoned enemies are more susceptible to Crit Damage.',
+      'Has a chance to severely Poison enemies.',
+      'Poisoned enemies are more susceptible to Crit Damage.',
       "A kill makes the enemy burst, hitting everything within 10 meters for 70% of the weapon's base damage as Chemical damage.",
       'The blast leaves an acid pool that deals Chemical damage of 8% of Health per second to anyone standing in it.',
     ],
@@ -3456,8 +3602,16 @@ export const WEAPONS = [
     notes: [
       'Semi-automatic rifle with a 20 round magazine.',
       'Comes with a basic holographic sight and can take a Muzzle and a Scope.',
-      'Hansen Armory BARGHEST variant: +25% Armor Penetration, +20% fire rate and +10% weapon handling.',
-      'That variant costs 25% Headshot Damage Multiplier and 12.5% effective range.',
+      {
+        text: 'Hansen Armory BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          '+20% fire rate',
+          '+10% weapon handling',
+          '25% less Headshot Damage Multiplier',
+          '12.5% less effective range',
+        ],
+      },
     ],
   },
   {
@@ -3521,8 +3675,17 @@ export const WEAPONS = [
       'Slow fire rate and high recoil, offset by accuracy and high damage.',
       'Needs no cyberware or enhancements to use.',
       'Comes with a red dot sight and can take a Scope and a Muzzle.',
-      'Hansen Armory BARGHEST variant: +25% Armor Penetration, 3 projectiles per shot and +30% damage.',
-      'That variant costs 40% effective range, 40% weapon handling and 10 magazine capacity.',
+      {
+        text: 'Hansen Armory BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          '3 projectiles per shot',
+          '+30% damage',
+          '40% less effective range',
+          '40% less weapon handling',
+          '10 less magazine capacity',
+        ],
+      },
     ],
   },
   {
@@ -3646,7 +3809,7 @@ export const WEAPONS = [
     iconicMod: [
       'After an enemy is neutralized with Pride, switching to Prejudice stops it consuming ammo for 5 seconds.',
       'The first shot fired is a guaranteed Critical Hit.',
-      'Below 40% Health, fire rate is +40% and recoil is reduced by 33%.',
+      { text: 'Below 40% Health:', points: ['Fire rate +40%', 'Recoil reduced by 33%'] },
       'While drawn, damage against Elite enemies is +10%.',
     ],
     intrinsicMod: ['+100% Crit Damage while drawn.'],
@@ -3737,7 +3900,7 @@ export const WEAPONS = [
     weight: 11.5,
     iconicMod: [],
     intrinsicMod: [
-      'Heavy weapon, so movement speed and jump height are 15% lower while it is in use.',
+      { text: 'Heavy weapon, while in use:', points: ['Movement speed -15%', 'Jump height -15%'] },
     ],
     notes: [
       'Light machine gun with a bipod to help firing from prone.',
@@ -3771,7 +3934,10 @@ export const WEAPONS = [
     weight: 11.5,
     iconicMod: [],
     intrinsicMod: [
-      'Heavy weapon, so movement speed and jump height are slightly lower while it is in use.',
+      {
+        text: 'Heavy weapon, while in use:',
+        points: ['Slightly lower movement speed', 'Slightly lower jump height'],
+      },
       'Fires explosive rounds.',
     ],
     notes: [
@@ -3806,7 +3972,10 @@ export const WEAPONS = [
     weight: 11.5,
     iconicMod: ['Allows additional modification of the weapon and improves its handling.'],
     intrinsicMod: [
-      'Heavy weapon, so movement speed and jump height are slightly lower while it is in use.',
+      {
+        text: 'Heavy weapon, while in use:',
+        points: ['Slightly lower movement speed', 'Slightly lower jump height'],
+      },
       'Fires explosive rounds.',
     ],
     notes: [],
@@ -3837,11 +4006,17 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 11.5,
     iconicMod: [
-      'Each enemy hit gives +0.6% fire rate and +0.5% Crit Chance for 12 seconds, stacking up to 50 times.',
+      {
+        text: 'Each enemy hit gives, for 12 seconds, stacking up to 50 times:',
+        points: ['+0.6% fire rate', '+0.5% Crit Chance'],
+      },
       'Quick Melee Damage is +200% while the magazine is empty.',
     ],
     intrinsicMod: [
-      'Heavy weapon, so movement speed and jump height are slightly lower while it is in use.',
+      {
+        text: 'Heavy weapon, while in use:',
+        points: ['Slightly lower movement speed', 'Slightly lower jump height'],
+      },
     ],
     notes: ['Reload time is +33% and the chance to knock down is +100%.'],
   },
@@ -4235,7 +4410,15 @@ export const WEAPONS = [
       'Charging adds damage and lets shots penetrate surfaces that hide opponents.',
       'Ships with a fixed E305 Prospecta Sniper Scope: swappable, but the slot cannot be emptied.',
       'No Muzzle can be installed because of its Tech system.',
-      'BARGHEST variant: +25% Armor Penetration, better handling and a shorter charge time, 1 round less in the magazine.',
+      {
+        text: 'BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          'Better handling',
+          'Shorter charge time',
+          '1 round less in the magazine',
+        ],
+      },
     ],
   },
   {
@@ -4268,7 +4451,16 @@ export const WEAPONS = [
       'The more enemies burning at once, the faster you reload and the higher your Crit Chance.',
     ],
     intrinsicMod: [
-      'Very heavy weapon: significantly reduces movement speed and jump height, and prevents sprinting, dodging and dashing.',
+      {
+        text: 'Very heavy weapon:',
+        points: [
+          'Much lower movement speed',
+          'Much lower jump height',
+          'No sprinting',
+          'No dodging',
+          'No dashing',
+        ],
+      },
       '+50% Crit Damage.',
       '+30% Burn Chance.',
     ],
@@ -4306,7 +4498,10 @@ export const WEAPONS = [
       'Both effects last 5 seconds and can stack twice.',
     ],
     intrinsicMod: [
-      'Heavy weapon, so movement speed and jump height are 15% lower while equipped.',
+      {
+        text: 'Heavy weapon, while equipped:',
+        points: ['Movement speed -15%', 'Jump height -15%'],
+      },
       'Holding the trigger while hip-firing gives full auto.',
     ],
     notes: [
@@ -4406,7 +4601,8 @@ export const WEAPONS = [
     weight: 11.7,
     iconicMod: [
       'A headshot releases chain lightning that can hit 2 additional targets up to 7 meters from the main target.',
-      '+20% Shock chance and -50% Headshot Damage Multiplier.',
+      '+20% Shock chance.',
+      '-50% Headshot Damage Multiplier.',
     ],
     intrinsicMod: [],
     notes: ['Shots cannot dismember enemies.'],
@@ -4438,7 +4634,10 @@ export const WEAPONS = [
     weight: 11.7,
     iconicMod: [],
     intrinsicMod: [
-      'Heavy weapon, so movement speed and jump height are slightly lower while it is in use.',
+      {
+        text: 'Heavy weapon, while in use:',
+        points: ['Slightly lower movement speed', 'Slightly lower jump height'],
+      },
     ],
     notes: [
       'Bolt-action sniper rifle with devastating damage, slow fire rate, low ammo capacity and long reload time.',
@@ -4530,9 +4729,16 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.5,
     iconicMod: [
-      'Melee attack range is +1 meter and Bleed chance is +10%.',
+      'Melee attack range is +1 meter.',
+      'Bleed chance is +10%.',
       'Lets the player leap towards an enemy.',
-      'After neutralizing an enemy with it, attack speed is +17.5% for 10 seconds and the pause between the 3 light melee combo attacks is removed.',
+      {
+        text: 'After neutralizing an enemy with it:',
+        points: [
+          'Attack speed +17.5% for 10 seconds',
+          'No pause between the 3 light melee combo attacks',
+        ],
+      },
     ],
     intrinsicMod: [],
     notes: [],
@@ -5092,7 +5298,8 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 3.4,
     iconicMod: [
-      'Melee attack speed is +100% and damage is -40%.',
+      'Melee attack speed is +100%.',
+      'Damage is -40%.',
       'There is no pause between light attacks.',
     ],
     intrinsicMod: [],
@@ -5487,7 +5694,8 @@ export const WEAPONS = [
     weight: 5.7,
     iconicMod: [
       'Allows installing up to two modifications and has improved handling.',
-      'Adds a 20% Stun chance and a 10% increased Bleeding chance, with a total of 30% at T5.',
+      'Adds a 20% Stun chance.',
+      'Raises the Bleeding chance by 10%, to 30% in total at T5.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -5576,7 +5784,12 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 6.8,
     iconicMod: [],
-    intrinsicMod: ['Heavy weapon: slightly reduces Movement Speed and jump height.'],
+    intrinsicMod: [
+      {
+        text: 'Heavy weapon:',
+        points: ['Slightly lower Movement Speed', 'Slightly lower jump height'],
+      },
+    ],
     notes: [],
   },
   {
@@ -5605,7 +5818,12 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 6.8,
     iconicMod: [],
-    intrinsicMod: ['Heavy weapon: reduces Movement Speed and jump height while it is used.'],
+    intrinsicMod: [
+      {
+        text: 'Heavy weapon, while in use:',
+        points: ['Lower Movement Speed', 'Lower jump height'],
+      },
+    ],
     notes: [
       'Has a slow attack speed but high damage, and is effective for blocking.',
       'Enemies it hits have a high chance of being knocked down.',
@@ -5638,7 +5856,16 @@ export const WEAPONS = [
     weight: 30,
     iconicMod: ['Drains a lot of Stamina but inflicts massive damage.'],
     intrinsicMod: [
-      'Very heavy weapon: greatly reduces Movement Speed and jump height, and blocks sprinting, dodging and dashing.',
+      {
+        text: 'Very heavy weapon:',
+        points: [
+          'Much lower Movement Speed',
+          'Much lower jump height',
+          'No sprinting',
+          'No dodging',
+          'No dashing',
+        ],
+      },
     ],
     notes: [],
   },
@@ -5794,7 +6021,10 @@ export const WEAPONS = [
     weight: 2.3,
     iconicMod: [
       'A thrown hit marks the enemy.',
-      'The next head attack with any weapon deals 200% damage (the wiki also words it as 200% more), clears the mark and instantly returns Headhunter.',
+      {
+        text: 'The next head attack with any weapon:',
+        points: ['Deals 200% damage', 'Clears the mark', 'Instantly returns Headhunter'],
+      },
     ],
     intrinsicMod: [],
     notes: [],
@@ -6011,7 +6241,9 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 3.2,
     iconicMod: [
-      'Shock chance is +10%, throw recovery is increased by 6 seconds, and 30% of damage is converted to Electrical damage.',
+      'Shock chance is +10%.',
+      'Throw recovery is increased by 6 seconds.',
+      '30% of damage is converted to Electrical damage.',
       'Crit Chance with thrown attacks is +15%.',
       'A thrown Crit Hit triggers an area shockwave that can damage multiple enemies.',
     ],

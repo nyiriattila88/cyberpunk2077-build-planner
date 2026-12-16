@@ -17,5 +17,6 @@ export const effectPartText = (part: EffectPart): string => {
 export const tierValueText = (value: TierValue): string =>
   typeof value === 'number' ? String(value) : `${value[0]} to ${value[1]}`;
 
-// An effect line as plain text, for a tooltip or a name.
-export const effectLineText = (line: EffectLine): string => line.map(effectPartText).join('');
+// An effect line as plain text, for a tooltip or a name, its points after it.
+export const effectLineText = (line: EffectLine): string =>
+  [line.parts.map(effectPartText).join(''), ...line.points.map(effectLineText)].join(' ');

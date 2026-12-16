@@ -35,10 +35,11 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
       { text: 'Electrical damage, more against mechs, robots, drones and turrets.' },
       { text: 'Control quickhacks on the target last 3 s longer.', from: '2' },
       {
-        text: '{bonus}% more damage for each Cyberware Malfunction stack on the target, and its weak spot explodes.',
+        text: '{bonus}% more damage for each Cyberware Malfunction stack on the target.',
         from: '3',
         values: { bonus: [10, 10, 10, 25] },
       },
+      { text: "The target's weak spot explodes.", from: '3' },
       { text: 'Adds an EMP that deals damage over 3 s.', from: '4' },
       { text: '20% more damage against enemies below a High threat level.', from: '5' },
     ],
@@ -73,8 +74,12 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
         from: '4',
       },
       {
-        text: 'During Overclock the RAM bonus is 100% larger, and a kill with it adds 3 s to Overclock.',
+        text: 'During Overclock:',
         from: '5',
+        points: [
+          { text: 'The RAM bonus is 100% larger' },
+          { text: 'A kill with it adds 3 s to Overclock' },
+        ],
       },
     ],
     uploadTime: [3, 3, 3, 3],
@@ -91,9 +96,12 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
         from: '4',
       },
       {
-        text: '+{bonus}% headshot and weak spot damage against the target.',
+        text: 'Against the target:',
         from: '3',
-        values: { bonus: [15, 15, 15, 30] },
+        points: [
+          { text: '+{bonus}% headshot damage', values: { bonus: [15, 15, 15, 30] } },
+          { text: '+{bonus}% weak spot damage', values: { bonus: [15, 15, 15, 30] } },
+        ],
       },
       {
         text: 'A headshot or weak spot kill on the target gives back 3 RAM and passes the quickhack to the nearest enemy.',
@@ -131,9 +139,12 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
       { text: 'The target takes 15% more melee damage.', from: '3' },
       { text: 'The target is 20% easier to finish with a melee Finisher.', from: '4' },
       {
-        text: 'A Finisher on the target gives back {health}% Health and {ram} RAM.',
+        text: 'A Finisher on the target gives back:',
         from: '5',
-        values: { health: [5, 10], ram: [2, 4] },
+        points: [
+          { text: '{health}% Health', values: { health: [5, 10] } },
+          { text: '{ram} RAM', values: { ram: [2, 4] } },
+        ],
       },
     ],
     uploadTime: [0.3, 0.3, 0.3, 0.3, 0.3],
@@ -209,10 +220,9 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
   },
   'memory-wipe': {
     lines: [
-      {
-        text: 'Cannot be traced. The target does not notice you for a short time, and out of combat the trace drops by {trace}%.',
-        values: { trace: [25, 35, 35, 35] },
-      },
+      { text: 'Cannot be traced.' },
+      { text: 'The target does not notice you for a short time.' },
+      { text: 'Out of combat the trace drops by {trace}%.', values: { trace: [25, 35, 35, 35] } },
       { text: 'Quickhacks queued after it cannot be traced.', from: '4' },
       { text: 'Every enemy leaves combat.', from: '5' },
     ],
@@ -241,9 +251,12 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
         text: 'Placing a Cyberware Malfunction stack or an EMP cuts its RAM cost by 6 for 60 s, stacking 3 times.',
       },
       {
-        text: 'The target deals {bonus}% more damage and the effect lasts {bonus}% longer for every other quickhack on them.',
+        text: 'For every other quickhack on the target:',
         from: '5',
-        values: { bonus: [25, 40] },
+        points: [
+          { text: 'It deals {bonus}% more damage', values: { bonus: [25, 40] } },
+          { text: 'The effect lasts {bonus}% longer', values: { bonus: [25, 40] } },
+        ],
       },
     ],
     uploadTime: [1.5, 1.5, 1.5],
@@ -268,10 +281,11 @@ export const QUICKHACK_EFFECTS: Readonly<Record<QuickhackId, QuickhackEffectData
       { text: 'Cannot be traced. Knocks the target out without a sound.' },
       { text: 'Lowering the trace cuts its RAM cost by 12 until used, stacking 2 times.' },
       {
-        text: 'Neutralizing an enemy with it lowers the trace by {trace}%, and an enemy netrunner takes the whole trace away.',
+        text: 'Neutralizing an enemy with it lowers the trace by {trace}%.',
         from: '5',
         values: { trace: [20, 40] },
       },
+      { text: 'Neutralizing an enemy netrunner with it takes the whole trace away.', from: '5' },
     ],
     uploadTime: [1, 1, 1],
     traceability: 50,
