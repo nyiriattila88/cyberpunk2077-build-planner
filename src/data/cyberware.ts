@@ -54,18 +54,22 @@ export type AttunementStat =
   | 'tech-weapon-damage'
   | 'trigger-chance';
 
-// How an attunement stat reads after its signed value, in our own words.
+// How an attunement stat reads after its signed value, in our own words. itemOnly marks a stat that
+// changes only the item carrying it, so two items with it never add up.
 export const ATTUNEMENT_STATS: Readonly<
-  Record<AttunementStat, { readonly unit: '' | '%' | ' s'; readonly label: string }>
+  Record<
+    AttunementStat,
+    { readonly unit: '' | '%' | ' s'; readonly label: string; readonly itemOnly?: true }
+  >
 > = {
   armor: { unit: '', label: 'armor' },
   'berserk-crit-chance': { unit: '%', label: 'crit chance during Berserk' },
   'berserk-damage': { unit: '%', label: 'damage during Berserk' },
   'crit-chance': { unit: '%', label: 'crit chance' },
   'crit-damage': { unit: '%', label: 'crit damage' },
-  'cyberware-cooldown': { unit: ' s', label: 'cooldown of this cyberware' },
-  'cyberware-damage': { unit: '%', label: 'damage with this cyberware' },
-  'cyberware-duration': { unit: ' s', label: 'duration of this cyberware' },
+  'cyberware-cooldown': { unit: ' s', label: 'cooldown of this cyberware', itemOnly: true },
+  'cyberware-damage': { unit: '%', label: 'damage with this cyberware', itemOnly: true },
+  'cyberware-duration': { unit: ' s', label: 'duration of this cyberware', itemOnly: true },
   damage: { unit: '%', label: 'damage' },
   'damage-reduction': { unit: '%', label: 'damage reduction' },
   'dot-resistance': { unit: '%', label: 'damage-over-time resistance' },
@@ -78,7 +82,7 @@ export const ATTUNEMENT_STATS: Readonly<
   'smart-weapon-damage': { unit: '%', label: 'Smart weapon damage' },
   'stamina-cost': { unit: '%', label: 'stamina costs' },
   'tech-weapon-damage': { unit: '%', label: 'tech weapon damage' },
-  'trigger-chance': { unit: '%', label: 'chance to trigger this cyberware' },
+  'trigger-chance': { unit: '%', label: 'chance to trigger this cyberware', itemOnly: true },
 };
 
 export type CyberwareData = {

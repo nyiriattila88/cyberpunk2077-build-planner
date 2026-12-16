@@ -194,6 +194,40 @@ describe('App cyberware', () => {
     );
   });
 
+  it('sums the attunements of the installed items under their attribute and follows a raised attribute', async () => {
+    const build = new Build(catalog);
+    build.install(catalog.cyberware.slot('nervous-system-1'), catalog.cyberware.item('kerenzikov'));
+    build.install(catalog.cyberware.slot('legs-1'), catalog.cyberware.item('reinforced-tendons'));
+    const { user } = await openCyberware(codec.encode(build));
+    const summary = (): HTMLElement => screen.getByRole('region', { name: 'Attunements' });
+    const lines = (group: string): (string | null)[] =>
+      within(within(summary()).getByRole('region', { name: group }))
+        .getAllByRole('listitem')
+        .map((line) => line.textContent);
+    const reflexes = lines('Reflexes');
+    const total = lines('Total');
+
+    await user.click(screen.getByRole('tab', { name: 'Attributes and Perks' }));
+    await user.click(screen.getByRole('button', { name: 'Raise Reflexes' }));
+    await user.click(screen.getByRole('tab', { name: 'Cyberware' }));
+
+    expect(reflexes).toEqual([
+      'Kerenzikov+0.3% crit chance 3 × +0.1%',
+      'Reinforced Tendons+0.3% crit chance 3 × +0.1%',
+    ]);
+    expect(total).toEqual(['+0.6% crit chance']);
+    expect(lines('Total')).toEqual(['+0.8% crit chance']);
+  });
+
+  it('says so in the attunement summary when no attuned cyberware is installed', async () => {
+    await openCyberware();
+
+    const summary = screen.getByRole('region', { name: 'Attunements' });
+
+    expect(summary).toHaveTextContent('No attuned cyberware is installed.');
+    expect(within(summary).queryByRole('listitem')).not.toBeInTheDocument();
+  });
+
   it('shows what an item in the list does at the tier an install gives it, with its armor there', async () => {
     const { user } = await openCyberware();
     await user.click(slotButton(/^Integumentary System slot 1: empty/));

@@ -709,6 +709,66 @@
   justify-content: flex-end;
 }
 
+/* What the attunements add, under the board: a column per attribute, the totals last. */
+.cw-attunements {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+}
+
+.cw-attunement-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px 24px;
+}
+
+.cw-attunement-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--yellow);
+  font-weight: 600;
+}
+
+.cw-attunement-group.total h4 {
+  color: var(--red);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.cw-attunement-group ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cw-attunement-group li {
+  display: grid;
+  padding-left: 10px;
+  border-left: 2px solid var(--cyan-dim);
+}
+
+.cw-attunement-item {
+  color: var(--bright);
+}
+
+.cw-attunement-amount {
+  color: var(--cyan);
+  font-weight: 600;
+}
+
+.cw-attunement-rule {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 /* A bar lying down, filled from the left, its tags under it. */
 @media (max-width: 1279px) {
   .cw-column {

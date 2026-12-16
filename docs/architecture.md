@@ -154,7 +154,9 @@ the name.
   the game's body render, and the armor bar on the far right. A tile opens its system's items in place
   of the body, or under the system on a narrow screen, where one click installs or removes an item. Under
   the list the item shows what it does at its highest tier, where the build keeps it, with that tier's
-  armor and a deck's RAM. Summary
+  armor and a deck's RAM. Under the board, Attunements lists each installed item's attunement under
+  its attribute, in the game's attribute order, with a total per stat
+  (`src/build/attunement-totals.ts`). Summary
   lists the installed
   cyberware with a way into the tab.
 - **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and

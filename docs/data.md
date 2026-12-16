@@ -139,7 +139,9 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
 - **Attunement:** the stat each point of an attribute adds, from the infobox. Where the infobox leaves
   it empty, gamestegy's figure fills it: Bioconductor, Defenzikov, Ex-Disk, Kerenzikov Boost System,
   Mechatronic Core, Memory Boost, Newton Module, Quantum Tuner, RAM Upgrade, Self-ICE and Titanium
-  Bones. Cellular Adapter has none, its whole effect is attunement.
+  Bones. Cellular Adapter has none, its whole effect is attunement. The cooldown, damage, duration and
+  trigger chance an attunement gives belong to the item itself (`itemOnly` in `ATTUNEMENT_STATS`), so
+  two items never add them up.
 - **Cyberdeck RAM** per tier is in `ram`. A deck's infobox gives the RAM at the lowest and the highest
   tier only, and since 2026-12-14 the five decks with a range hold gamestegy's RAM at every tier (the
   `Memory` stat of its picker data), which agrees with both ends: Arasaka Shadow 5 to 9, Biotech Σ 6 to

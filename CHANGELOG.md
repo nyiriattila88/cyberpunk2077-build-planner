@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The Cyberware tab sums the attunements under the board: each installed item's bonus under its
+  attribute, the attribute level times what each point adds, then a total per stat. A cooldown,
+  duration, damage or trigger chance of the item itself stays on its own line and adds up nowhere.
+
 ## 0.7.4 - 2026-12-16
 
 - The equipped weapon's numbers on the Inventory tab are bars, as in its popup, each measured against
