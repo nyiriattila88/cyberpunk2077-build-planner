@@ -302,22 +302,28 @@ describe('Build quick access', () => {
 
     build.equipQuickItem(quickSlot('health'), quickItem('health', 'bounce-back'));
     build.equipQuickItem(quickSlot('grenade'), quickItem('grenade', 'emp-grenade'));
-    build.setQuickItemTier(quickSlot('grenade'), '2');
 
     expect(build.quickItem(quickSlot('health'))).toMatchObject({ tier: '5++' });
-    expect(build.quickItem(quickSlot('grenade'))).toMatchObject({ tier: '2' });
+    expect(build.quickItem(quickSlot('grenade'))).toMatchObject({ tier: '5+' });
     expect(build.quickItemBlock(quickSlot('health'), quickItem('grenade', 'emp-grenade'))).toEqual({
       kind: 'wrong-slot',
     });
   });
 
-  it('takes only a tier the item comes in', () => {
+  it('keeps every health item and grenade at its top tier, with no command to lower it', () => {
     const build = new Build(catalog);
-    build.equipQuickItem(quickSlot('health'), quickItem('health', 'maxdoc'));
+    const tiers = (type: QuickAccessType) =>
+      quickSlot(type).items.map((each) => {
+        build.equipQuickItem(quickSlot(type), each);
+        return build.quickItem(quickSlot(type))?.tier;
+      });
 
-    build.setQuickItemTier(quickSlot('health'), '5++');
-
-    expect(build.quickItem(quickSlot('health'))?.tier).toBe('5+');
+    // Ozob's Nose, the sixth grenade, tops out at T5.
+    expect([tiers('health'), tiers('grenade')]).toEqual([
+      ['5+', '5++'],
+      ['5+', '5+', '5+', '5+', '5+', '5', '5+', '5+', '5+'],
+    ]);
+    expect(['setQuickItemTier', 'canSetQuickItemTier'].filter((name) => name in build)).toEqual([]);
   });
 
   it('keeps the grenade when Optical Camo is installed and shows no cyberware over it', () => {

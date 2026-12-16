@@ -23,7 +23,6 @@ import { ModDetails } from './mod-details';
 import { MultiSelect } from './multi-select';
 import { WeaponCard } from './popup-cards';
 import { QuickItemDetails } from './quick-item-details';
-import { TierChips } from './tier-chips';
 import { filterWeapons, offeredGunKinds } from './weapon-filter';
 import { weaponGroups, type WeaponGroup } from './weapon-groups';
 
@@ -230,9 +229,9 @@ export function ModPicker({
   );
 }
 
-// The installed cyberware a quick access slot can hold, then the slot's items, with the equipped item's
-// tier chips. One click puts a cyberware or an item in, an item at its highest tier, and the list
-// stays open for its tier. The cyberware the slot shows comes out on the Cyberware tab, not here.
+// The installed cyberware a quick access slot can hold, then the slot's items. One click puts a
+// cyberware or an item in, an item at its highest tier, where it stays, and the list stays open.
+// The cyberware the slot shows comes out on the Cyberware tab, not here.
 export function QuickItemPicker({
   catalog,
   build,
@@ -301,21 +300,6 @@ export function QuickItemPicker({
       shape="square"
       entries={[...takers, ...items]}
       onClose={onClose}
-    >
-      {equipped !== null && (
-        <TierChips
-          name={equipped.item.name}
-          tiers={equipped.item.tierList}
-          current={equipped.tier}
-          label={weaponTierLabel}
-          canSet={(tier) => build.canSetQuickItemTier(slot, tier)}
-          onSet={(tier) => {
-            onChange((draft) => {
-              draft.setQuickItemTier(slot, tier);
-            });
-          }}
-        />
-      )}
-    </ListPicker>
+    />
   );
 }

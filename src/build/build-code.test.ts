@@ -9,7 +9,7 @@ import type { QuickhackId, QuickhackTier } from '../data/quickhacks';
 import { SKILLS } from '../data/skills';
 import type { AttributeId } from '../data/trees';
 import type { WeaponModId } from '../data/weapon-mods';
-import type { WeaponId, WeaponTier } from '../data/weapons';
+import type { WeaponId } from '../data/weapons';
 import { Build } from './build';
 import { createBuildCodec } from './build-code';
 
@@ -79,11 +79,7 @@ const randomBuild = (seed: number): Build => {
     const tiers = build.quickhack(index)?.quickhack.tierList ?? [];
     if (tiers.length > 0) build.setQuickhackTier(index, pick(roll, tiers));
   }
-  for (const each of inventory.quickAccessSlots) {
-    build.equipQuickItem(each, pick(roll, each.items));
-    const tiers = build.quickItem(each)?.item.tierList ?? [];
-    if (tiers.length > 0) build.setQuickItemTier(each, pick(roll, tiers));
-  }
+  for (const each of inventory.quickAccessSlots) build.equipQuickItem(each, pick(roll, each.items));
   return build;
 };
 
@@ -190,15 +186,14 @@ const armedBuild = (): Build => {
     build.slotQuickhack(index, catalog.inventory.quickhack(id));
     build.setQuickhackTier(index, tier);
   });
-  const items: readonly (readonly ['health' | 'grenade', QuickAccessItemId, WeaponTier])[] = [
-    ['health', 'bounce-back', '5'],
-    ['grenade', 'emp-grenade', '3'],
+  const items: readonly (readonly ['health' | 'grenade', QuickAccessItemId])[] = [
+    ['health', 'bounce-back'],
+    ['grenade', 'emp-grenade'],
   ];
-  for (const [id, quickItem, tier] of items) {
+  for (const [id, quickItem] of items) {
     const quickSlot = catalog.inventory.quickAccessSlot(id);
     const found = quickSlot.items.find((each) => each.id === quickItem);
     if (found !== undefined) build.equipQuickItem(quickSlot, found);
-    build.setQuickItemTier(quickSlot, tier);
   }
   return build;
 };
@@ -324,17 +319,22 @@ const LEGACY = {
     '.WJaAcNGVbt2bIXqPn4EvGOj7ENlGgZR3jb5kOF02yLGJvfoRRXUlg-btyUoVbSKzknk_4ogtqnKBypR1jZzGNhZgU0yvM9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
 } as const;
 
-// Codes the planner wrote while a cyberware item's and a weapon's tier could be chosen, with tiers
-// below the top. Shared links carry them, so each must keep opening, with every item at its top.
+// Codes the planner wrote while a cyberware item's, a weapon's and a quick access item's tier could
+// be chosen, with tiers below the top. Shared links carry them, so each must keep opening, with
+// every item at its top.
 const LOWERED_TIERS = {
   // The loaded build with its operating system at T3+, its nervous system at T2 and its legs at T4.
   loaded: '~DjOelvFO8KODdieA3pg43KEXgFlmKm9dcTR6myYWLQgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
   // The small armed build with its Liberty at tier 2.
   smallArmed:
     '~E4804EV2tKT6KhiAVjOrM3lQ8jlpgADTbHMzr9cyMyVKa6F2qKcRh1hTLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
-  // The armed build with its Ajax at tier 4 and the loaded build's lowered cyberware.
+  // The armed build with its Ajax at tier 4, the loaded build's lowered cyberware, its Bounce Back
+  // at T5 and its EMP Grenade at T3.
   armed:
     '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pUYB7FyKzknk_4ogtqnKBypR1jZzGNhZgU0yvM9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+  // The filled build with its Bounce Back at T5 and its EMP Grenade at T3.
+  filled:
+    '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdocDIimu0mfApB_JLWbR0rsYzqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
 } as const;
 const GRENADE_DIGIT = quickhackDigit(8) * 352n;
 const GRENADE_TIER = GRENADE_DIGIT * 32n;
@@ -436,8 +436,13 @@ describe('createBuildCodec', () => {
     ]);
   });
 
-  it('opens a code written with lower tiers with every cyberware item and weapon at its top', () => {
-    const codes = [LOWERED_TIERS.loaded, LOWERED_TIERS.smallArmed, LOWERED_TIERS.armed];
+  it('opens a code written with lower tiers with every cyberware item, weapon and quick item at its top', () => {
+    const codes = [
+      LOWERED_TIERS.loaded,
+      LOWERED_TIERS.smallArmed,
+      LOWERED_TIERS.armed,
+      LOWERED_TIERS.filled,
+    ];
 
     const decoded = codes.map((code) => codec.decode(code));
 
@@ -445,9 +450,18 @@ describe('createBuildCodec', () => {
       codec.encode(loadedBuild()),
       codec.encode(smallArmedBuild()),
       codec.encode(armedBuild()),
+      codec.encode(filledBuild()),
     ]);
     expect(decoded[0]?.installed(slot('nervous-system-1'))?.tier).toBe('T5++');
     expect(decoded[1]?.weapon(weaponSlot('weapon-1'))?.tier).toBe('5++');
+    expect(
+      [decoded[2], decoded[3]].map((build) =>
+        catalog.inventory.quickAccessSlots.map((each) => build?.quickItem(each)?.tier),
+      ),
+    ).toEqual([
+      ['5++', '5+'],
+      ['5++', '5+'],
+    ]);
   });
 
   it('reads the . codes it wrote before as the same builds', () => {
@@ -634,31 +648,36 @@ describe('createBuildCodec', () => {
       Array.from({ length: 8 }, () => true),
     );
     expect(catalog.inventory.quickAccessSlots.map((each) => build.quickItem(each)?.tier)).toEqual([
-      '5',
-      '3',
+      '5++',
+      '5+',
     ]);
     expect(decoded && codec.encode(decoded)).toBe(code);
     expect(code).toBe(
-      '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdocDIimu0mfApB_JLWbR0rsYzqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+      '~18pu86f_-e4EYeT7nzBKW9o2L1GfhP-pSBqrdocDIimu0mfApB_JLWbR0rsYzqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
     );
-    expect(code.length).toBe(115);
+    expect(code.length).toBe(113);
   });
 
   it('reads back the full build with a Bounce Back in place of its Blood Pump, the health item kept', () => {
     const health = catalog.inventory.quickAccessSlot('health');
+    // Written with the Bounce Back at T5 and the EMP Grenade at T3, which open at their top.
     const written =
       '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdoYb2lNaMgX-bkKjXuFwIx9tHqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE';
+    const atTop =
+      '~18pu86f_-e4EYeT7nzBKW9o2L1GfhP-pSBqrdoYb2lNaMgX-bkKjXuFwIx9tHqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE';
 
-    const decoded = codec.decode(written);
+    const decoded = [written, atTop].map((code) => codec.decode(code));
 
-    expect([decoded?.quickItem(health)?.item.id, decoded?.quickSlotTaker(health)]).toEqual([
-      'bounce-back',
-      null,
+    expect(
+      decoded.map((build) => [build?.quickItem(health)?.item.id, build?.quickSlotTaker(health)]),
+    ).toEqual([
+      ['bounce-back', null],
+      ['bounce-back', null],
     ]);
-    expect([decoded && codec.encode(decoded), codec.encode(armedBuild())]).toEqual([
-      written,
-      written,
-    ]);
+    expect([
+      ...decoded.map((build) => build && codec.encode(build)),
+      codec.encode(armedBuild()),
+    ]).toEqual([atTop, atTop, atTop]);
   });
 
   it('rejects a code with a mod the weapon does not take', () => {
@@ -705,7 +724,7 @@ describe('createBuildCodec', () => {
   it('opens a code with a grenade while Optical Camo is installed with the grenade', () => {
     const build = new Build(catalog);
     build.install(slot('integumentary-system-3'), item('optical-camo'));
-    const withGrenade = codeOf(valueOf(codec.encode(build)) + GRENADE_DIGIT + 2n * GRENADE_TIER);
+    const withGrenade = codeOf(valueOf(codec.encode(build)) + GRENADE_DIGIT);
     const grenade = catalog.inventory.quickAccessSlot('grenade');
 
     const decoded = codec.decode(withGrenade);
@@ -714,8 +733,26 @@ describe('createBuildCodec', () => {
       decoded?.quickItem(grenade)?.item.id,
       decoded?.quickItem(grenade)?.tier,
       decoded?.quickSlotTaker(grenade),
-    ]).toEqual(['char-incendiary-grenade', '4+', null]);
+    ]).toEqual(['char-incendiary-grenade', '5+', null]);
     expect(decoded && codec.encode(decoded)).toBe(withGrenade);
+  });
+
+  it('opens a grenade below its top tier at the top, writes it there and rejects a tier past its tiers', () => {
+    // The CHAR Incendiary Grenade, the first grenade, runs from tier 2 to 5+, so its tier digit
+    // stops at 7.
+    const atTop = codeOf(GRENADE_DIGIT);
+    const lowest = codeOf(GRENADE_DIGIT + 7n * GRENADE_TIER);
+    const belowLowest = codeOf(GRENADE_DIGIT + 8n * GRENADE_TIER);
+    const grenade = catalog.inventory.quickAccessSlot('grenade');
+
+    const decoded = codec.decode(lowest);
+
+    expect(decoded?.quickItem(grenade)).toMatchObject({
+      item: { id: 'char-incendiary-grenade' },
+      tier: '5+',
+    });
+    expect(decoded && codec.encode(decoded)).toBe(atTop);
+    expect(codec.decode(belowLowest)).toBeNull();
   });
 
   // Shared links carry it. The launcher's digit is past the nine grenades: 10 for Optical Camo, 11 for
@@ -750,7 +787,8 @@ describe('createBuildCodec', () => {
       codec.decode(codeOf(both + taker(2))),
       codec.decode(codeOf(both + taker(takenBy.length))),
       codec.decode(codeOf(both + taker(1) + GRENADE_TIER)),
-    ]).toEqual([expect.any(Build), null, null, null, null]);
+      codec.decode(codeOf(both + GRENADE_TIER)),
+    ]).toEqual([expect.any(Build), null, null, null, null, null]);
   });
 
   it('reads back a named build, accents and an emoji included', () => {

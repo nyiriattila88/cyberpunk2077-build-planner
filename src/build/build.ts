@@ -495,14 +495,6 @@ export class Build {
     this.#loadout.removeQuickItem(slot);
   }
 
-  canSetQuickItemTier(slot: QuickAccessSlot, tier: WeaponTier): boolean {
-    return this.#loadout.canSetQuickItemTier(slot, tier);
-  }
-
-  setQuickItemTier(slot: QuickAccessSlot, tier: WeaponTier): void {
-    this.#loadout.setQuickItemTier(slot, tier);
-  }
-
   isInventoryEmpty(): boolean {
     return this.#loadout.isEmpty();
   }

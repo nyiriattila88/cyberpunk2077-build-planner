@@ -68,7 +68,8 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   among the scopes or the muzzles of `WEAPON_MODS`) and four mod digits (radix 64, the place among the
   weapon mods). Then eight quickhack slots, each a quickhack digit (radix 32, its place in
   `QUICKHACKS`) and a tier digit, then the health item and the grenade, each its place among its slot's
-  items in `QUICK_ACCESS_ITEMS` (radix 32) and a tier digit. A slot that shows an installed cyberware
+  items in `QUICK_ACCESS_ITEMS` (radix 32) and a tier digit written as 0 and read like a weapon's.
+  A slot that shows an installed cyberware
   of its `takenBy` writes 0 for the first one installed, which it shows without a choice, and a chosen
   other one past the items: the number of items plus 1 plus its place in `takenBy`. So a new weapon,
   mod, quickhack, item or `takenBy` entry goes to the very end of its list and an entry is never moved
