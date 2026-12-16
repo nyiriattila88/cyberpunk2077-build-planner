@@ -12,7 +12,10 @@
   amendment below: the Blood Pump takes the health item slot, and a quick access slot that a
   cyberware takes shows that cyberware. Amended on 2026-12-16, see the amendment below, which
   replaces the lock of 2026-12-15: a quick access slot holds an item or one of its installed
-  cyberware, whichever the player picks
+  cyberware, whichever the player picks. Amended by
+  [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md#amendment-2026-12-16-health-items-and-grenades-stay-at-their-top-tier-too)
+  on 2026-12-16: the health item and the grenade stay at their highest tier too, and their tier
+  chips are gone
 - Date: 2026-12-05
 
 ## Context

@@ -322,7 +322,7 @@ export class Loadout {
     return item.type === slot.id ? null : { kind: 'wrong-slot' };
   }
 
-  // The item goes in at its highest tier, in place of what the slot held or showed.
+  // The item goes in at its highest tier, where it stays, in place of what the slot held or showed.
   equipQuickItem(slot: QuickAccessSlot, item: QuickAccessItem): void {
     if (this.quickItemBlock(slot, item) !== null) return;
     this.#quickSlots.set(slot.id, {
@@ -343,16 +343,6 @@ export class Loadout {
   // Takes the item out, which leaves the slot to its first installed taker, or empty.
   removeQuickItem(slot: QuickAccessSlot): void {
     if (this.quickItem(slot) !== null) this.#quickSlots.delete(slot.id);
-  }
-
-  canSetQuickItemTier(slot: QuickAccessSlot, tier: WeaponTier): boolean {
-    return this.quickItem(slot)?.item.tierList.includes(tier) ?? false;
-  }
-
-  setQuickItemTier(slot: QuickAccessSlot, tier: WeaponTier): void {
-    const equipped = this.quickItem(slot);
-    if (equipped === null || !this.canSetQuickItemTier(slot, tier)) return;
-    this.#quickSlots.set(slot.id, { kind: 'item', equipped: { ...equipped, tier } });
   }
 
   // Takes out what a cyberware change has left without a place: every quickhack without a cyberdeck,

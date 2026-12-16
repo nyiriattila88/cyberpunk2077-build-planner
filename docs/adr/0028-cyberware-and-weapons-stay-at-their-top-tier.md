@@ -4,7 +4,9 @@
   [the amendment](#amendment-2026-12-15-the-top-is-the-wikis-number), and on 2026-12-15 again: so is
   the top armor, see [the second amendment](#amendment-2026-12-15-the-top-armor-is-the-wikis-too),
   and on 2026-12-15 once more: the top tier is no longer written, see
-  [the third amendment](#amendment-2026-12-15-the-top-tier-is-no-longer-written)
+  [the third amendment](#amendment-2026-12-15-the-top-tier-is-no-longer-written), and on 2026-12-16:
+  the health item and the grenade stay at their top tier too, see
+  [the fourth amendment](#amendment-2026-12-16-health-items-and-grenades-stay-at-their-top-tier-too)
 - Date: 2026-12-14
 - Amends: [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md),
   [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
@@ -78,3 +80,22 @@ gives the same ([ADR 0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md
 what says something: an iconic item is marked Iconic, a mod or weapon that needs a higher weapon
 tier says so beside it ("Needs a T5 weapon", "Opens at T4"), the DPS breakdown names the tier its
 base figure is for, and quickhacks, the health item and the grenade keep their tier chips.
+
+## Amendment 2026-12-16: health items and grenades stay at their top tier too
+
+The owner asked for the top tier only on the health items and the grenades as well. Their numbers
+are the wiki's top tier figures, and the quick access cards show only those
+(`src/planner/quick-item-wording.ts`), so a lower tier picked from the chips was named on a card
+above the top tier's numbers. The decision above now holds for them too:
+
+- **`Loadout` keeps a quick access item at its top tier.** `equipQuickItem` already put it in there.
+  `setQuickItemTier` and `canSetQuickItemTier` are gone, and so are the quick access picker's tier
+  chips. Only the quickhacks keep theirs, as the wiki gives a quickhack's numbers tier by tier.
+- **The code keeps the tier digit** after each quick access slot's item digit. It is written as 0
+  and read like a weapon's: a tier the item has opens as the top, a digit past its tiers is
+  refused, and so is any but 0 in a slot that shows an installed cyberware.
+- **The tile badge, the Summary entry and the card still name the tier,** which is now always the
+  top, and the card shows that tier's numbers.
+- The pinned codes written with a lower health item or grenade tier stay in
+  `src/build/build-code.test.ts`, the filled build's as `LOWERED_TIERS.filled`, and the codes of the
+  same builds at the top are pinned beside them.

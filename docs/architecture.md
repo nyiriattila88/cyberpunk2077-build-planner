@@ -64,8 +64,9 @@ weapon wheel, take any weapon at its highest tier
 slots the weapon has at its tier and `modBlock` names what keeps a mod out. A weapon stays at its
 highest tier, where every mod slot it has is open. The quickhack slots are the cyberdeck's at its tier, and
 `quickhackBlock` refuses a quickhack without a deck, past its last slot, needing another deck or
-slotted already. The health item and grenade slots take their own items, or in their place an
-installed cyberware of the slot's `takenBy` the player picks: the Blood Pump for the health item,
+slotted already. The health item and grenade slots take their own items at their highest tier,
+where they stay, or in their place an installed cyberware of the slot's `takenBy` the player picks:
+the Blood Pump for the health item,
 Optical Camo or a Projectile Launch System for the grenade. A slot without an item or a pick shows the
 first one installed. Every cyberware change ends in `Loadout.normalize`.
 `cyberdeck()` tells a missing operating system, one without quickhack slots and a cyberdeck with its
@@ -103,9 +104,10 @@ from 1) and the tier (radix 11, written as 0 for the item's highest tier, where 
 code holds opens as the highest), then the loadout: per weapon slot the weapon (radix 256), its tier
 the same way, the scope and the muzzle (radix 32) and four mods (radix
 64), per quickhack slot the quickhack (radix 32) and its tier, then the health item and the grenade
-with their tiers, where a picked cyberware other than the one the slot shows without a pick is written
-past the slot's items. Item digits have fixed radices so an item added to the end of its list moves no
-other digit. A build with everything filled is 115 characters. Decoding rebuilds the build through the
+with their tiers the same way as a weapon's, where a picked cyberware other than the one the slot
+shows without a pick is written past the slot's items. Item digits have fixed radices so an item
+added to the end of its list moves no
+other digit. A build with everything filled is 113 characters. Decoding rebuilds the build through the
 commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code only in
 its one spelling. A field added after the last one reads as zero in every older code, which is how the
 cyberware and the loadout joined the code without breaking a shared link, and why the skills and

@@ -443,7 +443,7 @@ describe('App inventory', () => {
     expect(detail).toHaveTextContent('Installed on');
   });
 
-  it('equips both quick access items, and a reload of the link restores them', async () => {
+  it('equips both quick access items at their top tier with no tier to choose, and a reload of the link restores them', async () => {
     const { user, shown } = await openTab('Inventory');
 
     await user.click(tile(/^Health item: empty/));
@@ -454,17 +454,13 @@ describe('App inventory', () => {
     await user.click(
       within(picker(/^Items for Grenade/)).getByRole('button', { name: /^F-GX Frag Grenade/ }),
     );
-    await user.click(
-      within(screen.getByRole('group', { name: 'F-GX Frag Grenade tier' })).getByRole('button', {
-        name: 'T3',
-      }),
-    );
 
     const restored = decoded(shown.at(-1));
+    expect(screen.queryByRole('group', { name: / tier$/ })).not.toBeInTheDocument();
     expect(restored?.quickItem(inventory.quickAccessSlot('health'))?.item.id).toBe('maxdoc');
     expect(restored?.quickItem(inventory.quickAccessSlot('grenade'))).toMatchObject({
       item: { id: 'f-gx-frag-grenade' },
-      tier: '3',
+      tier: '5+',
     });
   });
 

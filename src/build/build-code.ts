@@ -218,7 +218,7 @@ function quickSlotField(slot: QuickAccessSlot): Field {
 }
 
 // Per cyberdeck slot the quickhack and its tier, then the health item and the grenade slots, each its
-// item or chosen taker and the item's tier.
+// item or chosen taker and the item's tier digit.
 function quickFields(catalog: Catalog): readonly Field[] {
   const { quickhacks, quickAccessSlots } = catalog.inventory;
   const quickhackFields = Array.from({ length: QUICKHACK_SLOTS }, (_, index): readonly Field[] => [
@@ -242,16 +242,7 @@ function quickFields(catalog: Catalog): readonly Field[] {
   ]).flat();
   const quickAccessFields = quickAccessSlots.flatMap((slot): readonly Field[] => [
     quickSlotField(slot),
-    tierField(
-      WEAPON_TIERS.length,
-      (build) => {
-        const equipped = build.quickItem(slot);
-        return equipped === null ? null : { ...equipped, tierList: equipped.item.tierList };
-      },
-      (build, tier) => {
-        build.setQuickItemTier(slot, tier);
-      },
-    ),
+    topTierField(WEAPON_TIERS.length, (build) => build.quickItem(slot)?.item.tierList ?? null),
   ]);
   return [...quickhackFields, ...quickAccessFields];
 }
@@ -410,9 +401,10 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
 // Writes a build as the `~` mark and one mixed-radix number in base64url, and a named build adds a `.`
 // and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
-// one spelling whose every digit the result holds, but for the tier digits of the cyberware and the
-// weapons, which open a lower tier as the top, and a perk digit between two levels, which opens the
-// level below. A `.` code is read the same way, past the digits of the alternative weapons it had.
+// one spelling whose every digit the result holds, but for the tier digits of the cyberware, the
+// weapons and the quick access items, which open a lower tier as the top, and a perk digit between
+// two levels, which opens the level below. A `.` code is read the same way, past the digits of the
+// alternative weapons it had.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
   const { current, legacy } = walks(catalog);
   const layouts = [layout(MARK, current), layout(LEGACY_MARK, legacy)];
