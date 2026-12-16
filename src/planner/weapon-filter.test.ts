@@ -36,6 +36,13 @@ describe('filterWeapons', () => {
     expect(ids(shown)).not.toContain('a-22b-chao');
   });
 
+  it('shows guns alone when a kind is chosen without a class', () => {
+    const shown = filterWeapons(weapons, { ...NO_FILTER, kinds: ['tech'] });
+
+    expect(shown.length).toBeGreaterThan(0);
+    expect(new Set(shown.map((weapon) => weapon.kind))).toEqual(new Set(['tech']));
+  });
+
   it('keeps the melee weapons of a chosen melee group whatever gun kinds are chosen', () => {
     const shown = filterWeapons(weapons, {
       ...NO_FILTER,
