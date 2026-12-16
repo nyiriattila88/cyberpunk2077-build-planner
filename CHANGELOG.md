@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.7 - 2026-12-16
+
+- Scorpion Sting no longer waits for Killer Instinct, as in the game and the official planner: the
+  wiki's requirement was wrong, the owner checked it in the game.
+
 ## 0.7.6 - 2026-12-16
 
 - The Attunements total gathers every attunement bonus: an item's own cooldown, damage, duration or
