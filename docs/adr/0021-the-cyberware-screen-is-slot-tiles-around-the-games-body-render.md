@@ -1,7 +1,7 @@
 # ADR 0021: The cyberware screen is slot tiles around the game's body render
 
 - Status: Accepted (2026-12-05). Amended on 2026-12-05, see the amendment below: the body render is
-  gamestegy's original, 751 x 1280
+  gamestegy's original, 751 x 1280. Amended on 2026-12-17: the item list filters by attunement
 - Date: 2026-12-05
 - Amends: [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md),
   the page: the figure drawn for the planner and the slots as list rows
@@ -102,6 +102,19 @@ animated). The image's size attributes follow it (`src/planner/body-render.tsx:1
 of the decision holds: the render shows over the card with no box and no blend mode, behind the red
 glow. The question of a high-density screen under Consequences is answered by the larger file, and the
 214 KB there is now 95 KB.
+
+## Amendment (2026-12-17): the item list filters by attunement
+
+The owner asked to narrow a slot's items by the attribute they are attuned to, beside the search by
+name.
+
+- **An Attunement filter sits before the search,** the `MultiSelect` of the weapon list (ADR 0022,
+  amendment of 2026-12-16), so the two pickers work alike. It offers the attributes the slot's items
+  are attuned to, in the order of the character screen, and hides when none is.
+- **An item shows when it is attuned to any chosen attribute** and has the search in its name. An
+  item attuned to nothing stays out once an attribute is chosen. The filtering is a pure function,
+  `filterCyberware` in `src/planner/cyberware-filter.ts`.
+- **The choice is component state,** as the search is, so it starts empty for every slot opened.
 
 ## Sources
 

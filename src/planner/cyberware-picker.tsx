@@ -3,8 +3,10 @@ import type { BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import { atTier, type Cyberware, type CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { Tier } from '../data/cyberware';
+import type { AttributeId } from '../data/trees';
 import { effectsAt } from '../catalog/effect-lines';
 import { cyberwareIconUrl, treeIconUrl } from './asset-urls';
+import { filterCyberware, offeredAttunements } from './cyberware-filter';
 import {
   ATTUNED,
   attunementTexts,
@@ -19,7 +21,7 @@ import {
 } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
 import { tierValueText } from './effect-line-text';
-import { nameMatches } from './name-search';
+import { MultiSelect } from './multi-select';
 import { SearchField } from './search-field';
 
 type CyberwarePickerProps = {
@@ -125,13 +127,15 @@ export function CyberwarePicker({
   onClose,
 }: CyberwarePickerProps): JSX.Element {
   const [query, setQuery] = useState('');
+  const [attributes, setAttributes] = useState<readonly AttributeId[]>([]);
   const [shown, setShown] = useState<Cyberware | null>(null);
   const installed = build.installed(slot)?.item ?? null;
   const name = slotName(catalog, slot);
-  const items = catalog.cyberware
+  const fitting = catalog.cyberware
     .system(slot.system)
-    .items.filter((item) => build.installBlock(slot, item)?.kind !== 'wrong-slot')
-    .filter((item) => nameMatches(item.name, query));
+    .items.filter((item) => build.installBlock(slot, item)?.kind !== 'wrong-slot');
+  const offered = offeredAttunements(fitting);
+  const items = filterCyberware(fitting, { attributes, query });
   const details = shown ?? installed ?? items[0] ?? null;
   return (
     <section
@@ -150,11 +154,28 @@ export function CyberwarePicker({
           ×
         </button>
       </div>
-      <SearchField
-        label={`Search ${catalog.cyberware.system(slot.system).name} cyberware`}
-        value={query}
-        onChange={setQuery}
-      />
+      <div className="cw-filters">
+        {offered.length > 0 && (
+          <MultiSelect
+            label="Attunement"
+            allText="All attributes"
+            pluralText="attributes"
+            groups={[
+              {
+                label: null,
+                options: offered.map((id) => ({ value: id, label: catalog.tree(id).name })),
+              },
+            ]}
+            chosen={attributes}
+            onChange={setAttributes}
+          />
+        )}
+        <SearchField
+          label={`Search ${catalog.cyberware.system(slot.system).name} cyberware`}
+          value={query}
+          onChange={setQuery}
+        />
+      </div>
       <ul className="cw-items">
         {items.map((item) => {
           const here = item === installed;

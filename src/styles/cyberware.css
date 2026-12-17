@@ -524,6 +524,18 @@
   font: inherit;
 }
 
+/* The attunement filter beside the search, the search taking the rest of the row. */
+.cw-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cw-filters .cw-search {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
 .cw-items {
   display: grid;
   flex: 1 1 0;

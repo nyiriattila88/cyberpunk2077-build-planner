@@ -95,6 +95,25 @@ describe('App cyberware', () => {
     );
   });
 
+  it('narrows the items of a slot to the attributes chosen in the attunement filter', async () => {
+    const { user } = await openCyberware();
+    await user.click(slotButton(/^Nervous System slot 1: empty/));
+    await user.click(within(picker()).getByRole('button', { name: /^Attunement:/ }));
+    const list = screen.getByRole('dialog', { name: 'Attunement' });
+    const offered = within(list)
+      .getAllByRole('checkbox')
+      .map((box) => box.closest('label')?.textContent);
+
+    await user.click(within(list).getByRole('checkbox', { name: 'Reflexes' }));
+    await user.keyboard('{Escape}');
+
+    expect(offered).toEqual(['Reflexes', 'Cool']);
+    expect(picker()).toBeInTheDocument();
+    expect(
+      [...picker().querySelectorAll('.cw-item-name')].map((name) => name.firstChild?.textContent),
+    ).toEqual(['Adreno-trigger', 'Kerenzikov', 'NeoFiber', 'Stabber']);
+  });
+
   it('closes the list with Escape and puts the focus back on the slot', async () => {
     const { user } = await openCyberware();
     await user.click(slotButton(/^Legs: empty/));
