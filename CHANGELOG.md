@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.11 - 2026-12-17
+
+- The attunement filter of a cyberware slot reads All attunements while nothing is chosen, and counts
+  its choices as attunements when their names do not fit.
+
 ## 0.7.10 - 2026-12-17
 
 - The item list of a cyberware slot has an Attunement filter beside the search. It offers the
