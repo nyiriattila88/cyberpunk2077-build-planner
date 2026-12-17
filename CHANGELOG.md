@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.10 - 2026-12-17
+
+- The item list of a cyberware slot has an Attunement filter beside the search. It offers the
+  attributes the slot's items are attuned to, takes several at once, and keeps the items attuned to
+  any chosen one.
+- An item that waits for a perk with several levels names the level it needs, the perk's last.
+- Every amount that adds nothing reads +0, in the attunements as in the stats.
+- A deck with one quickhack slot reads "1 slot", not "1 slots".
+
 ## 0.7.9 - 2026-12-16
 
 - The weapon row of the Inventory tab has a fourth place, Arm cyberware, for the arm the build fights
