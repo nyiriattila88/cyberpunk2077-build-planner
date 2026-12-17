@@ -2,16 +2,15 @@ import type { InstallBlock } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
 import { ATTUNEMENT_STATS, type AttunementStat } from '../data/cyberware';
+import { signed } from './signed-number';
 
-const signed = (value: number): string => (value > 0 ? `+${value}` : `${value}`);
-
-// At most two decimals, and never a negative zero. Only the display rounds.
-const rounded = (value: number): number => Math.round(value * 100) / 100 + 0;
+// At most two decimals. Only the display rounds.
+const rounded = (value: number): number => Math.round(value * 100) / 100;
 
 // The perk and, for a perk with more levels, the level a slot or item waits for.
 export const perkNeeded = (
   perk: { readonly name: string; readonly levels: number },
-  level = 1,
+  level: number,
 ): string => (perk.levels > 1 ? `${perk.name} level ${level}` : perk.name);
 
 export const slotName = (catalog: Catalog, slot: CyberwareSlot): string => {
@@ -23,11 +22,10 @@ export const slotName = (catalog: Catalog, slot: CyberwareSlot): string => {
 export function blockReason(catalog: Catalog, block: InstallBlock): string {
   switch (block.kind) {
     case 'slot-locked':
+    case 'item-locked':
       return `Needs ${perkNeeded(block.perk, block.level)}`;
     case 'wrong-slot':
       return 'Not for this slot';
-    case 'item-locked':
-      return `Needs ${perkNeeded(block.perk)}`;
     case 'installed':
       return `In ${slotName(catalog, block.slot)}`;
     case 'twin':

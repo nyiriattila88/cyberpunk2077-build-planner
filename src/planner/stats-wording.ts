@@ -5,6 +5,7 @@ import { SKILLS } from '../data/skills';
 import type { StatGroup, StatId } from '../data/stats';
 import type { WeaponLimitData } from '../data/weapon-limits';
 import type { WeaponTier } from '../data/weapons';
+import { signed } from './signed-number';
 import { weaponNames } from './weapon-limit-wording';
 
 type Unit = '' | '%';
@@ -50,17 +51,15 @@ export const GROUP_NAMES: Readonly<Record<StatGroup, string>> = {
   quickhacks: 'Quickhacks',
 };
 
-// At most one decimal, and never a negative zero.
-const rounded = (value: number): string => `${Math.round(value * 10) / 10 + 0}`;
+// At most one decimal. A negative zero prints as 0.
+const rounded = (value: number): number => Math.round(value * 10) / 10;
 
 // A total as the tab shows it, rounded for display only.
 export const statValue = (value: number, unit: Unit): string => `${rounded(value)}${unit}`;
 
 // A row's amount with its sign, such as "+6" or "-23%".
-export const signedValue = (value: number, unit: Unit): string => {
-  const text = statValue(value, unit);
-  return text.startsWith('-') ? text : `+${text}`;
-};
+export const signedValue = (value: number, unit: Unit): string =>
+  `${signed(rounded(value))}${unit}`;
 
 const skillName = (id: string): string => SKILLS.find((skill) => skill.id === id)?.name ?? id;
 

@@ -49,9 +49,16 @@ describe('cyberdeck wording', () => {
     expect([
       quickhackBlockReason({ kind: 'no-deck' }),
       quickhackBlockReason({ kind: 'closed', slots: 4 }),
+      quickhackBlockReason({ kind: 'closed', slots: 1 }),
       quickhackBlockReason({ kind: 'needs-deck', deck: canto }),
       quickhackBlockReason({ kind: 'slotted', index: 2 }),
-    ]).toEqual(['No cyberdeck', 'The deck has 4 slots', 'Needs Militech Canto', 'In slot 3']);
+    ]).toEqual([
+      'No cyberdeck',
+      'The deck has 4 slots',
+      'The deck has 1 slot',
+      'Needs Militech Canto',
+      'In slot 3',
+    ]);
   });
 
   it('writes a quickhack tier with its T and the iconic variant as Iconic', () => {

@@ -54,7 +54,16 @@ describe('cyberware wording', () => {
 
     const reasons = [
       blockReason(catalog, { kind: 'wrong-slot' }),
-      blockReason(catalog, { kind: 'item-locked', perk: catalog.perk('built-different') }),
+      blockReason(catalog, {
+        kind: 'item-locked',
+        perk: catalog.perk('built-different'),
+        level: 1,
+      }),
+      blockReason(catalog, {
+        kind: 'item-locked',
+        perk: catalog.perk('adrenaline-rush'),
+        level: 3,
+      }),
       blockReason(catalog, { kind: 'installed', slot: slot('frontal-cortex-2') }),
       blockReason(catalog, {
         kind: 'twin',
@@ -67,6 +76,7 @@ describe('cyberware wording', () => {
     expect(reasons).toEqual([
       'Not for this slot',
       'Needs Built Different',
+      'Needs Adrenaline Rush level 3',
       'In Frontal Cortex slot 2',
       'Not with Camillo RAM Manager',
       '12 capacity short',

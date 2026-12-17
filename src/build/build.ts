@@ -68,7 +68,7 @@ export type SlotLock = { readonly perk: Perk; readonly level: number };
 export type InstallBlock =
   | ({ readonly kind: 'slot-locked' } & SlotLock)
   | { readonly kind: 'wrong-slot' }
-  | { readonly kind: 'item-locked'; readonly perk: Perk }
+  | { readonly kind: 'item-locked'; readonly perk: Perk; readonly level: number }
   | { readonly kind: 'installed'; readonly slot: CyberwareSlot }
   | { readonly kind: 'twin'; readonly twin: Cyberware; readonly slot: CyberwareSlot }
   | { readonly kind: 'capacity'; readonly short: number };
@@ -325,7 +325,7 @@ export class Build {
       return { kind: 'wrong-slot' };
     }
     if (item.needs !== null && !this.isMaxed(item.needs)) {
-      return { kind: 'item-locked', perk: item.needs };
+      return { kind: 'item-locked', perk: item.needs, level: item.needs.levels };
     }
     const elsewhere = this.#slotHolding(item);
     if (elsewhere !== null && elsewhere !== slot) return { kind: 'installed', slot: elsewhere };

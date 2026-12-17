@@ -147,8 +147,6 @@ function twinsOf(items: readonly CyberwareData[]): ReadonlyMap<string, Cyberware
   return twins;
 }
 
-// Joins the cyberware data into lookups, resolving the perks that open a slot or an item, and stops on
-// a reference that does not resolve.
 // An item's attunement as one entry per stat. Refuses one that names no stat or a stat twice.
 function attunementsOf(id: string, data: CyberwareData['attunement']): readonly Attunement[] {
   if (data === undefined) return [];
@@ -160,6 +158,8 @@ function attunementsOf(id: string, data: CyberwareData['attunement']): readonly 
   return data.bonuses.map((bonus) => ({ attribute: data.attribute, ...bonus }));
 }
 
+// Joins the cyberware data into lookups, resolving the perks that open a slot or an item, and stops on
+// a reference that does not resolve.
 export function createCyberwareCatalog(
   sources: CyberwareSources,
   perk: (id: PerkId) => Perk,

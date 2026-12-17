@@ -68,6 +68,19 @@ describe('Build cyberware slots', () => {
     expect(installed(build, 'frontal-cortex-2')).toBeNull();
   });
 
+  it('keeps an iconic item out of a second slot too', () => {
+    const build = maxedBuild(catalog);
+    build.install(slot('frontal-cortex-1'), item('axolotl'));
+
+    build.install(slot('frontal-cortex-2'), item('axolotl'));
+
+    expect(build.installBlock(slot('frontal-cortex-2'), item('axolotl'))).toEqual({
+      kind: 'installed',
+      slot: slot('frontal-cortex-1'),
+    });
+    expect(installed(build, 'frontal-cortex-2')).toBeNull();
+  });
+
   it('keeps an item out while its iconic variant is installed, and the variant beside its plain item', () => {
     const iconicFirst = maxedBuild(catalog);
     iconicFirst.install(slot('frontal-cortex-1'), item('axolotl'));
@@ -167,7 +180,11 @@ describe('Build cyberware slots', () => {
 
     build.removeLevel(catalog.perk('built-different'));
 
-    expect(without).toEqual({ kind: 'item-locked', perk: catalog.perk('built-different') });
+    expect(without).toEqual({
+      kind: 'item-locked',
+      perk: catalog.perk('built-different'),
+      level: 1,
+    });
     expect(before).toEqual(['cellular-adapter', 'T5++']);
     expect(installed(build, 'integumentary-system-1')).toBeNull();
   });

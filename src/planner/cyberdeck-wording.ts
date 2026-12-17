@@ -10,6 +10,8 @@ export const quickhackEffectsHeading = (tier: QuickhackTier): string =>
 
 export const seconds = (value: number): string => `${value} s`;
 
+const slotWord = (count: number): string => (count === 1 ? 'slot' : 'slots');
+
 // The mark of an effect line the iconic variant raises above tier 5.
 export const ICONIC_MARK = 'Iconic';
 
@@ -36,7 +38,7 @@ export function cyberdeckText(deck: Cyberdeck): string {
     case 'no-quickhacks':
       return `${deck.os.name} is no cyberdeck, so there are no quickhack slots.`;
     case 'cyberdeck':
-      return `${deck.slots} quickhack ${deck.slots === 1 ? 'slot' : 'slots'} at ${deck.tier}.`;
+      return `${deck.slots} quickhack ${slotWord(deck.slots)} at ${deck.tier}.`;
   }
 }
 
@@ -46,7 +48,7 @@ export function quickhackBlockReason(block: QuickhackBlock): string {
     case 'no-deck':
       return 'No cyberdeck';
     case 'closed':
-      return `The deck has ${block.slots} slots`;
+      return `The deck has ${block.slots} ${slotWord(block.slots)}`;
     case 'needs-deck':
       return `Needs ${block.deck.name}`;
     case 'slotted':
