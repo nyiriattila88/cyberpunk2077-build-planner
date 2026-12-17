@@ -158,8 +158,8 @@ export function CyberwarePicker({
         {offered.length > 0 && (
           <MultiSelect
             label="Attunement"
-            allText="All attributes"
-            pluralText="attributes"
+            allText="All attunements"
+            pluralText="attunements"
             groups={[
               {
                 label: null,

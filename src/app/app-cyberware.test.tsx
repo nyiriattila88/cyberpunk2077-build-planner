@@ -98,7 +98,9 @@ describe('App cyberware', () => {
   it('narrows the items of a slot to the attributes chosen in the attunement filter', async () => {
     const { user } = await openCyberware();
     await user.click(slotButton(/^Nervous System slot 1: empty/));
-    await user.click(within(picker()).getByRole('button', { name: /^Attunement:/ }));
+    const filter = within(picker()).getByRole('button', { name: /^Attunement:/ });
+    const unfiltered = filter.textContent;
+    await user.click(filter);
     const list = screen.getByRole('dialog', { name: 'Attunement' });
     const offered = within(list)
       .getAllByRole('checkbox')
@@ -107,6 +109,7 @@ describe('App cyberware', () => {
     await user.click(within(list).getByRole('checkbox', { name: 'Reflexes' }));
     await user.keyboard('{Escape}');
 
+    expect(unfiltered).toBe('All attunements');
     expect(offered).toEqual(['Reflexes', 'Cool']);
     expect(picker()).toBeInTheDocument();
     expect(
