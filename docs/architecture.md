@@ -50,7 +50,7 @@ panel words for the player.
 The cyberware follows the same pattern
 ([ADR 0014](adr/0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md)).
 `installBlock(slot, item)` names what keeps an item out (a locked slot, another system or slot, a
-missing perk, another slot holding it or its iconic twin, too little capacity), `install` puts it in at its highest tier,
+missing perk, another slot holding it, its iconic twin or another item of its exclusive group, too little capacity), `install` puts it in at its highest tier,
 where it stays ([ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)). The capacity is a hard limit with Edgerunner's 50 counted in,
 and what goes beyond the capacity without Edgerunner costs max health. When a perk, a shard or Chrome
 Compressor lowers the capacity, `#normalize` also takes back the cyberware in the last slots first.
@@ -121,7 +121,9 @@ weapon slot's digits, so a build without a second weapon keeps the number it had
 added to the end of its list moves no
 other digit. A build with everything filled but the second hands is 113 characters. Decoding rebuilds the build through the
 commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code only in
-its one spelling. A field added after the last one reads as zero in every older code, which is how the
+its one spelling. Old codes are the exception where a later rule would turn a shared link away: a lower
+tier opens as the top, a perk digit between two levels opens the level below, and a cyberware item that
+an earlier slot's item excludes is left out with its tier ([ADR 0014](adr/0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md#amendment-2026-12-19-items-that-do-the-same-job)). A field added after the last one reads as zero in every older code, which is how the
 cyberware and the loadout joined the code without breaking a shared link, and why the skills and
 shards count down: a code from before them reads as every skill at 60 and every shard
 ([ADR 0012](adr/0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)).

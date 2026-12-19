@@ -96,8 +96,8 @@ describe('Build cyberware slots', () => {
       installed(iconicFirst, 'frontal-cortex-2'),
       installed(plainFirst, 'nervous-system-2'),
     ]).toEqual([
-      { kind: 'twin', twin: item('axolotl'), slot: slot('frontal-cortex-1') },
-      { kind: 'twin', twin: item('reflex-tuner'), slot: slot('nervous-system-1') },
+      { kind: 'excluded', by: item('axolotl'), slot: slot('frontal-cortex-1') },
+      { kind: 'excluded', by: item('reflex-tuner'), slot: slot('nervous-system-1') },
       null,
       null,
     ]);
@@ -110,6 +110,64 @@ describe('Build cyberware slots', () => {
     build.install(slot('frontal-cortex-1'), item('axolotl'));
 
     expect(installed(build, 'frontal-cortex-1')?.[0]).toBe('axolotl');
+  });
+
+  it('keeps every other smart link out of the second Hands slot, whichever slot holds one', () => {
+    const smartLinks = [
+      'smart-link',
+      'tattoo-johnnys-special',
+      'tattoo-together-forever',
+      'tattoo-tyger-claws-dermal-imprint',
+    ] as const;
+    const pairs = smartLinks.flatMap((held) =>
+      smartLinks.filter((other) => other !== held).map((other) => [held, other] as const),
+    );
+
+    const outcomes = pairs.flatMap(([held, other]) =>
+      (['hands-1', 'hands-2'] as const).map((heldIn) => {
+        const otherIn = heldIn === 'hands-1' ? 'hands-2' : 'hands-1';
+        const build = technician('ambidextrous');
+        build.install(slot(heldIn), item(held));
+        const block = build.installBlock(slot(otherIn), item(other));
+        build.install(slot(otherIn), item(other));
+        return [block, installed(build, otherIn)];
+      }),
+    );
+
+    expect(pairs).toHaveLength(12);
+    expect(outcomes).toEqual(
+      pairs.flatMap(([held]) =>
+        (['hands-1', 'hands-2'] as const).map((heldIn) => [
+          { kind: 'excluded', by: item(held), slot: slot(heldIn) },
+          null,
+        ]),
+      ),
+    );
+  });
+
+  it('lets an item that is no smart link in beside one', () => {
+    const build = technician('ambidextrous');
+    build.install(slot('hands-1'), item('smart-link'));
+
+    build.install(slot('hands-2'), item('ballistic-coprocessor'));
+
+    expect(installed(build, 'hands-2')?.[0]).toBe('ballistic-coprocessor');
+  });
+
+  it('lets a smart link in once the one beside it is removed or replaced in its own slot', () => {
+    const removed = technician('ambidextrous');
+    removed.install(slot('hands-1'), item('smart-link'));
+    const replaced = technician('ambidextrous');
+    replaced.install(slot('hands-1'), item('smart-link'));
+
+    removed.remove(slot('hands-1'));
+    removed.install(slot('hands-2'), item('tattoo-johnnys-special'));
+    replaced.install(slot('hands-1'), item('tattoo-together-forever'));
+
+    expect([installed(removed, 'hands-2')?.[0], installed(replaced, 'hands-1')?.[0]]).toEqual([
+      'tattoo-johnnys-special',
+      'tattoo-together-forever',
+    ]);
   });
 
   it('replaces the item a slot holds with another one', () => {

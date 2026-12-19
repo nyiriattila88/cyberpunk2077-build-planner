@@ -98,6 +98,10 @@ type AttunementBonus = { readonly stat: AttunementStat; readonly perPoint: numbe
 // limited to a kind count it as, null where the game counts it as none.
 export type ArmWeapon = { readonly kind: Exclude<WeaponKind, GunKind> | null };
 
+// Groups of items that do the same job, of which the game installs one at most, as it keeps an item
+// and its iconic variant apart. `smart-link` holds every item that enables smart targeting.
+export const EXCLUSIVE_GROUPS = ['smart-link'] as const;
+
 export type CyberwareData = {
   readonly id: string;
   readonly name: string;
@@ -127,6 +131,8 @@ export type CyberwareData = {
   readonly iconic?: true;
   // The plain item an iconic one is a variant of: the game installs only one of the two.
   readonly iconicOf?: string;
+  // One of `EXCLUSIVE_GROUPS`: the game installs one item of the group at most.
+  readonly exclusiveGroup?: string;
   // Set on an arm item the weapon wheel holds as a weapon.
   readonly armWeapon?: ArmWeapon;
   // Our own short words, facts from the wiki.
@@ -1178,6 +1184,7 @@ export const CYBERWARE = [
       attribute: 'intelligence',
       bonuses: [{ stat: 'smart-weapon-damage', perPoint: 0.1 }],
     },
+    exclusiveGroup: 'smart-link',
     effect: 'Lets you use Smart weapons, with longer target lock and more crit damage.',
   },
   {
@@ -1186,6 +1193,7 @@ export const CYBERWARE = [
     system: 'hands',
     tiers: { lowest: 'T1', highest: 'T1' },
     capacity: 0,
+    exclusiveGroup: 'smart-link',
     effect: 'Lets you use Smart weapons.',
   },
   {
@@ -1194,6 +1202,7 @@ export const CYBERWARE = [
     system: 'hands',
     tiers: { lowest: 'T1', highest: 'T1' },
     capacity: 0,
+    exclusiveGroup: 'smart-link',
     effect: 'Lets you use Smart weapons.',
   },
   {
@@ -1206,6 +1215,7 @@ export const CYBERWARE = [
       attribute: 'intelligence',
       bonuses: [{ stat: 'smart-weapon-damage', perPoint: 0.1 }],
     },
+    exclusiveGroup: 'smart-link',
     effect: 'Lets you use Smart weapons, with faster lock-on.',
   },
   {

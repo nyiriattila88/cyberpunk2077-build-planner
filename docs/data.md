@@ -102,9 +102,17 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   under its plain item ([Axolotl](https://cyberpunk.fandom.com/wiki/Axolotl), revision 313404, read on
   2026-12-16). That gives 14 pairs. Quantum Tuner, the Behavioral Imprint-synced Faceplate and the
   iconic operating systems stand alone there. The list also nests variants that are not iconic, such as
-  Smart Link's tattoos and the elemental Gorilla Arms, and those stay free beside their item: the
-  owner's rule names the iconic variant, and no game check covers the others. A link written before
-  0.7.8 that holds both items of a pair is refused like any code the build cannot take.
+  Smart Link's tattoos and the elemental Gorilla Arms. The elemental Gorilla Arms stay free beside their
+  item: the owner's rule names the iconic variant, and no game check covers them. Smart Link and its
+  tattoos are kept apart as items that do the same job, below. A link written before 0.7.8 that holds
+  both items of a pair opens with the item of the earlier slot and without the other.
+- **Items that do the same job:** the game installs one smart link at most, as the owner reported on
+  2026-12-19. Smart Link, Tattoo: Johnny's Special, Tattoo: Together Forever and Tattoo: Tyger Claws
+  Dermal Imprint each enable smart targeting in Smart weapons, as their wiki pages say (revisions
+  312450, 312600, 312601 and 312730, read on 2026-12-19), so all four carry
+  `exclusiveGroup: 'smart-link'` and any one keeps the other three out. A new item that enables smart
+  targeting joins the group. A link written before the rule that holds two of them opens with the one
+  in the earlier slot and without the other.
 - **An arm item as a weapon:** the four Gorilla Arms, the five Mantis Blades and the four Monowire
   carry `armWeapon`, and the weapon row shows the one installed as a fourth place
   ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)). Its `kind` is `'blunt'`

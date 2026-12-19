@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { userEvent, type UserEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
-import { maxWithParents, raiseTo } from '../build/build-fixtures';
+import { maxedBuild, maxWithParents, raiseTo } from '../build/build-fixtures';
 import { createBuildCodec } from '../build/build-code';
 import { createGameCatalog } from '../catalog/game-catalog';
 import { ATTRIBUTE_RANGE } from '../data/character';
@@ -370,6 +370,25 @@ describe('App cyberware', () => {
 
     expect(newton).toHaveAttribute('aria-disabled', 'true');
     expect(newton).toHaveTextContent('Not with Axolotl');
+  });
+
+  it('marks the smart link tattoos in the second Hands slot as ones the game does not take beside Smart Link', async () => {
+    const build = maxedBuild(catalog);
+    raiseTo(build, 'technical-ability', ATTRIBUTE_RANGE.max);
+    maxWithParents(build, catalog.perk('ambidextrous'));
+    build.install(catalog.cyberware.slot('hands-1'), catalog.cyberware.item('smart-link'));
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Hands slot 2: empty/));
+    const tattoos = within(picker()).getAllByRole('button', { name: /^Tattoo: / });
+    const coprocessor = within(picker()).getByRole('button', { name: /^Ballistic Coprocessor/ });
+
+    expect(tattoos).toHaveLength(3);
+    for (const tattoo of tattoos) {
+      expect(tattoo).toHaveAttribute('aria-disabled', 'true');
+      expect(tattoo).toHaveTextContent('Not with Smart Link');
+    }
+    expect(coprocessor).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('marks an item the capacity cannot take with how much is missing', async () => {

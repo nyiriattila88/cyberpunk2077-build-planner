@@ -49,7 +49,7 @@ describe('cyberware wording', () => {
     );
   });
 
-  it('words every other reason an item stays out, with its perk, slot, twin or shortfall', () => {
+  it('words every other reason an item stays out, with its perk, slot, excluding item or shortfall', () => {
     const { item, slot } = catalog.cyberware;
 
     const reasons = [
@@ -66,10 +66,11 @@ describe('cyberware wording', () => {
       }),
       blockReason(catalog, { kind: 'installed', slot: slot('frontal-cortex-2') }),
       blockReason(catalog, {
-        kind: 'twin',
-        twin: item('camillo-ram-manager'),
+        kind: 'excluded',
+        by: item('camillo-ram-manager'),
         slot: slot('frontal-cortex-1'),
       }),
+      blockReason(catalog, { kind: 'excluded', by: item('smart-link'), slot: slot('hands-1') }),
       blockReason(catalog, { kind: 'capacity', short: 12 }),
     ];
 
@@ -79,6 +80,7 @@ describe('cyberware wording', () => {
       'Needs Adrenaline Rush level 3',
       'In Frontal Cortex slot 2',
       'Not with Camillo RAM Manager',
+      'Not with Smart Link',
       '12 capacity short',
     ]);
   });

@@ -78,7 +78,8 @@ const randomBuild = (seed: number): Build => {
 };
 
 // Every slot open and filled: Technical Ability 20 with the perks that open the slots and the
-// Cellular Adapter.
+// Cellular Adapter. A Ballistic Coprocessor sits beside Together Forever, as no smart link goes in
+// beside another.
 const loadedBuild = (): Build => {
   const build = maxedBuild(catalog);
   for (let level = 3; level < 20; level++) build.raise('technical-ability');
@@ -102,7 +103,7 @@ const loadedBuild = (): Build => {
     ['integumentary-system-3', 'optical-camo'],
     ['face-1', 'kiroshi-the-oracle-optics'],
     ['face-2', 'behavioral-imprint-synced-faceplate'],
-    ['hands-1', 'smart-link'],
+    ['hands-1', 'ballistic-coprocessor'],
     ['hands-2', 'tattoo-together-forever'],
     ['circulatory-system-1', 'biomonitor'],
     ['circulatory-system-2', 'blood-pump'],
@@ -336,6 +337,38 @@ const LOWERED_TIERS = {
   filled:
     '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdocDIimu0mfApB_JLWbR0rsYzqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
 } as const;
+// The loaded build as the planner wrote it in the current layout, before the inventory joined the code.
+const WRITTEN_LOADED =
+  '~ImADTFVKgoUxUutPTJJYMxvqsfvgRGsfRRP14VkrcgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE';
+// The planner wrote the loaded build and the builds made from it with Smart Link, the sixth Hands
+// item, in the first Hands slot beside Together Forever, which the game does not allow. These codes
+// open without the tattoo since, and the same code with the first Hands item, Ballistic Coprocessor,
+// in place of Smart Link is what the loaded build is now.
+const withCoprocessor = (written: string): string =>
+  codeOf(valueOf(written) - 5n * itemDigit('hands-1'), written.charAt(0));
+// An item's digit: its place among its system's items from 1, or 0 for none.
+const itemNumber = (id: CyberwareId | null): bigint => {
+  if (id === null) return 0n;
+  const found = item(id);
+  return BigInt(catalog.cyberware.system(found.system).items.indexOf(found) + 1);
+};
+// The loaded build with the given items in its two Hands slots, both of which it opens.
+const handsCode = (first: CyberwareId | null, second: CyberwareId | null): string =>
+  codeOf(
+    valueOf(withCoprocessor(WRITTEN_LOADED)) +
+      (itemNumber(first) - itemNumber('ballistic-coprocessor')) * itemDigit('hands-1') +
+      (itemNumber(second) - itemNumber('tattoo-together-forever')) * itemDigit('hands-2'),
+  );
+// A build with nothing but the given items in its first two Frontal Cortex slots.
+const cortexCode = (first: CyberwareId | null, second: CyberwareId | null): string =>
+  codeOf(
+    itemNumber(first) * itemDigit('frontal-cortex-1') +
+      itemNumber(second) * itemDigit('frontal-cortex-2'),
+  );
+const opened = (code: string): string | null => {
+  const decoded = codec.decode(code);
+  return decoded && codec.encode(decoded);
+};
 const GRENADE_DIGIT = quickhackDigit(8) * 352n;
 const GRENADE_TIER = GRENADE_DIGIT * 32n;
 // After the grenade's tier digit of 11 come the three second hands, each with a weapon slot's digits.
@@ -439,16 +472,87 @@ describe('createBuildCodec', () => {
     ]).toEqual([
       '~QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
       '~r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
-      '~ImADTFVKgoUxUutPTJJYMxvqsfvgRGsfRRP14VkrcgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+      withCoprocessor(WRITTEN_LOADED),
+    ]);
+  });
+
+  it('opens every code it wrote with Smart Link beside Together Forever without the tattoo, and moves nothing else', () => {
+    const written = [
+      LEGACY.loaded,
+      LEGACY.armed,
+      LOWERED_TIERS.loaded,
+      LOWERED_TIERS.armed,
+      LOWERED_TIERS.filled,
+      WRITTEN_LOADED,
+    ];
+    const tattoo = itemNumber('tattoo-together-forever') * itemDigit('hands-2');
+
+    const decoded = written.map((code) => codec.decode(code));
+    // The same codes with the second Hands slot empty, which the rules take as they are.
+    const emptied = written.map((code) => opened(codeOf(valueOf(code) - tattoo, code.charAt(0))));
+
+    expect(
+      written.map((code) =>
+        (['hands-1', 'hands-2'] as const).map((id) => (valueOf(code) / itemDigit(id)) % 32n),
+      ),
+    ).toEqual(written.map(() => [6n, 8n]));
+    expect(
+      decoded.map((build) =>
+        (['hands-1', 'hands-2'] as const).map((id) => build?.installed(slot(id))?.item.id ?? null),
+      ),
+    ).toEqual(written.map(() => ['smart-link', null]));
+    expect(decoded.map((build) => build && codec.encode(build))).toEqual(emptied);
+    expect(emptied).not.toContain(null);
+    expect(opened(WRITTEN_LOADED)).toBe(codeOf(valueOf(WRITTEN_LOADED) - tattoo));
+  });
+
+  it("opens a code holding two items that exclude each other with the earlier slot's item, and keeps an item beside one it does not exclude", () => {
+    const codes = [
+      [handsCode('smart-link', 'tattoo-together-forever'), handsCode('smart-link', null)],
+      [
+        handsCode('tattoo-johnnys-special', 'smart-link'),
+        handsCode('tattoo-johnnys-special', null),
+      ],
+      [
+        handsCode('tattoo-tyger-claws-dermal-imprint', 'tattoo-johnnys-special'),
+        handsCode('tattoo-tyger-claws-dermal-imprint', null),
+      ],
+      [cortexCode('axolotl', 'newton-module'), cortexCode('axolotl', null)],
+      [cortexCode('newton-module', 'axolotl'), cortexCode('newton-module', null)],
+      [
+        handsCode('handle-wrap', 'tattoo-together-forever'),
+        handsCode('handle-wrap', 'tattoo-together-forever'),
+      ],
+      [cortexCode('axolotl', 'ram-upgrade'), cortexCode('axolotl', 'ram-upgrade')],
+    ] as const;
+
+    expect(codes.map(([written]) => opened(written))).toEqual(codes.map(([, kept]) => kept));
+  });
+
+  it('leaves out an excluded item at a lower tier, and refuses a tier digit past its tiers', () => {
+    const lowered = (id: CyberwareId, tier: bigint): string =>
+      codeOf(valueOf(handsCode('smart-link', id)) + tier * tierDigit('hands-2'));
+
+    // Tyger Claws Dermal Imprint has eleven tiers, Johnny's Special one.
+    const codes = [
+      lowered('tattoo-tyger-claws-dermal-imprint', 3n),
+      lowered('tattoo-johnnys-special', 0n),
+      lowered('tattoo-johnnys-special', 1n),
+    ];
+
+    expect(codes.map(opened)).toEqual([
+      handsCode('smart-link', null),
+      handsCode('smart-link', null),
+      null,
     ]);
   });
 
   it('opens a code written with lower tiers with every cyberware item, weapon and quick item at its top', () => {
     const codes = [
-      LOWERED_TIERS.loaded,
+      withCoprocessor(LOWERED_TIERS.loaded),
       LOWERED_TIERS.smallArmed,
-      LOWERED_TIERS.armed,
-      LOWERED_TIERS.filled,
+      withCoprocessor(LOWERED_TIERS.armed),
+      withCoprocessor(LOWERED_TIERS.filled),
     ];
 
     const decoded = codes.map((code) => codec.decode(code));
@@ -472,7 +576,7 @@ describe('createBuildCodec', () => {
   });
 
   it('reads the . codes it wrote before as the same builds', () => {
-    const codes = [LEGACY.small, LEGACY.full, LEGACY.loaded];
+    const codes = [LEGACY.small, LEGACY.full, withCoprocessor(LEGACY.loaded)];
 
     const read = codes.map((code) => {
       const decoded = codec.decode(code);
@@ -606,7 +710,7 @@ describe('createBuildCodec', () => {
   });
 
   it('reads every code written before the inventory with an empty loadout', () => {
-    const decoded = codec.decode(LEGACY.loaded);
+    const decoded = codec.decode(withCoprocessor(LEGACY.loaded));
 
     expect([decoded?.isInventoryEmpty(), decoded?.capacityUsed()]).toEqual([
       true,
@@ -628,7 +732,7 @@ describe('createBuildCodec', () => {
   });
 
   it('reads a . code with alternative weapons as the same build without them', () => {
-    const decoded = codec.decode(LEGACY.armed);
+    const decoded = codec.decode(withCoprocessor(LEGACY.armed));
     const { weaponSlots } = catalog.inventory;
 
     expect(weaponSlots.map((each) => decoded?.weapon(each)?.weapon.id)).toEqual([
@@ -660,7 +764,9 @@ describe('createBuildCodec', () => {
     ]);
     expect(decoded && codec.encode(decoded)).toBe(code);
     expect(code).toBe(
-      '~18pu86f_-e4EYeT7nzBKW9o2L1GfhP-pSBqrdocDIimu0mfApB_JLWbR0rsYzqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+      withCoprocessor(
+        '~18pu86f_-e4EYeT7nzBKW9o2L1GfhP-pSBqrdocDIimu0mfApB_JLWbR0rsYzqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+      ),
     );
     expect(code.length).toBe(113);
   });
@@ -668,10 +774,12 @@ describe('createBuildCodec', () => {
   it('reads back the full build with a Bounce Back in place of its Blood Pump, the health item kept', () => {
     const health = catalog.inventory.quickAccessSlot('health');
     // Written with the Bounce Back at T5 and the EMP Grenade at T3, which open at their top.
-    const written =
-      '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdoYb2lNaMgX-bkKjXuFwIx9tHqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE';
-    const atTop =
-      '~18pu86f_-e4EYeT7nzBKW9o2L1GfhP-pSBqrdoYb2lNaMgX-bkKjXuFwIx9tHqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE';
+    const written = withCoprocessor(
+      '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdoYb2lNaMgX-bkKjXuFwIx9tHqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+    );
+    const atTop = withCoprocessor(
+      '~18pu86f_-e4EYeT7nzBKW9o2L1GfhP-pSBqrdoYb2lNaMgX-bkKjXuFwIx9tHqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+    );
 
     const decoded = [written, atTop].map((code) => codec.decode(code));
 

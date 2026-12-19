@@ -132,20 +132,37 @@ function topTierField(
   };
 }
 
-// Per slot in slot order, the item's place in its system and its tier digit.
+// Per slot in slot order, the item's place in its system and its tier digit, checked together as one
+// field of both radices, which is the same number. The tier is written as 0 and read like a weapon's.
+// An item that an earlier slot's item excludes, which a link shared before that rule can hold, is left
+// out with its tier, so the rest of the build still opens.
 function cyberwareFields(catalog: Catalog): readonly Field[] {
-  return catalog.cyberware.slots.flatMap((slot): readonly Field[] => {
+  return catalog.cyberware.slots.map((slot): Field => {
     const { items } = catalog.cyberware.system(slot.system);
-    return [
-      itemField(
-        { name: slot.system, items, radix: ITEM_RADIX },
-        (build) => build.installed(slot)?.item ?? null,
-        (build, item) => {
-          build.install(slot, item);
-        },
-      ),
-      topTierField(TIERS.length, (build) => build.installed(slot)?.item.tierList ?? null),
-    ];
+    if (items.length >= ITEM_RADIX) {
+      throw new Error(`The ${slot.system} has more items than a build code digit can hold`);
+    }
+    const itemIn = (digit: number) => items[(digit % ITEM_RADIX) - 1];
+    return {
+      radix: ITEM_RADIX * TIERS.length,
+      read: (build) => {
+        const installed = build.installed(slot);
+        return installed === null ? 0 : items.indexOf(installed.item) + 1;
+      },
+      write: (build, digit) => {
+        const item = itemIn(digit);
+        if (item !== undefined) build.install(slot, item);
+      },
+      accepts: (build, digit) => {
+        const item = itemIn(digit);
+        if (item === undefined) return digit === 0;
+        const installed = build.installed(slot)?.item ?? null;
+        const leftOut = installed === null && build.installBlock(slot, item)?.kind === 'excluded';
+        return (
+          (installed === item || leftOut) && Math.floor(digit / ITEM_RADIX) < item.tierList.length
+        );
+      },
+    };
   });
 }
 
@@ -407,9 +424,9 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
 // and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
 // one spelling whose every digit the result holds, but for the tier digits of the cyberware, the
-// weapons and the quick access items, which open a lower tier as the top, and a perk digit between
-// two levels, which opens the level below. A `.` code is read the same way, past the digits of the
-// alternative weapons it had.
+// weapons and the quick access items, which open a lower tier as the top, a perk digit between two
+// levels, which opens the level below, and a cyberware item an earlier slot's item excludes, which is
+// left out. A `.` code is read the same way, past the digits of the alternative weapons it had.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
   const { current, legacy } = walks(catalog);
   const layouts = [layout(MARK, current), layout(LEGACY_MARK, legacy)];

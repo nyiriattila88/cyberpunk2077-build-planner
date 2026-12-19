@@ -28,8 +28,8 @@ export function blockReason(catalog: Catalog, block: InstallBlock): string {
       return 'Not for this slot';
     case 'installed':
       return `In ${slotName(catalog, block.slot)}`;
-    case 'twin':
-      return `Not with ${block.twin.name}`;
+    case 'excluded':
+      return `Not with ${block.by.name}`;
     case 'capacity':
       return `${block.short} capacity short`;
   }

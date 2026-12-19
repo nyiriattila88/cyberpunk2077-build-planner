@@ -195,31 +195,69 @@ describe('createCatalog', () => {
 });
 
 describe('createGameCatalog cyberware', () => {
-  it('pairs each iconic variant with its plain item both ways, as the wiki nests them in its cyberware list', () => {
+  it('keeps each iconic variant and its plain item apart both ways, as the wiki nests them in its cyberware list', () => {
     const pairs = catalog.cyberware.items.flatMap((each) =>
-      each.iconic === true && each.twin !== null ? [[each.id, each.twin] as const] : [],
+      each.iconic === true && each.excludes.length > 0 ? [[each.id, each.excludes] as const] : [],
     );
-    const back = pairs.filter(([iconic, plain]) => catalog.cyberware.item(plain).twin !== iconic);
+    const back = pairs.filter(
+      ([iconic, plain]) =>
+        plain.length !== 1 ||
+        plain.some((id) => !catalog.cyberware.item(id).excludes.includes(iconic)),
+    );
 
     expect([Object.fromEntries(pairs), back]).toEqual([
       {
-        'ram-reallocator': 'camillo-ram-manager',
-        'cox-2-cybersomatic-optimizer': 'bioconductor',
-        axolotl: 'newton-module',
-        'rara-avis': 'para-bellum',
-        'adreno-trigger': 'adrenaline-converter',
-        'deep-field-visual-interface': 'visual-cortex-support',
-        revulsor: 'reflex-tuner',
-        chitin: 'subdermal-armor',
-        'peripheral-inverse': 'proxishield',
-        'kiroshi-cockatrice-optics': 'basic-kiroshi-optics',
-        'immovable-force': 'shock-absorber',
-        'electromag-recycler': 'feedback-circuit',
-        'isometric-stabilizer': 'clutch-padding',
-        'leeroy-ligament-system': 'jenkins-tendons',
+        'ram-reallocator': ['camillo-ram-manager'],
+        'cox-2-cybersomatic-optimizer': ['bioconductor'],
+        axolotl: ['newton-module'],
+        'rara-avis': ['para-bellum'],
+        'adreno-trigger': ['adrenaline-converter'],
+        'deep-field-visual-interface': ['visual-cortex-support'],
+        revulsor: ['reflex-tuner'],
+        chitin: ['subdermal-armor'],
+        'peripheral-inverse': ['proxishield'],
+        'kiroshi-cockatrice-optics': ['basic-kiroshi-optics'],
+        'immovable-force': ['shock-absorber'],
+        'electromag-recycler': ['feedback-circuit'],
+        'isometric-stabilizer': ['clutch-padding'],
+        'leeroy-ligament-system': ['jenkins-tendons'],
       },
       [],
     ]);
+  });
+
+  it('keeps every Hands item that enables smart targeting apart from the others, beside the iconic pair', () => {
+    const hands = catalog.cyberware
+      .system('hands')
+      .items.map((each) => [each.id, each.excludes] as const);
+
+    expect(Object.fromEntries(hands)).toEqual({
+      'ballistic-coprocessor': [],
+      'handle-wrap': [],
+      'immovable-force': ['shock-absorber'],
+      microgenerator: [],
+      'shock-absorber': ['immovable-force'],
+      'smart-link': [
+        'tattoo-johnnys-special',
+        'tattoo-together-forever',
+        'tattoo-tyger-claws-dermal-imprint',
+      ],
+      'tattoo-johnnys-special': [
+        'smart-link',
+        'tattoo-together-forever',
+        'tattoo-tyger-claws-dermal-imprint',
+      ],
+      'tattoo-together-forever': [
+        'smart-link',
+        'tattoo-johnnys-special',
+        'tattoo-tyger-claws-dermal-imprint',
+      ],
+      'tattoo-tyger-claws-dermal-imprint': [
+        'smart-link',
+        'tattoo-johnnys-special',
+        'tattoo-together-forever',
+      ],
+    });
   });
 
   it('holds 121 items in 22 slots across the ten systems', () => {
@@ -508,6 +546,54 @@ describe('createCatalog cyberware checks', () => {
 
     expect(withCyberware({ systems, slots, items })).toThrow(
       'The cyberware "lynx-paws" has two iconic variants',
+    );
+  });
+
+  it('keeps an item apart from its iconic variant and its group, each of those from it only, in data order', () => {
+    const items = [
+      { ...item, id: 'link-b', exclusiveGroup: 'smart-link' },
+      { ...item, iconic: true, iconicOf: 'link-a' },
+      { ...item, id: 'link-a', exclusiveGroup: 'smart-link' },
+    ] as const;
+    const effects = { 'link-a': [], 'link-b': [], 'lynx-paws': [] };
+
+    const { cyberware } = createCatalog({
+      trees: TREES,
+      perks: [],
+      cyberware: { systems, slots, items, effects },
+    });
+
+    expect(cyberware.items.map((each) => [each.id, each.excludes])).toEqual([
+      ['link-b', ['link-a']],
+      ['lynx-paws', ['link-a']],
+      ['link-a', ['link-b', 'lynx-paws']],
+    ]);
+  });
+
+  it('refuses an item of a group that does not exist', () => {
+    const items = [{ ...item, exclusiveGroup: 'smart-links' }];
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The cyberware "lynx-paws" is in the group "smart-links", which is no group',
+    );
+  });
+
+  it('refuses a group with a single item', () => {
+    const items = [{ ...item, exclusiveGroup: 'smart-link' }];
+
+    expect(withCyberware({ systems, slots, items })).toThrow(
+      'The group "smart-link" has a single item',
+    );
+  });
+
+  it('refuses a group with items of two systems', () => {
+    const items = [
+      { ...item, exclusiveGroup: 'smart-link' },
+      { ...item, id: 'arm-link', system: 'arms', exclusiveGroup: 'smart-link' },
+    ] as const;
+
+    expect(withCyberware({ ...withArms, items })).toThrow(
+      'The group "smart-link" has items of more than one system',
     );
   });
 

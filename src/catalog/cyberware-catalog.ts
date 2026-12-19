@@ -1,4 +1,5 @@
 import {
+  EXCLUSIVE_GROUPS,
   TIERS,
   type ArmWeapon,
   type AttunementStat,
@@ -28,7 +29,7 @@ export type Attunement = {
 
 export type Cyberware = Omit<
   CyberwareData,
-  'id' | 'needs' | 'iconicOf' | 'attunement' | 'armWeapon'
+  'id' | 'needs' | 'iconicOf' | 'exclusiveGroup' | 'attunement' | 'armWeapon'
 > & {
   readonly id: CyberwareId;
   // Every tier the item exists at, lowest first.
@@ -36,9 +37,9 @@ export type Cyberware = Omit<
   readonly needs: Perk | null;
   // The one slot the item goes into, or null when any slot of its system takes it.
   readonly onlySlot: SlotId | null;
-  // The iconic variant of a plain item, or the plain item of an iconic one: the game installs only
-  // one of the two.
-  readonly twin: CyberwareId | null;
+  // The items the game never installs beside this one, in data order: its iconic variant or plain
+  // item, and the other items of its exclusive group.
+  readonly excludes: readonly CyberwareId[];
   // What each point of the attuned attribute adds, one entry per stat, none without an attunement.
   readonly attunements: readonly Attunement[];
   // How the weapon wheel holds the item as a weapon, null for an item that is none.
@@ -147,6 +148,51 @@ function twinsOf(items: readonly CyberwareData[]): ReadonlyMap<string, Cyberware
   return twins;
 }
 
+const KNOWN_GROUPS: ReadonlySet<string> = new Set(EXCLUSIVE_GROUPS);
+
+// The items of each exclusive group. A group is one of `EXCLUSIVE_GROUPS`, has two items at least and
+// keeps to one system, as the smart links do, so a member filed under another system is caught.
+function groupsOf(items: readonly CyberwareData[]): readonly (readonly CyberwareData[])[] {
+  const groups = new Map<string, CyberwareData[]>();
+  for (const data of items) {
+    const name = data.exclusiveGroup;
+    if (name === undefined) continue;
+    if (!KNOWN_GROUPS.has(name)) {
+      throw new Error(`The cyberware "${data.id}" is in the group "${name}", which is no group`);
+    }
+    groups.set(name, [...(groups.get(name) ?? []), data]);
+  }
+  for (const [name, group] of groups) {
+    if (group.length < 2) throw new Error(`The group "${name}" has a single item`);
+    if (new Set(group.map((data) => data.system)).size > 1) {
+      throw new Error(`The group "${name}" has items of more than one system`);
+    }
+  }
+  return [...groups.values()];
+}
+
+// Each item's twin and the other items of its group, both ways, in data order.
+function exclusionsOf(
+  items: readonly CyberwareData[],
+): ReadonlyMap<string, readonly CyberwareId[]> {
+  const apart = new Map<string, Set<string>>();
+  const keepApart = (one: string, other: string): void => {
+    apart.set(one, (apart.get(one) ?? new Set()).add(other));
+  };
+  for (const [one, twin] of twinsOf(items)) keepApart(one, twin);
+  for (const group of groupsOf(items)) {
+    for (const one of group) {
+      for (const other of group) if (other !== one) keepApart(one.id, other.id);
+    }
+  }
+  return new Map(
+    Array.from(apart, ([id, others]) => [
+      id,
+      items.flatMap((data) => (others.has(data.id) ? [data.id as CyberwareId] : [])),
+    ]),
+  );
+}
+
 // An item's attunement as one entry per stat. Refuses one that names no stat or a stat twice.
 function attunementsOf(id: string, data: CyberwareData['attunement']): readonly Attunement[] {
   if (data === undefined) return [];
@@ -177,7 +223,7 @@ export function createCyberwareCatalog(
     ),
   );
 
-  const twins = twinsOf(sources.items);
+  const exclusions = exclusionsOf(sources.items);
 
   const items = sources.items.map((data): Cyberware => {
     if (!systemIds.has(data.system)) {
@@ -197,7 +243,7 @@ export function createCyberwareCatalog(
       tierList,
       needs: data.needs === undefined ? null : perk(data.needs as PerkId),
       onlySlot: onlySlot === undefined ? null : (onlySlot.id as SlotId),
-      twin: twins.get(data.id) ?? null,
+      excludes: exclusions.get(data.id) ?? [],
       attunements: attunementsOf(data.id, attunement),
       armWeapon: data.armWeapon ?? null,
       effects: resolveEffects(tierList, lines, `the cyberware "${data.id}"`),

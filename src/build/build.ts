@@ -70,7 +70,8 @@ export type InstallBlock =
   | { readonly kind: 'wrong-slot' }
   | { readonly kind: 'item-locked'; readonly perk: Perk; readonly level: number }
   | { readonly kind: 'installed'; readonly slot: CyberwareSlot }
-  | { readonly kind: 'twin'; readonly twin: Cyberware; readonly slot: CyberwareSlot }
+  // Another slot holds an item the game never installs beside this one.
+  | { readonly kind: 'excluded'; readonly by: Cyberware; readonly slot: CyberwareSlot }
   | { readonly kind: 'capacity'; readonly short: number };
 
 const LIMIT = BUDGETS.phantomLiberty;
@@ -329,10 +330,10 @@ export class Build {
     }
     const elsewhere = this.#slotHolding(item);
     if (elsewhere !== null && elsewhere !== slot) return { kind: 'installed', slot: elsewhere };
-    const twin = item.twin === null ? null : this.#catalog.cyberware.item(item.twin);
-    const twinSlot = twin === null ? null : this.#slotHolding(twin);
-    if (twin !== null && twinSlot !== null && twinSlot !== slot) {
-      return { kind: 'twin', twin, slot: twinSlot };
+    for (const id of item.excludes) {
+      const by = this.#catalog.cyberware.item(id);
+      const bySlot = this.#slotHolding(by);
+      if (bySlot !== null && bySlot !== slot) return { kind: 'excluded', by, slot: bySlot };
     }
     const short = this.#shortfall(slot, { item, tier: highestTier(item) });
     return short > 0 ? { kind: 'capacity', short } : null;

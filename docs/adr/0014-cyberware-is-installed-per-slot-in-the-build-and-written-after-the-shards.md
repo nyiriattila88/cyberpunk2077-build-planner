@@ -1,6 +1,6 @@
 # ADR 0014: Cyberware is installed per slot in the build and written after the shards
 
-- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them. Amended by [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: an item stays at its highest tier, `setTier` and the tier chips are gone, and a lower tier digit opens as the highest. Amended on 2026-12-16: an item and its iconic variant are never installed together, see [the amendment](#amendment-2026-12-16-an-item-and-its-iconic-variant)
+- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them. Amended by [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: an item stays at its highest tier, `setTier` and the tier chips are gone, and a lower tier digit opens as the highest. Amended on 2026-12-16: an item and its iconic variant are never installed together, see [the amendment](#amendment-2026-12-16-an-item-and-its-iconic-variant). Amended on 2026-12-19: no two smart links are installed together either, both cases are one rule, and a code holding two such items opens without the later one instead of being refused, see [the amendment](#amendment-2026-12-19-items-that-do-the-same-job)
 - Date: 2026-12-05
 - Amends: [ADR 0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md),
   Edgerunner's 50 is now an overrun that costs max health, and
@@ -118,6 +118,29 @@ item names its plain item in `iconicOf`, and the catalog links the two both ways
 holding both items of a pair is refused, as any code the build cannot take is. The pairs and their
 source are in [data.md](../data.md#cyberware).
 
+## Amendment 2026-12-19: items that do the same job
+
+The owner reported that the game installs one smart link at most. Smart Link, Tattoo: Johnny's
+Special, Tattoo: Together Forever and Tattoo: Tyger Claws Dermal Imprint all enable smart targeting in
+Smart weapons, so any one of them keeps the other three out. The iconic pair and this group are one
+rule now. An item names its group in `exclusiveGroup`, one of the `EXCLUSIVE_GROUPS` declared in
+`src/data/cyberware.ts`, and the catalog resolves its twin and the other items of its group into
+`excludes`. The catalog refuses a group that is not declared, a group with a single item and a group
+whose items are in more than one system. The sixth reason of `installBlock` is `excluded`, with the
+item that keeps this one out and its slot, and the picker still says "Not with" and that item's name.
+An item still takes the place of an excluded one in the same slot.
+
+The code layout did not change, but a code holding two items that exclude each other now opens
+instead of being refused, for an iconic pair too, which the 2026-12-16 amendment refused. Decoding
+installs the slots in order, so the item of the earlier slot goes in, and the later one is left out
+with its tier digit, the way [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) opens a
+lower tier as the top. A link shared with Smart Link and a tattoo, or with Axolotl and Newton Module,
+opens with everything else in place and is then written without the item left out. `install` still
+refuses the second item, only the decoder reads past it. The loaded build of the codec tests held
+Smart Link beside Together Forever: its six written codes now open without the tattoo, and the
+fixture holds a Ballistic Coprocessor in the first Hands slot. The group and its source are in
+[data.md](../data.md#cyberware).
+
 ## Sources
 
 - `src/data/cyberware.ts:4,111@f77571f`, `src/data/cyberware-slots.ts:18,34,42,51,53@f77571f`,
@@ -133,5 +156,11 @@ source are in [data.md](../data.md#cyberware).
   [All Things Cyber](https://cyberpunk.fandom.com/wiki/All_Things_Cyber),
   [Edgerunner](<https://cyberpunk.fandom.com/wiki/Edgerunner_(perk)>) and every item's page, read on
   2026-12-05
+- Cyberpunk Wiki, facts only (CC BY-SA), for the smart links:
+  [Smart Link](https://cyberpunk.fandom.com/wiki/Smart_Link) (revision 312450),
+  [Tattoo: Johnny's Special](https://cyberpunk.fandom.com/wiki/Tattoo:_Johnny's_Special) (312600),
+  [Tattoo: Together Forever](https://cyberpunk.fandom.com/wiki/Tattoo:_Together_Forever) (312601),
+  [Tattoo: Tyger Claws Dermal Imprint](https://cyberpunk.fandom.com/wiki/Tattoo:_Tyger_Claws_Dermal_Imprint)
+  (312730), read on 2026-12-19
 - gamestegy's planner for the slot labels, tiers, armor, attunement and the capacity cross-check, read
   on 2026-12-05: <https://gamestegy.com/cyberpunk-2077/build-planner>
