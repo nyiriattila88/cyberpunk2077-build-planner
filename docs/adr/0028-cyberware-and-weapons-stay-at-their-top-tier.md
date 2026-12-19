@@ -6,7 +6,11 @@
   and on 2026-12-15 once more: the top tier is no longer written, see
   [the third amendment](#amendment-2026-12-15-the-top-tier-is-no-longer-written), and on 2026-12-16:
   the health item and the grenade stay at their top tier too, see
-  [the fourth amendment](#amendment-2026-12-16-health-items-and-grenades-stay-at-their-top-tier-too)
+  [the fourth amendment](#amendment-2026-12-16-health-items-and-grenades-stay-at-their-top-tier-too).
+  Amended by
+  [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on
+  2026-12-19: the code no longer keeps the tier digits of the cyberware, the weapons and the quick
+  access items, and only a `~` or `.` code holds them
 - Date: 2026-12-14
 - Amends: [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md),
   [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),

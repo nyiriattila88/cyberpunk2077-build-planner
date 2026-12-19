@@ -24,11 +24,17 @@ describe('buildCodeIn', () => {
 });
 
 describe('linkToBuild', () => {
-  it('writes the mark of a code unescaped, in place of the code the page had, without the hash', () => {
-    const link = linkToBuild(`${PAGE}?build=.A&lang=en#top`, '~QcIw.U29sbw');
+  it('writes a code unescaped, in place of the code the page had, without the hash', () => {
+    const link = linkToBuild(`${PAGE}?build=~QcIw&lang=en#top`, 'Q-Iw_z.U29sbw');
 
-    expect(link).toBe(`${PAGE}?build=~QcIw.U29sbw&lang=en`);
-    expect(buildCodeIn(link)).toBe('~QcIw.U29sbw');
+    expect(link).toBe(`${PAGE}?build=Q-Iw_z.U29sbw&lang=en`);
+    expect(buildCodeIn(link)).toBe('Q-Iw_z.U29sbw');
+  });
+
+  it('reads a ~ code from a link shared before, escaped or not', () => {
+    const codes = [`${PAGE}?build=~QcIw.U29sbw`, `${PAGE}?build=%7EQcIw.U29sbw`].map(buildCodeIn);
+
+    expect(codes).toEqual(['~QcIw.U29sbw', '~QcIw.U29sbw']);
   });
 
   it('leaves the build parameter out for an empty build', () => {

@@ -39,36 +39,39 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 
 ## What is easy to break
 
-- **Build codes follow the data order.** A code is a `~` and one number: the five attributes, then
+- **Build codes follow the data order.** A code is one number with no mark: the five attributes, then
   every perk in the order of `src/data/perks.ts`, each digit the points spent on the perk, with a radix
   of its `levels` times its `cost` plus one. Reordering or removing a perk, or changing its `levels` or
   `cost`, silently changes what every shared code means. A new field goes after the last one, where
-  it reads as zero in every older code. A change that cannot keep today's codes needs another mark
-  they cannot contain, with the old layout still read:
-  the `.` codes written before the alternative weapons left the build are read that way and never
-  written. `.` and `~` are the only URL-safe characters outside base64url, so the next mark has two
-  characters, such as `~~`. The pinned codes in `src/build/build-code.test.ts` guard this, never
-  change them to make a test pass.
+  it reads as zero in every older code. A change that cannot keep today's codes needs a mark they
+  cannot start with, with the old layout still read: the `~` codes written before the tier digits
+  left the code and the `.` codes written before the alternative weapons left the build are read
+  that way and never written. A code of today starts with a base64url digit, and `.` and `~` are the
+  only URL-safe characters outside base64url, so the next mark has two characters, such as `~~`. The
+  pinned codes in `src/build/build-code.test.ts` guard this, never change them to make a test pass.
 - **Skills and shards count down from their top in the code.** Their digits are 60 minus the skill
   level, 14 minus the perk shards and 74 minus the shard capacity, so the zero every older code has
   there means every skill at 60 and every shard. Writing the values themselves would turn every shared
   build into one with 59 perk points. `src/data/skills.ts` is walked in its order, like the perks.
 - **Cyberware is in the code by its place in the data.** After the shard capacity each slot of
-  `src/data/cyberware-slots.ts`, in its order, has an item digit and a tier digit. The item digit is
+  `src/data/cyberware-slots.ts`, in its order, has an item digit. The item digit is
   the item's place in its system in `src/data/cyberware.ts`, from 1, with 0 for an empty slot, and its
   radix is fixed at 32. So a new item goes to the end of its system, never between two items, an item
   is never removed or moved to another system, a system cannot pass 31 items, and the slot order never
-  changes. The build keeps every item at its highest tier and writes the tier digit as 0. A lower
-  tier, which a code written before [ADR 0028](docs/adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md) can hold, opens as the
+  changes. The build keeps every item at its highest tier, so a code of today has no tier digit
+  ([ADR 0032](docs/adr/0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md)).
+  A `~` or `.` code has one after each item digit: a lower tier, which a code written before
+  [ADR 0028](docs/adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md) can hold, opens as the
   highest, and a digit past the item's tiers is refused, so changing an item's `tiers` can still turn
-  shared codes away.
+  such codes away.
 - **The loadout is in the code by its place in the data, after the cyberware.** Each weapon slot of
   `src/data/inventory-slots.ts` has a weapon digit (radix 256, the weapon's place in `WEAPONS` from 1),
-  a tier digit written as 0 and read like a cyberware item's, a scope and a muzzle digit (radix 32, the place
+  a scope and a muzzle digit (radix 32, the place
   among the scopes or the muzzles of `WEAPON_MODS`) and four mod digits (radix 64, the place among the
   weapon mods). Then eight quickhack slots, each a quickhack digit (radix 32, its place in
   `QUICKHACKS`) and a tier digit, then the health item and the grenade, each its place among its slot's
-  items in `QUICK_ACCESS_ITEMS` (radix 32) and a tier digit written as 0 and read like a weapon's.
+  items in `QUICK_ACCESS_ITEMS` (radix 32), then the second hands with a weapon slot's digits. A `~`
+  or `.` code has a tier digit after each weapon and quick access item, read like a cyberware item's.
   A slot that shows an installed cyberware
   of its `takenBy` writes 0 for the first one installed, which it shows without a choice, and a chosen
   other one past the items: the number of items plus 1 plus its place in `takenBy`. So a new weapon,
@@ -76,11 +79,12 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   or removed, the slot lists and `MOD_SOCKETS` never change order, and the limits are 255 weapons, 31
   scopes, 31 muzzles, 63 weapon mods, 31 quickhacks, 31 items and `takenBy` entries together in a
   quick access slot, four mod slots a weapon and eight quickhacks a deck. Changing an
-  item's tiers changes what its tier digits mean. The pinned inventory codes in
+  item's tiers changes what its tier digits mean, a quickhack's in every code and the rest in a `~` or
+  `.` code. The pinned inventory codes in
   `src/build/build-code.test.ts` guard this. A `.` code has three alternative weapon slots of the same
   digits after the weapon slots, which decoding reads past.
-- **A build name is a second segment of the code**, `~<number>.<name>` (`.<number>.<name>` in a `.`
-  code), the name's UTF-8 bytes in base64url. The number part must stay byte for byte what it is for an unnamed build. The decoder
+- **A build name is a second segment of the code**, `<number>.<name>` (`~<number>.<name>` and
+  `.<number>.<name>` in an older code), the name's UTF-8 bytes in base64url. The number part must stay byte for byte what it is for an unnamed build. The decoder
   refuses a name segment that is empty, not canonical base64url, not UTF-8 or not in the one spelling
   of `normalizeBuildName`, and a change to that function can turn shared named links away.
 - **A correction to the perk data goes into docs/data.md too.** `src/data/perks.ts` and

@@ -2,7 +2,9 @@
 
 - Status: Accepted (2026-12-16). Amended on 2026-12-19, see the amendment below: the pages call the
   two weapons of a slot the primary and the secondary weapon, as the game does, and the secondary's
-  tile is the size of a weapon tile
+  tile is the size of a weapon tile. The Code section below describes the `~` layout, and new codes
+  leave out the secondary weapons' tier digits
+  ([ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md)).
 - Date: 2026-12-16
 - Amends: [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)

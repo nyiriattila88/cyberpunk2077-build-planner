@@ -105,37 +105,42 @@ components get a `BuildView`, which leaves the commands out.
 
 ## The build code
 
-The build is a `~` and one mixed-radix number written in base64url: the five attributes first, each a digit of
-radix 18, then every perk in data order, each a digit of the points spent on it, of radix levels times
-cost plus one, then the five skills, the perk shards and the shard capacity, each written as its top
-minus its value, then two digits per
-cyberware slot in slot order: the item (radix 32, 0 for an empty slot, else its place in its system
-from 1) and the tier (radix 11, written as 0 for the item's highest tier, where a lower tier an older
-code holds opens as the highest), then the loadout: per weapon slot the weapon (radix 256), its tier
-the same way, the scope and the muzzle (radix 32) and four mods (radix
-64), per quickhack slot the quickhack (radix 32) and its tier, then the health item and the grenade
-with their tiers the same way as a weapon's, where a picked cyberware other than the one the slot
-shows without a pick is written past the slot's items, and last each weapon slot's second hand with a
-weapon slot's digits, so a build without a second weapon keeps the number it had before them
-([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md)). Item digits have fixed radices so an item
-added to the end of its list moves no
-other digit. A build with everything filled but the second hands is 113 characters. Decoding rebuilds the build through the
-commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code only in
-its one spelling. Old codes are the exception where a later rule would turn a shared link away: a lower
-tier opens as the top, a perk digit between two levels opens the level below, and a cyberware item that
-an earlier slot's item excludes is left out with its tier ([ADR 0014](adr/0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md#amendment-2026-12-19-items-that-do-the-same-job)). A field added after the last one reads as zero in every older code, which is how the
-cyberware and the loadout joined the code without breaking a shared link, and why the skills and
-shards count down: a code from before them reads as every skill at 60 and every shard
+The build is one mixed-radix number written in base64url, with no mark: the five attributes first,
+each a digit of radix 18, then every perk in data order, each a digit of the points spent on it, of
+radix levels times cost plus one, then the five skills, the perk shards and the shard capacity, each
+written as its top minus its value, then per cyberware slot in slot order the item (radix 32, 0 for an
+empty slot, else its place in its system from 1), then the loadout: per weapon slot the weapon (radix
+256), the scope and the muzzle (radix 32) and four mods (radix 64), per quickhack slot the quickhack
+(radix 32) and its tier, then the health item and the grenade, where a picked cyberware other than
+the one the slot shows without a pick is written past the slot's items, and last each weapon slot's
+second hand with a weapon slot's digits, so a build without a second weapon keeps the number it had
+before them
+([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md)). A
+cyberware item, a weapon and a quick access item stay at their top tier, so the code has no digit for
+their tier
+([ADR 0032](adr/0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md)).
+Item digits have fixed radices so an item added to the end of its list moves no other digit. A build
+with everything filled but the second hands is 97 characters. Decoding rebuilds the build through
+the commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code
+only in its one spelling. A field added after the last one reads as zero in every older code, which
+is how the cyberware and the loadout joined the code without breaking a shared link, and why the
+skills and shards count down: a code from before them reads as every skill at 60 and every shard
 ([ADR 0012](adr/0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md)).
 
-Codes written before the build dropped its three alternative weapons start with `.` and have the
-alternatives' digits after the three weapon slots. They are read with that layout, past those digits,
-and never written, so every link shared before opens without its alternatives
-([ADR 0026](adr/0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)). The link
-keeps the `~` unescaped.
+Codes written before 2026-12-19 start with a mark, and each is read with its own layout and never
+written, so opening one puts the code of today into the address. A `~` code has a tier digit of
+radix 11 after every cyberware item, weapon and quick access item. A `.` code has those and, after
+the three weapon slots, the digits of three alternative weapons, which decoding reads past, so every
+link shared before opens without its alternatives
+([ADR 0026](adr/0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)). These
+codes are the exception where a later rule would turn a shared link away: a lower tier opens as the
+top, a perk digit between two levels opens the level below, and a cyberware item that an earlier
+slot's item excludes is left out with its tier
+([ADR 0014](adr/0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md#amendment-2026-12-19-items-that-do-the-same-job)).
+A code of today is turned away for any of them.
 
-A named build adds a `.` and its name, the UTF-8 bytes in base64url: `~<number>.<name>`, or
-`.<number>.<name>` in a `.` code. The name is stored in one spelling (NFC, one space for any
+A named build adds a `.` and its name, the UTF-8 bytes in base64url: `<number>.<name>`, or
+`~<number>.<name>` and `.<number>.<name>` in an older code. The name is stored in one spelling (NFC, one space for any
 whitespace, no control characters, at most 60 code points), and a name segment in any other spelling
 turns the code away ([ADR 0013](adr/0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)).
 

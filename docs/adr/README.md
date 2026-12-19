@@ -36,6 +36,7 @@ file names read as a list of them.
 | [0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)                             | A scope, muzzle or mod shows its top tier only                            |
 | [0030](0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md)       | A weapon slot holds a second pistol or revolver with Double Trouble       |
 | [0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)           | The weapon row shows the installed arm weapon as a fourth place           |
+| [0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md)    | The build code drops its mark and the tiers the build keeps at the top    |
 
 ## How to write one
 

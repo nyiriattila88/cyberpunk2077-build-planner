@@ -22,7 +22,9 @@
   goes into one socket of the whole loadout. Amended by
   [ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md) on 2026-12-16:
   the weapon row shows the installed arm weapon as a fourth place, a view of the arms slot that is
-  not part of the loadout or its code
+  not part of the loadout or its code. Amended by
+  [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on
+  2026-12-19: a code of today has no tier digit after a weapon or a quick access item
 - Date: 2026-12-05
 
 ## Context

@@ -150,6 +150,25 @@ describe('App', () => {
     expect(screen.getByRole('tab', { name: 'Summary', selected: true })).toBeVisible();
   });
 
+  // Without cyberware or items a ~ code is the number of today behind a ~.
+  it('opens a ~ code from a link shared before and puts the code of today into the address', () => {
+    const { shown } = openPlanner(`~${PAINKILLER}`);
+
+    expect(screen.getByRole('tab', { name: 'Summary', selected: true })).toBeVisible();
+    expect(shown.at(-1)).toBe(PAINKILLER);
+  });
+
+  it('loads a pasted ~ code and a pasted link that holds one escaped', async () => {
+    const { user, shown } = openPlanner();
+    const field = screen.getByRole('textbox', { name: 'Paste a build code' });
+
+    await user.type(field, `~${BODY_FOUR}{Enter}`);
+    const afterCode = shown.at(-1);
+    await user.type(field, `https://planner.test/?build=%7E${PAINKILLER}{Enter}`);
+
+    expect([afterCode, shown.at(-1)]).toEqual([BODY_FOUR, PAINKILLER]);
+  });
+
   it('goes to the Summary tab once a pasted code loads, and stays where it is on a bad one', async () => {
     const { user } = openPlanner();
     const field = screen.getByRole('textbox', { name: 'Paste a build code' });

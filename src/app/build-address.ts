@@ -22,15 +22,13 @@ export function buildCodeIn(text: string): string {
   }
 }
 
-// The page address that opens a build code, or an empty build for null. URLSearchParams escapes the
-// code's `~` mark as %7E, which RFC 3986 lets stand unescaped in a query, so it is put back to keep a
-// shared code readable.
+// The page address that opens a build code, or an empty build for null. A code is base64url and its
+// name's `.`, which URLSearchParams writes as they are.
 export function linkToBuild(page: string, code: string | null): string {
   const url = new URL(page);
   url.hash = '';
   if (code === null) url.searchParams.delete(PARAMETER);
   else url.searchParams.set(PARAMETER, code);
-  url.search = url.searchParams.toString().replaceAll('%7E', '~');
   return url.href;
 }
 

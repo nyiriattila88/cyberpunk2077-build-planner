@@ -2,7 +2,10 @@
 
 - Status: Accepted (2026-12-14). Amended by
   [ADR 0030](0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md) on
-  2026-12-16: each of the three slots has a second hand, written last in the `~` layout
+  2026-12-16: each of the three slots has a second hand, written last in the `~` layout. Amended by
+  [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on
+  2026-12-19: a `~` code is read and no longer written, a code of today has no mark and no tier
+  digits, and `linkToBuild` no longer puts a `~` back
 - Date: 2026-12-14
 - Amends: [ADR 0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md),
   [ADR 0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md),

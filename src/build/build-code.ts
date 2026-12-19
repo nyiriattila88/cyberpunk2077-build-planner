@@ -1,4 +1,4 @@
-import type { Catalog } from '../catalog/catalog';
+import type { Catalog, Perk } from '../catalog/catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import { ATTRIBUTE_RANGE, PERK_SHARDS } from '../data/character';
 import { TIERS } from '../data/cyberware';
@@ -16,13 +16,15 @@ export type BuildCodec = {
   readonly decode: (code: string) => Build | null;
 };
 
-// Every code written today starts with it. The `.` codes before it walked three alternative weapon
-// slots after the three weapon slots, which the build no longer keeps, so they are read with that
-// layout and never written (ADR 0026). A later layout takes a mark neither of them carries.
-const MARK = '~';
+// A code written today has no mark and starts with a digit of the number, which no released planner
+// wrote (ADR 0032). The `~` codes before it held a tier digit for every item the build keeps at its
+// top, and the `.` codes before those also walked three alternative weapon slots after the three
+// weapon slots (ADR 0026). Both are read with their own layout and never written. A later layout
+// takes a mark of two characters that no code of today starts with, such as `~~`.
+const TILDE_MARK = '~';
 const LEGACY_MARK = '.';
 const LEGACY_ALTERNATIVE_SLOTS = 3;
-// Separates the name from the number, in both layouts.
+// Separates the name from the number, in every layout.
 const NAME_MARK = '.';
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const BASE = BigInt(ALPHABET.length);
@@ -54,6 +56,14 @@ type Layout = {
   readonly mark: string;
   readonly walk: readonly (Field | Skipped)[];
   readonly longest: number;
+};
+
+// How a layout writes the parts the layouts differ in: a perk, the cyberware slots and the tier of a
+// weapon or quick access item, which the build keeps at its top.
+type Dialect = {
+  readonly perk: (perk: Perk) => Field;
+  readonly cyberware: (catalog: Catalog) => readonly Field[];
+  readonly topTier: (tierList: (build: BuildView) => readonly unknown[] | null) => readonly Field[];
 };
 
 const repeat = (times: number, action: () => void): void => {
@@ -117,7 +127,7 @@ function tierField<T>(
   };
 }
 
-// The tier digit of an item the build keeps at its top tier. It is written as 0, and a lower tier,
+// The tier digit a `~` or `.` code holds for an item the build keeps at its top tier. A lower tier,
 // which a code written when the tier could be chosen holds, opens as the top. A digit past the item's
 // tiers, or any but 0 for an empty slot, is refused.
 function topTierField(
@@ -132,11 +142,25 @@ function topTierField(
   };
 }
 
-// Per slot in slot order, the item's place in its system and its tier digit, checked together as one
-// field of both radices, which is the same number. The tier is written as 0 and read like a weapon's.
-// An item that an earlier slot's item excludes, which a link shared before that rule can hold, is left
-// out with its tier, so the rest of the build still opens.
+// Per slot in slot order, the item's place in its system. Writing goes through the rules, so an item
+// the slot cannot take, or one an earlier slot's item excludes, reads back differently and is refused.
 function cyberwareFields(catalog: Catalog): readonly Field[] {
+  return catalog.cyberware.slots.map((slot) =>
+    itemField(
+      { name: slot.system, items: catalog.cyberware.system(slot.system).items, radix: ITEM_RADIX },
+      (build) => build.installed(slot)?.item ?? null,
+      (build, item) => {
+        build.install(slot, item);
+      },
+    ),
+  );
+}
+
+// The `~` and `.` layouts' cyberware: per slot in slot order, the item's place in its system and its
+// tier digit, checked together as one field of both radices, which is the same number. The tier opens
+// like a weapon's. An item that an earlier slot's item excludes, which a link shared before that rule
+// can hold, is left out with its tier, so the rest of the build still opens.
+function tieredCyberwareFields(catalog: Catalog): readonly Field[] {
   return catalog.cyberware.slots.map((slot): Field => {
     const { items } = catalog.cyberware.system(slot.system);
     if (items.length >= ITEM_RADIX) {
@@ -166,9 +190,9 @@ function cyberwareFields(catalog: Catalog): readonly Field[] {
   });
 }
 
-// One weapon slot: the weapon, its tier digit, the scope among the scopes, the muzzle among the muzzles and
-// each mod slot's mod among the weapon mods.
-function weaponFields(catalog: Catalog, slot: WeaponSlot): readonly Field[] {
+// One weapon slot: the weapon, its tier digit in the layouts that have one, the scope among the scopes,
+// the muzzle among the muzzles and each mod slot's mod among the weapon mods.
+function weaponFields(catalog: Catalog, slot: WeaponSlot, dialect: Dialect): readonly Field[] {
   const { weapons, mods } = catalog.inventory;
   const socketLists = {
     scope: mods.filter((mod) => mod.slot === 'scope' || mod.slot === 'sniper-scope'),
@@ -183,7 +207,7 @@ function weaponFields(catalog: Catalog, slot: WeaponSlot): readonly Field[] {
         build.equipWeapon(slot, weapon);
       },
     ),
-    topTierField(WEAPON_TIERS.length, (build) => build.weapon(slot)?.weapon.tierList ?? null),
+    ...dialect.topTier((build) => build.weapon(slot)?.weapon.tierList ?? null),
     ...[
       ...ATTACHMENT_SOCKETS.map((socket) => ({
         socket,
@@ -235,8 +259,8 @@ function quickSlotField(slot: QuickAccessSlot): Field {
 }
 
 // Per cyberdeck slot the quickhack and its tier, then the health item and the grenade slots, each its
-// item or chosen taker and the item's tier digit.
-function quickFields(catalog: Catalog): readonly Field[] {
+// item or chosen taker and, in the layouts that have one, the item's tier digit.
+function quickFields(catalog: Catalog, dialect: Dialect): readonly Field[] {
   const { quickhacks, quickAccessSlots } = catalog.inventory;
   const quickhackFields = Array.from({ length: QUICKHACK_SLOTS }, (_, index): readonly Field[] => [
     itemField(
@@ -259,16 +283,46 @@ function quickFields(catalog: Catalog): readonly Field[] {
   ]).flat();
   const quickAccessFields = quickAccessSlots.flatMap((slot): readonly Field[] => [
     quickSlotField(slot),
-    topTierField(WEAPON_TIERS.length, (build) => build.quickItem(slot)?.item.tierList ?? null),
+    ...dialect.topTier((build) => build.quickItem(slot)?.item.tierList ?? null),
   ]);
   return [...quickhackFields, ...quickAccessFields];
 }
+
+// A perk's digit is the points spent on it (ADR 0003, amended).
+const perkField = (perk: Perk): Field => ({
+  radix: perk.levels * perk.cost + 1,
+  read: (build) => build.spentOn(perk),
+  write: (build, digit) => {
+    repeat(Math.floor(digit / perk.cost), () => {
+      build.addLevel(perk);
+    });
+  },
+});
+
+// A perk digit of a `~` or `.` code, where a digit between two levels, which such a code can hold for
+// a Relic milestone, opens the level below.
+const perkFieldOpeningLevelBelow = (perk: Perk): Field => ({
+  ...perkField(perk),
+  accepts: (build, digit) => Math.floor(digit / perk.cost) === build.level(perk),
+});
+
+// The current layout reads every digit back exactly and has no tier digit for an item the build keeps
+// at its top.
+const CURRENT: Dialect = { perk: perkField, cyberware: cyberwareFields, topTier: () => [] };
+
+// The `~` and `.` layouts, whose codes were written under earlier rules: a tier digit for every item
+// the build keeps at its top, and what a later rule would turn away opens as the closest build.
+const TIERED: Dialect = {
+  perk: perkFieldOpeningLevelBelow,
+  cyberware: tieredCyberwareFields,
+  topTier: (tierList) => [topTierField(WEAPON_TIERS.length, tierList)],
+};
 
 // The character's fields in the order a code walks them: the attributes first, which the perks' rows
 // wait for, then every perk in data order, which puts a parent before the perks that require it, then
 // the skills and shards, added later and counted down from their top, then the cyberware, whose slots
 // and capacity the earlier fields decide.
-function characterFields(catalog: Catalog): readonly Field[] {
+function characterFields(catalog: Catalog, dialect: Dialect): readonly Field[] {
   const attributes = catalog.trees
     .map((tree) => tree.id)
     .filter(isAttribute)
@@ -281,18 +335,7 @@ function characterFields(catalog: Catalog): readonly Field[] {
         });
       },
     }));
-  // A perk's digit is the points spent on it (ADR 0003, amended), and a digit between two levels,
-  // which an older code can hold for a Relic milestone, opens the level below.
-  const perks = catalog.perks.map((perk): Field => ({
-    radix: perk.levels * perk.cost + 1,
-    read: (build) => build.spentOn(perk),
-    write: (build, digit) => {
-      repeat(Math.floor(digit / perk.cost), () => {
-        build.addLevel(perk);
-      });
-    },
-    accepts: (build, digit) => Math.floor(digit / perk.cost) === build.level(perk),
-  }));
+  const perks = catalog.perks.map(dialect.perk);
   const skills = SKILLS.map(({ id }) =>
     fromTop(
       SKILL_LEVELS,
@@ -322,30 +365,39 @@ function characterFields(catalog: Catalog): readonly Field[] {
     ...skills,
     perkShards,
     shardCapacity,
-    ...cyberwareFields(catalog),
+    ...dialect.cyberware(catalog),
   ];
 }
 
 // The digits of each layout. After the character come the weapon slots, then the quickhacks and quick
 // access items, whose slots the cyberware decides, then the second hands with the digits of a weapon
 // slot, last so that a code without a second weapon is the number it was before them (ADR 0030). The
-// `.` layout had an alternative weapon slot of the same digits after each of the three, which a `.`
-// code is read past, and no second hands.
+// `~` layout walks the same parts with their tier digits. The `.` layout had an alternative weapon
+// slot of those digits after each of the three, which a `.` code is read past, and no second hands.
 function walks(catalog: Catalog): {
   readonly current: readonly Field[];
+  readonly tilde: readonly Field[];
   readonly legacy: readonly (Field | Skipped)[];
 } {
-  const character = characterFields(catalog);
-  const weapons = catalog.inventory.weaponSlots.map((slot) => weaponFields(catalog, slot));
-  const quick = quickFields(catalog);
-  const seconds = catalog.inventory.secondWeaponSlots.flatMap((slot) =>
-    weaponFields(catalog, slot),
-  );
-  const alternative = (weapons[0] ?? []).map(({ radix }): Skipped => ({ radix, skipped: true }));
+  const parts = (dialect: Dialect) => ({
+    character: characterFields(catalog, dialect),
+    weapons: catalog.inventory.weaponSlots.map((slot) => weaponFields(catalog, slot, dialect)),
+    quick: quickFields(catalog, dialect),
+    seconds: catalog.inventory.secondWeaponSlots.flatMap((slot) =>
+      weaponFields(catalog, slot, dialect),
+    ),
+  });
+  const now = parts(CURRENT);
+  const tiered = parts(TIERED);
+  const alternative = (tiered.weapons[0] ?? []).map(({ radix }): Skipped => ({
+    radix,
+    skipped: true,
+  }));
   const alternatives = Array.from({ length: LEGACY_ALTERNATIVE_SLOTS }, () => alternative).flat();
   return {
-    current: [...character, ...weapons.flat(), ...quick, ...seconds],
-    legacy: [...character, ...weapons.flat(), ...alternatives, ...quick],
+    current: [...now.character, ...now.weapons.flat(), ...now.quick, ...now.seconds],
+    tilde: [...tiered.character, ...tiered.weapons.flat(), ...tiered.quick, ...tiered.seconds],
+    legacy: [...tiered.character, ...tiered.weapons.flat(), ...alternatives, ...tiered.quick],
   };
 }
 
@@ -420,31 +472,32 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
   longest: toText(walk.reduce((weight, field) => weight * BigInt(field.radix), 1n) - 1n).length,
 });
 
-// Writes a build as the `~` mark and one mixed-radix number in base64url, and a named build adds a `.`
+// Writes a build as one mixed-radix number in base64url with no mark, and a named build adds a `.`
 // and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
-// one spelling whose every digit the result holds, but for the tier digits of the cyberware, the
-// weapons and the quick access items, which open a lower tier as the top, a perk digit between two
-// levels, which opens the level below, and a cyberware item an earlier slot's item excludes, which is
-// left out. A `.` code is read the same way, past the digits of the alternative weapons it had.
+// one spelling whose every digit the result holds. A `~` or `.` code is read with its own layout and
+// the same checks, but for the tier digits of the cyberware, the weapons and the quick access items,
+// which open a lower tier as the top, a perk digit between two levels, which opens the level below,
+// and a cyberware item an earlier slot's item excludes, which is left out.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
-  const { current, legacy } = walks(catalog);
-  const layouts = [layout(MARK, current), layout(LEGACY_MARK, legacy)];
+  const walk = walks(catalog);
+  const current = layout('', walk.current);
+  const marked = [layout(TILDE_MARK, walk.tilde), layout(LEGACY_MARK, walk.legacy)];
 
   const encode = (build: BuildView): string => {
     let value = 0n;
     let weight = 1n;
-    for (const field of current) {
+    for (const field of walk.current) {
       value += BigInt(field.read(build)) * weight;
       weight *= BigInt(field.radix);
     }
     const name = build.name();
-    return MARK + toText(value) + (name === '' ? '' : NAME_MARK + nameToText(name));
+    return toText(value) + (name === '' ? '' : NAME_MARK + nameToText(name));
   };
 
   const decode = (code: string): Build | null => {
-    const read = layouts.find((each) => code.startsWith(each.mark));
-    if (read === undefined) return null;
+    // A code without a mark starts with a base64url digit, which neither mark is.
+    const read = marked.find((each) => code.startsWith(each.mark)) ?? current;
     const [text, nameText, ...more] = code.slice(read.mark.length).split(NAME_MARK);
     if (text === undefined || more.length > 0 || text.length > read.longest) return null;
     const value = fromText(text);

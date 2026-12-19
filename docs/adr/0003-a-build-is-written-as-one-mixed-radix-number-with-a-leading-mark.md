@@ -5,7 +5,10 @@
   2026-12-14: a code is written with the mark `~` and a shorter layout, and a `.` code is read with
   its own layout and never written. Amended on 2026-12-15, see
   [the amendment below](#amendment-2026-12-15-a-perks-digit-is-the-points-spent-on-it): a perk's digit
-  is the points spent on it, with radix levels times cost plus one
+  is the points spent on it, with radix levels times cost plus one. Amended by
+  [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on
+  2026-12-19: a code is written with no mark and without the tier digits of the items the build
+  keeps at the top, and `~` and `.` codes are read with their own layouts
 - Date: 2026-12-05
 
 ## Context

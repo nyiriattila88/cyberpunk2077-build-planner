@@ -2,7 +2,10 @@
 
 - Status: Accepted (2026-12-05). Amended by
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
-  2026-12-14: a `~` code carries the name as `~<number>.<name>`, with the same name segment rules
+  2026-12-14: a `~` code carries the name as `~<number>.<name>`, with the same name segment rules.
+  Amended by
+  [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on
+  2026-12-19: a code of today carries it as `<number>.<name>`, with the same name segment rules
 - Date: 2026-12-05
 - Amends: [ADR 0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md)
 

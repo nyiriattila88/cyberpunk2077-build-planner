@@ -262,14 +262,15 @@ const smallBuild = (): Build => {
   return build;
 };
 
-// The code's own arithmetic, to write a code the planner would never write.
+// The code's own arithmetic, to write a code the planner would never write. A code of today has no
+// mark, a `~` or `.` code has one before its number.
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const valueOf = (code: string): bigint =>
-  Array.from(code.slice(1)).reduce(
+  Array.from(code.replace(/^[~.]/, '')).reduce(
     (value, char) => value * 64n + BigInt(ALPHABET.indexOf(char)),
     0n,
   );
-const codeOf = (value: bigint, mark = '~'): string => {
+const codeOf = (value: bigint, mark = ''): string => {
   let code = '';
   for (let rest = value; code === '' || rest > 0n; rest /= 64n) {
     code = (ALPHABET[Number(rest % 64n)] ?? '') + code;
@@ -286,23 +287,28 @@ const perkDigit = (id: PerkId): bigint =>
   perkDigits(catalog.perks.slice(0, catalog.perks.indexOf(catalog.perk(id))));
 // The first skill digit comes after the five attributes and every perk.
 const FIRST_SKILL_DIGIT = perkDigits(catalog.perks);
+// The radix of the tier digit after each cyberware item, weapon and quick access item: 11 in a `~`
+// or `.` code, and 1, a digit that takes no room, in a code of today, which has none. Every digit up
+// to the cyberware is in the same place in every layout.
+const TIERED = 11n;
+const UNTIERED = 1n;
 // The first slot's item digit comes after the five skills, the perk shards and the shard capacity.
-// Each slot then has an item digit of 32 values and a tier digit of 11.
+// Each slot then has an item digit of 32 values and its tier digit.
 const FIRST_SLOT_DIGIT = FIRST_SKILL_DIGIT * 60n ** 5n * 15n * 75n;
-const itemDigit = (id: SlotId): bigint =>
-  FIRST_SLOT_DIGIT * 352n ** BigInt(catalog.cyberware.slots.indexOf(slot(id)));
-const tierDigit = (id: SlotId): bigint => itemDigit(id) * 32n;
-// The inventory comes after the 22 slots. Each weapon slot has a weapon digit of 256 values, a tier
-// digit of 11, a scope and a muzzle digit of 32 and four mod digits of 64.
-const FIRST_WEAPON_DIGIT = FIRST_SLOT_DIGIT * 352n ** 22n;
-const WEAPON_SLOT_DIGITS = 256n * 11n * 32n * 32n * 64n ** 4n;
-const weaponDigit = (id: WeaponSlotId): bigint =>
-  FIRST_WEAPON_DIGIT *
-  WEAPON_SLOT_DIGITS ** BigInt(catalog.inventory.weaponSlots.indexOf(weaponSlot(id)));
+const itemDigit = (id: SlotId, tier = UNTIERED): bigint =>
+  FIRST_SLOT_DIGIT * (32n * tier) ** BigInt(catalog.cyberware.slots.indexOf(slot(id)));
+const tierDigit = (id: SlotId): bigint => itemDigit(id, TIERED) * 32n;
+// The inventory comes after the 22 slots. Each weapon slot has a weapon digit of 256 values, its
+// tier digit, a scope and a muzzle digit of 32 and four mod digits of 64.
+const firstWeaponDigit = (tier: bigint): bigint => FIRST_SLOT_DIGIT * (32n * tier) ** 22n;
+const weaponSlotDigits = (tier: bigint): bigint => 256n * tier * 32n * 32n * 64n ** 4n;
+const weaponDigit = (id: WeaponSlotId, tier = UNTIERED): bigint =>
+  firstWeaponDigit(tier) *
+  weaponSlotDigits(tier) ** BigInt(catalog.inventory.weaponSlots.indexOf(weaponSlot(id)));
 // Then, after the three weapon slots, per cyberdeck slot a quickhack digit of 32 and a tier digit of
-// 6, then the health item and the grenade, each with an item digit of 32 and a tier digit of 11.
-const quickhackDigit = (index: number): bigint =>
-  FIRST_WEAPON_DIGIT * WEAPON_SLOT_DIGITS ** 3n * 192n ** BigInt(index);
+// 6, then the health item and the grenade, each with an item digit of 32 and its tier digit.
+const quickhackDigit = (index: number, tier = UNTIERED): bigint =>
+  firstWeaponDigit(tier) * weaponSlotDigits(tier) ** 3n * 192n ** BigInt(index);
 
 // Codes the planner wrote in the `.` layout, before the alternative weapons left the build. Shared
 // links carry them, so each must keep opening the same build.
@@ -337,51 +343,119 @@ const LOWERED_TIERS = {
   filled:
     '~BEJ59mwrWDpa7vQDakRwB2gFnHxuWxBP-pSBqrdocDIimu0mfApB_JLWbR0rsYzqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
 } as const;
-// The loaded build as the planner wrote it in the current layout, before the inventory joined the code.
+// The loaded build as the planner wrote it in the `~` layout, before the inventory joined the code.
 const WRITTEN_LOADED =
   '~ImADTFVKgoUxUutPTJJYMxvqsfvgRGsfRRP14VkrcgAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE';
+// Codes the planner writes today, with no mark and no tier digits. The named one is the small build
+// with the name of the accents and emoji test below.
+const WRITTEN = {
+  empty: 'fv3gmhHktXagAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+  small: 'QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+  loaded: 'F1DMo0NzxN-BVFU4OiHQceW9kPWf8gAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+  filled:
+    '5sMG9vRjl4ijH1Nh6PSV9Pj-HZWnffLEZHsdWjaaYhHLw2whLFj6ekiMozZkjIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+  dualArmed:
+    'Ha5a1c_7j-HFrT1YHgcgAAAAAAAAAAAAAABF8isG7Nn1mUOTAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+  launcher:
+    'EzSNgL3TKX3lKcwAAAAAAAAAAAAAAAAAAAAAAAAAACLhGsEWmHj_7nzdbIwgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+  named: 'QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA.w4FydsOtenTFsXLFkSBuaW5qYSDwn6W3',
+} as const;
 // The planner wrote the loaded build and the builds made from it with Smart Link, the sixth Hands
 // item, in the first Hands slot beside Together Forever, which the game does not allow. These codes
 // open without the tattoo since, and the same code with the first Hands item, Ballistic Coprocessor,
 // in place of Smart Link is what the loaded build is now.
 const withCoprocessor = (written: string): string =>
-  codeOf(valueOf(written) - 5n * itemDigit('hands-1'), written.charAt(0));
+  codeOf(valueOf(written) - 5n * itemDigit('hands-1', TIERED), written.charAt(0));
 // An item's digit: its place among its system's items from 1, or 0 for none.
 const itemNumber = (id: CyberwareId | null): bigint => {
   if (id === null) return 0n;
   const found = item(id);
   return BigInt(catalog.cyberware.system(found.system).items.indexOf(found) + 1);
 };
-// The loaded build with the given items in its two Hands slots, both of which it opens.
+// The loaded build's `~` code with the given items in its two Hands slots, both of which it opens.
 const handsCode = (first: CyberwareId | null, second: CyberwareId | null): string =>
   codeOf(
     valueOf(withCoprocessor(WRITTEN_LOADED)) +
-      (itemNumber(first) - itemNumber('ballistic-coprocessor')) * itemDigit('hands-1') +
-      (itemNumber(second) - itemNumber('tattoo-together-forever')) * itemDigit('hands-2'),
+      (itemNumber(first) - itemNumber('ballistic-coprocessor')) * itemDigit('hands-1', TIERED) +
+      (itemNumber(second) - itemNumber('tattoo-together-forever')) * itemDigit('hands-2', TIERED),
+    '~',
   );
-// A build with nothing but the given items in its first two Frontal Cortex slots.
+// The `~` code of a build with nothing but the given items in its first two Frontal Cortex slots.
 const cortexCode = (first: CyberwareId | null, second: CyberwareId | null): string =>
   codeOf(
-    itemNumber(first) * itemDigit('frontal-cortex-1') +
-      itemNumber(second) * itemDigit('frontal-cortex-2'),
+    itemNumber(first) * itemDigit('frontal-cortex-1', TIERED) +
+      itemNumber(second) * itemDigit('frontal-cortex-2', TIERED),
+    '~',
   );
 const opened = (code: string): string | null => {
   const decoded = codec.decode(code);
   return decoded && codec.encode(decoded);
 };
-const GRENADE_DIGIT = quickhackDigit(8) * 352n;
-const GRENADE_TIER = GRENADE_DIGIT * 32n;
-// After the grenade's tier digit of 11 come the three second hands, each with a weapon slot's digits.
-const secondWeaponDigit = (id: WeaponSlotId): bigint =>
-  GRENADE_TIER *
-  11n *
-  WEAPON_SLOT_DIGITS ** BigInt(catalog.inventory.secondWeaponSlots.indexOf(weaponSlot(id)));
+// The health item's digits come after the eight quickhack slots, then the grenade's.
+const grenadeDigit = (tier = UNTIERED): bigint => quickhackDigit(8, tier) * 32n * tier;
+const GRENADE_TIER = grenadeDigit(TIERED) * 32n;
+// After the grenade's tier digit come the three second hands, each with a weapon slot's digits.
+const secondWeaponDigit = (id: WeaponSlotId, tier = UNTIERED): bigint =>
+  grenadeDigit(tier) *
+  32n *
+  tier *
+  weaponSlotDigits(tier) ** BigInt(catalog.inventory.secondWeaponSlots.indexOf(weaponSlot(id)));
 const weaponNumber = (id: WeaponId): bigint =>
   BigInt(catalog.inventory.weapons.indexOf(catalog.inventory.weapon(id)) + 1);
 
 describe('createBuildCodec', () => {
-  it('writes a build with every skill at 60 and nothing else as ~A', () => {
-    expect(codec.encode(maxedBuild(catalog))).toBe('~A');
+  it('writes a build with every skill at 60 and nothing else as A, and opens the ~A it wrote before as it', () => {
+    expect([codec.encode(maxedBuild(catalog)), opened('~A')]).toEqual(['A', 'A']);
+  });
+
+  // Shared links carry these. A data change that alters them breaks every link already out there.
+  it('writes the codes of today with no mark', () => {
+    const named = smallBuild();
+    named.rename('Árvíztűrő ninja \u{1F977}');
+
+    const codes = {
+      empty: codec.encode(new Build(catalog)),
+      small: codec.encode(smallBuild()),
+      loaded: codec.encode(loadedBuild()),
+      filled: codec.encode(filledBuild()),
+      dualArmed: codec.encode(dualArmedBuild()),
+      launcher: codec.encode(launcherBuild()),
+      named: codec.encode(named),
+    };
+
+    expect(codes).toEqual(WRITTEN);
+    expect(Object.values(codes).map(opened)).toEqual(Object.values(WRITTEN));
+  });
+
+  // Its tier digits sit where a code of today has the next slot's item, so the same number cannot
+  // stand without its mark.
+  it('refuses the number of a ~ code with cyberware or items written with no mark', () => {
+    const codes = [
+      withCoprocessor(WRITTEN_LOADED),
+      withCoprocessor(LOWERED_TIERS.filled),
+      LOWERED_TIERS.smallArmed,
+    ];
+
+    const decoded = codes.map((code) => codec.decode(code.slice(1)));
+
+    expect(codes.map(opened)).not.toContain(null);
+    expect(decoded).toEqual([null, null, null]);
+  });
+
+  it('refuses trailing text after a code of today', () => {
+    const code = WRITTEN.filled;
+    const inputs = [
+      `${code}~`,
+      `${code}.`,
+      `${code}!`,
+      `${code} `,
+      `${code}.U29sbw.`,
+      `${code}.U29sbw~`,
+      `${code}${'A'.repeat(200)}`,
+    ];
+
+    expect(codec.decode(code)).not.toBeNull();
+    expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
   });
 
   it('reads back every random build exactly', () => {
@@ -413,12 +487,13 @@ describe('createBuildCodec', () => {
       'not a code',
       '.!',
       '~!',
-      'A',
+      '!A',
       '~~A',
       '.~A',
       '~.A',
       `.${'z'.repeat(200)}`,
       `~${'z'.repeat(200)}`,
+      'z'.repeat(200),
     ];
 
     expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
@@ -447,33 +522,51 @@ describe('createBuildCodec', () => {
   });
 
   // A code written while a Relic milestone had three levels of a point can hold one or two.
-  it('opens a Relic milestone digit of 1 or 2 with the milestone not bought', () => {
-    const codes = [1n, 2n].map((points) => codeOf(points * perkDigit('jailbreak')));
+  it('opens a Relic milestone digit of 1 or 2 in a ~ or . code with the milestone not bought', () => {
+    const codes = ['~', '.'].flatMap((mark) =>
+      [1n, 2n].map((points) => codeOf(points * perkDigit('jailbreak'), mark)),
+    );
 
     const decoded = codes.map((code) => codec.decode(code));
 
-    expect(decoded.map((build) => build?.level(catalog.perk('jailbreak')))).toEqual([0, 0]);
-    expect(decoded.map((build) => build && codec.encode(build))).toEqual(['~A', '~A']);
+    expect(decoded.map((build) => build?.level(catalog.perk('jailbreak')))).toEqual([0, 0, 0, 0]);
+    expect(decoded.map((build) => build && codec.encode(build))).toEqual(['A', 'A', 'A', 'A']);
+  });
+
+  // No planner wrote a code of today while a milestone had three levels.
+  it('refuses a Relic milestone digit of 1 or 2 in a code of today', () => {
+    const codes = [1n, 2n].map((points) => codeOf(points * perkDigit('jailbreak')));
+
+    expect(codes.map((code) => codec.decode(code))).toEqual([null, null]);
   });
 
   // A perk below a milestone needed it at 3 then too, so no code the planner wrote holds this.
   it('rejects a code with a perk under a Relic milestone digit of 1 or 2', () => {
-    const code = codeOf(2n * perkDigit('jailbreak') + perkDigit('spatial-mapping'));
+    const codes = ['~', ''].map((mark) =>
+      codeOf(2n * perkDigit('jailbreak') + perkDigit('spatial-mapping'), mark),
+    );
 
-    expect(codec.decode(code)).toBeNull();
+    expect(codes.map((code) => codec.decode(code))).toEqual([null, null]);
   });
 
   // Shared links carry these. A data change that alters them breaks every link already out there.
-  it('keeps writing the codes it wrote before', () => {
-    expect([
-      codec.encode(smallBuild()),
-      codec.encode(pinnedFullBuild()),
-      codec.encode(loadedBuild()),
-    ]).toEqual([
+  it('opens the ~ codes it wrote before as the same builds and writes them with no mark', () => {
+    const codes = [
       '~QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
       '~r1ABqNEW91VdbM3gAAPdOu5q4-lV15H0HvUBg0iX',
       withCoprocessor(WRITTEN_LOADED),
+      '~QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA.w4FydsOtenTFsXLFkSBuaW5qYSDwn6W3',
+    ];
+
+    const written = codes.map(opened);
+
+    expect(written).toEqual([
+      WRITTEN.small,
+      codec.encode(pinnedFullBuild()),
+      WRITTEN.loaded,
+      WRITTEN.named,
     ]);
+    expect(written.map((code) => code && opened(code))).toEqual(written);
   });
 
   it('opens every code it wrote with Smart Link beside Together Forever without the tattoo, and moves nothing else', () => {
@@ -485,7 +578,7 @@ describe('createBuildCodec', () => {
       LOWERED_TIERS.filled,
       WRITTEN_LOADED,
     ];
-    const tattoo = itemNumber('tattoo-together-forever') * itemDigit('hands-2');
+    const tattoo = itemNumber('tattoo-together-forever') * itemDigit('hands-2', TIERED);
 
     const decoded = written.map((code) => codec.decode(code));
     // The same codes with the second Hands slot empty, which the rules take as they are.
@@ -493,7 +586,9 @@ describe('createBuildCodec', () => {
 
     expect(
       written.map((code) =>
-        (['hands-1', 'hands-2'] as const).map((id) => (valueOf(code) / itemDigit(id)) % 32n),
+        (['hands-1', 'hands-2'] as const).map(
+          (id) => (valueOf(code) / itemDigit(id, TIERED)) % 32n,
+        ),
       ),
     ).toEqual(written.map(() => [6n, 8n]));
     expect(
@@ -503,10 +598,9 @@ describe('createBuildCodec', () => {
     ).toEqual(written.map(() => ['smart-link', null]));
     expect(decoded.map((build) => build && codec.encode(build))).toEqual(emptied);
     expect(emptied).not.toContain(null);
-    expect(opened(WRITTEN_LOADED)).toBe(codeOf(valueOf(WRITTEN_LOADED) - tattoo));
   });
 
-  it("opens a code holding two items that exclude each other with the earlier slot's item, and keeps an item beside one it does not exclude", () => {
+  it("opens a ~ code holding two items that exclude each other with the earlier slot's item, and keeps an item beside one it does not exclude", () => {
     const codes = [
       [handsCode('smart-link', 'tattoo-together-forever'), handsCode('smart-link', null)],
       [
@@ -526,12 +620,38 @@ describe('createBuildCodec', () => {
       [cortexCode('axolotl', 'ram-upgrade'), cortexCode('axolotl', 'ram-upgrade')],
     ] as const;
 
-    expect(codes.map(([written]) => opened(written))).toEqual(codes.map(([, kept]) => kept));
+    const kept = codes.map(([, each]) => opened(each));
+
+    expect(codes.map(([written]) => opened(written))).toEqual(kept);
+    expect(kept).not.toContain(null);
+  });
+
+  it('refuses a code of today holding two items that exclude each other', () => {
+    const loaded = valueOf(WRITTEN.loaded);
+    const hands = (first: CyberwareId, second: CyberwareId): string =>
+      codeOf(
+        loaded +
+          (itemNumber(first) - itemNumber('ballistic-coprocessor')) * itemDigit('hands-1') +
+          (itemNumber(second) - itemNumber('tattoo-together-forever')) * itemDigit('hands-2'),
+      );
+    const cortex = (first: CyberwareId, second: CyberwareId): string =>
+      codeOf(
+        itemNumber(first) * itemDigit('frontal-cortex-1') +
+          itemNumber(second) * itemDigit('frontal-cortex-2'),
+      );
+    const codes = [
+      hands('smart-link', 'tattoo-together-forever'),
+      cortex('axolotl', 'newton-module'),
+      hands('handle-wrap', 'tattoo-together-forever'),
+      cortex('axolotl', 'ram-upgrade'),
+    ];
+
+    expect(codes.map((code) => codec.decode(code) !== null)).toEqual([false, false, true, true]);
   });
 
   it('leaves out an excluded item at a lower tier, and refuses a tier digit past its tiers', () => {
     const lowered = (id: CyberwareId, tier: bigint): string =>
-      codeOf(valueOf(handsCode('smart-link', id)) + tier * tierDigit('hands-2'));
+      codeOf(valueOf(handsCode('smart-link', id)) + tier * tierDigit('hands-2'), '~');
 
     // Tyger Claws Dermal Imprint has eleven tiers, Johnny's Special one.
     const codes = [
@@ -541,10 +661,11 @@ describe('createBuildCodec', () => {
     ];
 
     expect(codes.map(opened)).toEqual([
-      handsCode('smart-link', null),
-      handsCode('smart-link', null),
+      opened(handsCode('smart-link', null)),
+      opened(handsCode('smart-link', null)),
       null,
     ]);
+    expect(opened(handsCode('smart-link', null))).not.toBeNull();
   });
 
   it('opens a code written with lower tiers with every cyberware item, weapon and quick item at its top', () => {
@@ -590,10 +711,10 @@ describe('createBuildCodec', () => {
     ]);
   });
 
-  it('writes the number of a . code without weapons, quickhacks and items behind a ~', () => {
+  it('writes the number of a . code without cyberware, weapons, quickhacks and items with no mark', () => {
     const codes = [smallBuild(), pinnedFullBuild()].map((build) => codec.encode(build));
 
-    expect(codes.map((code) => `.${code.slice(1)}`)).toEqual([LEGACY.small, LEGACY.full]);
+    expect(codes.map((code) => `.${code}`)).toEqual([LEGACY.small, LEGACY.full]);
   });
 
   it('rejects a . code whose perk levels the rules do not let in', () => {
@@ -682,31 +803,39 @@ describe('createBuildCodec', () => {
     expect(code.length).toBeLessThan(140);
   });
 
-  it('opens the lowest tier of an item as its top and rejects a tier the item does not have', () => {
-    const build = new Build(catalog);
+  it('opens the lowest tier of an item in a ~ code as its top and rejects a tier the item does not have', () => {
+    const build = maxedBuild(catalog);
     build.install(slot('nervous-system-1'), item('kerenzikov'));
-    const code = codec.encode(build);
+    const code = itemNumber('kerenzikov') * itemDigit('nervous-system-1', TIERED);
     // Kerenzikov has nine tiers, T2 to T5++, so its tier digit stops at 8.
-    const lowest = codeOf(valueOf(code) + 8n * tierDigit('nervous-system-1'));
-    const belowLowest = codeOf(valueOf(code) + 9n * tierDigit('nervous-system-1'));
+    const lowest = codeOf(code + 8n * tierDigit('nervous-system-1'), '~');
+    const belowLowest = codeOf(code + 9n * tierDigit('nervous-system-1'), '~');
 
     expect(codec.decode(lowest)?.installed(slot('nervous-system-1'))?.tier).toBe('T5++');
+    expect(opened(lowest)).toBe(codec.encode(build));
     expect(codec.decode(belowLowest)).toBeNull();
   });
 
   it('rejects a code with an item in a slot the build has not opened', () => {
     // Smart Link, the sixth Hands item, in the second Hands slot without Ambidextrous.
-    const code = codeOf(6n * itemDigit('hands-2'));
+    const codes = [
+      codeOf(6n * itemDigit('hands-2')),
+      codeOf(6n * itemDigit('hands-2', TIERED), '~'),
+    ];
 
     expect(catalog.cyberware.system('hands').items.indexOf(item('smart-link'))).toBe(5);
-    expect(codec.decode(code)).toBeNull();
+    expect(codes.map((code) => codec.decode(code))).toEqual([null, null]);
   });
 
   it('rejects a code with an item past the end of its system', () => {
-    const legs = catalog.cyberware.system('legs').items.length;
+    const legs = BigInt(catalog.cyberware.system('legs').items.length);
+    const codes = (count: bigint): readonly string[] => [
+      codeOf(count * itemDigit('legs-1')),
+      codeOf(count * itemDigit('legs-1', TIERED), '~'),
+    ];
 
-    expect(codec.decode(codeOf(BigInt(legs) * itemDigit('legs-1')))).not.toBeNull();
-    expect(codec.decode(codeOf(BigInt(legs + 1) * itemDigit('legs-1')))).toBeNull();
+    expect(codes(legs).map((code) => codec.decode(code) !== null)).toEqual([true, true]);
+    expect(codes(legs + 1n).map((code) => codec.decode(code))).toEqual([null, null]);
   });
 
   it('reads every code written before the inventory with an empty loadout', () => {
@@ -719,10 +848,12 @@ describe('createBuildCodec', () => {
   });
 
   // Shared links carry these. A data change that alters them breaks every link already out there.
-  it('keeps writing the inventory codes it wrote before', () => {
-    expect(codec.encode(smallArmedBuild())).toBe(
-      '~E4804EV2tKT6KhiAVjOrM3lQ8jlpgADOufi0VdlV7mc9oBC3LcMLKbRDLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
-    );
+  it('opens the ~ inventory code it wrote before as the same build', () => {
+    expect(
+      opened(
+        '~E4804EV2tKT6KhiAVjOrM3lQ8jlpgADOufi0VdlV7mc9oBC3LcMLKbRDLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+      ),
+    ).toBe(codec.encode(smallArmedBuild()));
   });
 
   it('reads the . inventory code it wrote before as the same build', () => {
@@ -763,12 +894,15 @@ describe('createBuildCodec', () => {
       '5+',
     ]);
     expect(decoded && codec.encode(decoded)).toBe(code);
-    expect(code).toBe(
-      withCoprocessor(
-        '~18pu86f_-e4EYeT7nzBKW9o2L1GfhP-pSBqrdocDIimu0mfApB_JLWbR0rsYzqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+    expect([
+      code,
+      opened(
+        withCoprocessor(
+          '~18pu86f_-e4EYeT7nzBKW9o2L1GfhP-pSBqrdocDIimu0mfApB_JLWbR0rsYzqvKz3AwE9ZvxnwDIAAAAAAAAAAAAPb2Nu37aCAAAAAAAAAAABWE',
+        ),
       ),
-    );
-    expect(code.length).toBe(113);
+    ]).toEqual([WRITTEN.filled, WRITTEN.filled]);
+    expect(code.length).toBe(97);
   });
 
   it('reads back the full build with a Bounce Back in place of its Blood Pump, the health item kept', () => {
@@ -789,19 +923,19 @@ describe('createBuildCodec', () => {
       ['bounce-back', null],
       ['bounce-back', null],
     ]);
-    expect([
-      ...decoded.map((build) => build && codec.encode(build)),
+    expect(decoded.map((build) => build && codec.encode(build))).toEqual([
       codec.encode(armedBuild()),
-    ]).toEqual([atTop, atTop, atTop]);
+      codec.encode(armedBuild()),
+    ]);
   });
 
   it('rejects a code with a mod the weapon does not take', () => {
     const build = new Build(catalog);
     build.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('m251s-ajax'));
     const code = codec.encode(build);
-    // The scope digit sits after the weapon and tier digits. The first scope is a short scope, which
-    // an assault rifle does not take, the eighth a long one.
-    const scope = weaponDigit('weapon-1') * 256n * 11n;
+    // The scope digit sits after the weapon digit. The first scope is a short scope, which an assault
+    // rifle does not take, the eighth a long one.
+    const scope = weaponDigit('weapon-1') * 256n;
 
     expect(
       codec.decode(codeOf(valueOf(code) + 8n * scope))?.weapon(weaponSlot('weapon-1'))?.mods,
@@ -814,8 +948,8 @@ describe('createBuildCodec', () => {
     build.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('nekomata'));
     build.fitMod(weaponSlot('weapon-1'), 'mod-1', catalog.inventory.mod('disjunctor'));
     const code = codec.encode(build);
-    // The second mod digit follows the weapon, tier, scope, muzzle and first mod digits.
-    const secondMod = weaponDigit('weapon-1') * 256n * 11n * 32n * 32n * 64n;
+    // The second mod digit follows the weapon, scope, muzzle and first mod digits.
+    const secondMod = weaponDigit('weapon-1') * 256n * 32n * 32n * 64n;
     const weaponMods = catalog.inventory.mods.filter((mod) => mod.slot === 'weapon-mod');
     const number = (id: WeaponModId) =>
       BigInt(weaponMods.indexOf(catalog.inventory.mod(id)) + 1) * secondMod;
@@ -827,20 +961,18 @@ describe('createBuildCodec', () => {
     expect(codec.decode(codeOf(valueOf(code) + number('disjunctor')))).toBeNull();
   });
 
-  it('rejects a code with a weapon past the end of the list or a tier it does not have', () => {
+  it('rejects a code with a weapon past the end of the list, or a ~ code with a tier it does not have', () => {
     const weapons = BigInt(catalog.inventory.weapons.length);
-    const guts = BigInt(catalog.inventory.weapons.indexOf(catalog.inventory.weapon('guts')) + 1);
+    const guts = weaponNumber('guts') * weaponDigit('weapon-2', TIERED);
     // An iconic weapon runs from 1 to 5+, ten tiers, so its tier digit stops at 9.
-    const tier = weaponDigit('weapon-2') * 256n;
+    const tier = weaponDigit('weapon-2', TIERED) * 256n;
 
     expect(codec.decode(codeOf(weapons * weaponDigit('weapon-2')))).not.toBeNull();
     expect(codec.decode(codeOf((weapons + 1n) * weaponDigit('weapon-2')))).toBeNull();
-    expect(
-      codec
-        .decode(codeOf(guts * weaponDigit('weapon-2') + 9n * tier))
-        ?.weapon(weaponSlot('weapon-2'))?.tier,
-    ).toBe('5+');
-    expect(codec.decode(codeOf(guts * weaponDigit('weapon-2') + 10n * tier))).toBeNull();
+    expect(codec.decode(codeOf(guts + 9n * tier, '~'))?.weapon(weaponSlot('weapon-2'))?.tier).toBe(
+      '5+',
+    );
+    expect(codec.decode(codeOf(guts + 10n * tier, '~'))).toBeNull();
   });
 
   // Shared links carry it. The second hands come last, so under them the code is the small armed
@@ -863,9 +995,12 @@ describe('createBuildCodec', () => {
       valueOf(codec.encode(smallArmedBuild())),
       weaponNumber('overture'),
     ]);
-    expect(code).toBe(
-      '~NgZWZ44Bz_66Mb4S8cSsxX-3HUB4ox2XR1pgADOufi0VdlV7mc9oBC3LcMLKbRDLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
-    );
+    expect([
+      code,
+      opened(
+        '~NgZWZ44Bz_66Mb4S8cSsxX-3HUB4ox2XR1pgADOufi0VdlV7mc9oBC3LcMLKbRDLAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+      ),
+    ]).toEqual([WRITTEN.dualArmed, WRITTEN.dualArmed]);
   });
 
   it('rejects a code with a second weapon and no Double Trouble or no pistol or revolver first', () => {
@@ -897,7 +1032,7 @@ describe('createBuildCodec', () => {
   it('opens a code with a grenade while Optical Camo is installed with the grenade', () => {
     const build = new Build(catalog);
     build.install(slot('integumentary-system-3'), item('optical-camo'));
-    const withGrenade = codeOf(valueOf(codec.encode(build)) + GRENADE_DIGIT);
+    const withGrenade = codeOf(valueOf(codec.encode(build)) + grenadeDigit());
     const grenade = catalog.inventory.quickAccessSlot('grenade');
 
     const decoded = codec.decode(withGrenade);
@@ -910,12 +1045,12 @@ describe('createBuildCodec', () => {
     expect(decoded && codec.encode(decoded)).toBe(withGrenade);
   });
 
-  it('opens a grenade below its top tier at the top, writes it there and rejects a tier past its tiers', () => {
+  it('opens a grenade below its top tier in a ~ code at the top, writes it there and rejects a tier past its tiers', () => {
     // The CHAR Incendiary Grenade, the first grenade, runs from tier 2 to 5+, so its tier digit
     // stops at 7.
-    const atTop = codeOf(GRENADE_DIGIT);
-    const lowest = codeOf(GRENADE_DIGIT + 7n * GRENADE_TIER);
-    const belowLowest = codeOf(GRENADE_DIGIT + 8n * GRENADE_TIER);
+    const atTop = codeOf(grenadeDigit());
+    const lowest = codeOf(grenadeDigit(TIERED) + 7n * GRENADE_TIER, '~');
+    const belowLowest = codeOf(grenadeDigit(TIERED) + 8n * GRENADE_TIER, '~');
     const grenade = catalog.inventory.quickAccessSlot('grenade');
 
     const decoded = codec.decode(lowest);
@@ -939,29 +1074,34 @@ describe('createBuildCodec', () => {
     const decoded = codec.decode(code);
 
     expect(decoded?.quickSlotTaker(grenade)?.item.id).toBe('projectile-launch-system');
-    expect(valueOf(code) - valueOf(codec.encode(shownCamo))).toBe(11n * GRENADE_DIGIT);
+    expect(valueOf(code) - valueOf(codec.encode(shownCamo))).toBe(11n * grenadeDigit());
     expect(decoded && codec.encode(decoded)).toBe(code);
-    expect(code).toBe(
-      '~En1f_AGqNsP0e8spUXzX1qiuhPpFuwAAAAAAAAAAAAAAAAAAAAJDQIpTKWNMOJb1mopAzOM-fIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    );
+    expect([
+      code,
+      opened(
+        '~En1f_AGqNsP0e8spUXzX1qiuhPpFuwAAAAAAAAAAAAAAAAAAAAJDQIpTKWNMOJb1mopAzOM-fIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      ),
+    ]).toEqual([WRITTEN.launcher, WRITTEN.launcher]);
   });
 
   it('rejects a taker digit for the taker shown without a choice, one not installed, past the takers or with a tier', () => {
-    const build = maxedBuild(catalog);
-    build.install(slot('integumentary-system-1'), item('optical-camo'));
-    build.install(slot('arms-1'), item('projectile-launch-system'));
-    const both = valueOf(codec.encode(build));
     const { items, takenBy } = catalog.inventory.quickAccessSlot('grenade');
-    const taker = (index: number): bigint => BigInt(items.length + 1 + index) * GRENADE_DIGIT;
+    // Optical Camo and the Projectile Launch System installed, the code of today and the ~ code.
+    const both = (tier: bigint): bigint =>
+      itemNumber('optical-camo') * itemDigit('integumentary-system-1', tier) +
+      itemNumber('projectile-launch-system') * itemDigit('arms-1', tier);
+    const taker = (index: number, tier = UNTIERED): bigint =>
+      BigInt(items.length + 1 + index) * grenadeDigit(tier);
 
     expect([
-      codec.decode(codeOf(both + taker(1))),
-      codec.decode(codeOf(both + taker(0))),
-      codec.decode(codeOf(both + taker(2))),
-      codec.decode(codeOf(both + taker(takenBy.length))),
-      codec.decode(codeOf(both + taker(1) + GRENADE_TIER)),
-      codec.decode(codeOf(both + GRENADE_TIER)),
-    ]).toEqual([expect.any(Build), null, null, null, null, null]);
+      codec.decode(codeOf(both(UNTIERED) + taker(1))),
+      codec.decode(codeOf(both(UNTIERED) + taker(0))),
+      codec.decode(codeOf(both(UNTIERED) + taker(2))),
+      codec.decode(codeOf(both(UNTIERED) + taker(takenBy.length))),
+      codec.decode(codeOf(both(TIERED) + taker(1, TIERED), '~')),
+      codec.decode(codeOf(both(TIERED) + taker(1, TIERED) + GRENADE_TIER, '~')),
+      codec.decode(codeOf(both(TIERED) + GRENADE_TIER, '~')),
+    ]).toEqual([expect.any(Build), null, null, null, expect.any(Build), null, null]);
   });
 
   it('reads back a named build, accents and an emoji included', () => {
@@ -991,7 +1131,7 @@ describe('createBuildCodec', () => {
     const decoded = codec.decode(`${LEGACY.small}.${segment}`);
 
     expect(decoded?.name()).toBe('Solo');
-    expect(decoded && codec.encode(decoded)).toBe(`~${LEGACY.small.slice(1)}.${segment}`);
+    expect(decoded && codec.encode(decoded)).toBe(`${LEGACY.small.slice(1)}.${segment}`);
   });
 
   it('reads back a name typed with a control character between a letter and its mark', () => {
@@ -1036,27 +1176,28 @@ describe('createBuildCodec', () => {
       `${number}.${segment('a'.repeat(60))}YQ`,
       // a third segment
       `${named('Solo')}.${segment('Solo')}`,
-      // the name behind a second ~ in place of the .
+      // the name behind a ~ in place of the ., in a code of today and in a ~ code
       `${number}~${segment('Solo')}`,
+      `~${number}~${segment('Solo')}`,
     ];
 
     expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
   });
 
-  // Every digit the walk reads is zero, so without the digit past them it would be the build of ~A.
+  // Every digit the walk reads is zero, so without the digit past them it would be the build of A.
   it('rejects a code whose number runs past its last digit', () => {
-    const past = secondWeaponDigit('weapon-1-second') * WEAPON_SLOT_DIGITS ** 3n;
+    const past = [
+      codeOf(secondWeaponDigit('weapon-1-second') * weaponSlotDigits(UNTIERED) ** 3n),
+      codeOf(secondWeaponDigit('weapon-1-second', TIERED) * weaponSlotDigits(TIERED) ** 3n, '~'),
+    ];
 
-    const decoded = codec.decode(codeOf(past));
+    const decoded = past.map((code) => codec.decode(code));
 
-    expect(decoded).toBeNull();
+    expect(decoded).toEqual([null, null]);
   });
 
   it('rejects a second spelling of a build', () => {
-    expect([codec.decode('~AA'), codec.decode('.AA')]).toEqual([null, null]);
-    expect([codec.decode('~A'), codec.decode('.A')].map((b) => b && codec.encode(b))).toEqual([
-      '~A',
-      '~A',
-    ]);
+    expect(['AA', '~AA', '.AA'].map((code) => codec.decode(code))).toEqual([null, null, null]);
+    expect(['A', '~A', '.A'].map(opened)).toEqual(['A', 'A', 'A']);
   });
 });
