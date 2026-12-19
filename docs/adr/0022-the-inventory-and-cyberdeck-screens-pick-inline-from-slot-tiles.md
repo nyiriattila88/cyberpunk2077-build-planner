@@ -1,6 +1,7 @@
 # ADR 0022: The Inventory and Cyberdeck screens pick inline from slot tiles
 
-- Status: Accepted (2026-12-05). Amended by
+- Status: Accepted (2026-12-05). On 2026-12-19 the mod count beside a weapon tile was dropped at the
+  owner's request, as the slot's detail lists the fitted mods. Amended by
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md) on
   2026-12-14: the left column holds the three weapons in one Weapons group. Amended by
   [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md) on 2026-12-14: a slot tile

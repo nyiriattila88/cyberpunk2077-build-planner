@@ -93,10 +93,6 @@
   color: var(--bright);
 }
 
-.inv-weapon-caption small {
-  color: var(--yellow);
-}
-
 /* A slot of the wheel with its secondary weapon under it, a tile of the same size, indented and joined
    to the primary by a connector so the two read as a pair. */
 .inv-weapon-hands {

@@ -113,7 +113,6 @@ function WeaponSlotCard({
     };
     label = `${name}: ${equipped.weapon.name}`;
   }
-  const mods = equipped === null ? 0 : Object.keys(equipped.mods).length;
   return (
     <div className={slot.main === null ? 'inv-weapon' : 'inv-weapon second'}>
       <SlotTile
@@ -151,7 +150,6 @@ function WeaponSlotCard({
         ) : (
           <span className="inv-weapon-reason">{reason}</span>
         )}
-        {mods > 0 && <small>{`${mods} ${mods === 1 ? 'mod' : 'mods'}`}</small>}
       </span>
     </div>
   );
