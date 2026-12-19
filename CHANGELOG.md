@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.16 - 2026-12-19
+
+- The weapon list no longer counts a weapon's mods under its name. The slot's detail lists them.
+
 ## 0.7.15 - 2026-12-19
 
 - The arm weapon's picture fills its tile in the weapon list, as a weapon's picture does.
