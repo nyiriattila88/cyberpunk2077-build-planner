@@ -1,3 +1,4 @@
+import type { BuildView } from '../build/build';
 import type { Cyberware } from '../catalog/cyberware-catalog';
 import type { QuickAccessSlot, WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModBlock, QuickItemBlock, WeaponBlock } from '../build/loadout';
@@ -86,20 +87,36 @@ export const modTypeLabel = (type: ModSlotType): string => MOD_TYPE_LABELS[type]
 // A weapon or quick access item tier as the game writes it, such as T5++.
 export const weaponTierLabel = (tier: WeaponTier): string => `T${tier}`;
 
-// "Weapon 2" for the second slot of the weapon wheel, "Weapon 2, second hand" for its second hand.
-export const weaponSlotName = (slot: WeaponSlot): string =>
-  slot.main === null ? `Weapon ${slot.number}` : `Weapon ${slot.number}, second hand`;
+// The game's names for the two weapons of a dual wielded slot (ADR 0030).
+export const PRIMARY_WEAPON = 'Primary weapon';
+export const SECONDARY_WEAPON = 'Secondary weapon';
 
-// Above a second hand's weapon, or its reason when it is closed.
-export const SECOND_HAND = 'Second hand';
+// What a weapon slot's name reads from the build: whether its secondary weapon is held.
+type WeaponHolder = Pick<BuildView, 'weapon'>;
 
-// Why a weapon cannot go into a second hand, or why the hand is closed, in a few words.
+// A slot of the wheel's own weapon is its primary only while the secondary holds a weapon too, so a
+// slot without dual wielding keeps its plain name.
+export const isPrimaryWeapon = (slot: WeaponSlot, build: WeaponHolder): boolean =>
+  slot.second !== null && build.weapon(slot.second) !== null;
+
+// "Weapon 2", the place on the weapon wheel that a slot shares with its secondary weapon.
+export const wheelSlotName = (slot: WeaponSlot): string => `Weapon ${slot.number}`;
+
+// "Weapon 2" for a slot of the wheel, "Weapon 2, secondary weapon" for its second weapon, and
+// "Weapon 2, primary weapon" for the slot while the secondary holds a weapon.
+export function weaponSlotName(slot: WeaponSlot, build: WeaponHolder): string {
+  const wheel = wheelSlotName(slot);
+  if (slot.main !== null) return `${wheel}, ${SECONDARY_WEAPON.toLowerCase()}`;
+  return isPrimaryWeapon(slot, build) ? `${wheel}, ${PRIMARY_WEAPON.toLowerCase()}` : wheel;
+}
+
+// Why a weapon cannot be the secondary, or why the secondary is closed, in a few words.
 export function weaponBlockReason(block: WeaponBlock): string {
   switch (block.kind) {
     case 'no-perk':
       return `Needs ${block.perk.name}`;
     case 'first-hand':
-      return 'Needs a Power pistol or revolver in the first hand';
+      return 'Needs a Power pistol or revolver as the primary weapon';
     case 'not-dual-wieldable':
       return 'Not a Power pistol or revolver';
   }
@@ -108,7 +125,7 @@ export function weaponBlockReason(block: WeaponBlock): string {
 export const socketOpensText = (tier: WeaponTier): string => `Opens at ${weaponTierLabel(tier)}`;
 
 // Why a mod cannot go into the socket, in a few words for the mod's button.
-export function modBlockReason(block: ModBlock): string {
+export function modBlockReason(block: ModBlock, build: WeaponHolder): string {
   switch (block.kind) {
     case 'no-weapon':
       return 'No weapon in the slot';
@@ -121,7 +138,7 @@ export function modBlockReason(block: ModBlock): string {
     case 'tier':
       return `Needs a ${weaponTierLabel(block.minTier)} weapon`;
     case 'in-use':
-      return `Already on ${weaponSlotName(block.slot)}`;
+      return `Already on ${weaponSlotName(block.slot, build)}`;
   }
 }
 

@@ -18,11 +18,14 @@ import {
   weaponTileId,
 } from './inventory-ids';
 import {
+  isPrimaryWeapon,
+  PRIMARY_WEAPON,
   quickTakerLabel,
-  SECOND_HAND,
+  SECONDARY_WEAPON,
   weaponBlockReason,
   weaponSlotName,
   weaponTierLabel,
+  wheelSlotName,
 } from './inventory-wording';
 import { SlotTile, type TileContent } from './slot-tile';
 import { tierRarity } from './tile-rarity';
@@ -67,11 +70,12 @@ const pickerOpener = (picking: Picking, place: Place, build: BuildView): string 
   }
 };
 
-// A slot of the wheel and its second hand, which the game fills only for dual wielding.
+// A slot of the wheel and its secondary weapon, which the game fills only for dual wielding.
 const hands = (slot: WeaponSlot): readonly WeaponSlot[] =>
   slot.second === null ? [slot] : [slot, slot.second];
 
-// A weapon slot or second hand. A closed second hand is a locked tile with the reason beside it.
+// A weapon slot or its secondary weapon. A closed secondary is a locked tile with the reason beside
+// it, and while the secondary holds a weapon the slot's own reads as the primary.
 function WeaponSlotCard({
   catalog,
   build,
@@ -90,7 +94,7 @@ function WeaponSlotCard({
   const equipped = build.weapon(slot);
   const lock = build.secondHandLock(slot);
   const reason = lock === null ? null : weaponBlockReason(lock);
-  const name = weaponSlotName(slot);
+  const name = weaponSlotName(slot, build);
   let content: TileContent;
   let label: string;
   if (reason !== null) {
@@ -138,7 +142,10 @@ function WeaponSlotCard({
         }
       />
       <span className="inv-weapon-caption" aria-hidden="true">
-        <span className="inv-weapon-slot">{slot.main === null ? name : SECOND_HAND}</span>
+        <span className="inv-weapon-slot">
+          {slot.main === null ? wheelSlotName(slot) : SECONDARY_WEAPON}
+        </span>
+        {isPrimaryWeapon(slot, build) && <span className="inv-weapon-slot">{PRIMARY_WEAPON}</span>}
         {reason === null ? (
           <span className="inv-weapon-name">{equipped?.weapon.name ?? 'Empty'}</span>
         ) : (

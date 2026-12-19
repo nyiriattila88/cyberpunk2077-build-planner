@@ -1,6 +1,8 @@
 # ADR 0030: A weapon slot holds a second pistol or revolver with Double Trouble
 
-- Status: Accepted (2026-12-16)
+- Status: Accepted (2026-12-16). Amended on 2026-12-19, see the amendment below: the pages call the
+  two weapons of a slot the primary and the secondary weapon, as the game does, and the secondary's
+  tile is the size of a weapon tile
 - Date: 2026-12-16
 - Amends: [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)
@@ -86,6 +88,26 @@ The Summary tab lists a second weapon under its slot's first. The Stats tab's DP
 Not verified: an in-game check that a Smart or Tech pistol cannot be dual wielded, and that an iconic
 Power pistol or revolver can. The rule is the owner's statement of 2026-12-16.
 
+## Amendment (2026-12-19): the game's primary and secondary weapon
+
+The owner showed the game's dual wield inventory screen, which calls the two weapons of a slot the
+primary and the secondary weapon. The pages use those names where they said second hand: the tile, the
+weapon and mod lists, the detail and the Summary tab name it "Weapon 1, secondary weapon", and a closed
+one says "Needs a Power pistol or revolver as the primary weapon". While the secondary holds a weapon
+the slot's own is "Weapon 1, primary weapon", its tile reads Primary weapon under Weapon 1 and the
+Summary tab heads the pair Primary weapon and Secondary weapon. With the secondary empty the slot keeps
+its plain name, so `weaponSlotName` reads the build. Left and right hand, the first wording asked for,
+gave way to the game's terms. Only shown text changed: `second`, `secondHandLock`, `first-hand`, the
+slot ids and the build code stay as they were.
+
+The secondary's tile is now as large as a weapon tile, indented under the primary and joined to it by
+a connector, since the smaller one read as a lesser slot. The game sets the pair side by side with the
+secondary on the left. The Weapons column is 300 to 380 pixels wide and each tile has its name and
+weapon beside it, so two tiles abreast would push that text under them and move every slot's primary
+out of the column's line, dual wielded or not. The stacked pair keeps the four places in one column.
+A secondary's weapon list opens filtered to the Power pistols and revolvers it takes, and the player
+can clear the filters.
+
 ## Sources
 
 - `src/data/perks.ts:2217@47f5f4f`, `src/data/weapon-damage-bonuses.ts:33,227@47f5f4f`
@@ -95,3 +117,4 @@ Power pistol or revolver can. The rule is the owner's statement of 2026-12-16.
 - `src/planner/inventory-tab.tsx:41,230@47f5f4f`, `src/planner/inventory-pickers.tsx:106@47f5f4f`,
   `src/planner/loadout-summary.tsx:145@47f5f4f`
 - The owner's rule, given in chat on 2026-12-16
+- The owner's screenshot of the game's dual wield inventory screen, shared in chat on 2026-12-19

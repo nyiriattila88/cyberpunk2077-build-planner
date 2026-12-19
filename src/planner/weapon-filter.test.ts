@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { Weapon } from '../catalog/inventory-catalog';
-import { filterWeapons, offeredGunKinds, type WeaponFilter } from './weapon-filter';
+import {
+  filterWeapons,
+  offeredGunKinds,
+  openingWeaponChoice,
+  type WeaponFilter,
+} from './weapon-filter';
 
 const { weapons } = createGameCatalog().inventory;
 
@@ -78,5 +83,23 @@ describe('offeredGunKinds', () => {
       offeredGunKinds(weapons, ['revolver']),
       offeredGunKinds(weapons, ['blade']),
     ]).toEqual([['power', 'smart', 'tech'], ['power', 'tech'], []]);
+  });
+});
+
+describe('openingWeaponChoice', () => {
+  const { weaponSlot } = createGameCatalog().inventory;
+
+  it('opens a secondary weapon on the Power pistols and revolvers dual wielding takes', () => {
+    const opening = openingWeaponChoice(weaponSlot('weapon-2-second'));
+    const shown = filterWeapons(weapons, { ...NO_FILTER, ...opening });
+
+    expect(opening).toEqual({ groups: ['pistol', 'revolver'], kinds: ['power'] });
+    expect(new Set(shown.map((weapon) => `${weapon.kind} ${weapon.class}`))).toEqual(
+      new Set(['power pistol', 'power revolver']),
+    );
+  });
+
+  it('opens a slot of the wheel on every weapon', () => {
+    expect(openingWeaponChoice(weaponSlot('weapon-2'))).toEqual({ groups: [], kinds: [] });
   });
 });

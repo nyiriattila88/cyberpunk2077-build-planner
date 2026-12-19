@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import { Build } from '../build/build';
+import { raiseToRow } from '../build/build-fixtures';
 import { createGameCatalog } from '../catalog/game-catalog';
 import {
   armWeaponRemoveLabel,
   armWeaponSummaryLabel,
   armWeaponTileLabel,
   capacityNote,
+  isPrimaryWeapon,
   modFitsText,
   modIconicText,
   modKindLabel,
@@ -20,28 +23,70 @@ import {
   weaponKindLabel,
   weaponSlotName,
   weaponTierLabel,
+  wheelSlotName,
 } from './inventory-wording';
 
 const catalog = createGameCatalog();
+const { weaponSlot } = catalog.inventory;
+
+// A build with Double Trouble and a Liberty in Weapon 1, an Overture beside it when asked.
+const dualBuild = (secondary: 'overture' | null): Build => {
+  const build = new Build(catalog);
+  const perk = catalog.perk('double-trouble');
+  raiseToRow(build, perk);
+  build.addLevel(perk);
+  build.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('liberty'));
+  if (secondary !== null) {
+    build.equipWeapon(weaponSlot('weapon-1-second'), catalog.inventory.weapon(secondary));
+  }
+  return build;
+};
 
 describe('inventory wording', () => {
   it('names a weapon slot by its place on the weapon wheel', () => {
-    const names = catalog.inventory.weaponSlots.map(weaponSlotName);
+    const build = new Build(catalog);
+    const names = catalog.inventory.weaponSlots.map((slot) => weaponSlotName(slot, build));
 
     expect(names).toEqual(['Weapon 1', 'Weapon 2', 'Weapon 3']);
   });
 
-  it('names a second hand after its slot so a screen reader tells the two apart', () => {
-    const names = catalog.inventory.secondWeaponSlots.map(weaponSlotName);
+  it('names a secondary weapon after its slot so a screen reader tells the two apart', () => {
+    const build = new Build(catalog);
+    const names = catalog.inventory.secondWeaponSlots.map((slot) => weaponSlotName(slot, build));
 
     expect(names).toEqual([
-      'Weapon 1, second hand',
-      'Weapon 2, second hand',
-      'Weapon 3, second hand',
+      'Weapon 1, secondary weapon',
+      'Weapon 2, secondary weapon',
+      'Weapon 3, secondary weapon',
     ]);
   });
 
-  it('words every reason a second hand stays closed or turns a weapon away, the perk by name', () => {
+  it('names a slot of the wheel its primary weapon only while the secondary holds a weapon', () => {
+    const single = dualBuild(null);
+    const dual = dualBuild('overture');
+    const first = weaponSlot('weapon-1');
+    const second = weaponSlot('weapon-2');
+
+    expect([weaponSlotName(first, single), weaponSlotName(first, dual)]).toEqual([
+      'Weapon 1',
+      'Weapon 1, primary weapon',
+    ]);
+    expect(weaponSlotName(second, dual)).toBe('Weapon 2');
+    expect([
+      isPrimaryWeapon(first, single),
+      isPrimaryWeapon(first, dual),
+      isPrimaryWeapon(weaponSlot('weapon-1-second'), dual),
+    ]).toEqual([false, true, false]);
+  });
+
+  it('names the place on the wheel a slot shares with its secondary weapon', () => {
+    expect([
+      wheelSlotName(weaponSlot('weapon-3')),
+      wheelSlotName(weaponSlot('weapon-3-second')),
+    ]).toEqual(['Weapon 3', 'Weapon 3']);
+  });
+
+  it('words every reason a secondary weapon stays closed or turns a weapon away, the perk by name', () => {
     const reasons = [
       weaponBlockReason({ kind: 'no-perk', perk: catalog.perk('double-trouble') }),
       weaponBlockReason({ kind: 'first-hand' }),
@@ -50,20 +95,21 @@ describe('inventory wording', () => {
 
     expect(reasons).toEqual([
       'Needs Double Trouble',
-      'Needs a Power pistol or revolver in the first hand',
+      'Needs a Power pistol or revolver as the primary weapon',
       'Not a Power pistol or revolver',
     ]);
   });
 
   it('words every reason a mod stays out, with the tier it needs or the weapon that has it', () => {
+    const build = dualBuild(null);
     const reasons = [
-      modBlockReason({ kind: 'no-weapon' }),
-      modBlockReason({ kind: 'closed' }),
-      modBlockReason({ kind: 'wrong-socket' }),
-      modBlockReason({ kind: 'wrong-weapon' }),
-      modBlockReason({ kind: 'tier', minTier: '4' }),
-      modBlockReason({ kind: 'in-use', slot: catalog.inventory.weaponSlot('weapon-2') }),
-      modBlockReason({ kind: 'in-use', slot: catalog.inventory.weaponSlot('weapon-1-second') }),
+      modBlockReason({ kind: 'no-weapon' }, build),
+      modBlockReason({ kind: 'closed' }, build),
+      modBlockReason({ kind: 'wrong-socket' }, build),
+      modBlockReason({ kind: 'wrong-weapon' }, build),
+      modBlockReason({ kind: 'tier', minTier: '4' }, build),
+      modBlockReason({ kind: 'in-use', slot: weaponSlot('weapon-2') }, build),
+      modBlockReason({ kind: 'in-use', slot: weaponSlot('weapon-1-second') }, build),
     ];
 
     expect(reasons).toEqual([
@@ -73,8 +119,17 @@ describe('inventory wording', () => {
       'Not for this weapon',
       'Needs a T4 weapon',
       'Already on Weapon 2',
-      'Already on Weapon 1, second hand',
+      'Already on Weapon 1, secondary weapon',
     ]);
+  });
+
+  it('names the primary weapon that holds a mod while its slot is dual wielded', () => {
+    const block = { kind: 'in-use', slot: weaponSlot('weapon-1') } as const;
+
+    expect([
+      modBlockReason(block, dualBuild(null)),
+      modBlockReason(block, dualBuild('overture')),
+    ]).toEqual(['Already on Weapon 1', 'Already on Weapon 1, primary weapon']);
   });
 
   it('names the installed cyberware a grenade or health item slot shows, and an item of the other slot', () => {

@@ -1,4 +1,5 @@
-import type { Weapon } from '../catalog/inventory-catalog';
+import type { Weapon, WeaponSlot } from '../catalog/inventory-catalog';
+import { DUAL_WIELD } from '../data/inventory-slots';
 import { GUN_KINDS, type GunKind } from '../data/weapons';
 import { nameMatches } from './name-search';
 import { isGunKind, weaponGroupOf, type WeaponGroup } from './weapon-groups';
@@ -10,6 +11,13 @@ export type WeaponFilter = {
   readonly iconicOnly: boolean;
   readonly query: string;
 };
+
+// The groups and kinds a slot's weapon list opens with: a secondary weapon's preset to the guns dual
+// wielding takes, since no other weapon goes there, and any other slot's open. Both stay changeable.
+export const openingWeaponChoice = (slot: WeaponSlot): Pick<WeaponFilter, 'groups' | 'kinds'> =>
+  slot.main === null
+    ? { groups: [], kinds: [] }
+    : { groups: DUAL_WIELD.classes, kinds: [DUAL_WIELD.kind] };
 
 const inGroups = (weapon: Weapon, groups: readonly WeaponGroup[]): boolean =>
   groups.length === 0 || groups.includes(weaponGroupOf(weapon));

@@ -28,15 +28,16 @@ import { QuickItemDetails } from './quick-item-details';
 import { SearchField } from './search-field';
 import { markForComparison } from './weapon-comparison';
 import { WeaponComparisonPanel } from './weapon-comparison-panel';
-import { filterWeapons, offeredGunKinds } from './weapon-filter';
+import { filterWeapons, offeredGunKinds, openingWeaponChoice } from './weapon-filter';
 import { weaponGroups, type WeaponGroup } from './weapon-groups';
 
 type Change = (change: (draft: Build) => void) => void;
 
-// Every weapon, filtered by groups, gun types, Iconic and name, a second hand's with the reason beside
+// Every weapon, filtered by groups, gun types, Iconic and name, a secondary's with the reason beside
 // each one it does not take. The groups are the wiki's: the ranged classes, then Blade, Blunt and
 // Throwable. The type filter offers the kinds the chosen groups have
-// and hides when that leaves no choice, as for melee groups alone. One click equips a weapon at its
+// and hides when that leaves no choice, as for melee groups alone. A secondary's list opens filtered
+// to the Power pistols and revolvers it takes. One click equips a weapon at its
 // highest tier and goes back to the weapon, one click on the equipped weapon takes it out. With
 // Compare on a click marks a weapon instead, two at most, and the panel under the list compares them.
 // The marks are the picker's own state, never part of the address.
@@ -54,8 +55,12 @@ export function WeaponPicker({
   readonly onClose: () => void;
 }): JSX.Element {
   const { weapons } = catalog.inventory;
-  const [chosenGroups, setChosenGroups] = useState<readonly WeaponGroup[]>([]);
-  const [chosenKinds, setChosenKinds] = useState<readonly GunKind[]>([]);
+  const [chosenGroups, setChosenGroups] = useState<readonly WeaponGroup[]>(
+    () => openingWeaponChoice(slot).groups,
+  );
+  const [chosenKinds, setChosenKinds] = useState<readonly GunKind[]>(
+    () => openingWeaponChoice(slot).kinds,
+  );
   const [iconicOnly, setIconicOnly] = useState(false);
   const [query, setQuery] = useState('');
   const [comparing, setComparing] = useState(false);
@@ -101,7 +106,7 @@ export function WeaponPicker({
       },
     };
   });
-  const name = weaponSlotName(slot);
+  const name = weaponSlotName(slot, build);
   return (
     <ListPicker
       id="inv-picker"
@@ -223,7 +228,7 @@ export function ModPicker({
         name: mod.name,
         picture: modIconUrl(mod.id),
         note: modIconicText(mod),
-        reason: block === null ? null : modBlockReason(block),
+        reason: block === null ? null : modBlockReason(block, build),
         current,
         details: <ModDetails key={mod.id} mod={mod} />,
         onPick: () => {
@@ -235,7 +240,7 @@ export function ModPicker({
         },
       };
     });
-  const name = `${weaponSlotName(slot)}, ${socketLabel(socket)}`;
+  const name = `${weaponSlotName(slot, build)}, ${socketLabel(socket)}`;
   return (
     <ListPicker
       id="inv-picker"

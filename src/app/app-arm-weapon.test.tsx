@@ -95,7 +95,7 @@ const decodedArms = (code: string | null | undefined) =>
   (code ? codec.decode(code) : null)?.installed(arms) ?? null;
 
 describe('App arm cyberware in the weapon row', () => {
-  it('shows the arm cyberware place empty after Weapon 3 and its second hand', async () => {
+  it('shows the arm cyberware place empty after Weapon 3 and its secondary weapon', async () => {
     await openTab('Inventory', new Build(catalog));
     const tiles = within(screen.getByRole('region', { name: 'Weapons' }))
       .getAllByRole('button')
@@ -104,7 +104,7 @@ describe('App arm cyberware in the weapon row', () => {
 
     expect(tiles.slice(-3)).toEqual([
       'Weapon 3: empty',
-      'Weapon 3, second hand: Needs Double Trouble',
+      'Weapon 3, secondary weapon: Needs Double Trouble',
       'Arm cyberware: empty',
     ]);
     expect(armShown()).toEqual({

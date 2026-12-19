@@ -16,12 +16,15 @@ import {
   ARM_WEAPON,
   armWeaponSummaryLabel,
   INSTALLED_CYBERWARE_NOTE,
-  SECOND_HAND,
+  isPrimaryWeapon,
+  PRIMARY_WEAPON,
+  SECONDARY_WEAPON,
   socketLabel,
   weaponClassLabel,
   weaponKindLabel,
   weaponSlotName,
   weaponTierLabel,
+  wheelSlotName,
 } from './inventory-wording';
 import { ModDetails } from './mod-details';
 import { EquippedWeaponCard, QuickhackCard, QuickItemCard } from './popup-cards';
@@ -48,7 +51,7 @@ function WeaponSummary({
   return (
     <>
       <SummaryEntry
-        label={`${weaponSlotName(slot)}: ${weapon.name}`}
+        label={`${weaponSlotName(slot, build)}: ${weapon.name}`}
         className="summary-weapon-card"
         popup={() => <EquippedWeaponCard catalog={catalog} build={build} slot={slot} />}
       >
@@ -152,9 +155,9 @@ function QuickSlotSummary({
   );
 }
 
-// The weapons slot by slot as picture cards with their mods, a second hand's weapon under the first,
-// the installed arm weapon after them, then what the quick access slots hold: an item or an installed
-// cyberware.
+// The weapons slot by slot as picture cards with their mods, a dual wielded pair as its primary and
+// secondary weapon, the installed arm weapon after them, then what the quick access slots hold: an
+// item or an installed cyberware.
 export function InventorySummary({
   catalog,
   build,
@@ -172,18 +175,22 @@ export function InventorySummary({
   return (
     <div className="summary-loadout">
       <ul className="summary-weapons">
-        {weaponSlots.map((slot) => (
-          <li key={slot.id} className="summary-weapon">
-            <h4>{weaponSlotName(slot)}</h4>
-            <WeaponSummary catalog={catalog} build={build} slot={slot} />
-            {slot.second !== null && build.weapon(slot.second) !== null && (
-              <>
-                <h5>{SECOND_HAND}</h5>
-                <WeaponSummary catalog={catalog} build={build} slot={slot.second} />
-              </>
-            )}
-          </li>
-        ))}
+        {weaponSlots.map((slot) => {
+          const dual = isPrimaryWeapon(slot, build);
+          return (
+            <li key={slot.id} className="summary-weapon">
+              <h4>{wheelSlotName(slot)}</h4>
+              {dual && <h5>{PRIMARY_WEAPON}</h5>}
+              <WeaponSummary catalog={catalog} build={build} slot={slot} />
+              {dual && slot.second !== null && (
+                <>
+                  <h5>{SECONDARY_WEAPON}</h5>
+                  <WeaponSummary catalog={catalog} build={build} slot={slot.second} />
+                </>
+              )}
+            </li>
+          );
+        })}
         {armed !== null && (
           <li className="summary-weapon">
             <h4>{ARM_WEAPON.slot}</h4>

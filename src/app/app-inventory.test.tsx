@@ -635,18 +635,20 @@ describe('App inventory', () => {
     expect(tile(/^Grenade:/)).toHaveAccessibleName('Grenade: Optical Camo, installed cyberware');
   });
 
-  it('greys out every second hand without Double Trouble with the reason, and opens nothing on a click', async () => {
+  it('greys out every secondary weapon without Double Trouble with the reason, and opens nothing on a click', async () => {
     const build = new Build(catalog);
     build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('liberty'));
     const { user } = await openTab('Inventory', codec.encode(build));
-    const seconds = [1, 2, 3].map((number) => tile(new RegExp(`^Weapon ${number}, second hand:`)));
+    const seconds = [1, 2, 3].map((number) =>
+      tile(new RegExp(`^Weapon ${number}, secondary weapon:`)),
+    );
 
     await user.click(seconds[0] ?? document.body);
 
     expect(seconds.map((second) => second.getAttribute('aria-label'))).toEqual([
-      'Weapon 1, second hand: Needs Double Trouble',
-      'Weapon 2, second hand: Needs Double Trouble',
-      'Weapon 3, second hand: Needs Double Trouble',
+      'Weapon 1, secondary weapon: Needs Double Trouble',
+      'Weapon 2, secondary weapon: Needs Double Trouble',
+      'Weapon 3, secondary weapon: Needs Double Trouble',
     ]);
     expect(seconds.map((second) => second.getAttribute('aria-disabled'))).toEqual([
       'true',
@@ -657,21 +659,49 @@ describe('App inventory', () => {
     expect(screen.queryByRole('region', { name: /^Weapons for / })).toBeNull();
   });
 
-  it('names the first hand as the reason with Double Trouble while it holds no Power pistol or revolver', async () => {
+  it('names the primary weapon as the reason with Double Trouble while it is no Power pistol or revolver', async () => {
     await openTab('Inventory', codec.encode(dualBuild('m251s-ajax')));
 
-    expect(tile(/^Weapon 1, second hand:/)).toHaveAccessibleName(
-      'Weapon 1, second hand: Needs a Power pistol or revolver in the first hand',
+    expect(tile(/^Weapon 1, secondary weapon:/)).toHaveAccessibleName(
+      'Weapon 1, secondary weapon: Needs a Power pistol or revolver as the primary weapon',
     );
-    expect(tile(/^Weapon 2, second hand:/)).toHaveAttribute('aria-disabled', 'true');
+    expect(tile(/^Weapon 2, secondary weapon:/)).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('marks the weapons a second hand does not take with the reason and keeps them out on a click', async () => {
+  it('opens the weapon list of a secondary weapon on the Power pistols and revolvers, and lets the filters go', async () => {
+    const { user } = await openTab('Inventory', codec.encode(dualBuild('liberty')));
+    await user.click(tile(/^Weapon 1, secondary weapon: empty$/));
+    const preset = [filterButton('Weapon class'), filterButton('Weapon type')].map((button) =>
+      button.getAttribute('aria-label'),
+    );
+    const shownPreset = listed([/^Liberty$/, /^Overture$/, /^Crimestopper/, /^M251s Ajax$/]);
+
+    await toggleIn(user, 'Weapon class', ['Pistol', 'Revolver']);
+    await toggleIn(user, 'Weapon type', ['Power']);
+
+    expect(preset).toEqual(['Weapon class: Pistol, Revolver', 'Weapon type: Power']);
+    expect(shownPreset).toEqual([true, true, false, false]);
+    expect(filterButton('Weapon class')).toHaveAccessibleName('Weapon class: All classes');
+    expect(listed([/^Crimestopper/, /^M251s Ajax$/])).toEqual([true, true]);
+  });
+
+  it('opens the weapon list of a slot of the wheel on every weapon', async () => {
+    const { user } = await openTab('Inventory', codec.encode(dualBuild('liberty')));
+    await user.click(tile(/^Weapon 2: empty$/));
+
+    expect(
+      [filterButton('Weapon class'), filterButton('Weapon type')].map((button) =>
+        button.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Weapon class: All classes', 'Weapon type: All types']);
+  });
+
+  it('marks the weapons a secondary weapon does not take with the reason and keeps them out on a click', async () => {
     const code = codec.encode(dualBuild('liberty'));
     const { user, shown } = await openTab('Inventory', code);
-    await user.click(tile(/^Weapon 1, second hand: empty$/));
-    await toggleIn(user, 'Weapon class', ['Pistol']);
-    const list = picker(/^Weapons for Weapon 1, second hand$/);
+    await user.click(tile(/^Weapon 1, secondary weapon: empty$/));
+    await toggleIn(user, 'Weapon type', ['Power']);
+    const list = picker(/^Weapons for Weapon 1, secondary weapon$/);
     const crimestopper = within(list).getByRole('button', { name: /^Crimestopper/ });
     const liberty = within(list).getByRole('button', { name: /^Liberty/ });
 
@@ -681,38 +711,62 @@ describe('App inventory', () => {
     expect(crimestopper).toHaveTextContent('Not a Power pistol or revolver');
     expect(liberty).toHaveAttribute('aria-disabled', 'false');
     expect(shown.filter((each) => each !== code)).toEqual([]);
-    expect(picker(/^Weapons for Weapon 1, second hand$/)).toBeInTheDocument();
+    expect(picker(/^Weapons for Weapon 1, secondary weapon$/)).toBeInTheDocument();
   });
 
-  it('puts a second pistol in with Double Trouble, then greys the hand once the first goes', async () => {
+  it('puts a secondary pistol in with Double Trouble, then greys it once the primary goes', async () => {
     const { user, shown } = await openTab('Inventory', codec.encode(dualBuild('liberty')));
     const second = inventory.weaponSlot('weapon-1-second');
 
-    await user.click(tile(/^Weapon 1, second hand: empty$/));
-    await toggleIn(user, 'Weapon class', ['Revolver']);
+    await user.click(tile(/^Weapon 1, secondary weapon: empty$/));
     await user.click(
-      within(picker(/^Weapons for Weapon 1, second hand$/)).getByRole('button', {
+      within(picker(/^Weapons for Weapon 1, secondary weapon$/)).getByRole('button', {
         name: /^Overture/,
       }),
     );
     const equipped = decoded(shown.at(-1))?.weapon(second);
-    const headings = within(screen.getByRole('region', { name: 'Weapon 1, second hand detail' }))
+    const headings = within(
+      screen.getByRole('region', { name: 'Weapon 1, secondary weapon detail' }),
+    )
       .getAllByRole('heading')
       .map((heading) => heading.textContent);
-    const filled = tile(/^Weapon 1, second hand:/).getAttribute('aria-label');
-    await user.click(tile(/^Remove Liberty from Weapon 1$/));
+    const filled = tile(/^Weapon 1, secondary weapon:/).getAttribute('aria-label');
+    await user.click(tile(/^Remove Liberty from Weapon 1, primary weapon$/));
 
     expect(equipped).toMatchObject({ weapon: { id: 'overture' }, tier: '5++' });
     expect(headings).toContain('Overture');
-    expect(filled).toBe('Weapon 1, second hand: Overture');
+    expect(filled).toBe('Weapon 1, secondary weapon: Overture');
     expect(decoded(shown.at(-1))?.weapon(second)).toBeNull();
-    expect(tile(/^Weapon 1, second hand:/)).toHaveAttribute('aria-disabled', 'true');
-    expect(screen.getByRole('region', { name: 'Weapon 1, second hand detail' })).toHaveTextContent(
-      'Needs a Power pistol or revolver in the first hand',
-    );
+    expect(tile(/^Weapon 1, secondary weapon:/)).toHaveAttribute('aria-disabled', 'true');
+    expect(
+      screen.getByRole('region', { name: 'Weapon 1, secondary weapon detail' }),
+    ).toHaveTextContent('Needs a Power pistol or revolver as the primary weapon');
   });
 
-  it('lists a second weapon under the first on the Summary tab', async () => {
+  it('marks the weapon of a slot as its primary only while the secondary holds a weapon', async () => {
+    const build = dualBuild('liberty');
+    const { user } = await openTab('Inventory', codec.encode(build));
+    const caption = (name: RegExp): string | null | undefined =>
+      tile(name).closest('.inv-weapon')?.querySelector('.inv-weapon-caption')?.textContent;
+    const single = [tile(/^Weapon 1:/).getAttribute('aria-label'), caption(/^Weapon 1:/)];
+
+    await user.click(tile(/^Weapon 1, secondary weapon: empty$/));
+    await user.click(
+      within(picker(/^Weapons for Weapon 1, secondary weapon$/)).getByRole('button', {
+        name: /^Overture/,
+      }),
+    );
+
+    expect(single).toEqual(['Weapon 1: Liberty', 'Weapon 1Liberty']);
+    expect(tile(/^Weapon 1, primary weapon:/)).toHaveAccessibleName(
+      'Weapon 1, primary weapon: Liberty',
+    );
+    expect(caption(/^Weapon 1, primary weapon:/)).toBe('Weapon 1Primary weaponLiberty');
+    expect(caption(/^Weapon 1, secondary weapon:/)).toBe('Secondary weaponOverture');
+    expect(caption(/^Weapon 2:/)).toBe('Weapon 2Empty');
+  });
+
+  it('lists a dual wielded pair as its primary and secondary weapon on the Summary tab', async () => {
     const build = dualBuild('liberty');
     build.equipWeapon(inventory.weaponSlot('weapon-1-second'), inventory.weapon('overture'));
     await openTab('Summary', codec.encode(build));
@@ -724,10 +778,27 @@ describe('App inventory', () => {
       within(slot ?? document.body)
         .getAllByRole('group')
         .map((card) => card.getAttribute('aria-label')),
-    ).toEqual(['Weapon 1: Liberty', 'Weapon 1, second hand: Overture']);
+    ).toEqual(['Weapon 1, primary weapon: Liberty', 'Weapon 1, secondary weapon: Overture']);
     expect(
-      within(slot ?? document.body).getByRole('heading', { name: 'Second hand' }),
-    ).toBeVisible();
+      within(slot ?? document.body)
+        .getAllByRole('heading')
+        .map((heading) => heading.textContent),
+    ).toEqual(['Weapon 1', 'Primary weapon', 'Secondary weapon']);
+  });
+
+  it('lists a slot without a secondary weapon under its plain name on the Summary tab', async () => {
+    await openTab('Summary', codec.encode(dualBuild('liberty')));
+
+    const slot = screen.getByRole('heading', { name: 'Weapon 1' }).closest('li');
+
+    expect(
+      within(slot ?? document.body)
+        .getAllByRole('group')
+        .map((card) => card.getAttribute('aria-label')),
+    ).toEqual(['Weapon 1: Liberty']);
+    expect(
+      within(slot ?? document.body).queryByRole('heading', { name: 'Primary weapon' }),
+    ).toBeNull();
   });
 });
 

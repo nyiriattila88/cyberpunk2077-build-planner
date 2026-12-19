@@ -90,7 +90,8 @@
   color: var(--yellow);
 }
 
-/* A slot of the wheel with its second hand under it, the smaller tile ending flush with the first. */
+/* A slot of the wheel with its secondary weapon under it, a tile of the same size, indented and joined
+   to the primary by a connector so the two read as a pair. */
 .inv-weapon-hands {
   display: flex;
   flex-direction: column;
@@ -98,17 +99,22 @@
 }
 
 .inv-weapon.second {
-  grid-template-columns: 112px minmax(0, 1fr);
-  padding-left: 56px;
+  position: relative;
+  padding-left: 24px;
 }
 
-.inv-weapon.second .slot-tile {
-  --tile-cut: 10px;
-  width: 112px;
-  height: 56px;
+.inv-weapon.second::before {
+  position: absolute;
+  top: -6px;
+  left: 10px;
+  width: 14px;
+  height: calc(50% + 6px);
+  border-bottom: 1px solid var(--red-dim);
+  border-left: 1px solid var(--red-dim);
+  content: '';
 }
 
-/* Why a second hand is closed, muted like the locked tile beside it. */
+/* Why a secondary weapon is closed, muted like the locked tile beside it. */
 .inv-weapon-reason {
   color: var(--muted);
   font-size: 13px;
@@ -835,16 +841,6 @@
   .inv-weapon .slot-tile {
     width: 140px;
     height: 70px;
-  }
-
-  .inv-weapon.second {
-    grid-template-columns: 96px minmax(0, 1fr);
-    padding-left: 44px;
-  }
-
-  .inv-weapon.second .slot-tile {
-    width: 96px;
-    height: 48px;
   }
 
   .inv-detail-hero {

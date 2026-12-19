@@ -156,7 +156,7 @@ the name.
 - **Summary:** the attributes, the skills, every tree in small, a square per perk where the official
   planner puts its tile and a bought perk's icon on it, with a button into the tree, the installed
   cyberware, the quickhacks, and the three weapons as picture cards with their mods under them, a
-  second hand's weapon under its slot's first, then the installed arm weapon.
+  dual wielded pair as its primary and secondary weapon, then the installed arm weapon.
 - **Attributes and Perks**, where an empty planner opens, as the game does (a loaded build opens on
   Summary): the five attributes around the
   character level and the Relic below, each card with its buttons, built from the official planner's
@@ -183,8 +183,9 @@ the name.
   category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab is greyed out and says why on hover, from
   `Loadout.cyberdeck()`. If the cyberdeck goes while the tab is open, the tab says why and points to
   the Cyberware tab.
-- **Inventory:** the weapon slots as wide tiles, each with its second hand as a smaller tile under it,
-  greyed out with the reason while it is closed, then the Arm cyberware tile, which shows the
+- **Inventory:** the weapon slots as wide tiles, each with its secondary weapon as a tile of the same
+  size under it, greyed out with the reason while it is closed, and the slot's own tile named its
+  primary weapon while the secondary holds one, then the Arm cyberware tile, which shows the
   installed arm weapon and picks one from the arm weapons
   ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)), and the quick access tiles on the left, the selected
   weapon beside them at its highest tier with its mod sockets as tiles. A scope, muzzle or mod shows what it does at its top tier, without writing the tier

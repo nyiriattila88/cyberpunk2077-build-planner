@@ -32,10 +32,13 @@
   background: none;
 }
 
+/* One cell the size of the tile, so a square picture in a wide tile fits the tile's height instead of
+   growing an auto row past the frame, where the clip cuts it off. */
 .slot-tile-frame {
   position: absolute;
   inset: 0;
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   background: var(--tile-edge);
   clip-path: polygon(
@@ -151,8 +154,10 @@
   --tile-edge: #3b1d22;
 }
 
+/* Sized by both sides, so a wide tile, a locked secondary weapon, keeps it whole as a square one does. */
 .slot-tile-silhouette {
   width: 62%;
+  height: 62%;
   fill: none;
   stroke: rgba(255, 255, 255, 0.09);
   stroke-width: 2;
@@ -161,6 +166,7 @@
 .slot-tile .slot-tile-padlock {
   position: absolute;
   width: 34%;
+  height: 34%;
 }
 
 .slot-tile-padlock {

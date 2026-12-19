@@ -233,7 +233,8 @@
   text-transform: uppercase;
 }
 
-/* Above a second hand's weapon, quieter than the slot's own heading. */
+/* Above the primary and the secondary weapon of a dual wielded pair, quieter than the slot's own
+   heading. */
 .summary-weapon h5 {
   margin: 4px 0 0;
   color: var(--muted);

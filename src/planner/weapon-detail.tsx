@@ -92,7 +92,7 @@ function SocketTile({
 }
 
 // The selected weapon slot: the weapon's picture, name, class and tiers, and its mod sockets as tiles,
-// or why a second hand is closed.
+// or why a secondary weapon is closed.
 export function WeaponDetail({
   build,
   slot,
@@ -102,7 +102,7 @@ export function WeaponDetail({
   onPickMod,
 }: WeaponDetailProps): JSX.Element {
   const equipped = build.weapon(slot);
-  const slotName = weaponSlotName(slot);
+  const slotName = weaponSlotName(slot, build);
   if (equipped === null) {
     const lock = build.secondHandLock(slot);
     return (
