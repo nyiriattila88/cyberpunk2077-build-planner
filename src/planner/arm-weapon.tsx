@@ -39,7 +39,7 @@ export function ArmWeaponCard({
   const armed = build.armWeapon();
   const content: TileContent = armed === null ? { kind: 'empty' } : cyberwareTile(armed);
   return (
-    <div className="inv-weapon">
+    <div className="inv-weapon inv-arm-weapon">
       <SlotTile
         id={ARM_WEAPON_TILE_ID}
         label={armWeaponTileLabel(armed?.item ?? null)}
