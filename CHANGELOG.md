@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.13 - 2026-12-19
+
+- A build code is shorter: a fully loaded build takes 97 characters instead of 113. The code no longer
+  carries the tiers of the cyberware, the weapons and the quick access items, which always sit at
+  their top, and it starts straight with the number, without the `~` mark.
+- A link shared before still opens the same build, and the address then shows the shorter code.
+
 ## 0.7.12 - 2026-12-19
 
 - A weapon slot that holds two weapons names them Primary weapon and Secondary weapon, as the game
