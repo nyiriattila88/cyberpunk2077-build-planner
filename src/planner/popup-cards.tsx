@@ -34,6 +34,10 @@ const BAR_STATS: ReadonlySet<WeaponStatKey> = new Set([
   'handling',
   'headshotMultiplier',
   'armorPenetration',
+  'bleedChance',
+  'burnChance',
+  'shockChance',
+  'poisonChance',
 ]);
 
 export function PerkCard({

@@ -40,6 +40,9 @@ export type AttachmentSlot = 'scope' | 'sniper-scope' | 'muzzle';
 // A fact about a weapon in our words, or a lead with the effects it lists, one on each point.
 export type WeaponFact = string | { readonly text: string; readonly points: readonly string[] };
 
+// The status effects a weapon's hits can apply by chance.
+export type StatusEffect = 'bleed' | 'burn' | 'shock' | 'poison';
+
 export type WeaponData = {
   readonly id: string;
   readonly name: string;
@@ -76,6 +79,9 @@ export type WeaponData = {
   // Smart weapons only: the time a target lock takes.
   readonly lockOnSeconds: number | null;
   readonly weight: number | null;
+  // The chance in percent that a hit applies each status effect, at the top tier. Only a chance the
+  // weapon always has: one that needs low Health, a stack or a running Sandevistan stays mod text.
+  readonly statusChances?: Readonly<Partial<Record<StatusEffect, number>>>;
   // The lines below are our own wording of the wiki's facts, with every number kept. An iconic weapon's
   // modifier, the built-in intrinsic mod, and what else the Characteristics section says about play.
   readonly iconicMod: readonly WeaponFact[];
@@ -337,6 +343,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
+    statusChances: { bleed: 10 },
     iconicMod: [
       'The closer the target, the higher the Crit chance and Bleeding chance.',
       "Hits to an enemy's torso deal more damage.",
@@ -463,6 +470,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: 1,
     weight: 4.3,
+    statusChances: { shock: 20 },
     iconicMod: [
       'Fires 4 rounds per burst.',
       'Larger magazine and faster projectiles.',
@@ -1036,6 +1044,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
+    statusChances: { bleed: 20 },
     iconicMod: ['Bullets have a higher chance to apply Bleeding.', 'Every shot costs eddies.'],
     intrinsicMod: [],
     notes: [],
@@ -1416,6 +1425,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.6,
+    statusChances: { shock: 20 },
     iconicMod: [
       'Has a full-auto mode.',
       'Successive hits after short intervals knock enemies to the ground.',
@@ -1479,6 +1489,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.6,
+    statusChances: { burn: 30 },
     iconicMod: [
       'The cylinder holds a single explosive round.',
       'Reloads automatically when you perform a Quick Melee Attack.',
@@ -1699,6 +1710,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.6,
+    statusChances: { burn: 66 },
     iconicMod: [
       '66% chance to inflict a unique burn on the target.',
       'Any hit on a burning enemy always deals Crit Damage.',
@@ -1929,6 +1941,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
+    statusChances: { burn: 40 },
     iconicMod: [
       'Chance to inflict a unique burn on the target.',
       'Any hit on a burning enemy always deals Crit Damage.',
@@ -2091,6 +2104,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5,
+    statusChances: { shock: 20 },
     iconicMod: ['Rounds deal Electrical damage with a chance to disable enemy cyberware.'],
     intrinsicMod: ['+20% Shock Chance.'],
     notes: [],
@@ -2354,6 +2368,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: 1.1,
     weight: 5,
+    statusChances: { burn: 30 },
     iconicMod: [
       'Fires explosive rounds.',
       'Automated targeting guides bullets to up to 3 targets while aiming.',
@@ -2516,6 +2531,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: 1.15,
     weight: 5,
+    statusChances: { shock: 20 },
     iconicMod: [
       'Deals additional Electrical damage with a small chance to apply an EMP on impact.',
     ],
@@ -2650,6 +2666,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 9.6,
+    statusChances: { bleed: 20 },
     iconicMod: [
       'Dismemberment chance is 6% per projectile.',
       'Bleed chance +20%.',
@@ -2898,6 +2915,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 9.6,
+    statusChances: { burn: 10 },
     iconicMod: [
       'Neutralizing an enemy with Health at 40% or higher applies a unique Burn to the user for 10 seconds.',
       {
@@ -3106,6 +3124,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 9.6,
+    statusChances: { shock: 10 },
     iconicMod: ['Charging above 66% vaporizes enemies in the path and leaves an EMP trail behind.'],
     intrinsicMod: ['Can be charged from hip fire.'],
     notes: [],
@@ -3444,6 +3463,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: 1.2,
     weight: 7.2,
+    statusChances: { poison: 20 },
     iconicMod: [
       'Can smart-target up to 5 enemies at the same time, at the cost of accuracy.',
       'Bullets may cause Chemical explosions that can apply heavy Poison effects.',
@@ -3523,6 +3543,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: 1,
     weight: 7.2,
+    statusChances: { poison: 20 },
     iconicMod: [
       'Has a chance to severely Poison enemies.',
       'Poisoned enemies are more susceptible to Crit Damage.',
@@ -3840,6 +3861,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 7.2,
+    statusChances: { burn: 30 },
     iconicMod: [],
     intrinsicMod: ['+30% Burn Chance.'],
     notes: [],
@@ -4239,6 +4261,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 7.8,
+    statusChances: { poison: 20 },
     iconicMod: [
       'Fires 2 projectiles per shot and deals Chemical damage with an increased chance to apply Poison.',
       'Charged shots deal more damage.',
@@ -4304,6 +4327,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 11.7,
+    statusChances: { burn: 40 },
     iconicMod: [
       'Has a chance to inflict a unique burn on the enemy.',
       'Hitting an enemy under this burn always deals Crit Damage.',
@@ -4446,6 +4470,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 16.6,
+    statusChances: { burn: 40 },
     iconicMod: [
       'Fires bullets packed with explosives that set enemies on fire.',
       'The more enemies burning at once, the faster you reload and the higher your Crit Chance.',
@@ -4599,6 +4624,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 11.7,
+    statusChances: { shock: 20 },
     iconicMod: [
       'A headshot releases chain lightning that can hit 2 additional targets up to 7 meters from the main target.',
       '+20% Shock chance.',
@@ -4728,6 +4754,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.5,
+    statusChances: { bleed: 10 },
     iconicMod: [
       'Melee attack range is +1 meter.',
       'Bleed chance is +10%.',
@@ -4799,6 +4826,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.5,
+    statusChances: { burn: 10 },
     iconicMod: [
       'Allows you to leap towards enemies.',
       'Attacking Burning enemies guarantees Crit Damage.',
@@ -4930,6 +4958,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.5,
+    statusChances: { shock: 20 },
     iconicMod: ['While Sandevistan is active, gives +50% Crit Chance and hits apply Bleeding.'],
     intrinsicMod: [],
     notes: [],
@@ -4959,6 +4988,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.5,
+    statusChances: { shock: 20 },
     iconicMod: [
       'Slightly raises Electrical damage and gives a small chance to apply Shock.',
       'Non-standard attacks deal more damage.',
@@ -5057,6 +5087,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4,
+    statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
     notes: [],
@@ -5086,6 +5117,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4,
+    statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
     notes: [],
@@ -5115,6 +5147,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 6.5,
+    statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
     notes: ['Has a 10% chance to apply Bleeding, rising to 20% at T5.'],
@@ -5206,6 +5239,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5.4,
+    statusChances: { burn: 30 },
     iconicMod: ['Allows additional modification and has improved handling.'],
     intrinsicMod: ['Its noise alerts enemies and makes civilians panic.'],
     notes: [],
@@ -5235,6 +5269,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4,
+    statusChances: { bleed: 20 },
     iconicMod: ['Against a bleeding enemy, attacks are faster and cost less Stamina.'],
     intrinsicMod: [],
     notes: [],
@@ -5330,6 +5365,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 3.4,
+    statusChances: { shock: 25, poison: 25 },
     iconicMod: [
       'Deals Electrical and Chemical damage, with a small chance to apply Poison and/or Shock.',
     ],
@@ -5390,6 +5426,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.2,
+    statusChances: { shock: 20 },
     iconicMod: [],
     intrinsicMod: ['Attacks can hit multiple enemies at once.'],
     notes: [],
@@ -5419,6 +5456,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.2,
+    statusChances: { shock: 20 },
     iconicMod: [],
     intrinsicMod: ['Attacks can hit multiple enemies at once.'],
     notes: [],
@@ -5448,6 +5486,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.2,
+    statusChances: { shock: 25 },
     iconicMod: [],
     intrinsicMod: ['Attacks can hit multiple enemies at once.'],
     notes: [],
@@ -5573,6 +5612,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.2,
+    statusChances: { shock: 10 },
     iconicMod: ['Deals less damage, but a Strong Attack has a chance to knock out the target.'],
     intrinsicMod: [],
     notes: [],
@@ -5692,6 +5732,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5.7,
+    statusChances: { bleed: 30 },
     iconicMod: [
       'Allows installing up to two modifications and has improved handling.',
       'Adds a 20% Stun chance.',
@@ -5725,6 +5766,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5.7,
+    statusChances: { bleed: 80 },
     iconicMod: ['Has a high chance to apply Bleeding and a low chance to apply Stun.'],
     intrinsicMod: [],
     notes: [],
@@ -5958,6 +6000,7 @@ export const WEAPONS = [
     returnSeconds: 3.9,
     lockOnSeconds: null,
     weight: 4,
+    statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
     notes: ['Has a 20% increased chance to apply Bleeding.'],
@@ -6083,6 +6126,7 @@ export const WEAPONS = [
     returnSeconds: 2.8,
     lockOnSeconds: null,
     weight: 2.3,
+    statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
     notes: [],
@@ -6145,6 +6189,7 @@ export const WEAPONS = [
     returnSeconds: 2.8,
     lockOnSeconds: null,
     weight: 2.3,
+    statusChances: { bleed: 20, poison: 50 },
     iconicMod: [],
     intrinsicMod: [],
     notes: [
@@ -6179,6 +6224,7 @@ export const WEAPONS = [
     returnSeconds: 1.4,
     lockOnSeconds: null,
     weight: null,
+    statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
     notes: ['Has a 10% chance to apply Bleeding, rising to 20% at T5.'],
@@ -6240,6 +6286,7 @@ export const WEAPONS = [
     returnSeconds: 9.1,
     lockOnSeconds: null,
     weight: 3.2,
+    statusChances: { shock: 10 },
     iconicMod: [
       'Shock chance is +10%.',
       'Throw recovery is increased by 6 seconds.',
@@ -6333,6 +6380,7 @@ export const WEAPONS = [
     returnSeconds: 4.9,
     lockOnSeconds: null,
     weight: 3.2,
+    statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
     notes: [],

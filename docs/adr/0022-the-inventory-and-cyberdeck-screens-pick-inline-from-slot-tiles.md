@@ -12,11 +12,13 @@
   Amended on 2026-12-15, see the amendment below: the Cyberdeck tab and Edit quickhacks on the
   Summary are greyed out while the operating system has no quickhack slots. Amended on 2026-12-16,
   see the amendment below: the weapon class and type filters take several choices, and Iconic is an
-  Iconic only checkbox. Amended again on 2026-12-16, see the last amendment below: a Compare box in
-  the weapon list marks two weapons and compares them side by side. Amended by
+  Iconic only checkbox. Amended again on 2026-12-16, see the amendment on comparing below: a Compare
+  box in the weapon list marks two weapons and compares them side by side. Amended by
   [ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md) on 2026-12-16:
   the Weapons group ends with the arm cyberware place, which picks from the arm weapons, and the
-  Summary lists the arm weapon after the weapons
+  Summary lists the arm weapon after the weapons. Amended on 2026-12-19, see the last amendment
+  below: the comparison also sets the Bleed, Burn, Shock and Poison chances side by side, and a chance
+  a weapon lacks reads 0% and loses
 - Date: 2026-12-05
 
 ## Context
@@ -201,9 +203,10 @@ the bars of the weapon's card, so a quick weapon reads apart from a slow one.
   (`src/planner/weapon-comparison-panel.tsx`): the picture, the name in the colour of the top tier,
   class and type, then a row for every number either weapon has with both values and both bars,
   measured against the highest any weapon has as on the card (`StatBar` in
-  `src/planner/weapon-stat-bars.tsx`), then the iconic and intrinsic mods. The better value is
-  yellow and reads Better, so the colour is never the only cue. A number only one weapon has shows a
-  dash for the other and no winner, and a tie has no winner either.
+  `src/planner/weapon-stat-bars.tsx`), then the iconic and intrinsic mods. Each value shows how
+  far it is from the other, such as +8 and -8 or -0.3 s and +0.3 s, the better side's value and bar
+  in green and the worse side's in red, so the colour is never the only cue. A number only one weapon has shows a dash for the
+  other and no winner, and a tie has no winner and no difference either.
 - **Each column has an Equip button,** which runs the same `Build` command as a click outside
   Compare and closes the list. The weapon the slot holds reads Equipped and is disabled, since
   equipping it again would take its mods off.
@@ -219,6 +222,39 @@ The hovered weapon still opens its card beside it while Compare is on.
 
 Tested in jsdom only, not yet in a browser or on a phone.
 
+## Amendment (2026-12-19): the comparison weighs the status chances
+
+The owner asked to compare the secondary effects too, such as whether one weapon has a smaller, a
+larger or no Burn chance at all next to the other. An effect only one weapon has in its own form
+cannot be set against another, so it stays in the mod text.
+
+- **The data holds the chances a weapon always has.** `statusChances` (`src/data/weapons.ts`) gives a
+  weapon's Bleed, Burn, Shock and Poison chance in percent at its top tier, the tier the planner shows
+  ([ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md)), for 42 weapons. A chance that
+  needs a condition, such as low Health, a stack, a running Sandevistan or a quick melee attack, stays
+  a line of the mod text. The catalog refuses a chance at or below 0% or above 100%
+  (`src/catalog/inventory-catalog.ts`).
+- **Four rows follow the infobox numbers,** Bleed chance, Burn chance, Shock chance and Poison chance
+  (`src/planner/weapon-stats.ts`), each shown when at least one of the two weapons has it. A chance
+  neither has gets no row.
+- **A chance a weapon lacks is 0%, not a missing number.** Having no chance is a value a hit can be
+  weighed on, so that side reads 0%, loses and carries the whole difference: 30% with +30% in green
+  against 0% with -30% in red (`absentStat` and `compareWeapons`). The dash with no winner stays for a
+  number a weapon cannot have, such as a melee weapon's magazine.
+- **The detail and the card list a chance the weapon has like its other numbers,** and leave out one
+  it does not have.
+- **A chance's bar is measured against 100%,** not against the highest chance of any weapon. The
+  highest Shock chance is 25%, so measured that way a 20% Shock chance would draw a longer bar than a
+  30% Burn chance.
+
+Reading the chances out of the mod lines was set aside: the lines are our own prose, and a parser
+over them would break on the first rewording. A chance per tier was not needed, since the planner
+shows a weapon at its top tier.
+
+Checked in a desktop browser at 1600 x 900 on 2026-12-19: Psalm 11:6 against Comrade's Hammer reads
+30% on both sides with no winner, against M251s Ajax 30% +30% in green and 0% -30% in red, and Psalm
+11:6's detail and card list its Burn chance. Not verified: a phone and a screen reader.
+
 ## Sources
 
 - `src/app/app.tsx:34@9aeab5f`
@@ -233,3 +269,5 @@ Tested in jsdom only, not yet in a browser or on a phone.
   `src/planner/summary-entry.tsx:6@76546eb`, `src/styles/summary.css:211@76546eb`
 - [gamestegy's build planner](https://gamestegy.com/cyberpunk-2077/build-planner/LhYHGkOcif2U), its
   summary as the owner showed it on 2026-12-14, the layout only
+- The status chances: the weapon pages of the Cyberpunk Wiki, read on 2026-12-19, see
+  [docs/inventory-data.md](../inventory-data.md#how-the-weapon-fields-map)

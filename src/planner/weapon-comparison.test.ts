@@ -41,6 +41,7 @@ describe('compareWeapons', () => {
       first: { value: '36' },
       second: { value: '44' },
       better: 'second',
+      differences: { first: '-8', second: '+8' },
     });
     expect(row(rows, 'effectiveRange').better).toBe('second');
     expect(row(rows, 'handling').better).toBe('first');
@@ -49,7 +50,10 @@ describe('compareWeapons', () => {
   it('marks the lower value better for reload, lock-on time and weight', () => {
     const rows = compareWeapons(weapon('crimestopper'), weapon('a-22b-chao'));
 
-    expect(row(rows, 'reloadSeconds').better).toBe('first');
+    expect(row(rows, 'reloadSeconds')).toMatchObject({
+      better: 'first',
+      differences: { first: '-0.3 s', second: '+0.3 s' },
+    });
     expect(row(rows, 'lockOnSeconds').better).toBe('first');
     expect(row(compareWeapons(weapon('katana'), weapon('catahoula')), 'weight').better).toBe(
       'second',
@@ -75,6 +79,7 @@ describe('compareWeapons', () => {
       first: { value: '+85%' },
       second: { value: '+85%' },
       better: null,
+      differences: null,
     });
   });
 
@@ -85,11 +90,66 @@ describe('compareWeapons', () => {
       first: { value: '1 s' },
       second: null,
       better: null,
+      differences: null,
     });
     expect(row(rows, 'lockOnSeconds')).toMatchObject({
       first: null,
       second: { value: '0.9 s' },
       better: null,
+    });
+  });
+
+  it('marks the higher status chance better when both weapons have it', () => {
+    const rows = compareWeapons(weapon('psalm-11-6'), weapon('laika'));
+
+    expect(row(rows, 'burnChance')).toMatchObject({
+      first: { value: '30%' },
+      second: { value: '66%' },
+      better: 'second',
+      differences: { first: '-36%', second: '+36%' },
+    });
+    expect(
+      row(compareWeapons(weapon('psalm-11-6'), weapon('comrades-hammer')), 'burnChance'),
+    ).toMatchObject({
+      better: null,
+      differences: null,
+    });
+  });
+
+  it('reads a status chance only one weapon has as 0% for the other, which loses by the whole chance', () => {
+    const rows = compareWeapons(weapon('m251s-ajax'), weapon('psalm-11-6'));
+
+    expect(row(rows, 'burnChance')).toMatchObject({
+      first: { value: '0%', amount: 0 },
+      second: { value: '30%' },
+      better: 'second',
+      differences: { first: '-30%', second: '+30%' },
+    });
+  });
+
+  it('leaves out a status chance neither weapon has, after the infobox numbers', () => {
+    const rows = compareWeapons(weapon('kukri'), weapon('psalm-11-6'));
+
+    expect(rows.slice(-3).map(({ label }) => label)).toEqual([
+      'Weight',
+      'Bleed chance',
+      'Burn chance',
+    ]);
+  });
+
+  it("keeps a dash with no winner for a melee weapon's missing magazine beside the chances", () => {
+    const rows = compareWeapons(weapon('kukri'), weapon('psalm-11-6'));
+
+    expect(row(rows, 'magazineSize')).toMatchObject({
+      first: null,
+      second: { value: '50' },
+      better: null,
+      differences: null,
+    });
+    expect(row(rows, 'bleedChance')).toMatchObject({
+      first: { value: '20%' },
+      second: { value: '0%' },
+      better: 'first',
     });
   });
 });

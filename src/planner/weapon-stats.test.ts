@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { WeaponId } from '../data/weapons';
-import { weaponStats } from './weapon-stats';
+import {
+  absentStat,
+  statDifference,
+  weaponStatMaxima,
+  weaponStats,
+  type WeaponStatKey,
+} from './weapon-stats';
 
 const { inventory } = createGameCatalog();
 
@@ -44,5 +50,49 @@ describe('weapon stats', () => {
       'Headshot damage: +150%',
       'Weight: 2.3',
     ]);
+  });
+
+  it('ends with the status chances the weapon always has, worded as a plain percent', () => {
+    expect(rows('psalm-11-6').slice(-2)).toEqual(['Weight: 7.2', 'Burn chance: 30%']);
+    expect(rows('cottonmouth').slice(-2)).toEqual(['Shock chance: 25%', 'Poison chance: 25%']);
+  });
+});
+
+describe('absentStat', () => {
+  it('reads a status chance the weapon lacks as 0% and any other missing number as none', () => {
+    expect(absentStat('burnChance')).toEqual({
+      key: 'burnChance',
+      label: 'Burn chance',
+      value: '0%',
+      amount: 0,
+    });
+    expect(absentStat('magazineSize')).toBeNull();
+  });
+});
+
+describe('weaponStatMaxima', () => {
+  it('measures a chance against 100% and every other number against the highest a weapon has', () => {
+    const maxima = weaponStatMaxima([inventory.weapon('cottonmouth')]);
+
+    expect(maxima.get('shockChance')).toBe(100);
+    expect(maxima.get('bleedChance')).toBe(100);
+    expect(maxima.get('damagePerHit')).toBe(inventory.weapon('cottonmouth').damagePerHit);
+  });
+});
+
+describe('statDifference', () => {
+  it.each<[WeaponStatKey, number, string]>([
+    ['damagePerHit', 22, '+22'],
+    ['attacksPerSecond', 3.6 - 3.3, '+0.3'],
+    ['reloadSeconds', 0.8 - 1.1, '-0.3 s'],
+    ['weight', -1.5, '-1.5'],
+    ['headshotMultiplier', 1.5 - 1.25, '+25%'],
+    ['armorPenetration', 10, '+10%'],
+    ['burnChance', 66 - 30, '+36%'],
+    ['shockChance', -20, '-20%'],
+  ])('words a %s difference of %d as %s', (key, difference, worded) => {
+    const text = statDifference(key, difference);
+
+    expect(text).toBe(worded);
   });
 });

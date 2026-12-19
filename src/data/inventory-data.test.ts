@@ -5,6 +5,7 @@ import { WEAPON_MODS } from './weapon-mods';
 import {
   WEAPON_TIERS,
   WEAPONS as WEAPON_ENTRIES,
+  type StatusEffect,
   type WeaponData,
   type WeaponTier,
 } from './weapons';
@@ -76,6 +77,83 @@ describe('weapons', () => {
     );
 
     expect(ids(wrong)).toEqual([]);
+  });
+
+  // The chances read on 2026-12-19, at the top tier, and no other weapon has one.
+  it.each<[StatusEffect, Readonly<Record<string, number>>]>([
+    [
+      'bleed',
+      {
+        cheetah: 10,
+        'plan-b': 20,
+        kukri: 20,
+        machete: 20,
+        'butchers-cleaver': 20,
+        'gold-plated-baseball-bat': 80,
+        knife: 20,
+        tomahawk: 20,
+        'bloody-maria': 20,
+        byakko: 10,
+        razor: 20,
+        punknife: 20,
+        'baseball-bat-x-mod2': 30,
+        'chefs-knife': 20,
+        'neurotoxin-knife': 20,
+      },
+    ],
+    [
+      'burn',
+      {
+        'comrades-hammer': 30,
+        laika: 66,
+        taigan: 40,
+        'prototype-shingen-mark-v': 30,
+        'psalm-11-6': 30,
+        borzaya: 40,
+        ofive: 40,
+        errata: 10,
+        'cut-o-matic-x-mod2': 30,
+        dezerter: 10,
+      },
+    ],
+    [
+      'shock',
+      {
+        genjiroh: 20,
+        archangel: 20,
+        fenrir: 20,
+        yinglong: 20,
+        order: 10,
+        scalpel: 20,
+        tsumetogi: 20,
+        cottonmouth: 25,
+        'electric-baton-alpha': 20,
+        'electric-baton-beta': 20,
+        'electric-baton-gamma': 25,
+        'tinker-bell': 10,
+        sparky: 20,
+        agaou: 10,
+      },
+    ],
+    [
+      'poison',
+      {
+        'divided-we-stand': 20,
+        'widow-maker': 20,
+        cottonmouth: 25,
+        'hercules-3ax': 20,
+        'neurotoxin-knife': 50,
+      },
+    ],
+  ])('gives the %s chance to the weapons that always have it', (effect, expected) => {
+    const chances = Object.fromEntries(
+      WEAPONS.flatMap((weapon) => {
+        const percent = weapon.statusChances?.[effect];
+        return percent === undefined ? [] : [[weapon.id, percent]];
+      }),
+    );
+
+    expect(chances).toEqual(expected);
   });
 });
 

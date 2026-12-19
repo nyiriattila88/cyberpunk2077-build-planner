@@ -634,20 +634,29 @@
   margin-top: 4px;
 }
 
-/* The better value in yellow and worded, so the colour is never the only cue. */
+/* The better side in green and the worse in red, value and bar, each with its signed difference, so
+   the colour is never the only cue. */
 .cmp-better .cmp-value b,
-.cmp-value small {
-  color: var(--yellow);
+.cmp-better .cmp-value small {
+  color: var(--green);
+}
+
+.cmp-worse .cmp-value b,
+.cmp-worse .cmp-value small {
+  color: var(--red);
 }
 
 .cmp-value small {
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .cmp-better .pop-bar span {
-  background: var(--yellow);
+  background: var(--green);
+}
+
+.cmp-worse .pop-bar span {
+  background: var(--red);
 }
 
 .cmp-none {

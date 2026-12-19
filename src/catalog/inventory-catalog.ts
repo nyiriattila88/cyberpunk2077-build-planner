@@ -134,6 +134,15 @@ const weaponOf = (data: WeaponData): Weapon => {
   const scopes = data.attachments.filter((slot) => slot !== 'muzzle').length;
   const muzzles = data.attachments.filter((slot) => slot === 'muzzle').length;
   if (scopes > 1 || muzzles > 1) throw new Error(`The ${owner} has two slots for one attachment`);
+  const impossible = Object.entries(data.statusChances ?? {}).find(
+    ([, percent]) => !(percent > 0 && percent <= 100),
+  );
+  if (impossible !== undefined) {
+    const [effect, percent] = impossible;
+    throw new Error(
+      `The ${owner} has a ${effect} chance of ${String(percent)}%, where a chance is above 0% and up to 100%`,
+    );
+  }
   return {
     ...data,
     id: data.id as WeaponId,

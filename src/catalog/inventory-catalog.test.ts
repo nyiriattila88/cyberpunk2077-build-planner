@@ -173,6 +173,20 @@ describe('createGameCatalog inventory', () => {
     expect(withChange({ inventory: { weapons } })).toThrow('tiers the wrong way round');
   });
 
+  it.each([0, -10, 100.5])('refuses a weapon with a %d% status chance', (percent) => {
+    const weapons = weaponsWith('overture', { statusChances: { shock: 20, burn: percent } });
+
+    expect(withChange({ inventory: { weapons } })).toThrow(
+      `The weapon "overture" has a burn chance of ${String(percent)}%`,
+    );
+  });
+
+  it('takes a status chance of 100%', () => {
+    const weapons = weaponsWith('overture', { statusChances: { bleed: 100 } });
+
+    expect(withChange({ inventory: { weapons } })).not.toThrow();
+  });
+
   it('gives a mod its tiers, its lines at each tier and the weapons it comes installed on', () => {
     const kanetsugu = catalog.inventory.mod('kanetsugu');
     const lines = (tier: '4' | '5') => effectsAt(kanetsugu, tier).map(lineText);

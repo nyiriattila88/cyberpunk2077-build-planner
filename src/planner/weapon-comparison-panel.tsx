@@ -3,7 +3,7 @@ import type { Weapon } from '../catalog/inventory-catalog';
 import { weaponIconUrl } from './asset-urls';
 import { weaponClassLabel, weaponKindLabel } from './inventory-wording';
 import { tierRarity } from './tile-rarity';
-import { compareWeapons } from './weapon-comparison';
+import { compareWeapons, type ComparisonRow } from './weapon-comparison';
 import { WeaponModFacts } from './weapon-facts';
 import { StatBar } from './weapon-stat-bars';
 import { weaponStatMaxima, type WeaponStat } from './weapon-stats';
@@ -50,23 +50,33 @@ function ComparedHead({
   );
 }
 
-// One side of a number: its value and bar, worded and coloured as the better one when it is, or a
-// dash when the weapon has no value for it.
+// Whether a side's value beats the other's, null on a tie or when only one weapon has the number.
+type Standing = 'better' | 'worse' | null;
+
+const standingOf = (row: ComparisonRow, side: 'first' | 'second'): Standing => {
+  if (row.better === null) return null;
+  return row.better === side ? 'better' : 'worse';
+};
+
+// One side of a number: its value and bar with how far it is from the other side's, green when it is
+// the better one and red when the worse, or a dash when the weapon has no value for it.
 function ComparedValue({
   stat,
-  better,
+  difference,
+  standing,
   highest,
 }: {
   readonly stat: WeaponStat | null;
-  readonly better: boolean;
+  readonly difference: string | null;
+  readonly standing: Standing;
   readonly highest: number | undefined;
 }): JSX.Element {
   if (stat === null) return <td className="cmp-none">-</td>;
   return (
-    <td className={better ? 'cmp-better' : undefined}>
+    <td className={standing === null ? undefined : `cmp-${standing}`}>
       <span className="cmp-value">
         <b>{stat.value}</b>
-        {better && <small>Better</small>}
+        {difference !== null && <small>{difference}</small>}
       </span>
       <StatBar amount={stat.amount} highest={highest} />
     </td>
@@ -74,8 +84,8 @@ function ComparedValue({
 }
 
 // The two weapons marked in the weapon list side by side: every number either has, each with both
-// bars and the better value marked, then their iconic and intrinsic mods. Until two are marked it
-// says what to do.
+// bars, how far apart the two are and the better value marked, then their iconic and intrinsic mods.
+// Until two are marked it says what to do.
 export function WeaponComparisonPanel({
   weapons,
   marked,
@@ -119,12 +129,14 @@ export function WeaponComparisonPanel({
               <th scope="row">{row.label}</th>
               <ComparedValue
                 stat={row.first}
-                better={row.better === 'first'}
+                difference={row.differences?.first ?? null}
+                standing={standingOf(row, 'first')}
                 highest={highest.get(row.key)}
               />
               <ComparedValue
                 stat={row.second}
-                better={row.better === 'second'}
+                difference={row.differences?.second ?? null}
+                standing={standingOf(row, 'second')}
                 highest={highest.get(row.key)}
               />
             </tr>

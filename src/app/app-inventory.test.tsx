@@ -94,6 +94,12 @@ const comparedValues = (label: string): (string | null)[] =>
     .getAllByRole('cell')
     .map((cell) => cell.textContent);
 
+// The class each side of a compared number carries, the better and the worse one.
+const comparedStandings = (label: string): string[] =>
+  within(within(comparison()).getByRole('row', { name: new RegExp(`^${label}`) }))
+    .getAllByRole('cell')
+    .map((cell) => cell.className);
+
 // Clicks the named weapons in the weapon list of Weapon 1, in order.
 const clickWeapons = async (user: UserEvent, names: readonly RegExp[]) => {
   for (const name of names) {
@@ -391,10 +397,26 @@ describe('App inventory', () => {
     expect(hint).toBe('Crimestopper is marked. Pick one more weapon to compare it with.');
     expect(crimestopper).toHaveAttribute('aria-pressed', 'true');
     expect(comparedNames()).toEqual(['Crimestopper', 'A-22B Chao']);
-    expect(comparedValues('Damage per hit')).toEqual(['36', '44Better']);
-    expect(comparedValues('Reload')).toEqual(['1.1 sBetter', '1.4 s']);
+    expect(comparedValues('Damage per hit')).toEqual(['36-8', '44+8']);
+    expect(comparedStandings('Damage per hit')).toEqual(['cmp-worse', 'cmp-better']);
+    expect(comparedValues('Reload')).toEqual(['1.1 s-0.3 s', '1.4 s+0.3 s']);
+    expect(comparedStandings('Reload')).toEqual(['cmp-better', 'cmp-worse']);
     expect(comparedValues('Headshot damage')).toEqual(['+85%', '+85%']);
     expect(tile(/^Weapon 1: empty/)).toBeInTheDocument();
+  });
+
+  it('compares a Burn chance with a weapon that has none as 0%, which loses, and leaves out the chances neither has', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    await toggleIn(user, 'Weapon class', ['Assault rifle']);
+    await user.click(compareBox());
+
+    await clickWeapons(user, [/^Psalm 11:6/, /^M251s Ajax/]);
+
+    expect(comparedNames()).toEqual(['Psalm 11:6', 'M251s Ajax']);
+    expect(comparedValues('Burn chance')).toEqual(['30%+30%', '0%-30%']);
+    expect(comparedStandings('Burn chance')).toEqual(['cmp-better', 'cmp-worse']);
+    expect(within(comparison()).queryByRole('row', { name: /^Bleed chance/ })).toBeNull();
   });
 
   it('replaces the weapon marked first when a third is marked, and unmarks a marked weapon on a second click', async () => {
@@ -557,6 +579,21 @@ describe('App inventory', () => {
     expect(popup).toHaveTextContent('Damage per hit61');
     expect(describedBy).toBe(popup.id);
     expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it("lists a weapon's Burn chance in its detail and its popup, and no chance it does not have", async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('psalm-11-6'));
+    const { user } = await openTab('Inventory', codec.encode(build));
+    const detail = screen.getByRole('region', { name: 'Weapon 1 detail' });
+
+    await user.hover(tile(/^Weapon 1: Psalm 11:6/));
+    const popup = screen.getByRole('tooltip');
+
+    expect(within(detail).getByText('Burn chance').nextElementSibling).toHaveTextContent('30%');
+    expect(within(detail).queryByText('Bleed chance')).toBeNull();
+    expect(popup).toHaveTextContent('Burn chance30%');
+    expect(popup).not.toHaveTextContent('Shock chance');
   });
 
   it('shows no iconic mod block for a weapon that has none', async () => {

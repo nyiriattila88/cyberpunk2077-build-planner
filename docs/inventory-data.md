@@ -4,8 +4,8 @@ The data for the Inventory stage, as it stands after Update 2.5 with Phantom Lib
 `src/data/weapons.ts`, `src/data/weapon-mods.ts`, `src/data/quickhacks.ts` and
 `src/data/quick-access.ts`, the images in `public/images/weapons/`, `public/images/mods/`,
 `public/images/quickhacks/` and `public/images/items/`. `src/data/inventory-data.test.ts` checks unique
-ids, valid tiers, that every mod fits a weapon that has its slot and that every id has exactly one
-image.
+ids, valid tiers, that every mod fits a weapon that has its slot, which weapons carry which status
+chance and that every id has exactly one image.
 
 The catalog joins it (`src/catalog/inventory-catalog.ts`) and the build model holds a loadout of it
 ([ADR 0016](adr/0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md)). The
@@ -77,6 +77,12 @@ The planner is a fan project, the same standing as the official planner's images
   `lock_on_time` and `weight`. Range and handling are the wiki's numbers without a unit, the wiki gives
   none, and the planner shows them the same way. A `null` is a blank field, a gun has no stamina cost
   and a blade no magazine.
+- `statusChances` holds the Bleed, Burn, Shock and Poison chance in percent that a hit always has,
+  read from the weapon pages on 2026-12-19 for 42 weapons. Where a page gives a lower base and a higher
+  top-tier figure, the top-tier one is kept, since the planner shows a weapon at its top tier. A chance
+  that needs a condition (low Health, a stack, a running Sandevistan, a quick melee attack) stays in
+  the mod text. A weapon with no such chance has no field, and the comparison reads it as 0%
+  ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md#amendment-2026-12-19-the-comparison-weighs-the-status-chances)).
 - `iconicMod` is the infobox's `iconic` text and `intrinsicMod` its `intrinsic` text, each as lines in our
   own words. `notes` are the facts of the page's Characteristics section that a build plan cares about,
   such as a bonus a family of weapons gets, in our words, every number kept. A fact names one effect:
@@ -279,6 +285,8 @@ wiki's own and only the DPS and the mods are at that tier.
   build code with its own ADR, a new pinned code and the pinned codes unchanged. Until then the tab shows
   every tier.
 - **Coronation's four mod slots** is a single infobox field and may be a typing error.
+- O'Five's intrinsic mod line names the +30% Burn chance it adds, while `statusChances` holds the
+  40% the weapon has in all.
 - **The mod tiers the wiki skips** hold gamestegy's numbers since 2026-12-14, for 67 value lists of 40
   entries. A list was filled only where every number the wiki gives equals gamestegy's at the same
   tier, and a number the wiki gives was never replaced. Cyclone's attack speed ceiling has no row at
