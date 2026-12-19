@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.15 - 2026-12-19
+
+- The arm weapon's picture fills its tile in the weapon list, as a weapon's picture does.
+
 ## 0.7.14 - 2026-12-19
 
 - An iconic weapon goes into one weapon place only, as the game has one copy of it. Every other weapon
