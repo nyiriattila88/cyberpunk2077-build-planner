@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.14 - 2026-12-19
+
+- An iconic weapon goes into one weapon place only, as the game has one copy of it. Every other weapon
+  slot and secondary weapon place shows it greyed out with where it is. A weapon that is not iconic
+  still fits several places.
+- A link that holds an iconic weapon twice opens with the later place empty.
+
 ## 0.7.13 - 2026-12-19
 
 - A build code is shorter: a fully loaded build takes 97 characters instead of 113. The code no longer
