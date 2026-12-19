@@ -116,7 +116,7 @@ export function WeaponDetail({
             </button>
           </>
         ) : (
-          <p className="hint">{weaponBlockReason(lock)}</p>
+          <p className="hint">{weaponBlockReason(lock, build)}</p>
         )}
       </section>
     );

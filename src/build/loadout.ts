@@ -37,8 +37,12 @@ export type EquippedWeapon = {
 export type SecondHandLock =
   { readonly kind: 'no-perk'; readonly perk: Perk } | { readonly kind: 'first-hand' };
 
-// Why a weapon cannot go into a slot. Only a second hand turns one away.
-export type WeaponBlock = SecondHandLock | { readonly kind: 'not-dual-wieldable' };
+// Why a weapon cannot go into a slot: a second hand's own rules, or an iconic weapon that another
+// slot or second hand holds.
+export type WeaponBlock =
+  | SecondHandLock
+  | { readonly kind: 'not-dual-wieldable' }
+  | { readonly kind: 'in-use'; readonly slot: WeaponSlot };
 
 // A place on the equipped weapon that is open at its tier, and the kind of mod it takes.
 export type ModSocket = { readonly id: ModSocketId; readonly type: ModSlotType };
@@ -170,11 +174,23 @@ export class Loadout {
     return first !== null && dualWieldable(first.weapon) ? null : { kind: 'first-hand' };
   }
 
-  // What keeps the weapon out of the slot, or null when it can go in. A slot of the wheel takes any.
+  // What keeps the weapon out of the slot, or null when it can go in. A slot of the wheel takes any
+  // weapon but an iconic one another slot or second hand holds, as the game has one copy, and the
+  // slot that holds it may take it again.
   weaponBlock(slot: WeaponSlot, weapon: Weapon): WeaponBlock | null {
     const lock = this.secondHandLock(slot);
     if (lock !== null) return lock;
-    return slot.main === null || dualWieldable(weapon) ? null : { kind: 'not-dual-wieldable' };
+    if (slot.main !== null && !dualWieldable(weapon)) return { kind: 'not-dual-wieldable' };
+    const holder = weapon.iconic ? this.#weaponHolderOf(weapon, slot) : null;
+    return holder === null ? null : { kind: 'in-use', slot: holder };
+  }
+
+  // The other weapon slot or second hand that holds the iconic weapon: the game has one of each.
+  #weaponHolderOf(weapon: Weapon, slot: WeaponSlot): WeaponSlot | null {
+    for (const [id, equipped] of this.#weapons) {
+      if (id !== slot.id && equipped.weapon.id === weapon.id) return this.#catalog.weaponSlot(id);
+    }
+    return null;
   }
 
   // A new weapon comes at its highest tier without mods, in place of what the slot held. A first one
@@ -227,12 +243,12 @@ export class Loadout {
     if (mod.minTier !== null && tierIndex(equipped.tier) < tierIndex(mod.minTier)) {
       return { kind: 'tier', minTier: mod.minTier };
     }
-    const holder = mod.iconic ? this.#holderOf(mod, slot, socket) : null;
+    const holder = mod.iconic ? this.#modHolderOf(mod, slot, socket) : null;
     return holder === null ? null : { kind: 'in-use', slot: holder };
   }
 
   // The weapon slot whose weapon holds the iconic mod in another socket: the game has one of each.
-  #holderOf(mod: WeaponMod, slot: WeaponSlot, socket: ModSocketId): WeaponSlot | null {
+  #modHolderOf(mod: WeaponMod, slot: WeaponSlot, socket: ModSocketId): WeaponSlot | null {
     for (const [id, equipped] of this.#weapons) {
       const elsewhere = Object.entries(equipped.mods).some(
         ([held, fitted]) => fitted.id === mod.id && (id !== slot.id || held !== socket),

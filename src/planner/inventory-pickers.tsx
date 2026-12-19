@@ -33,14 +33,14 @@ import { weaponGroups, type WeaponGroup } from './weapon-groups';
 
 type Change = (change: (draft: Build) => void) => void;
 
-// Every weapon, filtered by groups, gun types, Iconic and name, a secondary's with the reason beside
-// each one it does not take. The groups are the wiki's: the ranged classes, then Blade, Blunt and
-// Throwable. The type filter offers the kinds the chosen groups have
-// and hides when that leaves no choice, as for melee groups alone. A secondary's list opens filtered
-// to the Power pistols and revolvers it takes. One click equips a weapon at its
-// highest tier and goes back to the weapon, one click on the equipped weapon takes it out. With
-// Compare on a click marks a weapon instead, two at most, and the panel under the list compares them.
-// The marks are the picker's own state, never part of the address.
+// Every weapon, filtered by groups, gun types, Iconic and name, with the reason beside each one the
+// slot does not take: one a secondary refuses, or an iconic weapon another slot holds. The groups are
+// the wiki's: the ranged classes, then Blade, Blunt and Throwable. The type filter offers the kinds
+// the chosen groups have and hides when that leaves no choice, as for melee groups alone. A
+// secondary's list opens filtered to the Power pistols and revolvers it takes. One click equips a
+// weapon at its highest tier and goes back to the weapon, one click on the equipped weapon takes it
+// out. With Compare on a click marks a weapon instead, two at most, and the panel under the list
+// compares them. The marks are the picker's own state, never part of the address.
 export function WeaponPicker({
   catalog,
   build,
@@ -88,7 +88,7 @@ export function WeaponPicker({
       picture: weaponIconUrl(weapon.id),
       note: weaponClassLabel(weapon.class),
       iconic: weapon.iconic,
-      reason: block === null ? null : weaponBlockReason(block),
+      reason: block === null ? null : weaponBlockReason(block, build),
       current: comparing ? marked.includes(weapon) : weapon === equipped,
       // The top tier, the one equipping gives it, so the name has the colour the tile will have.
       details: <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,

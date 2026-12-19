@@ -1,6 +1,8 @@
 # ADR 0032: The build code drops its mark and the tiers the build keeps at the top
 
-- Status: Accepted (2026-12-19)
+- Status: Accepted (2026-12-19). Amended on 2026-12-19: a code of today that holds an iconic
+  weapon in two places opens without the later place, the one leniency of the walk of today, see
+  [the amendment](#amendment-2026-12-19-an-iconic-weapon-in-two-places).
 - Date: 2026-12-19
 - Amends: [ADR 0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md),
   [ADR 0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md),
@@ -116,6 +118,18 @@ they are, so `linkToBuild` no longer puts a `~` back (`src/app/build-address.ts`
 Not verified: the page in a browser, and how chat apps other than GitHub render a code of today.
 GitHub's autolinker drops a trailing `_` from a link, which a code of today can end with as a `~` code
 could, so this decision neither causes nor fixes it.
+
+## Amendment (2026-12-19): an iconic weapon in two places
+
+The walk of today has one leniency after all. The planner let an iconic weapon into two weapon
+places up to 0.7.13, which wrote codes of today, so such links are out there. Since
+[ADR 0030's second amendment](0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md#amendment-2026-12-19-one-copy-of-an-iconic-weapon)
+the build holds an iconic weapon in one place, and a code of today, like a `~` or `.` code, opens
+with the later place's weapon left out together with its mod digits. Those digits are still checked
+against what the weapon takes on its own. So a build with an iconic weapon opens from more than one
+code of today, the one it is written as and any that also hold the weapon in a later empty place,
+and the address then holds the first. Every other digit of a code of today is still read back
+exactly.
 
 ## Sources
 

@@ -402,6 +402,52 @@ const secondWeaponDigit = (id: WeaponSlotId, tier = UNTIERED): bigint =>
   weaponSlotDigits(tier) ** BigInt(catalog.inventory.secondWeaponSlots.indexOf(weaponSlot(id)));
 const weaponNumber = (id: WeaponId): bigint =>
   BigInt(catalog.inventory.weapons.indexOf(catalog.inventory.weapon(id)) + 1);
+// The small armed build's pinned code in each layout, and the place it can hold a weapon in after
+// Weapon 1: its secondary weapon, or Weapon 2 in a `.` code, which has no secondary weapons.
+const SMALL_ARMED_LAYOUTS = [
+  {
+    mark: '',
+    value: valueOf(WRITTEN.dualArmed) % secondWeaponDigit('weapon-1-second'),
+    tier: UNTIERED,
+    later: 'weapon-1-second',
+    laterDigit: secondWeaponDigit('weapon-1-second'),
+  },
+  {
+    mark: '~',
+    value: valueOf(LOWERED_TIERS.smallArmed),
+    tier: TIERED,
+    later: 'weapon-1-second',
+    laterDigit: secondWeaponDigit('weapon-1-second', TIERED),
+  },
+  {
+    mark: '.',
+    value: valueOf(LEGACY.smallArmed),
+    tier: TIERED,
+    later: 'weapon-2',
+    laterDigit: weaponDigit('weapon-2', TIERED),
+  },
+] as const;
+type SmallArmedLayout = (typeof SMALL_ARMED_LAYOUTS)[number];
+// The small armed build's code in the layout with the first weapon in place of its Liberty, the
+// silencer kept, and the later weapon, if any, in the later place with a Pinpoint in its first mod
+// slot. A weapon slot's tier, scope and muzzle digits come between the weapon and that mod digit.
+const smallArmedWith = (
+  layout: SmallArmedLayout,
+  first: WeaponId,
+  later: WeaponId | null,
+  laterTierDigit = 0n,
+): string => {
+  const { mark, value, tier, laterDigit } = layout;
+  const weaponMods = catalog.inventory.mods.filter((mod) => mod.slot === 'weapon-mod');
+  const pinpoint = BigInt(weaponMods.indexOf(catalog.inventory.mod('pinpoint')) + 1);
+  const laterPlace =
+    later === null
+      ? 0n
+      : laterDigit * (weaponNumber(later) + 256n * (laterTierDigit + tier * 32n * 32n * pinpoint));
+  const firstWeapon =
+    (weaponNumber(first) - weaponNumber('liberty')) * weaponDigit('weapon-1', tier);
+  return codeOf(value + firstWeapon + laterPlace, mark);
+};
 
 describe('createBuildCodec', () => {
   it('writes a build with every skill at 60 and nothing else as A, and opens the ~A it wrote before as it', () => {
@@ -1016,6 +1062,66 @@ describe('createBuildCodec', () => {
 
     expect(decoded[0]?.weapon(weaponSlot('weapon-1-second'))?.weapon.id).toBe('overture');
     expect(decoded.slice(1)).toEqual([null, null]);
+  });
+
+  // Planners up to 0.7.13 let an iconic weapon into two places, and their links are out there.
+  // Lexington X-MOD2 is an iconic Power pistol with a muzzle and two mod slots.
+  it('opens a code of every layout holding an iconic weapon twice with the later place left out, its tier and mods too', () => {
+    const twice = SMALL_ARMED_LAYOUTS.map((layout) =>
+      smallArmedWith(
+        layout,
+        'lexington-x-mod2',
+        'lexington-x-mod2',
+        layout.tier === TIERED ? 3n : 0n,
+      ),
+    );
+    const once = SMALL_ARMED_LAYOUTS.map((layout) =>
+      smallArmedWith(layout, 'lexington-x-mod2', null),
+    );
+    const expected = smallArmedBuild();
+    expected.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('lexington-x-mod2'));
+    expected.fitMod(weaponSlot('weapon-1'), 'muzzle', catalog.inventory.mod('cs-1-taipan'));
+    const places = [...catalog.inventory.weaponSlots, ...catalog.inventory.secondWeaponSlots];
+
+    const decoded = twice.map((code) => codec.decode(code));
+
+    expect(
+      decoded.map((build) => places.map((each) => build?.weapon(each)?.weapon.id ?? null)),
+    ).toEqual(twice.map(() => ['lexington-x-mod2', null, null, null, null, null]));
+    expect(decoded.map((build) => build && codec.encode(build))).toEqual(
+      twice.map(() => codec.encode(expected)),
+    );
+    expect(once.map(opened)).toEqual(once.map(() => codec.encode(expected)));
+    expect(once[0]).toBe(codec.encode(expected));
+  });
+
+  it('keeps a weapon that is not iconic in both places of a code of every layout', () => {
+    const codes = SMALL_ARMED_LAYOUTS.map((layout) => smallArmedWith(layout, 'liberty', 'liberty'));
+    const expected = SMALL_ARMED_LAYOUTS.map(({ later }) => {
+      const build = smallArmedBuild();
+      build.equipWeapon(weaponSlot(later), catalog.inventory.weapon('liberty'));
+      build.fitMod(weaponSlot(later), 'mod-1', catalog.inventory.mod('pinpoint'));
+      return codec.encode(build);
+    });
+
+    expect(codes.map(opened)).toEqual(expected);
+    expect(codes[0]).toBe(expected[0]);
+  });
+
+  it('refuses a left-out iconic weapon with a mod it does not take or a tier it does not have', () => {
+    const [today, tilde] = SMALL_ARMED_LAYOUTS;
+    const lexington = (layout: SmallArmedLayout, tierDigit = 0n): bigint =>
+      valueOf(smallArmedWith(layout, 'lexington-x-mod2', 'lexington-x-mod2', tierDigit));
+    // Lexington X-MOD2 has no scope, and its ten tiers end the tier digit at 9.
+    const scope = (layout: SmallArmedLayout): bigint => layout.laterDigit * 256n * layout.tier;
+    const codes = [
+      codeOf(lexington(today) + scope(today)),
+      codeOf(lexington(tilde) + scope(tilde), '~'),
+      codeOf(lexington(tilde, 9n), '~'),
+      codeOf(lexington(tilde, 10n), '~'),
+    ];
+
+    expect(codes.map((code) => codec.decode(code) !== null)).toEqual([false, false, true, false]);
   });
 
   it('rejects a code with a quickhack and no cyberdeck', () => {

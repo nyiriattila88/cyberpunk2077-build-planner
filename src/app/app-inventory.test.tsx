@@ -751,6 +751,48 @@ describe('App inventory', () => {
     expect(picker(/^Weapons for Weapon 1, secondary weapon$/)).toBeInTheDocument();
   });
 
+  it('greys out the iconic weapon Weapon 1 holds in its secondary weapon list and in Weapon 2 list, and keeps it out on a click', async () => {
+    const code = codec.encode(dualBuild('3516'));
+    const { user, shown } = await openTab('Inventory', code);
+    const iconic = (list: RegExp): HTMLElement =>
+      within(picker(list)).getByRole('button', { name: /^3516/ });
+
+    await user.click(tile(/^Weapon 1, secondary weapon: empty$/));
+    const inSecondary = iconic(/^Weapons for Weapon 1, secondary weapon$/);
+    await user.click(inSecondary);
+    const secondaryState = [
+      inSecondary.getAttribute('aria-disabled'),
+      inSecondary.querySelector('.inv-item-reason')?.textContent,
+    ];
+    await user.keyboard('{Escape}');
+    await user.click(tile(/^Weapon 2: empty$/));
+    await user.type(screen.getByRole('searchbox', { name: 'Search weapons' }), '3516');
+    const inWeapon2 = iconic(/^Weapons for Weapon 2$/);
+    await user.click(inWeapon2);
+
+    expect(secondaryState).toEqual(['true', 'Already on Weapon 1']);
+    expect(inWeapon2).toHaveAttribute('aria-disabled', 'true');
+    expect(inWeapon2.querySelector('.inv-item-reason')).toHaveTextContent('Already on Weapon 1');
+    expect(shown.filter((each) => each !== code)).toEqual([]);
+  });
+
+  it('names the primary weapon that holds an iconic weapon in the secondary weapon list', async () => {
+    const build = dualBuild('3516');
+    build.equipWeapon(inventory.weaponSlot('weapon-1-second'), inventory.weapon('liberty'));
+    const { user } = await openTab('Inventory', codec.encode(build));
+
+    await user.click(tile(/^Weapon 1, secondary weapon: Liberty$/));
+    await user.click(screen.getByRole('button', { name: 'Change weapon' }));
+    const iconic = within(picker(/^Weapons for Weapon 1, secondary weapon$/)).getByRole('button', {
+      name: /^3516/,
+    });
+
+    expect(iconic).toHaveAttribute('aria-disabled', 'true');
+    expect(iconic.querySelector('.inv-item-reason')).toHaveTextContent(
+      'Already on Weapon 1, primary weapon',
+    );
+  });
+
   it('puts a secondary pistol in with Double Trouble, then greys it once the primary goes', async () => {
     const { user, shown } = await openTab('Inventory', codec.encode(dualBuild('liberty')));
     const second = inventory.weaponSlot('weapon-1-second');

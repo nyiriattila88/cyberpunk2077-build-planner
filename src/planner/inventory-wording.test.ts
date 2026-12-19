@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
 import { raiseToRow } from '../build/build-fixtures';
 import { createGameCatalog } from '../catalog/game-catalog';
+import type { WeaponSlotId } from '../data/inventory-slots';
 import {
   armWeaponRemoveLabel,
   armWeaponSummaryLabel,
@@ -87,16 +88,33 @@ describe('inventory wording', () => {
   });
 
   it('words every reason a secondary weapon stays closed or turns a weapon away, the perk by name', () => {
+    const build = dualBuild(null);
     const reasons = [
-      weaponBlockReason({ kind: 'no-perk', perk: catalog.perk('double-trouble') }),
-      weaponBlockReason({ kind: 'first-hand' }),
-      weaponBlockReason({ kind: 'not-dual-wieldable' }),
+      weaponBlockReason({ kind: 'no-perk', perk: catalog.perk('double-trouble') }, build),
+      weaponBlockReason({ kind: 'first-hand' }, build),
+      weaponBlockReason({ kind: 'not-dual-wieldable' }, build),
     ];
 
     expect(reasons).toEqual([
       'Needs Double Trouble',
       'Needs a Power pistol or revolver as the primary weapon',
       'Not a Power pistol or revolver',
+    ]);
+  });
+
+  it('names the slot or secondary weapon that holds an iconic weapon, the primary as such', () => {
+    const inUse = (id: WeaponSlotId) => ({ kind: 'in-use', slot: weaponSlot(id) }) as const;
+
+    expect([
+      weaponBlockReason(inUse('weapon-2'), dualBuild(null)),
+      weaponBlockReason(inUse('weapon-1-second'), dualBuild(null)),
+      weaponBlockReason(inUse('weapon-1'), dualBuild(null)),
+      weaponBlockReason(inUse('weapon-1'), dualBuild('overture')),
+    ]).toEqual([
+      'Already on Weapon 2',
+      'Already on Weapon 1, secondary weapon',
+      'Already on Weapon 1',
+      'Already on Weapon 1, primary weapon',
     ]);
   });
 

@@ -401,6 +401,70 @@ describe('Build second hands', () => {
   });
 });
 
+describe('Build iconic weapons', () => {
+  const places = [...inventory.weaponSlots, ...inventory.secondWeaponSlots];
+  // The weapon in each slot of the wheel, then in each secondary.
+  const held = (build: Build): (string | null)[] =>
+    places.map((each) => build.weapon(each)?.weapon.id ?? null);
+  const inUse = (id: WeaponSlotId) => ({ kind: 'in-use', slot: weaponSlot(id) });
+  // Double Trouble with the given weapons in Weapon 1, its secondary and Weapon 2.
+  const pistols = (first: WeaponId, secondary: WeaponId | null, other: WeaponId): Build => {
+    const build = dualWielder(first);
+    if (secondary !== null) build.equipWeapon(weaponSlot('weapon-1-second'), weapon(secondary));
+    build.equipWeapon(weaponSlot('weapon-2'), weapon(other));
+    return build;
+  };
+
+  it('keeps an iconic weapon out of every other slot and secondary weapon, as the game has one', () => {
+    const build = pistols('3516', null, 'liberty');
+    const others = (['weapon-2', 'weapon-1-second', 'weapon-2-second', 'weapon-3'] as const).map(
+      weaponSlot,
+    );
+
+    const blocks = others.map((each) => build.weaponBlock(each, weapon('3516')));
+    for (const each of others) build.equipWeapon(each, weapon('3516'));
+
+    expect(blocks).toEqual(others.map(() => inUse('weapon-1')));
+    expect(held(build)).toEqual(['3516', 'liberty', null, null, null, null]);
+  });
+
+  it('keeps a secondary iconic weapon out of the slots of the wheel and the other secondary weapons', () => {
+    const build = pistols('liberty', '3516', 'liberty');
+    const others = (['weapon-1', 'weapon-2', 'weapon-2-second'] as const).map(weaponSlot);
+
+    const blocks = others.map((each) => build.weaponBlock(each, weapon('3516')));
+    for (const each of others) build.equipWeapon(each, weapon('3516'));
+
+    expect(blocks).toEqual(others.map(() => inUse('weapon-1-second')));
+    expect(held(build)).toEqual(['liberty', 'liberty', null, '3516', null, null]);
+  });
+
+  it('lets the slot that holds an iconic weapon pick it again, and frees it once it goes', () => {
+    const build = pistols('liberty', '3516', 'liberty');
+    const second = weaponSlot('weapon-1-second');
+
+    const again = [
+      build.weaponBlock(second, weapon('3516')),
+      armed('3516').weaponBlock(weaponSlot('weapon-1'), weapon('3516')),
+    ];
+    build.equipWeapon(second, weapon('3516'));
+    const kept = held(build);
+    build.unequipWeapon(second);
+    build.equipWeapon(weaponSlot('weapon-2'), weapon('3516'));
+
+    expect(again).toEqual([null, null]);
+    expect(kept).toEqual(['liberty', 'liberty', null, '3516', null, null]);
+    expect(held(build)).toEqual(['liberty', '3516', null, null, null, null]);
+  });
+
+  it('lets a weapon that is not iconic sit in several places, as the game has copies', () => {
+    const build = pistols('liberty', 'liberty', 'liberty');
+    build.equipWeapon(weaponSlot('weapon-2-second'), weapon('liberty'));
+
+    expect(held(build)).toEqual(['liberty', 'liberty', null, 'liberty', 'liberty', null]);
+  });
+});
+
 describe('Build quickhacks', () => {
   it('has no quickhack slot without a cyberdeck', () => {
     const builds = [new Build(catalog), running('dynalar-sandevistan')];

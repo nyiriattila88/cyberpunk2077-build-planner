@@ -65,7 +65,10 @@ second hand, a `WeaponSlot` of its own, that takes a Power pistol or revolver be
 hand while the build has Double Trouble: `secondHandLock` and `weaponBlock` name what keeps it closed
 or a weapon out, and the second weapon goes once the perk goes, the first weapon goes or the first is
 replaced by one that cannot be dual wielded
-([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md)). `modSockets` lists the scope, muzzle and mod
+([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md)). An
+iconic weapon goes into one of the six places at most, as the game has one copy, and `weaponBlock`
+names the place that holds it
+([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md#amendment-2026-12-19-one-copy-of-an-iconic-weapon)). `modSockets` lists the scope, muzzle and mod
 slots the weapon has at its tier and `modBlock` names what keeps a mod out, an iconic mod another
 socket holds among them. A weapon stays at its
 highest tier, where every mod slot it has is open. The quickhack slots are the cyberdeck's at its tier, and
@@ -137,7 +140,12 @@ codes are the exception where a later rule would turn a shared link away: a lowe
 top, a perk digit between two levels opens the level below, and a cyberware item that an earlier
 slot's item excludes is left out with its tier
 ([ADR 0014](adr/0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md#amendment-2026-12-19-items-that-do-the-same-job)).
-A code of today is turned away for any of them.
+A code of today is turned away for any of them. One exception holds in every layout, a code of today
+included, as 0.7.13 and the planners before it wrote such links: an iconic weapon that an earlier
+weapon place holds is left out with its tier and mod digits, which must be what the weapon takes on
+its own
+([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md#amendment-2026-12-19-one-copy-of-an-iconic-weapon),
+[ADR 0032](adr/0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md#amendment-2026-12-19-an-iconic-weapon-in-two-places)).
 
 A named build adds a `.` and its name, the UTF-8 bytes in base64url: `<number>.<name>`, or
 `~<number>.<name>` and `.<number>.<name>` in an older code. The name is stored in one spelling (NFC, one space for any

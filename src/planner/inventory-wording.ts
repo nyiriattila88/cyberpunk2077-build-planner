@@ -110,8 +110,8 @@ export function weaponSlotName(slot: WeaponSlot, build: WeaponHolder): string {
   return isPrimaryWeapon(slot, build) ? `${wheel}, ${PRIMARY_WEAPON.toLowerCase()}` : wheel;
 }
 
-// Why a weapon cannot be the secondary, or why the secondary is closed, in a few words.
-export function weaponBlockReason(block: WeaponBlock): string {
+// Why a weapon cannot go into the slot, or why the secondary is closed, in a few words.
+export function weaponBlockReason(block: WeaponBlock, build: WeaponHolder): string {
   switch (block.kind) {
     case 'no-perk':
       return `Needs ${block.perk.name}`;
@@ -119,6 +119,8 @@ export function weaponBlockReason(block: WeaponBlock): string {
       return 'Needs a Power pistol or revolver as the primary weapon';
     case 'not-dual-wieldable':
       return 'Not a Power pistol or revolver';
+    case 'in-use':
+      return `Already on ${weaponSlotName(block.slot, build)}`;
   }
 }
 

@@ -93,7 +93,7 @@ function WeaponSlotCard({
 }): JSX.Element {
   const equipped = build.weapon(slot);
   const lock = build.secondHandLock(slot);
-  const reason = lock === null ? null : weaponBlockReason(lock);
+  const reason = lock === null ? null : weaponBlockReason(lock, build);
   const name = weaponSlotName(slot, build);
   let content: TileContent;
   let label: string;

@@ -5,6 +5,9 @@
   tile is the size of a weapon tile. The Code section below describes the `~` layout, and new codes
   leave out the secondary weapons' tier digits
   ([ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md)).
+  Amended again on 2026-12-19: an iconic weapon goes into one weapon place at most, and a code that
+  holds one in two places opens without the later place, see
+  [the second amendment](#amendment-2026-12-19-one-copy-of-an-iconic-weapon).
 - Date: 2026-12-16
 - Amends: [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)
@@ -110,6 +113,34 @@ out of the column's line, dual wielded or not. The stacked pair keeps the four p
 A secondary's weapon list opens filtered to the Power pistols and revolvers it takes, and the player
 can clear the filters.
 
+## Amendment (2026-12-19): one copy of an iconic weapon
+
+The owner found that the planner let the iconic pistol 3516 be the primary and the secondary weapon
+of Weapon 1 at once. The game has one copy of an iconic weapon, so it is held in one weapon place at
+most: one of the three slots of the wheel or their three secondary weapons. A weapon that is not
+iconic still goes into any number of places, as the game has copies of it.
+
+**Rule.** `Loadout.weaponBlock` names a fourth reason, `in-use`, with the place that holds the
+iconic weapon, as `modBlock` does for an iconic mod since the
+[2026-12-16 amendment of ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md#amendment-2026-12-16-an-iconic-mod-goes-into-one-socket-of-the-loadout).
+It comes after the secondary's own reasons, and `equipWeapon` refuses it as it refuses them. The
+place that holds the weapon can pick it again. The weapon list of every slot and secondary weapon
+greys the weapon out with "Already on" and the holder's name from `weaponSlotName`: "Weapon 1" while
+its secondary is empty, "Weapon 1, primary weapon" while the secondary holds a weapon, and
+"Weapon 1, secondary weapon".
+
+**Code.** The planner wrote such codes up to 0.7.13, in every layout: a `.` code with the weapon in
+two slots of the wheel, a `~` code or a code of today in any two of the six places. They still open.
+Decoding equips the places in the code's order, so the earlier place keeps the weapon and the later
+place is left out with its tier digit and its mod digits, the way an excluded cyberware item is left
+out ([ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md#amendment-2026-12-19-items-that-do-the-same-job)).
+Those digits must still be what the weapon takes on its own, read on a slot of the wheel of an empty
+build, so a digit no planner wrote is refused. The rest of the build opens unchanged, and the
+address then holds its code without the later place. For one check to see a weapon and its mods,
+the digits of a weapon place are read as one field whose radix is the product of theirs, the same
+number, so no code changed (`src/build/build-code.ts`). `equipWeapon` still refuses the second copy,
+only the decoder reads past it.
+
 ## Sources
 
 - `src/data/perks.ts:2217@47f5f4f`, `src/data/weapon-damage-bonuses.ts:33,227@47f5f4f`
@@ -120,3 +151,4 @@ can clear the filters.
   `src/planner/loadout-summary.tsx:145@47f5f4f`
 - The owner's rule, given in chat on 2026-12-16
 - The owner's screenshot of the game's dual wield inventory screen, shared in chat on 2026-12-19
+- The owner's report of 3516 as both weapons of Weapon 1, given in chat on 2026-12-19

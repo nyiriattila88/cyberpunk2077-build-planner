@@ -50,6 +50,13 @@ type Field = {
 // A digit of an older layout that the build no longer holds, which decoding reads past.
 type Skipped = { readonly radix: number; readonly skipped: true };
 
+// A digit a code holds for a field, which decoding has written into the build.
+type Written = { readonly field: Field; readonly digit: number };
+
+// The decoded build holds the digit when it reads it back, or when the field accepts it.
+const holds = (build: BuildView, { field, digit }: Written): boolean =>
+  field.accepts === undefined ? field.read(build) === digit : field.accepts(build, digit);
+
 // What a code's mark says about the digits that follow it. The longest number is worked out from the
 // radices, so pasted junk is turned away before any arithmetic.
 type Layout = {
@@ -229,6 +236,56 @@ function weaponFields(catalog: Catalog, slot: WeaponSlot, dialect: Dialect): rea
   ];
 }
 
+// Several digits as one field of the product of their radices, which is the same number, so one check
+// sees them together. The product has to stay a safe integer, as a field's digit is a number.
+function joinedField(fields: readonly Field[]): Field {
+  const radix = fields.reduce((product, field) => product * field.radix, 1);
+  if (!Number.isSafeInteger(radix)) {
+    throw new Error(`Joined build code digits of radix ${String(radix)} pass a safe integer`);
+  }
+  const split = (digit: number): readonly Written[] => {
+    let rest = digit;
+    return fields.map((field) => {
+      const part = rest % field.radix;
+      rest = Math.floor(rest / field.radix);
+      return { field, digit: part };
+    });
+  };
+  return {
+    radix,
+    read: (build) =>
+      fields.reduceRight((value, field) => value * field.radix + field.read(build), 0),
+    write: (build, digit) => {
+      for (const part of split(digit)) part.field.write(build, part.digit);
+    },
+    accepts: (build, digit) => split(digit).every((part) => holds(build, part)),
+  };
+}
+
+// A weapon slot's or second hand's digits as one field. An iconic weapon that a place earlier in the
+// walk holds, which a link written up to 0.7.13 can hold twice, is left out with its tier and mods, so
+// the rest of the build still opens. Those digits must be what the weapon takes on its own, on a slot
+// of the wheel of an empty build, so a digit no planner wrote is still refused.
+function weaponPlaceField(catalog: Catalog, slot: WeaponSlot, dialect: Dialect): Field {
+  const place = joinedField(weaponFields(catalog, slot, dialect));
+  const wheel = slot.main ?? slot;
+  const alone = joinedField(weaponFields(catalog, wheel, dialect));
+  return {
+    ...place,
+    accepts: (build, digit) => {
+      if (holds(build, { field: place, digit })) return true;
+      const scratch = new Build(catalog);
+      alone.write(scratch, digit);
+      const weapon = scratch.weapon(wheel)?.weapon;
+      return (
+        weapon !== undefined &&
+        build.weaponBlock(slot, weapon)?.kind === 'in-use' &&
+        holds(scratch, { field: alone, digit })
+      );
+    },
+  };
+}
+
 // A quick access slot's item digit: 0 for an empty slot or the taker it shows without a choice, then
 // the item's place in the slot's list, then past the items a chosen taker's place in `takenBy`, which
 // no code written before a taker could be chosen holds. Writing goes through the rules, so a taker
@@ -381,23 +438,20 @@ function walks(catalog: Catalog): {
 } {
   const parts = (dialect: Dialect) => ({
     character: characterFields(catalog, dialect),
-    weapons: catalog.inventory.weaponSlots.map((slot) => weaponFields(catalog, slot, dialect)),
+    weapons: catalog.inventory.weaponSlots.map((slot) => weaponPlaceField(catalog, slot, dialect)),
     quick: quickFields(catalog, dialect),
-    seconds: catalog.inventory.secondWeaponSlots.flatMap((slot) =>
-      weaponFields(catalog, slot, dialect),
+    seconds: catalog.inventory.secondWeaponSlots.map((slot) =>
+      weaponPlaceField(catalog, slot, dialect),
     ),
   });
   const now = parts(CURRENT);
   const tiered = parts(TIERED);
-  const alternative = (tiered.weapons[0] ?? []).map(({ radix }): Skipped => ({
-    radix,
-    skipped: true,
-  }));
-  const alternatives = Array.from({ length: LEGACY_ALTERNATIVE_SLOTS }, () => alternative).flat();
+  const alternative: Skipped = { radix: tiered.weapons[0]?.radix ?? 1, skipped: true };
+  const alternatives = Array.from({ length: LEGACY_ALTERNATIVE_SLOTS }, () => alternative);
   return {
-    current: [...now.character, ...now.weapons.flat(), ...now.quick, ...now.seconds],
-    tilde: [...tiered.character, ...tiered.weapons.flat(), ...tiered.quick, ...tiered.seconds],
-    legacy: [...tiered.character, ...tiered.weapons.flat(), ...alternatives, ...tiered.quick],
+    current: [...now.character, ...now.weapons, ...now.quick, ...now.seconds],
+    tilde: [...tiered.character, ...tiered.weapons, ...tiered.quick, ...tiered.seconds],
+    legacy: [...tiered.character, ...tiered.weapons, ...alternatives, ...tiered.quick],
   };
 }
 
@@ -475,7 +529,9 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
 // Writes a build as one mixed-radix number in base64url with no mark, and a named build adds a `.`
 // and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
 // exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
-// one spelling whose every digit the result holds. A `~` or `.` code is read with its own layout and
+// one spelling whose every digit the result holds. In every layout, an iconic weapon that an earlier
+// place holds is left out with its digits, as planners up to 0.7.13 wrote it twice, so such a code
+// and the code without it open the same build. A `~` or `.` code is read with its own layout and
 // the same checks, but for the tier digits of the cyberware, the weapons and the quick access items,
 // which open a lower tier as the top, a perk digit between two levels, which opens the level below,
 // and a cyberware item an earlier slot's item excludes, which is left out.
@@ -511,7 +567,7 @@ export function createBuildCodec(catalog: Catalog): BuildCodec {
     // its skills give reads back differently and is refused.
     build.maxSkills();
     build.rename(name);
-    const digits: { readonly field: Field; readonly digit: number }[] = [];
+    const digits: Written[] = [];
     for (const field of read.walk) {
       const radix = BigInt(field.radix);
       const digit = Number(rest % radix);
@@ -521,9 +577,7 @@ export function createBuildCodec(catalog: Catalog): BuildCodec {
       digits.push({ field, digit });
     }
     if (rest !== 0n) return null;
-    const held = ({ field, digit }: { readonly field: Field; readonly digit: number }): boolean =>
-      field.accepts === undefined ? field.read(build) === digit : field.accepts(build, digit);
-    return digits.every(held) ? build : null;
+    return digits.every((each) => holds(build, each)) ? build : null;
   };
 
   return { encode, decode };
