@@ -16,7 +16,7 @@ import {
 import { PICK_WEAPON_ID, socketTileId } from './inventory-ids';
 import { ModDetails } from './mod-details';
 import { SlotTile, type TileContent } from './slot-tile';
-import { tierRarity } from './tile-rarity';
+import { modRarity, tierRarity } from './tile-rarity';
 import { WeaponFacts } from './weapon-facts';
 import { WeaponStatBars } from './weapon-stat-bars';
 
@@ -60,7 +60,7 @@ function SocketTile({
     content = {
       kind: 'filled',
       picture: modIconUrl(mod.id),
-      rarity: mod.iconic ? 'legendary' : tierRarity(mod.minTier ?? '5'),
+      rarity: modRarity(mod),
       badge: '',
     };
     label = `${name}: ${mod.name}`;
