@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.7.12 - 2026-12-19
+
+- A weapon slot that holds two weapons names them Primary weapon and Secondary weapon, as the game
+  does, and the secondary tile is as large as the primary one. The secondary weapon's list opens
+  filtered to Power pistols and revolvers.
+- The Arm cyberware tile's picture sits inside its frame again.
+- Smart Link and the Johnny's Special, Together Forever and Tyger Claws Dermal Imprint tattoos all
+  enable smart targeting, so only one of them can be installed. A link shared before keeps the first
+  of them.
+- A weapon mod's tile takes the colour of its top tier, so Kanetsugu reads legendary.
+- The weapon comparison shows on both sides how far each number is from the other, such as +8 and
+  -8, with the better value and bar in green and the worse in red.
+- The comparison also weighs the Bleed, Burn, Shock and Poison chance whenever either weapon has one,
+  a weapon without it reading 0%. A weapon's detail and card list its chances.
+- The weapon detail line no longer names the manufacturer.
+
 ## 0.7.11 - 2026-12-17
 
 - The attunement filter of a cyberware slot reads All attunements while nothing is chosen, and counts
