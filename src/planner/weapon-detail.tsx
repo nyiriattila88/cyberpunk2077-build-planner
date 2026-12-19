@@ -142,7 +142,6 @@ export function WeaponDetail({
           <p className="inv-detail-class">
             {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
             {weapon.iconic && ' · Iconic'}
-            {weapon.manufacturer !== null && ` · ${weapon.manufacturer}`}
           </p>
           <WeaponStatBars weapon={weapon} weapons={weapons} />
           <div className="inv-detail-actions">

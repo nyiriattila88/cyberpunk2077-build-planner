@@ -516,7 +516,7 @@ describe('App inventory', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent);
 
-    expect(within(detail).getByText('Hansen Armory', { exact: false })).toBeInTheDocument();
+    expect(within(detail).getByText('Pistol · Tech · Iconic')).toBeInTheDocument();
     expect(within(detail).getByText('Charge time').nextElementSibling).toHaveTextContent('1 s');
     expect(within(detail).getByText('Armor penetration').nextElementSibling).toHaveTextContent(
       '+75%',
