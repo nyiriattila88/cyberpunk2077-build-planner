@@ -345,11 +345,11 @@ export const WEAPONS = [
     weight: 4.3,
     statusChances: { bleed: 10 },
     iconicMod: [
-      'The closer the target, the higher the Crit chance and Bleeding chance.',
-      "Hits to an enemy's torso deal more damage.",
+      'Within 10 meters, Crit Chance and Bleeding chance rise the closer the target is, by up to 33%.',
+      "Hits to an enemy's torso deal 122.5% more damage.",
     ],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Crit Damage +50% at all times.'],
   },
   {
     id: 'crimestopper',
@@ -410,11 +410,17 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.3,
     iconicMod: [
-      'Every powerful hit costs the user some Health.',
-      'When Health is low, rounds Poison enemies.',
+      "Every shot drains 5% of the user's Health.",
+      {
+        text: 'Below 40% Health, hits Poison enemies for 7 seconds:',
+        points: [
+          'Chemical damage of 8% of Health each second',
+          'No double jump, dodge, dash or sprint',
+        ],
+      },
     ],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Fires 2-round bursts.'],
   },
   {
     id: 'dying-night',
@@ -441,9 +447,9 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
-    iconicMod: ['Damage is increased while moving.', 'Rapid hits guarantee Shock.'],
+    iconicMod: ['Damage rises with Movement Speed, by up to 25%.', 'Rapid hits guarantee Shock.'],
     intrinsicMod: [],
-    notes: [],
+    notes: ['The bayonet makes Quick Melee Attacks deal 150% more damage.'],
   },
   {
     id: 'genjiroh',
@@ -473,9 +479,11 @@ export const WEAPONS = [
     statusChances: { shock: 20 },
     iconicMod: [
       'Fires 4 rounds per burst.',
-      'Larger magazine and faster projectiles.',
+      'Magazine size +6.',
+      'Faster projectiles.',
       'Can lock onto 4 targets at the same time when aiming.',
-      'Projectiles deal additional Electrical damage and have a higher chance to apply Shock.',
+      'Projectiles deal additional Electrical damage.',
+      'Shock chance 10%, 20% from tier 5.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -719,8 +727,10 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.3,
     iconicMod: [
-      'Ricochet works even without the required cyberware.',
-      'Reduced recoil and increased rate of fire, with a smaller magazine.',
+      'Ricochet works even without the Ballistic Coprocessor cyberware.',
+      'Projectiles ricochet one extra time, with a 25 degrees wider search angle.',
+      'Reduced recoil and increased rate of fire, with a magazine 2 rounds smaller.',
+      'Crit Chance +10%.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -751,7 +761,10 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.3,
     iconicMod: [
-      'Each headshot briefly increases Crit Chance and Burn chance.',
+      {
+        text: 'Each headshot gives, for 3 seconds, stacking up to 10 times:',
+        points: ['Crit Chance +10%', 'Burn chance +10%'],
+      },
       'Single Wield: headshots are banked and give that many extra bullets when the weapon is next equipped.',
       'Dual Wield: headshots instantly add extra ammo to the other weapon, up to 10 bullets.',
     ],
@@ -783,9 +796,12 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
-    iconicMod: ['Can take additional modification.', 'Improved weapon handling.'],
+    iconicMod: ['Can take up to 2 mods.', 'Improved weapon handling.'],
     intrinsicMod: [],
-    notes: [],
+    notes: [
+      'Headshot Damage Multiplier +50% at all times.',
+      'Comes with a ClearVue Mk.8 Long Scope that cannot be removed.',
+    ],
   },
   {
     id: 'liberty',
@@ -814,7 +830,7 @@ export const WEAPONS = [
     weight: 4.3,
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Semi-automatic with a 14-round magazine.'],
   },
   {
     id: 'lizzie',
@@ -842,8 +858,8 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.3,
     iconicMod: [
-      'Fires one extra round per shot.',
-      'Fires more rounds per shot when fully charged.',
+      'Fires 4 rounds per burst instead of 3, in a diamond pattern instead of a triangle.',
+      'A full charge fires 5 shots instead of 4.',
     ],
     intrinsicMod: ['Fires in a burst when fully charged.'],
     notes: [],
@@ -917,7 +933,17 @@ export const WEAPONS = [
     weight: 4.3,
     iconicMod: [],
     intrinsicMod: ['Fires in a burst when fully charged.'],
-    notes: [],
+    notes: [
+      {
+        text: 'BARGHEST variant:',
+        points: [
+          '+25% Armor Penetration',
+          '12-round magazine',
+          'Shorter effective range',
+          'Worse handling',
+        ],
+      },
+    ],
   },
   {
     id: 'nue',
@@ -978,11 +1004,14 @@ export const WEAPONS = [
     weight: 4.3,
     iconicMod: [
       'Fires a burst of two explosive rounds.',
-      'Hits have a higher chance of dismemberment.',
-      'Each dismemberment increases Crit Chance and the chance to apply Bleeding.',
+      'Hits have an 800% higher chance of dismemberment.',
+      {
+        text: 'Each dismemberment gives, for 10 seconds, stacking up to 5 times:',
+        points: ['Crit Chance +10%', 'Bleeding chance +10%', 'Lock-on time -5%'],
+      },
     ],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Crit Damage +50% at all times.'],
   },
   {
     id: 'pariah',
@@ -1045,7 +1074,12 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.3,
     statusChances: { bleed: 20 },
-    iconicMod: ['Bullets have a higher chance to apply Bleeding.', 'Every shot costs eddies.'],
+    iconicMod: [
+      'Bullets have a 10% chance to apply Bleeding, 20% from tier 5.',
+      'Every shot costs 1 eddie instead of Handgun Ammo.',
+      'Magazine size 20.',
+      'Headshot Damage Multiplier 200%.',
+    ],
     intrinsicMod: [],
     notes: [],
   },
@@ -1111,7 +1145,13 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
-    iconicMod: ['When Health is very low, weapon handling improves and all hits are Crits.'],
+    iconicMod: [
+      {
+        text: 'Below 40% Health:',
+        points: ['Headshot Damage Multiplier +50%', 'Base damage +10%', 'No recoil'],
+      },
+      'Below 25% Health, Crit Chance +100%, so every hit is a Crit.',
+    ],
     intrinsicMod: [],
     notes: [],
   },
@@ -1241,7 +1281,15 @@ export const WEAPONS = [
     weight: 4.3,
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: [
+      {
+        text: 'After 50 kills or 50 incapacitations, whichever comes first, Skippy asks to talk:',
+        points: [
+          '50 kills first switches it to Puppy-Loving Pacifist mode for good',
+          '50 incapacitations first gives V a choice',
+        ],
+      },
+    ],
   },
   {
     id: 'slaught-o-matic',
@@ -1270,7 +1318,7 @@ export const WEAPONS = [
     weight: 4.3,
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Fully automatic with a 36-round magazine.'],
   },
   {
     id: 'tamayura',
@@ -1299,7 +1347,7 @@ export const WEAPONS = [
     weight: 4.3,
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Semi-automatic heavy pistol with an 8-round magazine and a slow reload.'],
   },
   {
     id: 'ticon',
@@ -1395,7 +1443,12 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.6,
     iconicMod: [
-      'Hip firing and landing a headshot right after drawing the weapon guarantees Crit Damage.',
+      'Hip firing and landing a headshot within 2.5 seconds of drawing the weapon guarantees a Crit.',
+      'An enemy hit this way takes 50% more Crit Damage.',
+      {
+        text: 'Without aiming down sights:',
+        points: ['Much better weapon handling', 'Headshots deal 50% more damage'],
+      },
     ],
     intrinsicMod: ['+50% Crit Damage.'],
     notes: [],
@@ -1428,7 +1481,11 @@ export const WEAPONS = [
     statusChances: { shock: 20 },
     iconicMod: [
       'Has a full-auto mode.',
-      'Successive hits after short intervals knock enemies to the ground.',
+      'A hit adds 33% Shock chance for 2 seconds, up to 3 stacks.',
+      {
+        text: 'While the Shock chance is 75% or higher:',
+        points: ['Damage +33%', '10% chance to knock enemies down'],
+      },
     ],
     intrinsicMod: ['+20% Shock chance.'],
     notes: [],
@@ -1493,6 +1550,9 @@ export const WEAPONS = [
     iconicMod: [
       'The cylinder holds a single explosive round.',
       'Reloads automatically when you perform a Quick Melee Attack.',
+      'Damage +260%.',
+      'Effective range -50%.',
+      'Reload time +20%.',
     ],
     intrinsicMod: ['Fires explosive rounds, but cannot penetrate cover.', '+50% Crit Damage.'],
     notes: [],
@@ -1522,9 +1582,12 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.6,
-    iconicMod: ['Fully customizable.'],
+    iconicMod: [
+      'Fully customizable, with up to 4 mods.',
+      "Longer barrel and twice the base variant's magazine size.",
+    ],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Gains one more mod slot with each tier upgrade.'],
   },
   {
     id: 'crash',
@@ -1552,10 +1615,10 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.6,
     iconicMod: [
-      'Charging briefly while aiming enables full auto mode.',
-      'Lower recoil.',
-      'Lower bullet spread.',
-      'Lower fire rate.',
+      'Charging while aiming switches to full auto after 0.5 seconds, firing until the trigger is released or the cylinder is empty.',
+      'Recoil -40%.',
+      'Bullet spread -50%.',
+      'Fire rate -20%.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -1587,7 +1650,7 @@ export const WEAPONS = [
     weight: 4.6,
     iconicMod: [
       'Fires 3 explosive rounds per shot.',
-      'Higher dismemberment chance, at the cost of increased spread and recoil.',
+      'Dismemberment chance +300%, at the cost of increased spread and recoil.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -1679,8 +1742,9 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.6,
     iconicMod: [
-      'Each hit has a chance to upload a random quickhack to an enemy.',
+      'Hits upload a random quickhack to the enemy with a 2% chance, 0.5% against Bosses.',
       'The stronger the quickhack, the smaller the upload chance.',
+      'Reload time +10%.',
     ],
     intrinsicMod: ['Fires in full auto when fully charged.'],
     notes: [],
@@ -1975,7 +2039,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5,
-    iconicMod: ['Fires high-penetration rounds.', 'Increased damage to enemy limbs.'],
+    iconicMod: ['Fires high-penetration rounds.', 'Damage to enemy limbs +40%.'],
     intrinsicMod: [],
     notes: [],
   },
@@ -2105,7 +2169,10 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 5,
     statusChances: { shock: 20 },
-    iconicMod: ['Rounds deal Electrical damage with a chance to disable enemy cyberware.'],
+    iconicMod: [
+      'Rounds deal Electrical damage.',
+      'Hits upload the Cyberware Malfunction quickhack with a 10% chance.',
+    ],
     intrinsicMod: ['+20% Shock Chance.'],
     notes: [],
   },
@@ -2198,7 +2265,12 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5,
-    iconicMod: ['Allows additional modification and gives improved handling.'],
+    iconicMod: [
+      'Can take up to 2 mods.',
+      'Improved weapon handling.',
+      'Headshot Damage Multiplier +25%.',
+      'Effective range +25%.',
+    ],
     intrinsicMod: [],
     notes: [],
   },
@@ -2308,8 +2380,15 @@ export const WEAPONS = [
     lockOnSeconds: 1.2,
     weight: 5,
     iconicMod: [
-      'Crit Chance grows the longer the weapon keeps firing.',
-      'Comes with its own custom silencer.',
+      {
+        text: 'With a Smart Link installed, each shot gives, for 0.5 seconds, stacking up to 6 times:',
+        points: ['Attack speed +5%', 'Crit Chance +4%'],
+      },
+      {
+        text: 'Comes with its own custom silencer:',
+        points: ['+220% damage when shooting from stealth', 'Headshot Damage Multiplier +35%'],
+      },
+      'Fires 4-round bursts when aiming.',
     ],
     intrinsicMod: ['Fire rate rises on every consecutive shot.'],
     notes: [],
@@ -2339,7 +2418,14 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5,
-    iconicMod: ['Fires almost 1000 rounds per minute.'],
+    iconicMod: [
+      'Fires almost 1000 rounds per minute.',
+      'Magazine size 90.',
+      'Attack speed +25%.',
+      'Worse weapon handling and slower reloads.',
+      'Projectiles ricochet one extra time even without the Ballistic Coprocessor, with a 5 degrees narrower search angle.',
+      'Deals 30% less damage to vehicles.',
+    ],
     intrinsicMod: [],
     notes: [],
   },
@@ -2370,7 +2456,7 @@ export const WEAPONS = [
     weight: 5,
     statusChances: { burn: 30 },
     iconicMod: [
-      'Fires explosive rounds.',
+      'Fires explosive rounds in 3-round bursts.',
       'Automated targeting guides bullets to up to 3 targets while aiming.',
     ],
     intrinsicMod: ['+30% Burn Chance.'],
@@ -2504,7 +2590,7 @@ export const WEAPONS = [
     weight: 5,
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Bullpup SMG that fires 3-round bursts from a 30-round magazine.'],
   },
   {
     id: 'yinglong',
@@ -2533,7 +2619,8 @@ export const WEAPONS = [
     weight: 5,
     statusChances: { shock: 20 },
     iconicMod: [
-      'Deals additional Electrical damage with a small chance to apply an EMP on impact.',
+      'Rounds deal Electrical damage.',
+      'Each hit has a 6.6% chance to set off an EMP within 3 meters of the enemy, which deals Electrical damage and briefly disables cyberware.',
     ],
     intrinsicMod: ['+20% Shock Chance.'],
     notes: [],
@@ -2629,9 +2716,18 @@ export const WEAPONS = [
     lockOnSeconds: 1.2,
     weight: 9.6,
     iconicMod: [
-      'Rocket launcher that fires explosive rounds and can smart-target up to 6 enemies simultaneously.',
+      'Rocket launcher that always fires both shells, 8 explosive projectiles in all, and can smart-target up to 6 enemies simultaneously.',
+      'Each projectile explodes for Thermal damage within 2.5 meters, often wounding and dismembering, with a small chance of Burning.',
       'The blast can also hurt the user.',
-      'At low Health, reload speed and Burn chance are increased.',
+      {
+        text: 'Below 25% Health:',
+        points: [
+          'Reload time -40%',
+          'Crit Chance +50%',
+          '20% chance to apply Burning',
+          'Damage taken -45%',
+        ],
+      },
     ],
     intrinsicMod: [
       {
@@ -2668,7 +2764,7 @@ export const WEAPONS = [
     weight: 9.6,
     statusChances: { bleed: 20 },
     iconicMod: [
-      'Dismemberment chance is 6% per projectile.',
+      'Dismemberment chance is 6% per projectile, up to 36% when all 6 projectiles hit.',
       'Bleed chance +20%.',
       'Knockdown chance +10%.',
       {
@@ -3091,8 +3187,12 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 9.6,
     iconicMod: [
-      'Gives the weapon extra lightness and precision.',
-      'When enemies get close, Shock and Knockdown chance are increased.',
+      'Weapon handling +40%.',
+      'Reload time -15%.',
+      {
+        text: 'With an enemy within 3 meters:',
+        points: ['Shock chance +33%', 'Knockdown chance +200%'],
+      },
     ],
     intrinsicMod: [
       'Pellet spread becomes a uniform, predictable pattern, which improves accuracy.',
@@ -3188,8 +3288,12 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 9.6,
     iconicMod: [
-      'Point-blank shots are guaranteed Crit Hits.',
-      'Shooting an enemy in the torso increases reload speed and movement speed.',
+      'Fires both barrels with one trigger pull.',
+      'Hits within 2.5 meters are guaranteed Crit Hits.',
+      {
+        text: 'A torso hit gives, for 6 seconds, stacking up to 5 times:',
+        points: ['Movement speed +3.6%', 'Reload time -5%'],
+      },
     ],
     intrinsicMod: [],
     notes: [],
@@ -3220,12 +3324,24 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 9.6,
     iconicMod: [
-      'Fires a single round instead of pellets, and a unique scope gives very high accuracy for its range.',
+      'Fires a single slug instead of pellets, and a unique scope gives very high accuracy for its range.',
+      {
+        text: 'Slug rounds:',
+        points: [
+          'Range +33%',
+          'Crit Chance +25%',
+          'Crit Damage +50%',
+          'Base damage -10%',
+          'Magazine size 6 instead of 8',
+          'Knockdown chance -20%',
+          'Reload time +10%',
+        ],
+      },
       {
         text: 'A headshot:',
         points: [
-          'Momentarily raises reload speed',
-          'Momentarily raises accuracy',
+          'Reload speed +25% for 5 seconds',
+          'Accuracy +10% for 5 seconds',
           'Makes the next headshot deal Crit Damage',
         ],
       },
@@ -3291,11 +3407,18 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 7.2,
     iconicMod: [
-      'Shots to limbs have increased Crit Chance.',
-      'Weapon handling is improved while running, jumping or sliding, together with increased damage and Bleeding.',
+      'Shots to limbs have +20% Crit Chance.',
+      {
+        text: 'While running, jumping or sliding:',
+        points: [
+          'Weapon handling +60%',
+          'Damage up to +10%, rising with Movement Speed',
+          'Bleeding chance +15%',
+        ],
+      },
     ],
     intrinsicMod: [],
-    notes: [],
+    notes: ['40-round magazine.', '+25% Armor Penetration as a BARGHEST weapon.'],
   },
   {
     id: 'chinook',
@@ -3465,12 +3588,18 @@ export const WEAPONS = [
     weight: 7.2,
     statusChances: { poison: 20 },
     iconicMod: [
-      'Can smart-target up to 5 enemies at the same time, at the cost of accuracy.',
-      'Bullets may cause Chemical explosions that can apply heavy Poison effects.',
+      'Can smart-target up to 5 enemies at the same time with a Smart Link or similar cyberware, at the cost of accuracy.',
+      {
+        text: 'An enemy it neutralizes has a 6.6% chance to explode, Poisoning everyone within 3 meters for 7 seconds:',
+        points: [
+          'Chemical damage of 8% of Health each second',
+          'No double jump, dodge, dash or sprint',
+        ],
+      },
     ],
     intrinsicMod: [
       'Smart rounds hit harder, but each round has a chance to lose its lock and miss.',
-      '+20% Poison Chance.',
+      '+20% Poison Chance at tier 5, +10% below it.',
     ],
     notes: [],
   },
@@ -3660,7 +3789,11 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 7.2,
-    iconicMod: ['Allows additional modification of the weapon and improves its handling.'],
+    iconicMod: [
+      'Can take up to 2 mods.',
+      'Improved weapon handling.',
+      'Headshot Damage Multiplier +50%.',
+    ],
     intrinsicMod: [],
     notes: [],
   },
@@ -3735,7 +3868,12 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 7.2,
     iconicMod: [
-      'Dismembering an enemy increases Crit Chance against that enemy.',
+      'Dismemberment chance +400%.',
+      'Knockdown chance +10%.',
+      {
+        text: 'Dismembering an enemy gives, for 10 seconds, stacking up to 5 times:',
+        points: ['Crit Chance +5%', 'Attack speed -5%'],
+      },
       'Fire rate is uneven, which hinders aim.',
     ],
     intrinsicMod: [],
@@ -3768,7 +3906,7 @@ export const WEAPONS = [
     weight: 7.2,
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Burst-fire assault rifle with a 21-round magazine.'],
   },
   {
     id: 'pit-bull',
@@ -3863,8 +4001,11 @@ export const WEAPONS = [
     weight: 7.2,
     statusChances: { burn: 30 },
     iconicMod: [],
-    intrinsicMod: ['+30% Burn Chance.'],
-    notes: [],
+    intrinsicMod: ['+30% Burn Chance at tier 5, +20% below it.'],
+    notes: [
+      'Magazine size +20.',
+      'Fires explosive rounds that deal Thermal damage in a 3 meter radius but cannot ricochet.',
+    ],
   },
   {
     id: 'umbra-x-mod2',
@@ -3992,7 +4133,11 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 11.5,
-    iconicMod: ['Allows additional modification of the weapon and improves its handling.'],
+    iconicMod: [
+      'Can take up to 2 mods.',
+      'Improved weapon handling.',
+      'Magazine size reduced to 50.',
+    ],
     intrinsicMod: [
       {
         text: 'Heavy weapon, while in use:',
@@ -4000,7 +4145,7 @@ export const WEAPONS = [
       },
       'Fires explosive rounds.',
     ],
-    notes: [],
+    notes: ['Comes with an SO-21 Saika Long Scope installed.'],
   },
   {
     id: 'wild-dog',
@@ -4103,7 +4248,11 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 7.8,
-    iconicMod: ['Allows additional modification of the weapon and improves its handling.'],
+    iconicMod: [
+      'Can take up to 2 mods.',
+      'Improved weapon handling.',
+      'Fires 3 shots per trigger pull instead of 6.',
+    ],
     intrinsicMod: [],
     notes: [],
   },
@@ -4263,8 +4412,9 @@ export const WEAPONS = [
     weight: 7.8,
     statusChances: { poison: 20 },
     iconicMod: [
-      'Fires 2 projectiles per shot and deals Chemical damage with an increased chance to apply Poison.',
-      'Charged shots deal more damage.',
+      'Fires 2 projectiles per shot.',
+      'Deals Chemical damage, with a 10% higher chance to apply Poison.',
+      'Charged shots deal 100% more damage.',
     ],
     intrinsicMod: ['+20% Poison Chance.'],
     notes: [],
@@ -4473,14 +4623,17 @@ export const WEAPONS = [
     statusChances: { burn: 40 },
     iconicMod: [
       'Fires bullets packed with explosives that set enemies on fire.',
-      'The more enemies burning at once, the faster you reload and the higher your Crit Chance.',
+      {
+        text: 'Each enemy affected by Burning gives, for 5 seconds, stacking up to 3 times:',
+        points: ['Crit Chance +16.6%', 'Reload speed +10%'],
+      },
     ],
     intrinsicMod: [
       {
         text: 'Very heavy weapon:',
         points: [
-          'Much lower movement speed',
-          'Much lower jump height',
+          'Movement speed -15%',
+          'Jump height -15%',
           'No sprinting',
           'No dodging',
           'No dashing',
@@ -4559,7 +4712,13 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 11.7,
-    iconicMod: ['Increases reload speed.', 'Comes with a custom silencer.'],
+    iconicMod: [
+      'Magazine size 5 instead of 4.',
+      'Reload time -15%.',
+      'Damage -30%.',
+      'Comes with a custom silencer.',
+      'Comes with an HPO Kanone MAX Mk.77 Sniper Scope that cannot be removed.',
+    ],
     intrinsicMod: [],
     notes: [],
   },
@@ -4796,7 +4955,10 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.5,
     iconicMod: [
-      'While Optical Camo is active, hitting an enemy causes Bleeding that lasts longer than usual.',
+      {
+        text: 'While Optical Camo is active, hits cause Bleeding for 16 seconds:',
+        points: ['Drains 4% of Health every 0.5 seconds', 'No double jump, dodge or dash'],
+      },
     ],
     intrinsicMod: [],
     notes: [],
@@ -4862,7 +5024,7 @@ export const WEAPONS = [
     iconicMod: [
       'The final hit of a combo is a guaranteed Crit.',
       'While Optical Camo is active, every hit is a Crit and lets you leap at the target.',
-      'Deals increased damage to Elite enemies.',
+      'Damage against Elite and Boss enemies +10%.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -4959,7 +5121,10 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.5,
     statusChances: { shock: 20 },
-    iconicMod: ['While Sandevistan is active, gives +50% Crit Chance and hits apply Bleeding.'],
+    iconicMod: [
+      'Deals Electrical damage.',
+      'While Sandevistan is active, gives +50% Crit Chance and hits apply Bleeding.',
+    ],
     intrinsicMod: [],
     notes: [],
   },
@@ -4990,8 +5155,8 @@ export const WEAPONS = [
     weight: 4.5,
     statusChances: { shock: 20 },
     iconicMod: [
-      'Slightly raises Electrical damage and gives a small chance to apply Shock.',
-      'Non-standard attacks deal more damage.',
+      'Deals Electrical damage in place of Physical damage.',
+      'Damage +5% for attacks while blocking, sprinting, jumping or crouching.',
     ],
     intrinsicMod: ['Grants +10 Electrical Resistance.'],
     notes: [],
@@ -5090,7 +5255,7 @@ export const WEAPONS = [
     statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Bleeding chance 10%, 20% from tier 5.'],
   },
   {
     id: 'machete',
@@ -5120,7 +5285,7 @@ export const WEAPONS = [
     statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Bleeding chance 10%, 20% from tier 5.'],
   },
   {
     id: 'razor',
@@ -5240,7 +5405,11 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 5.4,
     statusChances: { burn: 30 },
-    iconicMod: ['Allows additional modification and has improved handling.'],
+    iconicMod: [
+      'Can take up to 2 mods.',
+      'Improved weapon handling.',
+      'Headshot Damage Multiplier +50%.',
+    ],
     intrinsicMod: ['Its noise alerts enemies and makes civilians panic.'],
     notes: [],
   },
@@ -5270,9 +5439,14 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4,
     statusChances: { bleed: 20 },
-    iconicMod: ['Against a bleeding enemy, attacks are faster and cost less Stamina.'],
+    iconicMod: [
+      {
+        text: 'Hitting a Bleeding enemy or causing a Bleed gives, for 5 seconds:',
+        points: ['Attack speed +13%, stacking up to 3 times', 'Attacks cost 40% less Stamina'],
+      },
+    ],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Bleeding it causes lasts 5 seconds longer.'],
   },
   {
     id: 'bfc-9000',
@@ -5300,9 +5474,9 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 3.4,
     iconicMod: [
-      'Attacks made at high Stamina have a greatly increased Crit Chance.',
-      'Has improved range.',
-      'Strong Attacks deal more damage.',
+      'Attacks made above 50% Stamina have a greatly increased Crit Chance.',
+      'Range +50%.',
+      'Strong Attacks deal 10% more damage.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -5367,7 +5541,14 @@ export const WEAPONS = [
     weight: 3.4,
     statusChances: { shock: 25, poison: 25 },
     iconicMod: [
-      'Deals Electrical and Chemical damage, with a small chance to apply Poison and/or Shock.',
+      'Deals Electrical and Chemical damage.',
+      {
+        text: 'Hits have a 25% chance each to apply:',
+        points: [
+          'Shock: an instant 50 extra Electrical damage',
+          'Poison: Chemical damage of 2% of Health each second for 5 seconds',
+        ],
+      },
     ],
     intrinsicMod: [],
     notes: [],
@@ -5517,8 +5698,11 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.2,
     iconicMod: [
-      'Hits against a knocked-down enemy raise attack speed.',
-      'Strong attacks deal more damage.',
+      {
+        text: 'Hitting a knocked-down enemy gives, for 5 seconds:',
+        points: ['Attack speed +33%', 'Stamina cost -50%'],
+      },
+      { text: 'Strong Attacks:', points: ['Damage +10%', 'Stun chance +20%'] },
     ],
     intrinsicMod: ['Attacks can hit multiple enemies at once.'],
     notes: [],
@@ -5550,7 +5734,7 @@ export const WEAPONS = [
     weight: 3.4,
     iconicMod: [
       'Striking the enemy in the face raises Crit Chance.',
-      'A stronger swing can stun the enemy.',
+      'A Strong Attack has a 6.9% chance to Stun the target.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -5613,7 +5797,11 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.2,
     statusChances: { shock: 10 },
-    iconicMod: ['Deals less damage, but a Strong Attack has a chance to knock out the target.'],
+    iconicMod: [
+      'Deals Physical and Electrical damage.',
+      'Damage -30%.',
+      'A Strong Attack has a 20% chance to knock out the target, neutralizing it instantly.',
+    ],
     intrinsicMod: [],
     notes: [],
   },
@@ -5674,7 +5862,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5.7,
-    iconicMod: ['Each consecutive attack in a combo raises Crit Chance.'],
+    iconicMod: ['Each consecutive hit in a combo gives +50% Crit Chance, stacking twice to +100%.'],
     intrinsicMod: [],
     notes: [],
   },
@@ -5767,7 +5955,7 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 5.7,
     statusChances: { bleed: 80 },
-    iconicMod: ['Has a high chance to apply Bleeding and a low chance to apply Stun.'],
+    iconicMod: ['Bleeding chance +80%.', 'Stun chance +5%.'],
     intrinsicMod: [],
     notes: [],
   },
@@ -5832,7 +6020,7 @@ export const WEAPONS = [
         points: ['Slightly lower Movement Speed', 'Slightly lower jump height'],
       },
     ],
-    notes: [],
+    notes: ['Neutralizing an enemy restores 12.5% of Health.'],
   },
   {
     id: 'hammer',
@@ -5896,7 +6084,13 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 30,
-    iconicMod: ['Drains a lot of Stamina but inflicts massive damage.'],
+    iconicMod: [
+      'Drains a lot of Stamina but inflicts massive damage.',
+      'Attack speed -66%.',
+      'Base damage multiplied by 220%.',
+      'Knockdown chance 30% on Fast Attacks and 50% on Strong Attacks.',
+      'Armor Penetration +50%.',
+    ],
     intrinsicMod: [
       {
         text: 'Very heavy weapon:',
@@ -6129,7 +6323,7 @@ export const WEAPONS = [
     statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Bleeding chance 10%, 20% from tier 5.'],
   },
   {
     id: 'nehan',
@@ -6351,7 +6545,7 @@ export const WEAPONS = [
     returnSeconds: 4.9,
     lockOnSeconds: null,
     weight: 4.2,
-    iconicMod: ['Allows additional modification and has improved handling.'],
+    iconicMod: ['Can take up to 2 mods.', 'Improved weapon handling.'],
     intrinsicMod: [],
     notes: [],
   },
@@ -6383,7 +6577,7 @@ export const WEAPONS = [
     statusChances: { bleed: 20 },
     iconicMod: [],
     intrinsicMod: [],
-    notes: [],
+    notes: ['Bleeding chance 10%, 20% from tier 5.'],
   },
 ] as const satisfies readonly WeaponData[];
 
