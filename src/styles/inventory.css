@@ -836,8 +836,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* The page scrolls instead of the picker, so a long detail under the list, such as a quickhack's,
+     no longer squeezes the list down to a sliver. */
   .inv-picker {
-    max-height: 560px;
+    max-height: none;
+  }
+
+  .inv-items {
+    flex: none;
+    max-height: 360px;
   }
 
   .cd-hint {
