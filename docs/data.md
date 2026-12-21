@@ -763,7 +763,7 @@ combining is not verified shows as estimated
   measured: gamestegy shows Epimorphic Skeleton T5++ at +15% with it, the wiki gives 13%. Armor and
   attunement are left as they are, gamestegy shows them unraised.
 - **The owner's build on gamestegy** (Body 3, Reflexes 18, the other three at 20, Solo 60, License to
-  Chrome, Edgerunner, 352 of 356 capacity used) shows Health 382. The planner gives 381.2 from the same
+  Chrome, Edgerunner, 352 of 356 capacity used) shows Health 382. The planner gives 381.20775 from the same
   rows: 395 + 6 + 25 + 0 + 4.5 = 430.5, then +15% and -23%. `src/build/stat-breakdown.test.ts` pins it,
   with the other measurements: Crit Chance and Crit Damage per point, Carrying Capacity by Solo, RAM by
   Intelligence with Militech Paraline (10 at 4 up to 14 at 20) and Subdermal Armor's 55 and its

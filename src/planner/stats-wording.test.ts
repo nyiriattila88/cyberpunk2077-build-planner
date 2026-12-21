@@ -14,8 +14,8 @@ import {
 const catalog = createGameCatalog();
 
 describe('statValue and signedValue', () => {
-  it('rounds a total to one decimal for display only', () => {
-    expect(statValue(381.20775, '')).toBe('381.2');
+  it('shows a total at its real precision and drops only a float tail', () => {
+    expect(statValue(381.20775, '')).toBe('381.20775');
     expect(statValue(1.8000000000000003, '%')).toBe('1.8%');
   });
 
@@ -27,8 +27,8 @@ describe('statValue and signedValue', () => {
     ]);
   });
 
-  it('signs a small negative amount that rounds to zero as +0', () => {
-    expect(signedValue(-0.04, '%')).toBe('+0%');
+  it('keeps a small negative amount and signs a float tail around zero as +0', () => {
+    expect([signedValue(-0.04, '%'), signedValue(0.1 + 0.2 - 0.3, '%')]).toEqual(['-0.04%', '+0%']);
   });
 });
 
@@ -76,6 +76,20 @@ describe('sourceRule', () => {
       'Attribute, level 20, +2 per point',
       'Attribute, level 12, +1 per 4 points',
     ]);
+  });
+
+  it('words a per point value with its real decimals, not rounded to one', () => {
+    const cool = {
+      kind: 'attribute',
+      attribute: 'cool',
+      points: 3,
+      perPoint: 1.25,
+      everyPoints: 1,
+    } as const;
+
+    const rule = sourceRule(catalog, cool, '%');
+
+    expect(rule).toBe('Attribute, level 3, +1.25% per point');
   });
 
   it('words a skill without a reward for the stat by its level alone', () => {
@@ -300,7 +314,7 @@ describe('weapon DPS wording', () => {
 
     expect(dpsPercentWords(catalog, row)).toEqual([
       'Crits',
-      'Crit Chance 26.8% x Crit Damage 53.8%, with Stabber +20% Crit Chance',
+      'Crit Chance 26.8% x Crit Damage 53.75%, with Stabber +20% Crit Chance',
     ]);
   });
 

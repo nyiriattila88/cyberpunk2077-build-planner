@@ -4,9 +4,6 @@ import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
 import { ATTUNEMENT_STATS, type AttunementStat } from '../data/cyberware';
 import { signed } from './signed-number';
 
-// At most two decimals. Only the display rounds.
-const rounded = (value: number): number => Math.round(value * 100) / 100;
-
 // The perk and, for a perk with more levels, the level a slot or item waits for.
 export const perkNeeded = (
   perk: { readonly name: string; readonly levels: number },
@@ -46,7 +43,7 @@ export const attunementTexts = (item: Cyberware): string[] =>
 // What an attunement adds, such as "+1.5% crit chance" or "-10 s cooldown of this cyberware".
 export function attunementAmountText(stat: AttunementStat, amount: number): string {
   const { unit, label } = ATTUNEMENT_STATS[stat];
-  return `${signed(rounded(amount))}${unit} ${label}`;
+  return `${signed(amount)}${unit} ${label}`;
 }
 
 export const ATTUNEMENTS_HEADING = 'Attunements';

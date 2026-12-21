@@ -1,5 +1,6 @@
 import type { Weapon } from '../catalog/inventory-catalog';
 import type { StatusEffect } from '../data/weapons';
+import { shownNumber } from './shown-number';
 import { signed } from './signed-number';
 
 // The weapon fields the wiki's infobox gives a number for.
@@ -35,7 +36,7 @@ export type WeaponStat = {
 type StatUnit = 'plain' | 'seconds' | 'percent' | 'ratio' | 'chance';
 
 const percentOf = (unit: 'percent' | 'ratio', amount: number): number =>
-  Math.round(unit === 'ratio' ? amount * 100 : amount);
+  unit === 'ratio' ? amount * 100 : amount;
 
 // A value the way the wiki writes it: 36, 1.1 s, +150% or a 20% chance.
 const worded = (unit: StatUnit, amount: number): string => {
@@ -46,14 +47,11 @@ const worded = (unit: StatUnit, amount: number): string => {
       return `${String(amount)} s`;
     case 'percent':
     case 'ratio':
-      return `+${String(percentOf(unit, amount))}%`;
+      return `+${shownNumber(percentOf(unit, amount))}%`;
     case 'chance':
       return `${String(amount)}%`;
   }
 };
-
-// At most two decimals, so a difference such as 3.6 - 3.3 does not print a float's tail.
-const rounded = (value: number): number => Math.round(value * 100) / 100;
 
 type StatRow = {
   readonly key: WeaponStatKey;
@@ -117,14 +115,14 @@ export function statDifference(key: WeaponStatKey, difference: number): string {
   const unit = ROW_OF.get(key)?.unit ?? 'plain';
   switch (unit) {
     case 'plain':
-      return signed(rounded(difference));
+      return signed(difference);
     case 'seconds':
-      return `${signed(rounded(difference))} s`;
+      return `${signed(difference)} s`;
     case 'percent':
     case 'ratio':
       return `${signed(percentOf(unit, difference))}%`;
     case 'chance':
-      return `${signed(rounded(difference))}%`;
+      return `${signed(difference)}%`;
   }
 }
 

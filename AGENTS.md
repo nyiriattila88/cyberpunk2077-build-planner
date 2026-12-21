@@ -126,7 +126,9 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   `stats-wording.ts`. `src/build/stat-breakdown.ts` turns the data into rows, and its tests pin the
   owner's gamestegy build (Health 430.5 before the percentages, 381.20775 after) and the measurements
   in docs/data.md. Raise a confidence to `verified` only after an in-game check, and list every open
-  value in docs/data.md. The breakdown keeps its total unrounded: only the display rounds.
+  value in docs/data.md. The breakdown keeps its total unrounded, and the display shows every number
+  through `shownNumber` in `src/planner/shown-number.ts`, which drops only a float's tail, never real
+  decimals.
 - **Assets are served under the base path.** `public/images/` is referenced through
   `import.meta.env.BASE_URL` in `src/planner/asset-urls.ts`, because GitHub Pages serves the site under
   `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id

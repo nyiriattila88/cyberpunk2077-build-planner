@@ -97,11 +97,14 @@ with a typed source, its amount and how sure it is, then the subtotal, the perce
 unrounded total and the situational rows, which are never added. The percentages apply in turn, the
 overrun penalty last
 ([ADR 0019](adr/0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)).
-Only the display rounds. `weaponDpsBreakdowns(build, catalog)` in `src/build/weapon-dps.ts` does the
+`weaponDpsBreakdowns(build, catalog)` in `src/build/weapon-dps.ts` does the
 same for each weapon in the three weapon slots: gamestegy's base DPS at the weapon's tier, the
 always-on damage and attack speed percentages in turn, the crit expectation last, and the bonuses that
 wait for a situation apart
 ([ADR 0020](adr/0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md)).
+Both keep their totals exact, and the display shows every number at its real precision through
+`shownNumber` in `src/planner/shown-number.ts`, which drops only a float's tail: Cool's 1.25% per
+point reads 1.25%, never 1.3%.
 
 React only ever sees a new build: `useBuild` runs a change on a clone (`apply(draft => ...)`), and
 components get a `BuildView`, which leaves the commands out.

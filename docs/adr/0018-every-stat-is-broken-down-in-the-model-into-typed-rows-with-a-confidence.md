@@ -1,6 +1,6 @@
 # ADR 0018: Every stat is broken down in the model into typed rows with a confidence
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended on 2026-12-21: the display no longer rounds to one decimal, every number shows at its real precision, see [the amendment](#amendment-2026-12-21-every-number-at-its-real-precision)
 - Date: 2026-12-05
 
 ## Context
@@ -70,7 +70,25 @@ as one more stat once the build holds weapons, with `gear` rows for the weapon a
 - Not verified: the straight line between tiers, the per-level health and every value docs/data.md
   lists as open.
 
-## Sources
+## Amendment 2026-12-21: every number at its real precision
+
+The owner found Cool's row in the Crit Damage breakdown reading +1.3% per point, where the data and
+the game give 1.25%. Rounding to one decimal turned an exact value into a wrong one, and it did the
+same to totals: Crit Damage at Cool 3 is 53.75%, shown as 53.8%. The Cyberware tab rounded attunements
+to two decimals and the weapon comparison its differences to two decimals and its percentages to whole
+numbers, each with its own helper.
+
+Every shown number now goes through one formatter, `shownNumber` in `src/planner/shown-number.ts`,
+and `signed` uses it too. It keeps six decimals and drops trailing zeros, which keeps every digit the
+data and its products carry and cuts only the tail float arithmetic leaves, so 0.1 + 0.2 shows as 0.3
+and a negative zero or a tail around zero as 0. A per-point or per-step value, a row amount and a total
+show as they are: 1.25%, 53.75%, and 381.20775 for the owner's Health. The model was already exact,
+only the display changed.
+
+The display rounds nowhere else. The rounding left in the code is a game rule, not display: All Things
+Cyber's cost cut to the nearest point (`Build.cyberwareCost`), an attribute's stat that grows every so
+many points (`stat-breakdown.ts`), and the build code's whole-level digits. The tree's pixel size is
+layout, not a value shown.
 
 - `src/data/stats.ts:23,46,780,796@ee79815`
 - `src/build/stat-breakdown.ts:43,89,108,125@ee79815`

@@ -7,4 +7,10 @@ describe('signed', () => {
 
     expect(texts).toEqual(['+6', '+0.5', '+0', '+0', '-23']);
   });
+
+  it('keeps every real decimal and drops only the tail float arithmetic leaves', () => {
+    const texts = [1.25, 0.1 + 0.2, 0.1 + 0.2 - 0.3, -0.0275].map(signed);
+
+    expect(texts).toEqual(['+1.25', '+0.3', '+0', '-0.0275']);
+  });
 });

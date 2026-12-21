@@ -1,6 +1,6 @@
 # ADR 0019: Percentages apply in turn and situational effects stay out of the total
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by [ADR 0018](0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md#amendment-2026-12-21-every-number-at-its-real-precision) on 2026-12-21: the owner's build shows 381.20775, the display no longer rounds
 - Date: 2026-12-05
 
 ## Context
