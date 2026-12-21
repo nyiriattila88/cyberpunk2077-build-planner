@@ -1650,7 +1650,7 @@ export const WEAPONS = [
     weight: 4.6,
     iconicMod: [
       'Fires 3 explosive rounds per shot.',
-      'Dismemberment chance +300%, at the cost of increased spread and recoil.',
+      'Dismemberment chance +300%, with more spread and recoil.',
     ],
     intrinsicMod: [],
     notes: [],
