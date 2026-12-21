@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.24 - 2026-12-21
+
+- Drag a cyberware item to another slot of its system, or a weapon to another weapon slot, to
+  move it there. A filled slot swaps with it, a weapon keeps its tier and mods, a dual wielded
+  pair moves together, and the build code changes with the move.
+
 ## 0.7.23 - 2026-12-21
 
 - Cyberware shows corrected numbers: Universal Booster gives 10% armor and 30% lower Stamina
