@@ -546,7 +546,9 @@ describe('App inventory', () => {
     expect(list('Iconic mod')).toHaveLength(2);
     expect(list('Iconic mod')[0]).toContain('+4% Movement Speed');
     expect(list('Intrinsic mod')).toEqual(['Fires in full auto when fully charged.']);
-    expect(list('Notes')).toEqual(['BARGHEST family weapons get +25% Armor Penetration.']);
+    expect(list('Characteristics')).toEqual([
+      'BARGHEST family weapons get +25% Armor Penetration.',
+    ]);
   });
 
   it('lists each effect a weapon fact names on a point of its own under it', async () => {
@@ -604,7 +606,7 @@ describe('App inventory', () => {
     const detail = screen.getByRole('region', { name: 'Weapon 1 detail' });
 
     expect(within(detail).queryByRole('list', { name: 'Iconic mod' })).toBeNull();
-    expect(within(detail).getByRole('list', { name: 'Notes' })).toBeInTheDocument();
+    expect(within(detail).getByRole('list', { name: 'Characteristics' })).toBeInTheDocument();
   });
 
   it('shows a mod at its top tier only, without writing the tier', async () => {

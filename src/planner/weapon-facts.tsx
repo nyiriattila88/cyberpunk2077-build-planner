@@ -47,7 +47,11 @@ function FactBlocks({
 // What the weapon does beyond its numbers: the iconic modifier, the built-in intrinsic mod and what
 // else matters when planning with it.
 export function WeaponFacts({ weapon }: { readonly weapon: Weapon }): JSX.Element {
-  return <FactBlocks blocks={[...modBlocks(weapon), { title: 'Notes', lines: weapon.notes }]} />;
+  return (
+    <FactBlocks
+      blocks={[...modBlocks(weapon), { title: 'Characteristics', lines: weapon.notes }]}
+    />
+  );
 }
 
 // The iconic modifier and the built-in intrinsic mod alone, for a short look at the weapon.

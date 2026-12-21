@@ -32,7 +32,7 @@ describe('popup cards', () => {
     ]);
     expect(screen.getByRole('list', { name: 'Iconic mod' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Intrinsic mod' })).toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Notes' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Characteristics' })).toBeNull();
   });
 
   it('sizes each bar against the highest value any weapon has', () => {
