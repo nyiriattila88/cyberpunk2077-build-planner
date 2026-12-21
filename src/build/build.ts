@@ -101,6 +101,13 @@ export const normalizeBuildName = (name: string): string =>
 
 const highestTier = (item: Cyberware): Tier => item.tierList.at(-1) ?? item.tiers.highest;
 
+// Whether the slot takes the item at all: a slot of the item's system, and the one item or slot either
+// of them keeps to.
+const fits = (slot: CyberwareSlot, item: Cyberware): boolean =>
+  item.system === slot.system &&
+  (item.onlySlot === null || item.onlySlot === slot.id) &&
+  (slot.only === null || slot.only === item);
+
 // A per-tier value of the installed item at its tier, 0 for an item without it.
 const valueAtTier = (installed: InstalledCyberware, key: 'armor' | 'capacityBonus'): number =>
   installed.item[key]?.[installed.item.tierList.indexOf(installed.tier)] ?? 0;
@@ -321,10 +328,7 @@ export class Build {
   installBlock(slot: CyberwareSlot, item: Cyberware): InstallBlock | null {
     const lock = this.slotLock(slot);
     if (lock !== null) return { kind: 'slot-locked', ...lock };
-    const otherSlot = item.onlySlot !== null && item.onlySlot !== slot.id;
-    if (item.system !== slot.system || otherSlot || (slot.only !== null && slot.only !== item)) {
-      return { kind: 'wrong-slot' };
-    }
+    if (!fits(slot, item)) return { kind: 'wrong-slot' };
     if (item.needs !== null && !this.isMaxed(item.needs)) {
       return { kind: 'item-locked', perk: item.needs, level: item.needs.levels };
     }
@@ -363,6 +367,28 @@ export class Build {
     const slot = this.#catalog.cyberware.armWeaponSlot;
     const installed = slot === null ? null : this.installed(slot);
     return installed !== null && installed.item.armWeapon !== null ? installed : null;
+  }
+
+  // Whether the item in `from` can move to another open slot that takes it, swapping with the item
+  // `to` holds when `from` takes that one.
+  canMoveCyberware(from: CyberwareSlot, to: CyberwareSlot): boolean {
+    const moving = this.installed(from);
+    if (from === to || moving === null || this.slotLock(to) !== null || !fits(to, moving.item)) {
+      return false;
+    }
+    const back = this.installed(to);
+    return back === null || (this.slotLock(from) === null && fits(from, back.item));
+  }
+
+  // Moves an item at its tier, and the other slot's item the other way. The same items stay installed,
+  // so the capacity, the armor and every other rule stay as they were.
+  moveCyberware(from: CyberwareSlot, to: CyberwareSlot): void {
+    const moving = this.#cyberware.get(from.id);
+    const back = this.#cyberware.get(to.id);
+    if (moving === undefined || !this.canMoveCyberware(from, to)) return;
+    this.#cyberware.set(to.id, moving);
+    if (back === undefined) this.#cyberware.delete(from.id);
+    else this.#cyberware.set(from.id, back);
   }
 
   // Taking out Chrome Compressor lowers the capacity, which can take other cyberware back.
@@ -427,6 +453,14 @@ export class Build {
 
   unequipWeapon(slot: WeaponSlot): void {
     this.#loadout.unequipWeapon(slot);
+  }
+
+  canMoveWeapon(from: WeaponSlot, to: WeaponSlot): boolean {
+    return this.#loadout.canMoveWeapon(from, to);
+  }
+
+  moveWeapon(from: WeaponSlot, to: WeaponSlot): void {
+    this.#loadout.moveWeapon(from, to);
   }
 
   modSockets(slot: WeaponSlot): readonly ModSocket[] {

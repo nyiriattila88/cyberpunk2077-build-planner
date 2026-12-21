@@ -1302,6 +1302,25 @@ describe('createBuildCodec', () => {
     expect(decoded).toEqual([null, null]);
   });
 
+  it('writes a moved item or weapon as a new code that opens with it in its new slot', () => {
+    const build = new Build(catalog);
+    build.install(slot('frontal-cortex-1'), item('bioconductor'));
+    build.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon('katana'));
+    const before = codec.encode(build);
+
+    build.moveCyberware(slot('frontal-cortex-1'), slot('frontal-cortex-2'));
+    build.moveWeapon(weaponSlot('weapon-1'), weaponSlot('weapon-3'));
+    const opened = codec.decode(codec.encode(build));
+
+    expect(codec.encode(build)).not.toBe(before);
+    expect(opened?.installed(slot('frontal-cortex-2'))?.item.id).toBe('bioconductor');
+    expect(opened?.weapon(weaponSlot('weapon-3'))?.weapon.id).toBe('katana');
+    expect([
+      opened?.installed(slot('frontal-cortex-1')),
+      opened?.weapon(weaponSlot('weapon-1')),
+    ]).toEqual([null, null]);
+  });
+
   it('rejects a second spelling of a build', () => {
     expect(['AA', '~AA', '.AA'].map((code) => codec.decode(code))).toEqual([null, null, null]);
     expect(['A', '~A', '.A'].map(opened)).toEqual(['A', 'A', 'A']);

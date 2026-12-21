@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from 'react';
+import { useState, type DragEvent, type JSX, type ReactNode } from 'react';
 import { usePopup } from './popup';
 
 // The game's item rarity colours, which the tile's edge bar takes.
@@ -19,6 +19,19 @@ export type TileContent =
 
 export type FilledTile = Extract<TileContent, { readonly kind: 'filled' }>;
 
+// A tile's part in a drag between slots of one kind: whether its item can be picked up, and whether
+// the item on the move may land on it.
+export type TileDrag = {
+  readonly canStart: boolean;
+  readonly start: () => void;
+  readonly end: () => void;
+  readonly target: boolean;
+  readonly drop: () => void;
+};
+
+// The drag's own data type, so a drop on a text field writes nothing into it.
+const DRAG_TYPE = 'application/x-build-planner-slot';
+
 type SlotTileProps = {
   readonly id: string;
   // The button's accessible name: the slot and what it holds, or why it is locked.
@@ -30,6 +43,7 @@ type SlotTileProps = {
   readonly popup?: (() => ReactNode) | undefined;
   readonly onOpen: () => void;
   readonly remove?: { readonly label: string; readonly run: () => void } | undefined;
+  readonly drag?: TileDrag | undefined;
 };
 
 export function Padlock(): JSX.Element {
@@ -58,7 +72,7 @@ const tileClass = (content: TileContent): string =>
 function Filling({ tile }: { readonly tile: FilledTile }): JSX.Element {
   return (
     <>
-      <img src={tile.picture} alt="" width="128" height="128" />
+      <img src={tile.picture} alt="" width="128" height="128" draggable={false} />
       <span className={`slot-tile-rarity ${tile.rarity}`} />
       {tile.badge !== '' && <span className="slot-tile-badge">{tile.badge}</span>}
     </>
@@ -94,11 +108,46 @@ export function SlotTile({
   popup,
   onOpen,
   remove,
+  drag,
 }: SlotTileProps): JSX.Element {
   const locked = content.kind === 'locked';
-  const { trigger, popup: card } = usePopup(popup);
+  const { trigger, popup: card, hide } = usePopup(popup);
+  const [over, setOver] = useState(false);
+  const target = drag?.target === true;
+  const dropClass = target ? ` drop-target${over ? ' drop-over' : ''}` : '';
+  const allowDrop = (event: DragEvent): void => {
+    if (!target) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+  };
   return (
-    <div className={`${tileClass(content)}${selected ? ' selected' : ''}`}>
+    <div
+      className={`${tileClass(content)}${selected ? ' selected' : ''}${dropClass}`}
+      draggable={drag?.canStart === true || undefined}
+      onDragStart={(event) => {
+        if (drag?.canStart !== true) return;
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData(DRAG_TYPE, id);
+        hide();
+        drag.start();
+      }}
+      onDragEnd={drag?.end}
+      onDragEnter={(event) => {
+        allowDrop(event);
+        setOver(target);
+      }}
+      onDragOver={allowDrop}
+      onDragLeave={(event) => {
+        const to = event.relatedTarget;
+        if (!(to instanceof Node && event.currentTarget.contains(to))) setOver(false);
+      }}
+      onDrop={(event) => {
+        setOver(false);
+        if (!target) return;
+        event.preventDefault();
+        drag.drop();
+      }}
+    >
       <button
         {...trigger}
         id={id}

@@ -110,6 +110,18 @@ const highest = <T>(tierList: readonly T[], fallback: T): T => tierList.at(-1) ?
 const dualWieldable = (weapon: Weapon): boolean =>
   weapon.kind === DUAL_WIELD.kind && DUAL_WIELD.classes.includes(weapon.class);
 
+type Weapons = Map<WeaponSlotId, EquippedWeapon>;
+
+// Puts each slot's weapon into the other, an empty slot's nothing included.
+const swapWeapons = (weapons: Weapons, a: WeaponSlot, b: WeaponSlot): void => {
+  const inA = weapons.get(a.id);
+  const inB = weapons.get(b.id);
+  if (inB === undefined) weapons.delete(a.id);
+  else weapons.set(a.id, inB);
+  if (inA === undefined) weapons.delete(b.id);
+  else weapons.set(b.id, inA);
+};
+
 const fits = (mod: WeaponMod, weapon: Weapon): boolean => {
   const { classes, kinds } = mod.accepts;
   return (
@@ -167,11 +179,16 @@ export class Loadout {
 
   // What keeps a second hand closed, or null for an open one or a slot of the wheel.
   secondHandLock(slot: WeaponSlot): SecondHandLock | null {
+    return this.#secondHandLock(slot, this.#weapons);
+  }
+
+  // The lock with the given weapons in the slots, so a move can be checked before it is made.
+  #secondHandLock(slot: WeaponSlot, weapons: Weapons): SecondHandLock | null {
     if (slot.main === null) return null;
     const { perk, level } = this.#build.perk(DUAL_WIELD.perk);
     if (level < DUAL_WIELD.level) return { kind: 'no-perk', perk };
-    const first = this.weapon(slot.main);
-    return first !== null && dualWieldable(first.weapon) ? null : { kind: 'first-hand' };
+    const first = weapons.get(slot.main.id);
+    return first !== undefined && dualWieldable(first.weapon) ? null : { kind: 'first-hand' };
   }
 
   // What keeps the weapon out of the slot, or null when it can go in. A slot of the wheel takes any
@@ -208,6 +225,38 @@ export class Loadout {
   unequipWeapon(slot: WeaponSlot): void {
     this.#weapons.delete(slot.id);
     this.#emptyClosedSecondHands();
+  }
+
+  canMoveWeapon(from: WeaponSlot, to: WeaponSlot): boolean {
+    return this.#afterMove(from, to) !== null;
+  }
+
+  // Moves a weapon with its tier and mods, and the other slot's weapon the other way.
+  moveWeapon(from: WeaponSlot, to: WeaponSlot): void {
+    const after = this.#afterMove(from, to);
+    if (after === null) return;
+    this.#weapons.clear();
+    for (const [id, equipped] of after) this.#weapons.set(id, equipped);
+  }
+
+  // The weapons after a move, or null when `from` holds none or a second hand would hold a weapon it
+  // cannot. Two slots of the wheel swap their second hands too, as the wheel holds a dual wielded pair
+  // as one weapon, and a move to or from a second hand swaps the two weapons alone.
+  #afterMove(from: WeaponSlot, to: WeaponSlot): Weapons | null {
+    if (from === to || !this.#weapons.has(from.id)) return null;
+    const after = new Map(this.#weapons);
+    swapWeapons(after, from, to);
+    if (from.main === null && to.main === null && from.second !== null && to.second !== null) {
+      swapWeapons(after, from.second, to.second);
+    }
+    const open = this.#catalog.secondWeaponSlots.every((slot) => {
+      const held = after.get(slot.id);
+      return (
+        held === undefined ||
+        (this.#secondHandLock(slot, after) === null && dualWieldable(held.weapon))
+      );
+    });
+    return open ? after : null;
   }
 
   // The sockets the weapon has at its tier, in code order.

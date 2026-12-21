@@ -10,7 +10,8 @@ import { inRowOrder, PLACES, type Side } from './cyberware-layout';
 import { CyberwareDetails, CyberwarePicker } from './cyberware-picker';
 import { cyberwareTile } from './cyberware-tile';
 import { ICONIC, perkNeeded, slotName } from './cyberware-wording';
-import { Padlock, SlotTile, type TileContent } from './slot-tile';
+import { useSlotMove } from './slot-move';
+import { Padlock, SlotTile, type TileContent, type TileDrag } from './slot-tile';
 
 type CyberwareTabProps = {
   readonly catalog: Catalog;
@@ -30,6 +31,7 @@ function CyberwareSlotTile({
   build,
   slot,
   selected,
+  drag,
   onSelect,
   onChange,
 }: {
@@ -37,6 +39,7 @@ function CyberwareSlotTile({
   readonly build: BuildView;
   readonly slot: CyberwareSlot;
   readonly selected: boolean;
+  readonly drag: TileDrag;
   readonly onSelect: () => void;
   readonly onChange: Change;
 }): JSX.Element {
@@ -76,6 +79,7 @@ function CyberwareSlotTile({
               )
         }
         onOpen={onSelect}
+        drag={drag}
         remove={
           installed === null
             ? undefined
@@ -143,6 +147,15 @@ export function CyberwareTab({ catalog, build, onChange }: CyberwareTabProps): J
       else draft.install(slot, item);
     });
   };
+  // An item dragged to another slot of its system swaps with what that slot holds.
+  const drag = useSlotMove<CyberwareSlot>({
+    canMove: (from, to) => build.canMoveCyberware(from, to),
+    move: (from, to) => {
+      onChange((draft) => {
+        draft.moveCyberware(from, to);
+      });
+    },
+  });
   const empty = catalog.cyberware.slots.every((slot) => build.installed(slot) === null);
   return (
     <div
@@ -164,6 +177,7 @@ export function CyberwareTab({ catalog, build, onChange }: CyberwareTabProps): J
                     build={build}
                     slot={slot}
                     selected={slot === selected}
+                    drag={drag(slot, build.installed(slot) !== null)}
                     onSelect={() => {
                       setSelected(slot === selected ? null : slot);
                     }}

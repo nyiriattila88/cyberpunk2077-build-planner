@@ -41,6 +41,8 @@ const touchOnly = (): boolean => window.matchMedia('(hover: none)').matches;
 export function usePopup(content: (() => ReactNode) | undefined): {
   readonly trigger: PopupTrigger;
   readonly popup: ReactNode;
+  // Closes the popup at once, as when its element is picked up for a drag.
+  readonly hide: () => void;
 } {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -150,6 +152,7 @@ export function usePopup(content: (() => ReactNode) | undefined): {
 
   return {
     trigger,
+    hide,
     popup:
       open &&
       enabled &&

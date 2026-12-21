@@ -401,6 +401,69 @@ describe('Build second hands', () => {
   });
 });
 
+describe('Build weapon moves', () => {
+  const [first, second] = [weaponSlot('weapon-1'), weaponSlot('weapon-1-second')];
+  const held = (build: Build, ids: readonly WeaponSlotId[]) =>
+    ids.map((id) => build.weapon(weaponSlot(id))?.weapon.id ?? null);
+
+  it('moves a weapon with its tier and mods to an empty slot of the wheel', () => {
+    const build = armed('m251s-ajax');
+    build.fitMod(first, 'mod-1', mod('big-mag'));
+    const before = build.weapon(first);
+
+    build.moveWeapon(first, weaponSlot('weapon-3'));
+
+    expect(build.weapon(first)).toBeNull();
+    expect(build.weapon(weaponSlot('weapon-3'))).toEqual(before);
+    expect(modsOf(build, 'weapon-3')).toEqual({ 'mod-1': 'big-mag' });
+  });
+
+  it('swaps two slots of the wheel with their second hands', () => {
+    const build = dualWielder('liberty');
+    build.equipWeapon(second, weapon('overture'));
+    build.equipWeapon(weaponSlot('weapon-2'), weapon('katana'));
+
+    build.moveWeapon(first, weaponSlot('weapon-2'));
+
+    expect(held(build, ['weapon-1', 'weapon-1-second', 'weapon-2', 'weapon-2-second'])).toEqual([
+      'katana',
+      null,
+      'liberty',
+      'overture',
+    ]);
+  });
+
+  it('swaps a first hand and its second hand when both can be dual wielded', () => {
+    const build = dualWielder('liberty');
+    build.equipWeapon(second, weapon('overture'));
+
+    build.moveWeapon(second, first);
+
+    expect(held(build, ['weapon-1', 'weapon-1-second'])).toEqual(['overture', 'liberty']);
+  });
+
+  it('moves nothing that would leave a second hand with a weapon it cannot hold', () => {
+    const build = dualWielder('liberty');
+    build.equipWeapon(second, weapon('overture'));
+    build.equipWeapon(weaponSlot('weapon-2'), weapon('katana'));
+
+    const moves = [
+      build.canMoveWeapon(second, weaponSlot('weapon-2')),
+      build.canMoveWeapon(first, weaponSlot('weapon-2-second')),
+      build.canMoveWeapon(first, first),
+      build.canMoveWeapon(weaponSlot('weapon-3'), first),
+    ];
+    build.moveWeapon(second, weaponSlot('weapon-2'));
+
+    expect(moves).toEqual([false, false, false, false]);
+    expect(held(build, ['weapon-1', 'weapon-1-second', 'weapon-2'])).toEqual([
+      'liberty',
+      'overture',
+      'katana',
+    ]);
+  });
+});
+
 describe('Build iconic weapons', () => {
   const places = [...inventory.weaponSlots, ...inventory.secondWeaponSlots];
   // The weapon in each slot of the wheel, then in each secondary.

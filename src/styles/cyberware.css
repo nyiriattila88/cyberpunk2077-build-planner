@@ -951,3 +951,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* While an item is dragged, the slots it can go to show it, and the one under the pointer stands out. */
+.slot-tile.drop-target .slot-tile-frame {
+  --tile-edge: var(--cyan-dim);
+}
+
+.slot-tile.drop-over .slot-tile-frame {
+  --tile-edge: var(--cyan);
+}
+
+.slot-tile[draggable='true'] .slot-tile-button {
+  cursor: grab;
+}

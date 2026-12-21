@@ -28,7 +28,8 @@ import {
   wheelSlotName,
 } from './inventory-wording';
 import { revealIfBelowScreen } from './reveal-below-screen';
-import { SlotTile, type TileContent } from './slot-tile';
+import { useSlotMove } from './slot-move';
+import { SlotTile, type TileContent, type TileDrag } from './slot-tile';
 import { tierRarity } from './tile-rarity';
 import { WeaponDetail } from './weapon-detail';
 
@@ -82,6 +83,7 @@ function WeaponSlotCard({
   build,
   slot,
   selected,
+  drag,
   onSelect,
   onChange,
 }: {
@@ -89,6 +91,7 @@ function WeaponSlotCard({
   readonly build: BuildView;
   readonly slot: WeaponSlot;
   readonly selected: boolean;
+  readonly drag: TileDrag;
   readonly onSelect: () => void;
   readonly onChange: Change;
 }): JSX.Element {
@@ -128,6 +131,7 @@ function WeaponSlotCard({
             : () => <EquippedWeaponCard catalog={catalog} build={build} slot={slot} />
         }
         onOpen={onSelect}
+        drag={drag}
         remove={
           equipped === null
             ? undefined
@@ -267,6 +271,18 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
     setPicking(null);
   };
 
+  // A weapon dragged to another slot swaps with what that slot holds, and its detail opens there.
+  const drag = useSlotMove<WeaponSlot>({
+    canMove: (from, to) => build.canMoveWeapon(from, to),
+    move: (from, to) => {
+      onChange((draft) => {
+        draft.moveWeapon(from, to);
+      });
+      setPlace({ kind: 'weapon', slot: to });
+      setPicking(null);
+    },
+  });
+
   const empty =
     weaponSlots.every((slot) => build.weapon(slot) === null) &&
     quickAccessSlots.every((slot) => build.quickItem(slot) === null);
@@ -291,6 +307,7 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
                       catalog={catalog}
                       build={build}
                       slot={hand}
+                      drag={drag(hand, build.weapon(hand) !== null)}
                       selected={
                         place.kind === 'weapon' && place.slot === hand && picking?.kind !== 'quick'
                       }

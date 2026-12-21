@@ -6,6 +6,7 @@ import { createBuildCodec } from '../build/build-code';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { WeaponId } from '../data/weapons';
 import { App } from './app';
+import { pickUp, takesDrop } from './drag-onto';
 import type { BuildAddress } from './build-address';
 
 const catalog = createGameCatalog();
@@ -902,6 +903,25 @@ describe('App inventory', () => {
 
     expect(onOpening).toBe(0);
     expect(scrolledPanels()).toBe(1);
+  });
+  it('moves a weapon with its mods to another slot by dragging it, and shows it there', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('m251s-ajax'));
+    build.fitMod(inventory.weaponSlot('weapon-1'), 'mod-1', inventory.mod('big-mag'));
+    const { shown } = await openTab('Inventory', codec.encode(build));
+
+    const drop = pickUp(tile(/^Weapon 1: M251s Ajax$/));
+    const targets = [
+      takesDrop(tile(/^Weapon 3: empty/)),
+      takesDrop(tile(/^Weapon 1, secondary weapon/)),
+    ];
+    drop(tile(/^Weapon 3: empty/));
+
+    expect(targets).toEqual([true, false]);
+    expect(tile(/^Weapon 3: M251s Ajax$/)).toHaveAttribute('aria-expanded', 'true');
+    const opened = decoded(shown.at(-1));
+    expect(opened?.weapon(inventory.weaponSlot('weapon-3'))?.mods['mod-1']?.id).toBe('big-mag');
+    expect(opened?.weapon(inventory.weaponSlot('weapon-1'))).toBeNull();
   });
 });
 

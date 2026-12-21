@@ -7,6 +7,7 @@ import { createBuildCodec } from '../build/build-code';
 import { createGameCatalog } from '../catalog/game-catalog';
 import { ATTRIBUTE_RANGE } from '../data/character';
 import { App } from './app';
+import { pickUp, takesDrop } from './drag-onto';
 import type { BuildAddress } from './build-address';
 
 const catalog = createGameCatalog();
@@ -447,5 +448,28 @@ describe('App cyberware', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Edit cyberware' }));
     expect(screen.getByRole('tab', { name: 'Cyberware' })).toHaveAttribute('aria-selected', 'true');
+  });
+  it('moves an item to another slot of its system by dragging it, and writes a new code', async () => {
+    const build = new Build(catalog);
+    build.install(
+      catalog.cyberware.slot('frontal-cortex-1'),
+      catalog.cyberware.item('bioconductor'),
+    );
+    const { shown } = await openCyberware(codec.encode(build));
+
+    const drop = pickUp(slotButton(/^Frontal Cortex slot 1: Bioconductor/));
+    const targets = [
+      takesDrop(slotButton(/^Frontal Cortex slot 3: empty/)),
+      takesDrop(slotButton(/^Skeleton slot 1: empty/)),
+    ];
+    drop(slotButton(/^Frontal Cortex slot 3: empty/));
+
+    expect(targets).toEqual([true, false]);
+    expect(slotButton(/^Frontal Cortex slot 3: Bioconductor/)).toBeInTheDocument();
+    const opened = decoded(shown.at(-1));
+    expect(opened?.installed(catalog.cyberware.slot('frontal-cortex-3'))?.item.id).toBe(
+      'bioconductor',
+    );
+    expect(opened?.installed(catalog.cyberware.slot('frontal-cortex-1'))).toBeNull();
   });
 });

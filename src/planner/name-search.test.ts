@@ -10,6 +10,12 @@ describe('nameMatches', () => {
     expect(found).toEqual([true, true, true, true]);
   });
 
+  it('finds a word inside a name, not only at its start, as ice in Self-ICE', () => {
+    const found = ['self', 'ice', 'f-i'].map((query) => nameMatches('Self-ICE', query));
+
+    expect(found).toEqual([true, true, true]);
+  });
+
   it('ignores the spaces around the search but not those inside it', () => {
     const found = [
       nameMatches('Blood Pump', '  blood pump '),

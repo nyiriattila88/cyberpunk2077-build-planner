@@ -270,6 +270,72 @@ describe('Build cyberware slots', () => {
   });
 });
 
+describe('Build cyberware moves', () => {
+  it('moves an item at its tier to an empty slot of its system', () => {
+    const build = new Build(catalog);
+    build.install(slot('frontal-cortex-1'), item('bioconductor'));
+
+    build.moveCyberware(slot('frontal-cortex-1'), slot('frontal-cortex-3'));
+
+    expect([installed(build, 'frontal-cortex-1'), installed(build, 'frontal-cortex-3')]).toEqual([
+      null,
+      ['bioconductor', 'T5++'],
+    ]);
+  });
+
+  it('swaps two items of a system, and keeps the capacity and armor', () => {
+    const build = new Build(catalog);
+    build.install(slot('skeleton-1'), item('bionic-joints'));
+    build.install(slot('skeleton-2'), item('titanium-bones'));
+    const before = [build.capacityUsed(), build.cyberwareArmor()];
+
+    build.moveCyberware(slot('skeleton-2'), slot('skeleton-1'));
+
+    expect([installed(build, 'skeleton-1')?.[0], installed(build, 'skeleton-2')?.[0]]).toEqual([
+      'titanium-bones',
+      'bionic-joints',
+    ]);
+    expect([build.capacityUsed(), build.cyberwareArmor()]).toEqual(before);
+  });
+
+  it('moves nothing to another system, a locked slot, the slot itself or from an empty one', () => {
+    const build = new Build(catalog);
+    build.install(slot('frontal-cortex-1'), item('bioconductor'));
+    build.install(slot('hands-1'), item('ballistic-coprocessor'));
+
+    const moves = [
+      build.canMoveCyberware(slot('frontal-cortex-1'), slot('skeleton-1')),
+      build.canMoveCyberware(slot('hands-1'), slot('hands-2')),
+      build.canMoveCyberware(slot('frontal-cortex-1'), slot('frontal-cortex-1')),
+      build.canMoveCyberware(slot('frontal-cortex-2'), slot('frontal-cortex-3')),
+    ];
+    build.moveCyberware(slot('hands-1'), slot('hands-2'));
+
+    expect(moves).toEqual([false, false, false, false]);
+    expect(installed(build, 'hands-1')?.[0]).toBe('ballistic-coprocessor');
+  });
+
+  it('keeps the faceplate in its own slot and every other item out of it, also in a swap', () => {
+    const [face, faceplate] = [slot('face-1'), slot('face-2')];
+    const both = new Build(catalog);
+    both.install(face, item('kiroshi-clairvoyant-optics'));
+    both.install(faceplate, item('behavioral-imprint-synced-faceplate'));
+    const [plateAlone, opticsAlone] = [new Build(catalog), new Build(catalog)];
+    plateAlone.install(faceplate, item('behavioral-imprint-synced-faceplate'));
+    opticsAlone.install(face, item('kiroshi-clairvoyant-optics'));
+
+    const moves = [
+      both.canMoveCyberware(face, faceplate),
+      both.canMoveCyberware(faceplate, face),
+      plateAlone.canMoveCyberware(faceplate, face),
+      opticsAlone.canMoveCyberware(face, faceplate),
+    ];
+
+    expect(moves).toEqual([false, false, false, false]);
+    expect(installed(both, 'face-2')?.[0]).toBe('behavioral-imprint-synced-faceplate');
+  });
+});
+
 describe('Build arm weapon', () => {
   const arms = slot('arms-1');
   const armWeaponOf = (build: Build) => {

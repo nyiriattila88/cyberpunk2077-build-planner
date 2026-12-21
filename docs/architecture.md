@@ -186,7 +186,8 @@ the name.
   the game's body render, and the armor bar on the far right. A tile opens its system's items in place
   of the body, or under the system on a narrow screen, where one click installs or removes an item. Under
   the list the item shows what it does at its highest tier, where the build keeps it, with that tier's
-  armor and a deck's RAM. Under the board, Attunements lists each installed item under its attribute,
+  armor and a deck's RAM. An item dragged onto another open slot of its system moves there at its
+  tier and swaps with what that slot holds (`Build.canMoveCyberware`). Under the board, Attunements lists each installed item under its attribute,
   in the game's attribute order, with each bonus of its attunement under its name and no calculation, then every bonus in a total: one line per shared stat
   and an item's own cooldown, damage, duration or trigger chance once per item
   (`src/build/attunement-totals.ts`). Summary
@@ -212,7 +213,11 @@ the name.
   `src/planner/cyberdeck-wording.ts`
   ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)). A phone
   stacks the weapon under the tiles, so a tile's tap scrolls the list or the weapon into sight when it
-  opens below the screen. Summary shows the quickhack slots as the same tiles while one is slotted
+  opens below the screen. A weapon dragged onto another weapon slot moves there with its tier and
+  mods and swaps with what that slot holds, a slot of the wheel together with its secondary, and a
+  move that would leave a secondary with a weapon it cannot hold takes no drop
+  (`Loadout.canMoveWeapon`). The build code walks the slots, so a move writes a new code. Summary
+  shows the quickhack slots as the same tiles while one is slotted
   and lists the inventory, with a way into each tab.
 - **Stats**, the last tab: the stats grouped as damage, survival and quickhacks, a row per stat with
   its total that opens to its sources, a subtotal before the percentages, the total and what counts
