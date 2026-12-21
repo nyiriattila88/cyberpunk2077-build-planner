@@ -48,6 +48,7 @@ describe('Popup', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('opens on hover as a tooltip the element names as its description', () => {
@@ -94,6 +95,19 @@ describe('Popup', () => {
 
     expect(opened).not.toBeNull();
     expect(focused).toBe(anchor());
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('opens no card on focus on a screen that cannot hover, where a tap alone opens it', () => {
+    const query = window.matchMedia('(hover: none)');
+    Object.defineProperty(query, 'matches', { value: true });
+    vi.spyOn(window, 'matchMedia').mockReturnValue(query);
+    view();
+
+    act(() => {
+      anchor().focus();
+    });
+
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 

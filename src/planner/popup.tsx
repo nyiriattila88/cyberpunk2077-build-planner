@@ -30,6 +30,10 @@ export type PopupTrigger = {
 
 type Place = { readonly left: number; readonly top: number };
 
+// A phone's screen, whose pointer cannot hover. A card there opens on a tap alone, so a focus that
+// follows a tap, as when a picker hands the focus back to its slot, opens none.
+const touchOnly = (): boolean => window.matchMedia('(hover: none)').matches;
+
 // A card floating beside an element, opened by hovering or focusing the element or by tapping it on a
 // touch screen, and closed by leaving it, moving the focus away, Escape or a tap elsewhere. It never
 // takes the focus, and the element names it as its description while it is open. The caller spreads
@@ -136,7 +140,7 @@ export function usePopup(content: (() => ReactNode) | undefined): {
       else show();
     },
     onFocus: () => {
-      if (!touch.current) show();
+      if (!touch.current && !touchOnly()) show();
     },
     onBlur: () => {
       touch.current = false;

@@ -8,7 +8,9 @@
   picker lost their `title` tooltip, which covered the list while the details under it already show
   the same lines on hover. Amended again on 2026-12-15, see the amendment below: the weapon list opens
   the weapon's card beside the hovered weapon in place of the details under the list. Amended a third
-  time on 2026-12-15, see the last amendment below: the cards of the attribute screen open a card too
+  time on 2026-12-15, see the attribute screen's amendment below: its cards open a card too.
+  Amended a fourth time on 2026-12-21, see the last amendment below: on a screen that cannot hover,
+  the focus opens no card.
 - Date: 2026-12-14
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md),
@@ -147,6 +149,19 @@ its card. The planner's attribute screen had nothing like it, its cards only ope
   buttons beside a card open no card.
 
 Tested in jsdom only, not yet in a browser or on a touch screen.
+
+## Amendment (2026-12-21): a phone opens a card on a tap alone
+
+- **On a screen whose pointer cannot hover, the focus opens no card.** A picker hands the focus back
+  to the slot it filled, and on a phone that focus opened the slot's card over the screen after every
+  pick, so one more tap was needed to close it. `usePopup` asks the `(hover: none)` media query before
+  it opens a card on focus (`src/planner/popup.tsx`), so a desktop with a mouse keeps the card on
+  focus.
+- **A keyboard paired with a phone loses the card on focus.** The slot's own panel still shows what
+  the card would.
+
+Checked on 2026-12-21 in a desktop browser emulating a 375 pixel phone, with the touch events sent by
+script, not on a real phone.
 
 ## Sources
 
