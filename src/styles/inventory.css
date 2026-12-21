@@ -241,7 +241,7 @@
 
 /* The equipped weapon's numbers as the popup's bars, in columns across the detail. */
 .inv-detail-title .pop-bars {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
   gap: 8px 28px;
   margin: 8px 0 0;
   font-size: 14px;
@@ -827,6 +827,14 @@
   margin: 0;
   padding-top: 40px;
   text-align: center;
+}
+
+/* Beside the slots the weapon's panel is too narrow for the picture and its numbers side by side, so
+   the numbers go under the picture. */
+@media (min-width: 901px) and (max-width: 1140px) {
+  .inv-detail-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* One column: the slots, then the detail or the picker under them. */
