@@ -208,22 +208,24 @@ export function InventorySummary({
   );
 }
 
-// The cyberdeck's quickhack slots as its screen shows them, two to a row, each with its RAM cost.
+// The cyberdeck's quickhack slots as its screen shows them, two to a row, each with its RAM cost. A
+// build that slots no quickhack, as one without a cyberdeck, has no such section.
 export function QuickhackSummary({
   build,
   onEdit,
 }: {
   readonly build: BuildView;
   readonly onEdit: () => void;
-}): JSX.Element {
+}): JSX.Element | null {
   const slots = Array.from({ length: build.quickhackSlots() }, (_, index) =>
     build.quickhack(index),
   );
-  const deck = build.cyberdeck();
+  if (slots.every((found) => found === null)) return null;
   return (
-    <div className="summary-loadout">
-      <p>{cyberdeckText(deck)}</p>
-      {slots.length > 0 && (
+    <>
+      <h3 className="summary-title">Quickhacks</h3>
+      <div className="summary-loadout">
+        <p>{cyberdeckText(build.cyberdeck())}</p>
         <ul className="summary-hacks" aria-label="Quickhack slots">
           {slots.map((found, index) => (
             <li key={index}>
@@ -233,7 +235,7 @@ export function QuickhackSummary({
                   role="group"
                   aria-label={`${quickhackSlotName(index)}: empty`}
                 >
-                  <SlotFace tile={null} />
+                  <SlotFace tile={{ kind: 'empty' }} />
                 </div>
               ) : (
                 <SummaryEntry
@@ -249,10 +251,10 @@ export function QuickhackSummary({
             </li>
           ))}
         </ul>
-      )}
-      <button type="button" disabled={deck.kind !== 'cyberdeck'} onClick={onEdit}>
-        Edit quickhacks
-      </button>
-    </div>
+        <button type="button" onClick={onEdit}>
+          Edit quickhacks
+        </button>
+      </div>
+    </>
   );
 }

@@ -2,11 +2,11 @@ import { Fragment, useState, type CSSProperties, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot, CyberwareSystem } from '../catalog/cyberware-catalog';
-import type { SystemId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import { AttunementSummary } from './attunement-summary';
 import { BodyRender } from './body-render';
 import { ArmorColumn, CapacityColumn } from './capacity-meter';
+import { inRowOrder, PLACES, type Side } from './cyberware-layout';
 import { CyberwareDetails, CyberwarePicker } from './cyberware-picker';
 import { cyberwareTile } from './cyberware-tile';
 import { ICONIC, perkNeeded, slotName } from './cyberware-wording';
@@ -20,34 +20,10 @@ type CyberwareTabProps = {
 
 type Change = CyberwareTabProps['onChange'];
 
-type Side = 'left' | 'right';
-
-// The side of the body and the row of each system, as on the game's cyberware screen. On a narrow
-// screen they stack in data order.
-const PLACES: Readonly<Record<SystemId, readonly [Side, number]>> = {
-  'frontal-cortex': ['left', 1],
-  arms: ['left', 2],
-  skeleton: ['left', 3],
-  'nervous-system': ['left', 4],
-  'integumentary-system': ['left', 5],
-  'operating-system': ['right', 1],
-  face: ['right', 2],
-  hands: ['right', 3],
-  'circulatory-system': ['right', 4],
-  legs: ['right', 5],
-};
-
 // The last word of an item's name, such as Faceplate, for a note beside a system's name.
 const shortName = (item: Cyberware): string => item.name.split(' ').at(-1) ?? item.name;
 
 const slotButtonId = (id: SlotId): string => `cw-slot-${id}`;
-
-// A slot that a perk opens sits at the outer end of its row, away from the body.
-const inRowOrder = (slots: readonly CyberwareSlot[], side: Side): readonly CyberwareSlot[] => {
-  const opened = slots.filter((slot) => slot.unlock !== null);
-  const plain = slots.filter((slot) => slot.unlock === null);
-  return side === 'left' ? [...opened, ...plain] : [...plain, ...opened];
-};
 
 function CyberwareSlotTile({
   catalog,

@@ -172,8 +172,81 @@
   list-style: none;
 }
 
+/* The Cyberware tab's screen in small: the systems on both sides of the body. */
+.summary-cw-board {
+  --tile: 48px;
+  display: grid;
+  grid-template-columns: auto minmax(64px, 200px) auto;
+  grid-template-rows: repeat(5, auto);
+  gap: 10px 14px;
+  max-width: 100%;
+}
+
+.summary-cw-system {
+  grid-row: var(--cw-row);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.summary-cw-system.left {
+  grid-column: 1;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.summary-cw-system.right {
+  grid-column: 3;
+  align-items: flex-start;
+}
+
+.summary-cw-system h4 {
+  max-width: calc(3 * var(--tile) + 16px);
+  margin: 0;
+  color: var(--red);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.summary-cw-system ul {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-cw-body {
+  position: relative;
+  grid-row: 1 / span 5;
+  grid-column: 2;
+  min-height: 0;
+}
+
+.summary-cw-slot[tabindex]:hover .slot-tile-frame {
+  --tile-edge: var(--red);
+}
+
+.summary-cw-slot:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .summary-cw-board {
+    --tile: 30px;
+    column-gap: 8px;
+  }
+
+  .summary-cw-system ul {
+    gap: 4px;
+  }
+}
+
 /* The quickhack slots two to a row, as on the Cyberdeck tab and the game's screen. */
 .summary-hacks {
+  --tile: 64px;
   display: grid;
   grid-template-columns: repeat(2, var(--tile, 88px));
   gap: 14px 12px;

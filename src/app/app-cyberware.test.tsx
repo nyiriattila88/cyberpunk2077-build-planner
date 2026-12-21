@@ -417,17 +417,21 @@ describe('App cyberware', () => {
     );
   });
 
-  it('lists the installed cyberware on the Summary tab and goes to it from there', async () => {
+  it('shows the Cyberware screen in small on the Summary tab and goes to it from there', async () => {
     const build = new Build(catalog);
     build.install(catalog.cyberware.slot('arms-1'), catalog.cyberware.item('monowire'));
     const { user } = await openCyberware(codec.encode(build));
     await user.click(screen.getByRole('tab', { name: 'Summary' }));
+    const summary = within(screen.getByRole('region', { name: 'Summary' }));
 
-    const listed = screen.getByRole('region', { name: 'Summary' }).textContent;
+    const monowire = summary.getByRole('group', { name: 'Arms: Monowire' });
+
+    expect(summary.getByRole('group', { name: 'Arms' })).toContainElement(monowire);
+    expect(monowire).not.toHaveTextContent('T5');
+    expect(summary.getAllByRole('img', { name: /: (empty|locked)$/ })).toHaveLength(
+      catalog.cyberware.slots.length - 1,
+    );
     await user.click(screen.getByRole('button', { name: 'Edit cyberware' }));
-
-    expect(listed).toContain('MonowireArms');
-    expect(listed).not.toContain('T5');
     expect(screen.getByRole('tab', { name: 'Cyberware' })).toHaveAttribute('aria-selected', 'true');
   });
 });

@@ -67,11 +67,19 @@ function Filling({ tile }: { readonly tile: FilledTile }): JSX.Element {
 
 // A slot as it looks, without the button, where a page only shows what a slot holds. An empty one is a
 // bare frame, with no plus that offers to fill it.
-export function SlotFace({ tile }: { readonly tile: FilledTile | null }): JSX.Element {
+export function SlotFace({ tile }: { readonly tile: TileContent }): JSX.Element {
   return (
-    <div className={tile === null ? 'slot-tile empty' : tileClass(tile)} aria-hidden="true">
-      <span className="slot-tile-frame">{tile !== null && <Filling tile={tile} />}</span>
-      {tile !== null && <span className="slot-tile-mark" />}
+    <div className={tileClass(tile)} aria-hidden="true">
+      <span className="slot-tile-frame">
+        {tile.kind === 'locked' && (
+          <>
+            <Silhouette />
+            <Padlock />
+          </>
+        )}
+        {tile.kind === 'filled' && <Filling tile={tile} />}
+      </span>
+      {tile.kind === 'filled' && <span className="slot-tile-mark" />}
     </div>
   );
 }

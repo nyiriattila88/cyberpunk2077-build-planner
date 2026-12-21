@@ -906,7 +906,7 @@ describe('App inventory', () => {
 });
 
 describe('App cyberdeck', () => {
-  it('greys out the Cyberdeck tab and Edit quickhacks without a cyberdeck and says why', async () => {
+  it('greys out the Cyberdeck tab without a cyberdeck, says why and leaves the quickhacks off the Summary', async () => {
     const build = new Build(catalog);
     build.install(
       catalog.cyberware.slot('operating-system-1'),
@@ -923,7 +923,8 @@ describe('App cyberdeck', () => {
       'title',
       'Dynalar Sandevistan is no cyberdeck, so there are no quickhack slots.',
     );
-    expect(screen.getByRole('button', { name: 'Edit quickhacks' })).toBeDisabled();
+    expect(screen.queryByRole('heading', { name: 'Quickhacks' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit quickhacks' })).not.toBeInTheDocument();
   });
 
   it('passes over the greyed-out Cyberdeck tab with the arrow keys', async () => {
@@ -935,8 +936,16 @@ describe('App cyberdeck', () => {
     expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveFocus();
   });
 
-  it('opens the Cyberdeck tab from Edit quickhacks on the Summary with a cyberdeck', async () => {
-    const { user } = await openTab('Summary', codec.encode(deckBuild()));
+  it('leaves the quickhacks off the Summary while the cyberdeck holds none', async () => {
+    await openTab('Summary', codec.encode(deckBuild()));
+
+    expect(screen.queryByRole('heading', { name: 'Quickhacks' })).not.toBeInTheDocument();
+  });
+
+  it('opens the Cyberdeck tab from Edit quickhacks on the Summary with a quickhack', async () => {
+    const build = deckBuild();
+    build.slotQuickhack(0, inventory.quickhack('ping'));
+    const { user } = await openTab('Summary', codec.encode(build));
 
     await user.click(screen.getByRole('button', { name: 'Edit quickhacks' }));
 

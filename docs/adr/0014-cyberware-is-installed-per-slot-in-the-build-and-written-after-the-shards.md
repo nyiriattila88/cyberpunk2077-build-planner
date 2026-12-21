@@ -1,6 +1,6 @@
 # ADR 0014: Cyberware is installed per slot in the build and written after the shards
 
-- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them. Amended by [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: an item stays at its highest tier, `setTier` and the tier chips are gone, and a lower tier digit opens as the highest. Amended on 2026-12-16: an item and its iconic variant are never installed together, see [the amendment](#amendment-2026-12-16-an-item-and-its-iconic-variant). Amended on 2026-12-19: no two smart links are installed together either, both cases are one rule, and a code holding two such items opens without the later one instead of being refused, see [the amendment](#amendment-2026-12-19-items-that-do-the-same-job). Amended by [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on 2026-12-19: a code of today has one item digit per slot and no tier digit, and only a `~` or `.` code opens with an excluded item left out
+- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them. Amended by [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: an item stays at its highest tier, `setTier` and the tier chips are gone, and a lower tier digit opens as the highest. Amended on 2026-12-16: an item and its iconic variant are never installed together, see [the amendment](#amendment-2026-12-16-an-item-and-its-iconic-variant). Amended on 2026-12-19: no two smart links are installed together either, both cases are one rule, and a code holding two such items opens without the later one instead of being refused, see [the amendment](#amendment-2026-12-19-items-that-do-the-same-job). Amended by [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on 2026-12-19: a code of today has one item digit per slot and no tier digit, and only a `~` or `.` code opens with an excluded item left out. Amended on 2026-12-21: Summary shows the cyberware screen in small instead of a list, see [the amendment](#amendment-2026-12-21-the-summary-shows-the-screen-in-small).
 - Date: 2026-12-05
 - Amends: [ADR 0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md),
   Edgerunner's 50 is now an overrun that costs max health, and
@@ -140,6 +140,14 @@ refuses the second item, only the decoder reads past it. The loaded build of the
 Smart Link beside Together Forever: its six written codes now open without the tattoo, and the
 fixture holds a Ballistic Coprocessor in the first Hands slot. The group and its source are in
 [data.md](../data.md#cyberware).
+
+## Amendment 2026-12-21: the Summary shows the screen in small
+
+The owner asked for the installed cyberware on the Summary to look like the Cyberware tab, as every
+tree there is drawn in small, rather than a list of names. Summary now draws the systems on both
+sides of the body render in the tab's places, every slot as a tile without its button: locked,
+empty, or the item with its tier's rarity and its card on hover, focus or a tap. The capacity and
+armor stay one line above it, the bars are the tab's own.
 
 ## Sources
 

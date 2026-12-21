@@ -170,8 +170,8 @@ the tabs with Reset All, the totals of the build, and the selected tab. The brow
 the name.
 
 - **Summary:** the attributes, the skills, every tree in small, a square per perk where the official
-  planner puts its tile and a bought perk's icon on it, with a button into the tree, the installed
-  cyberware, the quickhacks, and the three weapons as picture cards with their mods under them, a
+  planner puts its tile and a bought perk's icon on it, with a button into the tree, the Cyberware
+  tab's screen in small, the quickhacks when one is slotted, and the three weapons as picture cards with their mods under them, a
   dual wielded pair as its primary and secondary weapon, then the installed arm weapon.
 - **Attributes and Perks**, where an empty planner opens, as the game does (a loaded build opens on
   Summary): the five attributes around the
@@ -190,8 +190,8 @@ the name.
   in the game's attribute order, with each bonus of its attunement under its name and no calculation, then every bonus in a total: one line per shared stat
   and an item's own cooldown, damage, duration or trigger chance once per item
   (`src/build/attunement-totals.ts`). Summary
-  lists the installed
-  cyberware with a way into the tab.
+  shows the same screen in small, the systems around the body with every slot as it stands, and a
+  way into the tab.
 - **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and
   RAM at its tier, then the deck's slots as tiles two to a row, as the game stacks them, an iconic
   quickhack in a gold slot with no tier badge. A
@@ -212,8 +212,8 @@ the name.
   `src/planner/cyberdeck-wording.ts`
   ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)). A phone
   stacks the weapon under the tiles, so a tile's tap scrolls the list or the weapon into sight when it
-  opens below the screen. Summary shows the quickhack slots as the same tiles and lists the
-  inventory, with a way into each tab.
+  opens below the screen. Summary shows the quickhack slots as the same tiles while one is slotted
+  and lists the inventory, with a way into each tab.
 - **Stats**, the last tab: the stats grouped as damage, survival and quickhacks, a row per stat with
   its total that opens to its sources, a subtotal before the percentages, the total and what counts
   only in some situations. A likely or guessed number and the total it feeds are marked estimated, and

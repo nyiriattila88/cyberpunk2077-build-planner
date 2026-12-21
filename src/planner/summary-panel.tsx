@@ -1,16 +1,21 @@
-import type { JSX } from 'react';
+import type { CSSProperties, JSX } from 'react';
 import type { BuildView } from '../build/build';
 import type { Catalog, Perk, Tree } from '../catalog/catalog';
+import type { CyberwareSlot } from '../catalog/cyberware-catalog';
 import { BUDGETS } from '../data/character';
 import { SKILLS } from '../data/skills';
 import { isAttribute } from '../data/trees';
-import { cyberwareIconUrl, perkIconUrl, treeIconUrl } from './asset-urls';
+import { perkIconUrl, treeIconUrl } from './asset-urls';
+import { BodyRender } from './body-render';
+import { inRowOrder, PLACES } from './cyberware-layout';
 import { CyberwareDetails } from './cyberware-picker';
+import { cyberwareTile } from './cyberware-tile';
 import { slotName } from './cyberware-wording';
 import { CANVAS, toCanvas } from './geometry';
 import { InventorySummary, QuickhackSummary } from './loadout-summary';
 import { usePopup } from './popup';
 import { PerkCard } from './popup-cards';
+import { SlotFace, type TileContent } from './slot-tile';
 import { SummaryEntry } from './summary-entry';
 import { tileState } from './tile-state';
 
@@ -129,7 +134,46 @@ function TreeMiniMap({
   );
 }
 
-// The installed cyberware slot by slot, with the capacity it uses.
+// One slot of the cyberware screen in small: locked, empty, or the installed item opening its card.
+function CyberwareSlotFace({
+  catalog,
+  build,
+  slot,
+}: {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly slot: CyberwareSlot;
+}): JSX.Element {
+  const name = slotName(catalog, slot);
+  const installed = build.installed(slot);
+  if (build.slotLock(slot) !== null || installed === null) {
+    const tile: TileContent = { kind: build.slotLock(slot) === null ? 'empty' : 'locked' };
+    return (
+      <div className="summary-cw-slot" role="img" aria-label={`${name}: ${tile.kind}`}>
+        <SlotFace tile={tile} />
+      </div>
+    );
+  }
+  return (
+    <SummaryEntry
+      label={`${name}: ${installed.item.name}`}
+      className="summary-cw-slot"
+      popup={() => (
+        <CyberwareDetails
+          catalog={catalog}
+          build={build}
+          item={installed.item}
+          tier={installed.tier}
+        />
+      )}
+    >
+      <SlotFace tile={cyberwareTile(installed)} />
+    </SummaryEntry>
+  );
+}
+
+// The Cyberware tab's screen in small: the systems on both sides of the body, each slot as it stands,
+// with the capacity used and the armor above.
 function CyberwareSummary({
   catalog,
   build,
@@ -139,41 +183,37 @@ function CyberwareSummary({
   readonly build: BuildView;
   readonly onEdit: () => void;
 }): JSX.Element {
-  const filled = catalog.cyberware.slots.flatMap((slot) => {
-    const installed = build.installed(slot);
-    return installed === null ? [] : [{ slot, installed }];
-  });
   return (
     <div className="summary-cyberware">
       <p>
         Capacity {build.capacityUsed()}/{build.capacity()}, armor {build.cyberwareArmor()}
       </p>
-      {filled.length === 0 ? (
-        <p className="hint">No cyberware installed.</p>
-      ) : (
-        <ul className="summary-items">
-          {filled.map(({ slot, installed }) => (
-            <li key={slot.id}>
-              <SummaryEntry
-                label={`${slotName(catalog, slot)}: ${installed.item.name}`}
-                className="summary-item"
-                popup={() => (
-                  <CyberwareDetails
-                    catalog={catalog}
-                    build={build}
-                    item={installed.item}
-                    tier={installed.tier}
-                  />
-                )}
-              >
-                <img src={cyberwareIconUrl(installed.item.id)} alt="" width="40" height="40" />
-                <span className="summary-name">{installed.item.name}</span>
-                <small>{slotName(catalog, slot)}</small>
-              </SummaryEntry>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div className="summary-cw-board">
+        {catalog.cyberware.systems.map((system) => {
+          const [side, row] = PLACES[system.id];
+          return (
+            <div
+              key={system.id}
+              className={`summary-cw-system ${side}`}
+              style={{ '--cw-row': row } as CSSProperties}
+              role="group"
+              aria-label={system.name}
+            >
+              <h4>{system.name}</h4>
+              <ul>
+                {inRowOrder(system.slots, side).map((slot) => (
+                  <li key={slot.id}>
+                    <CyberwareSlotFace catalog={catalog} build={build} slot={slot} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+        <div className="summary-cw-body">
+          <BodyRender />
+        </div>
+      </div>
       <button type="button" onClick={onEdit}>
         Edit cyberware
       </button>
@@ -246,7 +286,6 @@ export function SummaryPanel({
       </ul>
       <h3 className="summary-title">Cyberware</h3>
       <CyberwareSummary catalog={catalog} build={build} onEdit={onEditCyberware} />
-      <h3 className="summary-title">Quickhacks</h3>
       <QuickhackSummary build={build} onEdit={onEditCyberdeck} />
       <h3 className="summary-title">Inventory</h3>
       <InventorySummary catalog={catalog} build={build} onEdit={onEditInventory} />
