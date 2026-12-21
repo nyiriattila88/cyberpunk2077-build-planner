@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.17 - 2026-12-21
+
+- Stat values show at their real precision instead of one decimal, so Cool's crit damage reads
+  +1.25% per point and the totals add up exactly.
+- A weapon's notes block is called Characteristics.
+
 ## 0.7.16 - 2026-12-19
 
 - The weapon list no longer counts a weapon's mods under its name. The slot's detail lists them.
