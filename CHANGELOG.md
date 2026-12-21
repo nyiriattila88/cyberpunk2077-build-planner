@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.18 - 2026-12-21
+
+- Weapon texts carry the numbers they missed: chances, durations, stacks and what changes at
+  tier 5. Fenrir's hits upload Cyberware Malfunction with a 10% chance.
+- License to Chrome's last level raises each skeleton cyberware by the game's own values, not by
+  an estimate: Spring Joints goes from 16% to 19% mitigation strength. Several skeleton values
+  follow the game data too, Spring Joints tops out at 16% and Bionic Joints at 95 armor without
+  the perk.
+
 ## 0.7.17 - 2026-12-21
 
 - Stat values show at their real precision instead of one decimal, so Cool's crit damage reads
