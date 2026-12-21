@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.19 - 2026-12-21
+
+- The quickhack list has a Category filter for Combat, Control, Covert and Ultimate, with several
+  categories at once.
+- On phones the quickhack list keeps its height under a long detail, the attribute screen's labels
+  and steps are larger, and a greyed-out tab says why when tapped.
+
 ## 0.7.18 - 2026-12-21
 
 - Weapon texts carry the numbers they missed: chances, durations, stacks and what changes at
