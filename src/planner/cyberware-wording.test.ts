@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
-import { attunementAmountText, attunementTexts, blockReason, slotName } from './cyberware-wording';
+import {
+  attunementAmountText,
+  attunementTexts,
+  blockReason,
+  capacityCostText,
+  slotName,
+} from './cyberware-wording';
 
 const catalog = createGameCatalog();
 
@@ -95,5 +101,14 @@ describe('cyberware wording', () => {
     );
 
     expect(names).toEqual(['Legs', 'Hands slot 2']);
+  });
+
+  it('gives the full capacity cost beside a discounted one, and the cost alone otherwise', () => {
+    const item = catalog.cyberware.item('para-bellum');
+
+    expect([capacityCostText(catalog, item, 20), capacityCostText(catalog, item, 25)]).toEqual([
+      '20 (25 without All Things Cyber)',
+      '25',
+    ]);
   });
 });

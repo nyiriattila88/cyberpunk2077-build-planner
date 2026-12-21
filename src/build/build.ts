@@ -1,5 +1,5 @@
 import type { Catalog, Perk } from '../catalog/catalog';
-import { atTier, type Cyberware, type CyberwareSlot } from '../catalog/cyberware-catalog';
+import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
 import type {
   QuickAccessItem,
   QuickAccessSlot,
@@ -16,7 +16,6 @@ import type { ModSocketId } from '../data/inventory-slots';
 import type { PerkId } from '../data/perks';
 import type { QuickhackTier } from '../data/quickhacks';
 import { SKILL_LEVELS, SKILLS, type SkillId, type SkillReward } from '../data/skills';
-import { SKELETON_BOOST } from '../data/stats';
 import { isAttribute, type AttributeId, type TreeId } from '../data/trees';
 import type { WeaponLimitData } from '../data/weapon-limits';
 import type { ModTier } from '../data/weapon-mods';
@@ -401,16 +400,10 @@ export class Build {
     return this.capacityOverrun() * CAPACITY_PERKS.edgerunner.healthPenaltyPerPoint;
   }
 
-  // The armor the installed cyberware gives at its tiers, with what License to Chrome's raised
-  // skeleton copies add.
+  // The armor the installed cyberware gives at its tiers.
   cyberwareArmor(): number {
-    const boosted = this.level(this.#catalog.perk(SKELETON_BOOST.perk)) >= SKELETON_BOOST.level;
     let armor = 0;
-    for (const installed of this.#cyberware.values()) {
-      const { item, tier } = installed;
-      armor += valueAtTier(installed, 'armor');
-      if (boosted) armor += atTier(SKELETON_BOOST.armor[item.id], item, tier) ?? 0;
-    }
+    for (const installed of this.#cyberware.values()) armor += valueAtTier(installed, 'armor');
     return armor;
   }
 

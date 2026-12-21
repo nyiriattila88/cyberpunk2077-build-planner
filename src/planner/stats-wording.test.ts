@@ -191,7 +191,7 @@ describe('sourceRule', () => {
     );
     const effect = sourceRule(
       catalog,
-      { kind: 'cyberware', item, tier: 'T5', rule: { kind: 'effect', boostedBy: null } },
+      { kind: 'cyberware', item, tier: 'T5', rule: { kind: 'effect' } },
       '%',
     );
 
@@ -207,7 +207,7 @@ describe('sourceRule', () => {
     ]);
   });
 
-  it('words an attunement and an effect raised by License to Chrome', () => {
+  it('words an attunement and an effect of a skeleton item', () => {
     const item = catalog.cyberware.item('epimorphic-skeleton');
 
     const attunement = sourceRule(
@@ -226,14 +226,14 @@ describe('sourceRule', () => {
         kind: 'cyberware',
         item,
         tier: 'T5++',
-        rule: { kind: 'effect', boostedBy: catalog.perk('license-to-chrome') },
+        rule: { kind: 'effect' },
       },
       '%',
     );
 
     expect([attunement, effect]).toEqual([
       'Cyberware, attunement +0.5 per Body point',
-      'Cyberware, raised by License to Chrome',
+      'Cyberware',
     ]);
   });
 });
@@ -301,7 +301,7 @@ describe('weapon DPS wording', () => {
       kind: 'cyberware',
       item: stabber,
       tier: 'T5',
-      rule: { kind: 'effect', boostedBy: null },
+      rule: { kind: 'effect' },
     } as const;
     const row = {
       kind: 'crit',

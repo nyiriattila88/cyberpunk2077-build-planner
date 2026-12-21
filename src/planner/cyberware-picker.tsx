@@ -14,6 +14,7 @@ import {
   blockReason,
   BUFFER_SIZE,
   CAPACITY_BONUS,
+  capacityCostText,
   EFFECTS_HEADING,
   ICONIC,
   QUICKHACK_SLOTS,
@@ -60,7 +61,7 @@ export function CyberwareDetails({
       <dl>
         <div>
           <dt>Cyberware capacity</dt>
-          <dd>{build.cyberwareCost(item)}</dd>
+          <dd>{capacityCostText(catalog, item, build.cyberwareCost(item))}</dd>
         </div>
         {armor !== undefined && (
           <div>

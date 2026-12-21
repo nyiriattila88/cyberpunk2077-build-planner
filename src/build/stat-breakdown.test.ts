@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
-import { CYBERWARE_STATS, SKELETON_BOOST, type StatId } from '../data/stats';
+import { CYBERWARE_STATS, type StatId } from '../data/stats';
 import { Build } from './build';
 import { maxedBuild, maxWithParents, raiseTo } from './build-fixtures';
 import {
@@ -45,7 +45,8 @@ const rowsOf = (rows: readonly StatRow[]) => rows.map((row) => [label(row.source
 
 // The owner's build on gamestegy: Body 3, Reflexes 18, the other three at 20, every skill at 60,
 // License to Chrome, Renaissance Punk and Edgerunner, 352 capacity used of 356 with Epimorphic
-// Skeleton, Spring Joints and Second Heart as the only cyberware that feeds health.
+// Skeleton, Spring Joints and Second Heart as the only cyberware that feeds health. gamestegy shows
+// 382 health with Epimorphic Skeleton at 15%, the planner takes the wiki's 13%.
 const ownersBuild = (): Build => {
   const build = maxedBuild(catalog);
   raiseTo(build, 'reflexes', 18);
@@ -70,7 +71,7 @@ const ownersBuild = (): Build => {
 };
 
 describe('statBreakdown health', () => {
-  it('gives the owner build the rows, subtotal and multiplied total gamestegy traces', () => {
+  it("gives the owner build gamestegy's rows and subtotal, and the total with the wiki's 13%", () => {
     const build = ownersBuild();
 
     const health = of(build, 'health');
@@ -90,13 +91,13 @@ describe('statBreakdown health', () => {
       'epimorphic-skeleton effect',
       'edgerunner',
     ]);
-    expect(health.percentages[0]?.amount).toBeCloseTo(15, 10);
+    expect(health.percentages[0]?.amount).toBe(13);
     expect(health.percentages[1]?.amount).toBe(-23);
-    expect(health.total).toBeCloseTo(381.20775, 10);
+    expect(health.total).toBeCloseTo(374.57805, 10);
     expect(health.estimated).toBe(true);
   });
 
-  it('gives Epimorphic Skeleton its own 13% at T5++ without License to Chrome level 3', () => {
+  it('gives Epimorphic Skeleton 13% at T5++', () => {
     const build = new Build(catalog);
     install(build, 'skeleton-1', 'epimorphic-skeleton');
 
@@ -229,17 +230,17 @@ describe('statBreakdown measurements', () => {
 });
 
 describe('statBreakdown rules', () => {
-  it('gives Spring Joints its own 16% at T5++ without License to Chrome level 3', () => {
+  it('gives Spring Joints 18% at T5++', () => {
     const build = new Build(catalog);
     install(build, 'skeleton-1', 'spring-joints');
 
     const row = of(build, 'mitigation-strength').rows[1];
 
-    expect([row?.amount, row?.confidence]).toEqual([16, 'verified']);
-    expect(row?.source).toMatchObject({ rule: { kind: 'effect', boostedBy: null } });
+    expect([row?.amount, row?.confidence]).toEqual([18, 'verified']);
+    expect(row?.source).toMatchObject({ rule: { kind: 'effect' } });
   });
 
-  it("raises Spring Joints to its raised copy's 19% with License to Chrome level 3, verified", () => {
+  it('keeps Spring Joints at 18% with License to Chrome level 3', () => {
     const build = new Build(catalog);
     raiseTo(build, 'technical-ability', 20);
     maxWithParents(build, catalog.perk('license-to-chrome'));
@@ -250,16 +251,13 @@ describe('statBreakdown rules', () => {
 
     expect(strength.rows.map((row) => [label(row.source), row.amount, row.confidence])).toEqual([
       ['level', 50, 'verified'],
-      ['spring-joints effect', 19, 'verified'],
+      ['spring-joints effect', 18, 'verified'],
       ['neofiber effect', 11, 'verified'],
     ]);
-    expect(strength.rows[1]?.source).toMatchObject({
-      rule: { kind: 'effect', boostedBy: { id: 'license-to-chrome' } },
-    });
-    expect(strength.total).toBe(80);
+    expect(strength.total).toBe(79);
   });
 
-  it('keeps RAM Recoup at 2 RAM with License to Chrome level 3, its raised copy has the same', () => {
+  it('keeps RAM Recoup at 2 RAM with License to Chrome level 3', () => {
     const build = new Build(catalog);
     raiseTo(build, 'technical-ability', 20);
     maxWithParents(build, catalog.perk('license-to-chrome'));
@@ -268,10 +266,10 @@ describe('statBreakdown rules', () => {
     const row = of(build, 'ram').rows.find((each) => each.source.kind === 'cyberware');
 
     expect([row?.amount, row?.confidence]).toEqual([2, 'verified']);
-    expect(row?.source).toMatchObject({ rule: { kind: 'effect', boostedBy: null } });
+    expect(row?.source).toMatchObject({ rule: { kind: 'effect' } });
   });
 
-  it('adds the armor License to Chrome level 3 gives Bionic Joints and Kinetic Frame', () => {
+  it('adds no armor to Bionic Joints and Kinetic Frame with License to Chrome level 3', () => {
     const cyberwareRows = (build: Build) =>
       of(build, 'armor')
         .rows.filter((row) => row.source.kind === 'cyberware')
@@ -286,55 +284,30 @@ describe('statBreakdown rules', () => {
       install(build, 'skeleton-2', 'kinetic-frame');
     }
 
-    expect([cyberwareRows(without), cyberwareRows(withPerk)]).toEqual([
-      [
-        ['bionic-joints attunement', 10, 'verified'],
-        ['bionic-joints armor', 95, 'likely'],
-        ['kinetic-frame armor', 77, 'likely'],
-      ],
-      [
-        ['bionic-joints attunement', 10, 'verified'],
-        ['bionic-joints armor', 95, 'likely'],
-        ['bionic-joints effect', 35, 'verified'],
-        ['kinetic-frame armor', 77, 'likely'],
-        ['kinetic-frame effect', 40, 'verified'],
-      ],
-    ]);
+    const rows = [
+      ['bionic-joints attunement', 10, 'verified'],
+      ['bionic-joints armor', 130, 'likely'],
+      ['kinetic-frame armor', 117, 'likely'],
+    ];
+
+    expect([cyberwareRows(without), cyberwareRows(withPerk)]).toEqual([rows, rows]);
   });
 
-  it('gives each skeleton effect its T5++ value without and with License to Chrome level 3', () => {
+  it("gives each skeleton effect the wiki's T5++ value", () => {
     const tops = CYBERWARE_STATS.filter(
       (data) => catalog.cyberware.item(data.item).system === 'skeleton',
-    ).map((data) => [data.item, data.stat, data.range[1], data.boosted?.[1] ?? null]);
+    ).map((data) => [data.item, data.stat, data.range[1]]);
 
     expect(tops).toEqual([
-      ['epimorphic-skeleton', 'health', 13, 15],
-      ['para-bellum', 'armor', 12, 13],
-      ['rara-avis', 'armor', 40, 42],
-      ['scar-coalescer', 'armor', 20, 22],
-      ['scarab', 'armor', 110, 130],
-      ['kinetic-frame', 'mitigation-chance', 16, 18],
-      ['spring-joints', 'mitigation-strength', 16, 19],
-      ['titanium-bones', 'carrying-capacity', 62, 66],
-      ['ram-recoup', 'ram', 2, null],
-    ]);
-  });
-
-  it('raises only skeleton items with License to Chrome and gives its armor for every tier', () => {
-    const boosted = CYBERWARE_STATS.filter((data) => data.boosted !== undefined).map(
-      (data) => data.item,
-    );
-    const armor = Object.entries(SKELETON_BOOST.armor).map(([id, values]) => {
-      const item = catalog.cyberware.item(id as CyberwareId);
-      return [item.system, values.length === item.tierList.length];
-    });
-
-    expect(new Set(boosted.map((id) => catalog.cyberware.item(id).system))).toEqual(
-      new Set(['skeleton']),
-    );
-    expect(armor).toEqual([
-      ['skeleton', true],
-      ['skeleton', true],
+      ['epimorphic-skeleton', 'health', 13],
+      ['para-bellum', 'armor', 12],
+      ['rara-avis', 'armor', 40],
+      ['scar-coalescer', 'armor', 22],
+      ['scarab', 'armor', 130],
+      ['kinetic-frame', 'mitigation-chance', 18],
+      ['spring-joints', 'mitigation-strength', 18],
+      ['titanium-bones', 'carrying-capacity', 66],
+      ['ram-recoup', 'ram', 2],
     ]);
   });
 

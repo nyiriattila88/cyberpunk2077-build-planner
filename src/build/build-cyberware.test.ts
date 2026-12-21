@@ -352,14 +352,14 @@ describe('Build cyberware tiers', () => {
 
     build.install(slot('integumentary-system-1'), item('subdermal-armor'));
 
-    expect(build.cyberwareArmor()).toBe(95 + 55);
+    expect(build.cyberwareArmor()).toBe(130 + 55);
   });
 
-  it('adds the armor of the raised copy of Bionic Joints with License to Chrome level 3', () => {
+  it('adds no armor to Bionic Joints with License to Chrome level 3', () => {
     const build = technician('license-to-chrome');
     build.install(slot('skeleton-1'), item('bionic-joints'));
 
-    expect(build.cyberwareArmor()).toBe(95 + 35);
+    expect(build.cyberwareArmor()).toBe(130);
   });
 });
 

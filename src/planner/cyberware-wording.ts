@@ -2,6 +2,7 @@ import type { InstallBlock } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
 import { ATTUNEMENT_STATS, type AttunementStat } from '../data/cyberware';
+import { CAPACITY_COST_PERK } from '../data/cyberware-capacity';
 import { signed } from './signed-number';
 
 // The perk and, for a perk with more levels, the level a slot or item waits for.
@@ -65,6 +66,13 @@ export const BETWEEN_TIERS =
 export const EFFECTS_HEADING = 'Effects';
 
 export const CAPACITY_BONUS = 'Capacity';
+
+// The capacity the item takes in the build, with its full cost beside a perk's discount, such as
+// "20 (25 without All Things Cyber)".
+export function capacityCostText(catalog: Catalog, item: Cyberware, cost: number): string {
+  if (cost === item.capacity) return String(cost);
+  return `${cost} (${item.capacity} without ${catalog.perk(CAPACITY_COST_PERK.perk).name})`;
+}
 
 export const QUICKHACK_SLOTS = 'Quickhack slots';
 

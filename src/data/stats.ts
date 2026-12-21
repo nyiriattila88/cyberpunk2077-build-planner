@@ -259,7 +259,7 @@ export const PERK_STATS: readonly PerkStatData[] = [
     when: 'Adrenaline Rush: health items and Blood Pump add adrenaline, up to half of max health',
   },
   // Level 1 raises only the modifiers a cyberware's stats shard rolls, which the planner does not
-  // store, so it adds nothing here. Level 3 is SKELETON_BOOST.
+  // store, so it adds nothing here. Level 3 opens a skeleton slot and changes no item's numbers.
   { perk: 'license-to-chrome', level: 2, stat: 'armor', amount: 40, confidence: 'verified' },
   { perk: 'hack-queue', level: 1, stat: 'ram', amount: 1, confidence: 'verified' },
   { perk: 'queue-acceleration', level: 1, stat: 'ram', amount: 1, confidence: 'verified' },
@@ -548,9 +548,6 @@ export type CyberwareStatData = Situational & {
   readonly stat: StatId;
   // The value at the item's lowest and highest tier. The tiers between are read off a straight line.
   readonly range: readonly [number, number];
-  // The same with License to Chrome's last level, which swaps a skeleton item for the raised copy
-  // the game data holds of it. Left out where the copy keeps the value.
-  readonly boosted?: readonly [number, number];
   // A percentage of the stat, applied after the sum, rather than an amount added to it.
   readonly percent?: true;
   readonly confidence: Confidence;
@@ -558,8 +555,7 @@ export type CyberwareStatData = Situational & {
 
 const WHILE_ACTIVE = 'while it is active';
 
-// What an item adds besides its armor and attunement, from the wiki's item pages, and the skeleton
-// items' from the game data.
+// What an item adds besides its armor and attunement, from the wiki's item pages.
 export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
   {
     item: 'kiroshi-cockatrice-optics',
@@ -719,7 +715,6 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
     item: 'epimorphic-skeleton',
     stat: 'health',
     range: [10, 13],
-    boosted: [12, 15],
     percent: true,
     confidence: 'verified',
   },
@@ -728,23 +723,20 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
     item: 'para-bellum',
     stat: 'armor',
     range: [8, 12],
-    boosted: [9, 13],
     percent: true,
     confidence: 'guessed',
   },
   {
     item: 'rara-avis',
     stat: 'armor',
-    range: [26, 40],
-    boosted: [28, 42],
+    range: [30, 40],
     percent: true,
     confidence: 'guessed',
   },
   {
     item: 'scar-coalescer',
     stat: 'armor',
-    range: [10, 20],
-    boosted: [12, 22],
+    range: [10, 22],
     percent: true,
     confidence: 'verified',
     when: 'below half health',
@@ -760,8 +752,7 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
   {
     item: 'scarab',
     stat: 'armor',
-    range: [30, 110],
-    boosted: [50, 130],
+    range: [30, 130],
     confidence: 'verified',
     when: 'crouched',
   },
@@ -776,8 +767,7 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
   {
     item: 'kinetic-frame',
     stat: 'mitigation-chance',
-    range: [8, 16],
-    boosted: [10, 18],
+    range: [8, 18],
     confidence: 'verified',
     when: 'above 85% stamina',
   },
@@ -806,8 +796,7 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
   {
     item: 'spring-joints',
     stat: 'mitigation-strength',
-    range: [10, 16],
-    boosted: [13, 19],
+    range: [10, 18],
     confidence: 'verified',
   },
   {
@@ -821,8 +810,7 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
   {
     item: 'titanium-bones',
     stat: 'carrying-capacity',
-    range: [30, 62],
-    boosted: [34, 66],
+    range: [30, 66],
     percent: true,
     confidence: 'verified',
   },
@@ -858,22 +846,4 @@ export const ATTUNEMENT_TO_STAT: Partial<
   'max-health': { stat: 'health' },
   armor: { stat: 'armor' },
   'health-item-effectiveness': { stat: 'health-item-effectiveness' },
-};
-
-// License to Chrome at its last level swaps each installed skeleton item for a raised copy in the
-// game data, whose values are set by hand, not scaled: the effects' `boosted` values, and the armor
-// two of the copies add to the item's own, per tier from the item's lowest.
-export const SKELETON_BOOST: {
-  readonly perk: PerkId;
-  readonly level: number;
-  readonly armor: Partial<Readonly<Record<CyberwareId, readonly number[]>>>;
-  readonly confidence: Confidence;
-} = {
-  perk: 'license-to-chrome',
-  level: 3,
-  armor: {
-    'bionic-joints': [35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35],
-    'kinetic-frame': [0, 0, 0, 0, 0, 0, 0, 0, 40, 40, 40],
-  },
-  confidence: 'verified',
 };

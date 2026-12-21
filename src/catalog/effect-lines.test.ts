@@ -309,7 +309,7 @@ describe('effectsAt, pinned from the wiki', () => {
     ]);
   });
 
-  it('gives every cyberdeck but the Militech Canto its buffer as a field and in no effect line', () => {
+  it('gives every cyberdeck its buffer as a field and in no effect line', () => {
     const decks = catalog.cyberware.items.filter((item) => item.quickhackSlots !== undefined);
     const shadow = catalog.cyberware.item('arasaka-shadow');
 
@@ -323,7 +323,7 @@ describe('effectsAt, pinned from the wiki', () => {
         .filter((line) => line.includes('Breach Protocol buffer')),
     );
 
-    expect(withoutBuffer).toEqual(['militech-canto']);
+    expect(withoutBuffer).toEqual([]);
     expect(shadowBuffer).toEqual([0, 2, 4]);
     expect(bufferLines).toEqual([]);
   });
@@ -352,7 +352,9 @@ describe('effectsAt, pinned from the wiki', () => {
 
   it("gives the wiki's highest armor at T5++ where gamestegy's per-tier armor differs", () => {
     const tops = {
+      'bionic-joints': 130,
       carapace: 94,
+      'kinetic-frame': 117,
       'leeroy-ligament-system': 26,
       'lynx-paws': 34,
       'nano-plating': 78,
@@ -368,7 +370,7 @@ describe('effectsAt, pinned from the wiki', () => {
     expect(Object.fromEntries(armor)).toEqual(tops);
   });
 
-  it('takes the skeleton numbers from the game data, such as Spring Joints 16% at T5++', () => {
+  it("gives the skeleton items the wiki's numbers, such as Universal Booster 10% and 30% at T5++", () => {
     const lines = [
       cyberware('spring-joints', 'T3'),
       cyberware('spring-joints', 'T5++'),
@@ -383,12 +385,12 @@ describe('effectsAt, pinned from the wiki', () => {
 
     expect(lines).toEqual([
       '+12% mitigation strength, up to the 90% cap.',
-      '+16% mitigation strength, up to the 90% cap.',
-      '26% more armor.',
-      'Taking damage gives back RAM worth 2.8% of the damage.',
-      'For 5 s after a health item, stacking: / 9% more armor / 27% lower Stamina costs',
+      '+18% mitigation strength, up to the 90% cap.',
+      '30% more armor.',
+      'Taking damage gives back RAM worth 0.3% of the damage.',
+      'For 5 s after a health item, stacking: / 10% more armor / 30% lower Stamina costs',
     ]);
-    expect(armor).toEqual([95, 77]);
+    expect(armor).toEqual([130, 117]);
   });
 
   it('gives Chitin no line of its own, its health regen is its Body attunement', () => {

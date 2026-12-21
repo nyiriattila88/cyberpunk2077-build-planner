@@ -180,6 +180,20 @@ describe('App cyberware', () => {
     ]);
   });
 
+  it('shows the capacity All Things Cyber leaves with the full cost beside it', async () => {
+    const build = maxedBuild(catalog);
+    raiseTo(build, 'technical-ability', ATTRIBUTE_RANGE.max);
+    maxWithParents(build, catalog.perk('all-things-cyber'));
+    build.install(catalog.cyberware.slot('skeleton-1'), catalog.cyberware.item('para-bellum'));
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Skeleton slot 1: Para Bellum$/));
+
+    expect(within(picker()).getByText('Cyberware capacity').nextElementSibling).toHaveTextContent(
+      /^20 \(25 without All Things Cyber\)$/,
+    );
+  });
+
   it("lists a regular installed item's Cyberware capacity above its Effects heading", async () => {
     const build = new Build(catalog);
     const slot = catalog.cyberware.slot('frontal-cortex-1');

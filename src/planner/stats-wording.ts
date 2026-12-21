@@ -98,7 +98,7 @@ function cyberwareRule(
     case 'armor':
       return `${kind}, its own armor`;
     case 'effect':
-      return rule.boostedBy === null ? kind : `${kind}, raised by ${rule.boostedBy.name}`;
+      return kind;
   }
 }
 

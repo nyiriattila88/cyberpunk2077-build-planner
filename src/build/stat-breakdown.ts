@@ -9,7 +9,6 @@ import {
   ATTUNEMENT_TO_STAT,
   CYBERWARE_STATS,
   PERK_STATS,
-  SKELETON_BOOST,
   SKILL_STATS,
   STATS,
   type Confidence,
@@ -39,7 +38,7 @@ type CyberwareRule =
       readonly perPoint: number;
     }
   | { readonly kind: 'armor' }
-  | { readonly kind: 'effect'; readonly boostedBy: Perk | null };
+  | { readonly kind: 'effect' };
 
 // Where an amount comes from. Gear joins with the inventory: the weapon in hand, the clothes.
 export type StatSource =
@@ -267,18 +266,12 @@ const attunementParts = (stat: StatData, { build, installed }: StatContext): Par
   return { rows, situational };
 };
 
-// Each installed item's armor at its tier and its effects at its top tier, a skeleton item's raised
-// by License to Chrome. An effect in percent applies in turn after the subtotal.
-const cyberwareParts = (
-  stat: StatData,
-  { build, catalog, installed }: StatContext,
-): Partial<StatParts> => {
+// Each installed item's armor at its tier and its effects at its top tier. An effect in percent
+// applies in turn after the subtotal.
+const cyberwareParts = (stat: StatData, { installed }: StatContext): Partial<StatParts> => {
   const rows: StatRow[] = [];
   const percentages: StatRow[] = [];
   const situational: SituationalRow[] = [];
-  const boostPerk = catalog.perk(SKELETON_BOOST.perk);
-  const boosted = build.level(boostPerk) >= SKELETON_BOOST.level;
-  const raised: CyberwareRule = { kind: 'effect', boostedBy: boostPerk };
   for (const { item, tier } of installed) {
     const armor = atTier(item.armor, item, tier);
     if (stat.id === 'armor' && armor !== undefined) {
@@ -288,24 +281,10 @@ const cyberwareParts = (
         confidence: 'likely',
       });
     }
-    const boostArmor = boosted ? atTier(SKELETON_BOOST.armor[item.id], item, tier) : undefined;
-    if (stat.id === 'armor' && boostArmor !== undefined) {
-      rows.push({
-        source: { kind: 'cyberware', item, tier, rule: raised },
-        amount: boostArmor,
-        confidence: SKELETON_BOOST.confidence,
-      });
-    }
     for (const data of CYBERWARE_STATS) {
       if (data.item !== item.id || data.stat !== stat.id) continue;
-      const boost = boosted ? data.boosted : undefined;
-      const source: StatSource = {
-        kind: 'cyberware',
-        item,
-        tier,
-        rule: boost === undefined ? { kind: 'effect', boostedBy: null } : raised,
-      };
-      const amount = atTop(boost ?? data.range);
+      const source: StatSource = { kind: 'cyberware', item, tier, rule: { kind: 'effect' } };
+      const amount = atTop(data.range);
       const { confidence } = data;
       const percent = data.percent === true;
       if (!always(data)) {

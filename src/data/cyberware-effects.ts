@@ -1,9 +1,8 @@
 import type { CyberwareId, Tier } from './cyberware';
 import type { EffectLineData } from './effect-lines';
 
-// What every cyberware item does, per tier, in our own words with the wiki's numbers, the skeleton
-// items' from the game data. An item with no line has only the short summary in `effect`. The
-// sources and the readings are in docs/data.md.
+// What every cyberware item does, per tier, in our own words with the wiki's numbers. An item with
+// no line has only the short summary in `effect`. The sources and the readings are in docs/data.md.
 export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLineData<Tier>[]>> = {
   'arasaka-shadow': [
     { text: 'Quickhacks enemies and devices while you scan.' },
@@ -201,7 +200,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       ],
     },
     { text: 'Lasts up to {duration} s.', values: { duration: [9, 9, 9, 9, 10, 10, 10] } },
-    { text: 'Cooldown {cooldown} s.', values: { cooldown: [70, 65, 65, 60, 60, 50, 40] } },
+    { text: 'Cooldown {cooldown} s.', values: { cooldown: [70, 65, 65, 60, 40, 40, 40] } },
   ],
   'raven-microcyber': [
     { text: 'Quickhacks enemies and devices while you scan.' },
@@ -349,7 +348,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Every neutralized enemy cuts all cyberware cooldowns by {cut}% at once.',
       values: {
-        cut: [0.3, 0.4, 0.6, 0.65, 0.8, 0.85, 1, 1.05, 1.25, 1.3, 1.35],
+        cut: [0.3, 0.4, 0.6, 0.65, 0.8, 0.85, 1, 1.05, 1.35, 1.35, 1.35],
       },
     },
   ],
@@ -558,7 +557,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'dense-marrow': [
     {
       text: '{damage}% more melee damage.',
-      values: { damage: [15, 15, 18, 18, 21, 21, 24, 24, 24] },
+      values: { damage: [15, 15, 18, 18, 21, 21, 24, 24, 27] },
     },
     { text: 'Melee attacks cost 20% more Stamina.' },
   ],
@@ -577,14 +576,28 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'kinetic-frame': [
     {
       text: '+{chance}% mitigation chance while Stamina is above 85%.',
-      values: { chance: [8, 8, 10, 10, 12, 12, 14, 14, 16, 16, 16] },
+      values: { chance: [8, 8, 10, 10, 12, 12, 14, 14, 16, 16, 18] },
     },
   ],
   'para-bellum': [{ text: '{armor}% more armor.', values: { armor: [8, 8, 10, 10, 12, 12, 12] } }],
   'ram-recoup': [
     {
       text: 'Taking damage gives back RAM worth {share}% of the damage.',
-      values: { share: [2, 2, 2.2, 2.2, 2.4, 2.4, 2.6, 2.6, 2.8, 2.8, 2.8] },
+      values: {
+        share: [
+          0.2,
+          [0.2, 0.3],
+          [0.2, 0.3],
+          [0.2, 0.3],
+          [0.2, 0.3],
+          [0.2, 0.3],
+          [0.2, 0.3],
+          [0.2, 0.3],
+          [0.2, 0.3],
+          [0.2, 0.3],
+          0.3,
+        ],
+      },
     },
     {
       text: '+{ram} max RAM.',
@@ -594,31 +607,31 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'rara-avis': [
     {
       text: '{armor}% more armor.',
-      values: { armor: [26, 28, 31, 32, 35, 37, 40] },
+      values: { armor: [30, [30, 40], [30, 40], [30, 40], 40, 40, 40] },
     },
   ],
   'scar-coalescer': [
     {
       text: '{armor}% more armor while Health is under 50%.',
-      values: { armor: [10, 10, 12.5, 12.5, 15, 15, 17.5, 17.5, 20, 20, 20] },
+      values: { armor: [10, 10, 12.5, 12.5, 15, 15, 17.5, 17.5, 22, 22, 22] },
     },
   ],
   scarab: [
     {
       text: 'While crouched: +{armor} armor, 20% slower movement.',
-      values: { armor: [30, 30, 50, 50, 70, 70, 90, 90, 110, 110, 110] },
+      values: { armor: [30, 30, 50, 50, 70, 70, 90, 90, 110, 110, 130] },
     },
   ],
   'spring-joints': [
     {
       text: '+{strength}% mitigation strength, up to the 90% cap.',
-      values: { strength: [10, 10, 12, 12, 14, 14, 16, 16, 16] },
+      values: { strength: [10, 10, 12, 12, 14, 14, 16, 16, 18] },
     },
   ],
   'titanium-bones': [
     {
       text: '{carry}% more carrying capacity.',
-      values: { carry: [30, 30, 38, 38, 46, 46, 54, 54, 62, 62, 62] },
+      values: { carry: [30, 30, 38, 38, 46, 46, 54, 54, 62, 62, 66] },
     },
   ],
   'universal-booster': [
@@ -627,11 +640,11 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       points: [
         {
           text: '{armor}% more armor',
-          values: { armor: [5, 5, 7, 7, 9, 9, 9] },
+          values: { armor: [5, 5, 7, 7, 9, 9, 10] },
         },
         {
           text: '{stamina}% lower Stamina costs',
-          values: { stamina: [15, 15, 21, 21, 27, 27, 27] },
+          values: { stamina: [15, 15, 21, 21, 27, 27, 30] },
         },
       ],
     },
@@ -641,7 +654,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       text: 'Entering combat: {speed}% faster movement for {seconds} s.',
       values: {
         speed: [20, 20, 25, 25, 30, 30, 35, 35, 40, 40, 40],
-        seconds: [3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 9],
+        seconds: [3, 4, 4, 5, 5, 6, 6, 7, 9, 9, 9],
       },
     },
   ],
@@ -650,7 +663,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       text: 'Entering combat: {speed}% faster movement for {seconds} s.',
       values: {
         speed: [20, 20, 25, 25, 30, 30, 30],
-        seconds: [10, 15, 20, 25, 30, 35, 35],
+        seconds: [10, 15, 20, 25, 35, 35, 35],
       },
     },
   ],
@@ -658,7 +671,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Out of combat you move faster as enemies notice you, up to {speed}% at 80% detection. Combat ends it.',
       values: {
-        speed: [20, 23, 29, 32, 38, 41, 47, 50, 56, 60, 64],
+        speed: [20, 23, 29, 32, 38, 41, 47, 50, 64, 64, 64],
       },
     },
   ],
@@ -666,8 +679,8 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Crit chance grows with distance, up to +{crit}% at {range} m.',
       values: {
-        crit: [70, 75, 80, 85, 90, 92, 100],
-        range: [85, 85, 90, 90, 95, 95, 100],
+        crit: [70, 75, 80, 85, 100, 100, 100],
+        range: [85, 85, 90, 90, 100, 100, 100],
       },
     },
   ],
@@ -676,10 +689,10 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Aiming then slows time by 60%:',
       points: [
-        { text: 'For {seconds} s', values: { seconds: [2, 2, 2.5, 2.5, 3, 3, 3.5, 3.5, 3.75] } },
+        { text: 'For {seconds} s', values: { seconds: [2, 2, 2.5, 2.5, 3, 3, 3.75, 3.75, 3.75] } },
         {
           text: 'Cooldown {cooldown} s',
-          values: { cooldown: [8, 7.5, 7.5, 7, 7, 6.5, 6.5, 6, 6] },
+          values: { cooldown: [8, 7.5, 7.5, 7, 7, 6.5, 6, 6, 6] },
         },
       ],
     },
@@ -696,12 +709,12 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
           text: 'Time runs {slow}% slower for {seconds} s',
           values: {
             slow: [20, 20, 30, 30, 40, 40, 50, 50, 60, 60, 60],
-            seconds: [2, 2.5, 2.5, 3, 3, 3.5, 3.5, 4, 4, 4.5, 4.5],
+            seconds: [2, 2.5, 2.5, 3, 3, 3.5, 3.5, 4, 4.5, 4.5, 4.5],
           },
         },
         {
           text: 'Cooldown {cooldown} s',
-          values: { cooldown: [60, 55, 55, 55, 50, 50, 45, 45, 40, 40, 35] },
+          values: { cooldown: [60, 55, 55, 55, 50, 50, 45, 45, 35, 35, 35] },
         },
       ],
     },
@@ -717,14 +730,14 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
             seconds: [3.5, [3.5, 4.5], [3.5, 4.5], [3.5, 4.5], 4.5, 4.5, 4.5],
           },
         },
-        { text: 'Cooldown {cooldown} s', values: { cooldown: [50, 50, 45, 45, 40, 40, 35] } },
+        { text: 'Cooldown {cooldown} s', values: { cooldown: [50, 50, 45, 45, 35, 35, 35] } },
       ],
     },
   ],
   stabber: [
     {
       text: '+{crit}% crit chance with Blades and throwable weapons.',
-      values: { crit: [10, 10.75, 12.25, 13, 14.5, 15.25, 16.75, 18, 20] },
+      values: { crit: [10, 10.75, 12.25, 13, 14.5, 15.25, 20, 20, 20] },
     },
   ],
   'synaptic-accelerator': [
@@ -735,7 +748,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
           text: 'Time runs {slow}% slower for {seconds} s',
           values: {
             slow: [20, 20, 30, 30, 40, 40, 50, 50, 50],
-            seconds: [2, 2.5, 2.5, 3, 3, 3.5, 3.5, 4, 4.5],
+            seconds: [2, 2.5, 2.5, 3, 3, 3.5, 4.5, 4.5, 4.5],
           },
         },
         { text: 'Cooldown 60 s' },
@@ -748,11 +761,11 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       points: [
         {
           text: '+{headshot}% headshot damage',
-          values: { headshot: [10, 10, 12.5, 12.5, 15, 15, 17.5, 17.5, 20, 20, 21] },
+          values: { headshot: [10, 10, 12.5, 12.5, 15, 15, 17.5, 17.5, 21, 21, 21] },
         },
         {
           text: '{speed}% faster movement',
-          values: { speed: [5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11] },
+          values: { speed: [5, 6, 6, 7, 7, 8, 8, 9, 11, 11, 11] },
         },
       ],
     },
@@ -761,7 +774,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Crit chance grows with distance, up to +{crit}% at 30 m.',
       values: {
-        crit: [16, 17, 19, 20, 22, 23, 25, 26, 28, 29, 30],
+        crit: [16, 17, 19, 20, 22, 23, 25, 26, 30, 30, 30],
       },
     },
   ],
@@ -838,7 +851,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'peripheral-inverse': [
     {
       text: 'An enemy attacking from 3 m deals {cut}% less damage, fading to none at 6 m.',
-      values: { cut: [34, 36, 40, 42, 45] },
+      values: { cut: [34, 36, 45, 45, 45] },
     },
   ],
   proxishield: [
@@ -870,7 +883,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Cameras detect you {cut}% slower.',
       values: {
-        cut: [20, 22, 25, 27, 30, 32, 35, 37, 40, 42, 44],
+        cut: [20, 22, 25, 27, 30, 32, 35, 37, 44, 44, 44],
       },
     },
     {
@@ -885,19 +898,19 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'kiroshi-clairvoyant-optics': [
     {
       text: 'Scanning marks enemies within {range} m for 60 s.',
-      values: { range: [12.5, 13.5, 15, 16, 17.5, 18.5, 19.5] },
+      values: { range: [12.5, 13.5, 15, 16, 19.5, 19.5, 19.5] },
     },
     { text: 'Up to {zoom}x zoom while scanning.', values: { zoom: [6, 6, 8, 8, 10, 10, 10] } },
   ],
   'kiroshi-cockatrice-optics': [
-    { text: '+{crit}% crit chance.', values: { crit: [25, 27, 30, 32, 35] } },
+    { text: '+{crit}% crit chance.', values: { crit: [25, 27, 35, 35, 35] } },
     { text: 'Up to 10x zoom while scanning.' },
   ],
   'kiroshi-doomsayer-optics': [
     {
       text: 'Scanning marks explosives and traps near the crosshair within {range} m for 60 s.',
       values: {
-        range: [10, 11.5, 14, 15.5, 18, 19.5, 22, 23.5, 26, 27.5, 29],
+        range: [10, 11.5, 14, 15.5, 18, 19.5, 22, 23.5, 29, 29, 29],
       },
     },
     {
@@ -909,7 +922,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Scanning marks cameras and turrets within {range} m for 60 s.',
       values: {
-        range: [15, 17, 20, 22, 25, 27, 30, 32, 35, 37, 39],
+        range: [15, 17, 20, 22, 25, 27, 30, 32, 39, 39, 39],
       },
     },
     {
@@ -921,8 +934,8 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Aiming a tech weapon marks enemies behind cover in {cone}% of your view, up to {depth} m deep.',
       values: {
-        cone: [10, 11, 13, 14, 16, 17, 19, 20, 22, 23, 24],
-        depth: [15, 18, 23, 26, 31, 34, 39, 42, 47, 50, 53],
+        cone: [10, 11, 13, 14, 16, 17, 19, 20, 24, 24, 24],
+        depth: [15, 18, 23, 26, 31, 34, 39, 42, 53, 53, 53],
       },
     },
     {
@@ -933,11 +946,11 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'kiroshi-the-oracle-optics': [
     {
       text: 'Scanning marks enemies within {enemies} m, also behind cover, for 60 s.',
-      values: { enemies: [15, 16, 17.5, 18.5, 19.5] },
+      values: { enemies: [15, 16, 19.5, 19.5, 19.5] },
     },
     {
       text: 'Scanning marks cameras and turrets within {cameras} m and explosives and traps within {traps} m.',
-      values: { cameras: [30, 32, 35, 37, 39], traps: [22, 23.5, 26, 27.5, 29] },
+      values: { cameras: [30, 32, 39, 39, 39], traps: [22, 23.5, 29, 29, 29] },
     },
     { text: 'Up to {zoom}x zoom while scanning.', values: { zoom: [8, 8, 10, 10, 10] } },
   ],
@@ -952,11 +965,11 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'handle-wrap': [
     {
       text: 'Equipping or throwing a throwable weapon: +{crit}% crit chance with throwables for 6 s.',
-      values: { crit: [8, 10, 15, 17, 23, 25, 27] },
+      values: { crit: [8, 10, 15, 17, 27, 27, 27] },
     },
   ],
   'immovable-force': [
-    { text: '{recoil}% less recoil.', values: { recoil: [18, 20, 22, 24, 26, 28, 30, 33, 35] } },
+    { text: '{recoil}% less recoil.', values: { recoil: [18, 20, 22, 24, 26, 28, 35, 35, 35] } },
     { text: '25% less bullet spread.' },
     { text: 'Ranged weapon bonuses that need cover work everywhere.' },
   ],
@@ -972,7 +985,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: '{recoil}% less recoil.',
       values: {
-        recoil: [8, 9, 11, 12, 14, 15, 17, 18, 20, 22, 24],
+        recoil: [8, 9, 11, 12, 14, 15, 17, 18, 24, 24, 24],
       },
     },
   ],
@@ -1005,7 +1018,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'A melee kill gives back {stamina}% Stamina.',
       values: {
-        stamina: [10, 11, 13, 14, 16, 17, 19, 21, 23, 24, 25],
+        stamina: [10, 11, 13, 14, 16, 17, 19, 21, 25, 25, 25],
       },
     },
   ],
@@ -1014,7 +1027,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Health items work {bonus}% better.',
       values: {
-        bonus: [2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 16],
+        bonus: [2, 3, 5, 6, 8, 9, 11, 12, 16, 16, 16],
       },
     },
   ],
@@ -1024,7 +1037,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       points: [
         {
           text: '{damage}% more damage of every other kind',
-          values: { damage: [10, 11.5, 14, 15.5, 18, 20, 22] },
+          values: { damage: [10, 11.5, 14, 15.5, 22, 22, 22] },
         },
         { text: '90% less Poison damage' },
       ],
@@ -1034,8 +1047,8 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Works as a health item: {heal} Health at once, then {regen} Health a second for 6 s.',
       values: {
-        heal: [45, 50, 60, 65, 70, 75, 85, 100, 110],
-        regen: [9, 10, 12, 13, 15, 16, 17, 20, 23],
+        heal: [45, 50, 60, 65, 70, 75, 110, 110, 110],
+        regen: [9, 10, 12, 13, 15, 16, 23, 23, 23],
       },
     },
   ],
@@ -1043,7 +1056,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'Shooting costs {cut}% less Stamina.',
       values: {
-        cut: [7, 8, 10, 11, 13, 14, 15, 16, 18, 19, 20],
+        cut: [7, 8, 10, 11, 13, 14, 15, 16, 20, 20, 20],
       },
     },
   ],
@@ -1051,49 +1064,49 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
     {
       text: 'A fully charged tech weapon hit gives back:',
       points: [
-        { text: '{share}% Health', values: { share: [2.5, 2.75, 3.25, 3.5, 4, 4.5, 5] } },
-        { text: '{share}% Stamina', values: { share: [2.5, 2.75, 3.25, 3.5, 4, 4.5, 5] } },
+        { text: '{share}% Health', values: { share: [2.5, 2.75, 3.25, 3.5, 5, 5, 5] } },
+        { text: '{share}% Stamina', values: { share: [2.5, 2.75, 3.25, 3.5, 5, 5, 5] } },
       ],
     },
   ],
   'feedback-circuit': [
     {
       text: 'A fully charged tech weapon hit gives back {share}% Health.',
-      values: { share: [1.5, 1.75, 2.25, 2.5, 3, 3.25, 3.5] },
+      values: { share: [1.5, 1.75, 2.25, 2.5, 3.5, 3.5, 3.5] },
     },
   ],
   'heal-on-kill': [
     {
       text: 'Every neutralized enemy gives back {share}% Health.',
       values: {
-        share: [3, 3.25, 4, 4.25, 5, 5.25, 6, 6.25, 7, 7.25, 7.5],
+        share: [3, 3.25, 4, 4.25, 5, 5.25, 6, 6.25, 7.5, 7.5, 7.5],
       },
     },
   ],
   'isometric-stabilizer': [
     {
       text: 'Every attack costs {cut}% less Stamina.',
-      values: { cut: [13, 14, 15, 16, 18, 19, 20] },
+      values: { cut: [13, 14, 15, 16, 20, 20, 20] },
     },
   ],
   microrotors: [
     {
       text: '{speed}% faster melee attacks.',
       values: {
-        speed: [10, 11, 13, 15, 17, 18, 20, 21, 23, 24, 25],
+        speed: [10, 11, 13, 15, 17, 18, 20, 21, 25, 25, 25],
       },
     },
   ],
   'second-heart': [
     { text: 'When Health would reach 0 it fills up instead.' },
-    { text: 'Cooldown {cooldown} s.', values: { cooldown: [300, 280, 240, 220, 220] } },
+    { text: 'Cooldown {cooldown} s.', values: { cooldown: [300, 280, 220, 220, 220] } },
   ],
   threatevac: [
     {
       text: 'Health at 25%: {speed}% faster movement, more as Health falls, up to {top}%.',
       values: {
-        speed: [5, 7, 10, 12, 15, 17, 20, 22, 25, 27, 29],
-        top: [15, 17, 20, 22, 25, 27, 30, 32, 35, 37, 39],
+        speed: [5, 7, 10, 12, 15, 17, 20, 22, 29, 29, 29],
+        top: [15, 17, 20, 22, 25, 27, 30, 32, 39, 39, 39],
       },
     },
   ],
