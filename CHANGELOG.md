@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.21 - 2026-12-21
+
+- The quickhack slots stand two to a row on the Cyberdeck and Summary tabs, as in the game, and
+  an iconic quickhack sits in a gold slot, as an iconic weapon does.
+
 ## 0.7.20 - 2026-12-21
 
 - On phones the perk trees stay at a size that reads and takes a finger and swipe sideways in
