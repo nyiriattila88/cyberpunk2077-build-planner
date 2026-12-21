@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.23 - 2026-12-21
+
+- Cyberware shows corrected numbers: Universal Booster gives 10% armor and 30% lower Stamina
+  costs at its top tier, the skeleton items carry their full values, and many armor and effect
+  values changed.
+- An item card shows the full capacity cost beside the one All Things Cyber cuts, such as 20 (25).
+
 ## 0.7.22 - 2026-12-21
 
 - Summary shows the cyberware as the Cyberware tab's screen in small, the systems around the
