@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.20 - 2026-12-21
+
+- On phones the perk trees stay at a size that reads and takes a finger and swipe sideways in
+  their own frame, while the page itself never scrolls sideways.
+- On phones a tap on a weapon or quick slot scrolls the list or the weapon it opens into sight,
+  and a pick no longer leaves a card open over the screen.
+- The weapon panel and the cyberware board no longer push the page wider than a 1024 or 1280
+  pixel window.
+
 ## 0.7.19 - 2026-12-21
 
 - The quickhack list has a Category filter for Combat, Control, Covert and Ultimate, with several
