@@ -196,7 +196,7 @@ the name.
   RAM at its tier, then the deck's slots as tiles. A
   slot opens the quickhacks beside it, filtered by the categories chosen, with their RAM
   cost and the slotted one's tier chips, and a quickhack shows what it does at its tier with its
-  category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab is greyed out and says why on hover, from
+  category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab is greyed out and says why on hover, or in a card on a tap on a touch screen, from
   `Loadout.cyberdeck()`. If the cyberdeck goes while the tab is open, the tab says why and points to
   the Cyberware tab.
 - **Inventory:** the weapon slots as wide tiles, each with its secondary weapon as a tile of the same
