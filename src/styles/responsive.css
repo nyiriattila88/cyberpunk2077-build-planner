@@ -96,4 +96,16 @@
   .summary-trees {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  /* The attribute screen is scaled to well under half on a phone, so its labels and steps grow back
+     to a size that reads and takes a finger. The steps grow into the empty gap beside their card. */
+  .hub-card-name,
+  .hub-level,
+  .hub-level-label {
+    font-size: clamp(22px, calc(12px / var(--fit-scale)), 30px);
+  }
+
+  .hub-card-buttons {
+    transform: translateX(-50%) scale(clamp(1, calc(0.7 / var(--fit-scale)), 1.6));
+  }
 }

@@ -1,4 +1,4 @@
-import { useCallback, useState, type JSX, type ReactNode } from 'react';
+import { useCallback, useState, type CSSProperties, type JSX, type ReactNode } from 'react';
 
 type FitToWidthProps = {
   readonly width: number;
@@ -24,12 +24,16 @@ export function FitToWidth({ width, height, children }: FitToWidthProps): JSX.El
     };
   }, []);
   const scale = room === null ? 1 : Math.min(1, room / width);
+  // --fit-scale lets a control inside grow back to a size a finger can hit.
+  const content = {
+    width,
+    height,
+    transform: scale < 1 ? `scale(${scale})` : undefined,
+    '--fit-scale': scale,
+  } as CSSProperties;
   return (
     <div ref={measure} className="fit-to-width" style={{ height: height * scale }}>
-      <div
-        className="fit-to-width-content"
-        style={{ width, height, transform: scale < 1 ? `scale(${scale})` : undefined }}
-      >
+      <div className="fit-to-width-content" style={content}>
         {children}
       </div>
     </div>

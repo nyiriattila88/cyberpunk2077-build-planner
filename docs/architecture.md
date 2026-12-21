@@ -232,6 +232,9 @@ state, the glyph a CSS mask of one white icon tinted per state. A cable is a pie
 sprite sheet, one per requirement, placed where the official planner places it and painted by the state
 of the perk it runs into ([ADR 0010](adr/0010-the-tree-is-drawn-with-the-official-planners-tile-and-cable-art.md)).
 
+`FitToWidth` scales the attribute screen down the same way. On a phone its labels and steps grow back
+by `--fit-scale`, the scale `FitToWidth` hands down, so they still read and take a finger.
+
 ## Deploying
 
 CI (`.github/workflows/ci.yml`) runs `pnpm check`, `pnpm test` and `pnpm build` on every push and pull

@@ -107,7 +107,10 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   command leaves the build valid (`#normalize`), so a new rule goes into the model with a test, not
   into a component. Components get a `BuildView`, which leaves the commands out.
 - **The tree pane keeps the official planner's pixels.** Positions are the centres of the tiles on its
-  canvas (`src/planner/geometry.ts`), and `FitToWidth` scales the pane down on a narrow screen.
+  canvas (`src/planner/geometry.ts`), and `FitToWidth` scales the pane down on a narrow screen. The
+  trees and the attribute screen are never laid out again for a phone. What has to stay readable or
+  hit by a finger grows back inside the canvas through `--fit-scale`, as the attribute screen's labels
+  and steps do, so the steps need the empty gap beside their card.
 - **A cyberware rule goes into `Build` with a test** in `src/build/build-cyberware.test.ts`, like a
   perk rule. A cyberware data correction goes into docs/data.md with its source, the per-tier armor
   especially, since the wiki and gamestegy disagree on it.
