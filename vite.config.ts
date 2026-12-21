@@ -34,6 +34,9 @@ export default defineConfig({
           include: ['src/**/*.test.tsx'],
           environment: 'jsdom',
           setupFiles: ['src/component-test-setup.ts'],
+          // An app test renders the whole planner in jsdom and takes seconds, so the 5 s default
+          // failed passing tests whenever the machine was busy.
+          testTimeout: 20_000,
         },
       },
     ],
