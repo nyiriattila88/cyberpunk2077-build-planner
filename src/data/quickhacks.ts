@@ -1,6 +1,9 @@
 import type { CyberwareId } from './cyberware';
 
-type QuickhackCategory = 'combat' | 'control' | 'covert' | 'ultimate';
+// The game's four quickhack categories, in the order the quickhacks below are grouped by.
+export const QUICKHACK_CATEGORIES = ['combat', 'control', 'covert', 'ultimate'] as const;
+
+export type QuickhackCategory = (typeof QUICKHACK_CATEGORIES)[number];
 
 // Tier 1 to 5, and the iconic variant that Phantom Liberty sells in Dogtown.
 export const QUICKHACK_TIERS = ['1', '2', '3', '4', '5', 'iconic'] as const;

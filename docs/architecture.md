@@ -194,7 +194,7 @@ the name.
   cyberware with a way into the tab.
 - **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and
   RAM at its tier, then the deck's slots as tiles. A
-  slot opens the quickhacks beside it with their RAM
+  slot opens the quickhacks beside it, filtered by the categories chosen, with their RAM
   cost and the slotted one's tier chips, and a quickhack shows what it does at its tier with its
   category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab is greyed out and says why on hover, from
   `Loadout.cyberdeck()`. If the cyberdeck goes while the tab is open, the tab says why and points to

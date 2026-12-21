@@ -4,18 +4,25 @@ import type { Catalog } from '../catalog/catalog';
 import { atTier, type Cyberware } from '../catalog/cyberware-catalog';
 import type { Quickhack } from '../catalog/inventory-catalog';
 import type { Tier } from '../data/cyberware';
-import type { QuickhackTier } from '../data/quickhacks';
+import {
+  QUICKHACK_CATEGORIES,
+  type QuickhackCategory,
+  type QuickhackTier,
+} from '../data/quickhacks';
 import { cyberwareIconUrl, quickhackIconUrl } from './asset-urls';
 import {
   cyberdeckText,
   DECK_RAM,
   quickhackBlockReason,
+  quickhackCategoryLabel,
   quickhackSlotName,
   quickhackTierLabel,
 } from './cyberdeck-wording';
 import { ListPicker, type PickerEntry } from './list-picker';
+import { MultiSelect } from './multi-select';
 import { QuickhackCard } from './popup-cards';
 import { QuickhackDetails } from './quickhack-details';
+import { filterQuickhacks } from './quickhack-filter';
 import { SlotTile, type TileContent } from './slot-tile';
 import { TierChips } from './tier-chips';
 import { tierRarity } from './tile-rarity';
@@ -162,8 +169,9 @@ function QuickhackTile({
   );
 }
 
-// Every quickhack for one deck slot, with the slotted one's tier chips, each with its RAM cost at the
-// tier it has or would go in at, and the reason beside one that cannot go in. The list stays open.
+// Every quickhack for one deck slot, filtered by categories, with the slotted one's tier chips, each
+// with its RAM cost at the tier it has or would go in at, and the reason beside one that cannot go in.
+// The list stays open.
 function QuickhackPicker({
   catalog,
   build,
@@ -177,8 +185,10 @@ function QuickhackPicker({
   readonly onChange: Change;
   readonly onClose: () => void;
 }): JSX.Element {
+  const [categories, setCategories] = useState<readonly QuickhackCategory[]>([]);
   const slotted = build.quickhack(index);
-  const entries = catalog.inventory.quickhacks.map((quickhack): PickerEntry => {
+  const shown = filterQuickhacks(catalog.inventory.quickhacks, { categories });
+  const entries = shown.map((quickhack): PickerEntry => {
     const current = quickhack === slotted?.quickhack;
     const block = current ? null : build.quickhackBlock(index, quickhack);
     const tier = current ? slotted.tier : (quickhack.tierList.at(-1) ?? quickhack.minTier);
@@ -222,6 +232,24 @@ function QuickhackPicker({
           }}
         />
       )}
+      <div className="inv-filters">
+        <MultiSelect
+          label="Category"
+          allText="All categories"
+          pluralText="categories"
+          groups={[
+            {
+              label: null,
+              options: QUICKHACK_CATEGORIES.map((id) => ({
+                value: id,
+                label: quickhackCategoryLabel(id),
+              })),
+            },
+          ]}
+          chosen={categories}
+          onChange={setCategories}
+        />
+      </div>
     </ListPicker>
   );
 }

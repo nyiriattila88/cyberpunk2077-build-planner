@@ -2,17 +2,15 @@ import type { JSX } from 'react';
 import { effectsAt } from '../catalog/effect-lines';
 import type { Quickhack } from '../catalog/inventory-catalog';
 import type { QuickhackTier } from '../data/quickhacks';
-import { ICONIC_MARK, quickhackEffectsHeading, seconds } from './cyberdeck-wording';
+import {
+  ICONIC_MARK,
+  quickhackCategoryLabel,
+  quickhackEffectsHeading,
+  seconds,
+} from './cyberdeck-wording';
 import { BETWEEN_TIERS } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
 import { effectLineText } from './effect-line-text';
-
-const CATEGORY_LABELS: Readonly<Record<Quickhack['category'], string>> = {
-  combat: 'Combat',
-  control: 'Control',
-  covert: 'Covert',
-  ultimate: 'Ultimate',
-};
 
 // The places of the lines the iconic variant words differently from tier 5: a value it raises or a
 // line it adds.
@@ -48,7 +46,7 @@ export function QuickhackDetails({
       <dl>
         <div>
           <dt>Category</dt>
-          <dd>{CATEGORY_LABELS[quickhack.category]}</dd>
+          <dd>{quickhackCategoryLabel(quickhack.category)}</dd>
         </div>
         <div>
           <dt>RAM</dt>

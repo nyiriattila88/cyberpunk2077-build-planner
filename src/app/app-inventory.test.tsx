@@ -37,15 +37,15 @@ const tile = (name: RegExp): HTMLElement => screen.getByRole('button', { name })
 
 const picker = (name: RegExp): HTMLElement => screen.getByRole('region', { name });
 
-// The weapon list's row of filters. Queries stay inside it, since naming every button of a list of
+// The open list's row of filters. Queries stay inside it, since naming every button of a list of
 // some 180 weapons is slow.
 const filterRow = (): HTMLElement => {
   const row = document.querySelector<HTMLElement>('.inv-filters');
-  if (row === null) throw new Error('The weapon list has no filters');
+  if (row === null) throw new Error('The open list has no filters');
   return row;
 };
 
-// The button of a weapon filter with several choices, named by the filter and what it holds.
+// The button of a filter with several choices, named by the filter and what it holds.
 const filterButton = (filter: string): HTMLElement =>
   within(filterRow()).getByRole('button', { name: new RegExp(`^${filter}:`) });
 
@@ -54,7 +54,7 @@ const boxLabels = (scope: HTMLElement): (string | undefined)[] =>
     .getAllByRole('checkbox')
     .map((box) => box.closest('label')?.textContent);
 
-// Clicks the named boxes of a weapon filter with several choices, then closes its list.
+// Clicks the named boxes of a filter with several choices, then closes its list.
 const toggleIn = async (user: UserEvent, filter: string, labels: readonly string[]) => {
   await user.click(filterButton(filter));
   const list = screen.getByRole('dialog', { name: filter });
@@ -62,7 +62,7 @@ const toggleIn = async (user: UserEvent, filter: string, labels: readonly string
   await user.keyboard('{Escape}');
 };
 
-// The boxes a weapon filter offers.
+// The boxes a filter offers.
 const filterOptions = async (user: UserEvent, filter: string) => {
   await user.click(filterButton(filter));
   const labels = boxLabels(screen.getByRole('dialog', { name: filter }));
@@ -1012,6 +1012,31 @@ describe('App cyberdeck', () => {
 
     expect(overheat).toHaveAttribute('aria-disabled', 'true');
     expect(overheat).toHaveTextContent('In slot 1');
+  });
+
+  it('narrows the quickhack list to the categories chosen and shows every quickhack once none is', async () => {
+    const { user } = await openTab('Cyberdeck', codec.encode(deckBuild()));
+    await user.click(tile(/^Quickhack slot 1: empty/));
+    const names = (): (string | null)[] =>
+      [...picker(/^Quickhacks for /).querySelectorAll('.inv-item-name')].map(
+        (name) => name.textContent,
+      );
+    const all = names();
+
+    const options = await filterOptions(user, 'Category');
+    await toggleIn(user, 'Category', ['Covert', 'Combat']);
+    const chosen = names();
+    const summary = filterButton('Category').textContent;
+    await toggleIn(user, 'Category', ['Covert', 'Combat']);
+
+    expect(options).toEqual(['Combat', 'Control', 'Covert', 'Ultimate']);
+    expect(summary).toBe('Combat, Covert');
+    expect(chosen).toEqual(expect.arrayContaining(['Overheat', 'Contagion', 'Ping', 'Bait']));
+    expect(chosen).not.toContain('Cyberware Malfunction');
+    expect(chosen).not.toContain('Suicide');
+    expect(chosen).toHaveLength(9);
+    expect(names()).toEqual(all);
+    expect(all).toHaveLength(inventory.quickhacks.length);
   });
 
   it('shows a weapon card on the Summary that opens the weapon popup on focus', async () => {

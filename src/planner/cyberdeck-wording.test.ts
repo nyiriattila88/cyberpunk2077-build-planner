@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
+import { QUICKHACK_CATEGORIES } from '../data/quickhacks';
 import {
   cyberdeckText,
   quickhackBlockReason,
+  quickhackCategoryLabel,
   quickhackEffectsHeading,
   quickhackRamText,
   quickhackSlotName,
@@ -63,6 +65,15 @@ describe('cyberdeck wording', () => {
 
   it('writes a quickhack tier with its T and the iconic variant as Iconic', () => {
     expect([quickhackTierLabel('3'), quickhackTierLabel('iconic')]).toEqual(['T3', 'Iconic']);
+  });
+
+  it('names each quickhack category as the game does, in the order of the data', () => {
+    expect(QUICKHACK_CATEGORIES.map(quickhackCategoryLabel)).toEqual([
+      'Combat',
+      'Control',
+      'Covert',
+      'Ultimate',
+    ]);
   });
 
   it('heads the effects with the tier they are at, the iconic variant as Iconic', () => {

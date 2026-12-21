@@ -1,9 +1,19 @@
 import type { Cyberdeck, QuickhackBlock } from '../build/loadout';
 import type { Quickhack } from '../catalog/inventory-catalog';
-import type { QuickhackTier } from '../data/quickhacks';
+import type { QuickhackCategory, QuickhackTier } from '../data/quickhacks';
 
 export const quickhackTierLabel = (tier: QuickhackTier): string =>
   tier === 'iconic' ? 'Iconic' : `T${tier}`;
+
+const CATEGORY_LABELS: Readonly<Record<QuickhackCategory, string>> = {
+  combat: 'Combat',
+  control: 'Control',
+  covert: 'Covert',
+  ultimate: 'Ultimate',
+};
+
+export const quickhackCategoryLabel = (category: QuickhackCategory): string =>
+  CATEGORY_LABELS[category];
 
 export const quickhackEffectsHeading = (tier: QuickhackTier): string =>
   `Effects at ${quickhackTierLabel(tier)}`;
