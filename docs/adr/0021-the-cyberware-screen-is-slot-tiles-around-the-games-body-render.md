@@ -59,7 +59,7 @@ installed item at the top, search, pictures, cost and the reason beside an item 
 the body comes back when it closes. Escape and the close control put the focus back on the tile, as ADR
 0014 decided (`src/planner/cyberware-picker.tsx:20@33d8d4f`).
 
-**Narrow screens.** From 1279 pixels down the bars lie down above the board. From 820 pixels down the
+**Narrow screens.** From 1359 pixels down the bars lie down above the board. From 820 pixels down the
 board is one column: the bars, a smaller body, then the systems in data order with the items opening
 under their system.
 

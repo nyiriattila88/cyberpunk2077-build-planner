@@ -804,7 +804,7 @@
 }
 
 /* A bar lying down, filled from the left, its tags under it. */
-@media (max-width: 1279px) {
+@media (max-width: 1359px) {
   .cw-column {
     flex-flow: row wrap;
     align-content: flex-start;
@@ -856,7 +856,7 @@
 }
 
 /* The bars go on top, the systems and the body below them. */
-@media (min-width: 821px) and (max-width: 1279px) {
+@media (min-width: 821px) and (max-width: 1359px) {
   .cw-board {
     --tile: 76px;
     grid-template-columns: auto minmax(220px, 1fr) auto;
