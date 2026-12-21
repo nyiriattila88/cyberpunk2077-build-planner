@@ -5,7 +5,17 @@
   overflow-x: clip;
 }
 
-.fit-to-width-content {
+/* Content held at its smallest scale pans sideways in its own frame, and a swipe past its edge does
+   not carry on to the page or the browser's back gesture. */
+.fit-to-width.pans {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.fit-to-width-sizer {
   margin: 0 auto;
+}
+
+.fit-to-width-content {
   transform-origin: top left;
 }

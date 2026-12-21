@@ -11,6 +11,10 @@ export const TREE_VIEW = {
   height: Math.round(CANVAS.height * SCALE),
 } as const;
 
+// Below this the smallest tiles get too small to read and tap, so a phone pans the tree sideways instead
+// of shrinking it further. A tablet held upright, 744 pixels and up, still shows the whole tree.
+export const TREE_MIN_SCALE = 0.55;
+
 // Where each row of an attribute tree sits, by the attribute level it opens at.
 export const TIER_ROWS: readonly { readonly level: PerkTier; readonly y: number }[] = [
   { level: 4, y: 1610 },

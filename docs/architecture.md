@@ -227,10 +227,11 @@ Which tab, which tree, which stats, which weapon slot and which list are open is
 address.
 
 The tree pane draws the official planner's canvas in its own pixels and scales it down as a whole, and
-`FitToWidth` scales it further on a narrow screen. A tile is the official face image for its kind and
-state, the glyph a CSS mask of one white icon tinted per state. A cable is a piece of the official
-sprite sheet, one per requirement, placed where the official planner places it and painted by the state
-of the perk it runs into ([ADR 0010](adr/0010-the-tree-is-drawn-with-the-official-planners-tile-and-cable-art.md)).
+`FitToWidth` scales it further on a narrow screen, down to `TREE_MIN_SCALE`. Below it a phone pans the
+tree sideways in its own frame, and the page itself never scrolls sideways. A tile is the official
+face image for its kind and state, the glyph a CSS mask of one white icon tinted per state. A cable is
+a piece of the official sprite sheet, one per requirement, placed where the official planner places it
+and painted by the state of the perk it runs into ([ADR 0010](adr/0010-the-tree-is-drawn-with-the-official-planners-tile-and-cable-art.md)).
 
 `FitToWidth` scales the attribute screen down the same way. On a phone its labels and steps grow back
 by `--fit-scale`, the scale `FitToWidth` hands down, so they still read and take a finger.

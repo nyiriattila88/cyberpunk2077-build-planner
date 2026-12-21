@@ -4,7 +4,7 @@ import type { Catalog, Tree } from '../catalog/catalog';
 import { AttributeBar, AttributeControl } from './attribute-bar';
 import { AttributeHub } from './attribute-hub';
 import { FitToWidth } from './fit-to-width';
-import { HUB_SIZE, TREE_VIEW } from './geometry';
+import { HUB_SIZE, TREE_MIN_SCALE, TREE_VIEW } from './geometry';
 import { InfoPanel } from './info-panel';
 import type { InfoTarget } from './info-target';
 import { Stepper } from './stepper';
@@ -42,7 +42,7 @@ function TreeView({ catalog, build, tree, onOpen, onChange }: TreeViewProps): JS
         <AttributeControl tree={tree} build={build} onChange={onChange} />
       </div>
       <div className="character">
-        <FitToWidth width={TREE_VIEW.width} height={TREE_VIEW.height}>
+        <FitToWidth width={TREE_VIEW.width} height={TREE_VIEW.height} minScale={TREE_MIN_SCALE}>
           <TreePane
             tree={tree}
             build={build}

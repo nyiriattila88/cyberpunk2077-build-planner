@@ -57,8 +57,8 @@ fits in a short code in the page address, so a link opens exactly the build it w
   to, and what it waits for.
 - **Perks without a weapon.** A perk limited to some weapons, such as shotguns or blades, carries a red
   mark when the build has it and no weapon it works with in its three weapon slots or its arms.
-- **On a phone.** One column, the trees and the attribute screen scaled to the width, and a tap opens
-  the cards a mouse opens on hover.
+- **On a phone.** One column, the attribute screen scaled to the width, the trees at a size that reads
+  and swiped sideways, and a tap opens the cards a mouse opens on hover.
 - **Links of the official planner.** Paste a link of the
   [build planner at cyberpunk.net](https://www.cyberpunk.net/en/build-planner) into the code field and
   it opens here. Levels the game's rules do not let in are left out and counted.
