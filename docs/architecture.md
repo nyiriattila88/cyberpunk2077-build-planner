@@ -193,7 +193,8 @@ the name.
   lists the installed
   cyberware with a way into the tab.
 - **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and
-  RAM at its tier, then the deck's slots as tiles. A
+  RAM at its tier, then the deck's slots as tiles two to a row, as the game stacks them, an iconic
+  quickhack in a gold slot with no tier badge. A
   slot opens the quickhacks beside it, filtered by the categories chosen, with their RAM
   cost and the slotted one's tier chips, and a quickhack shows what it does at its tier with its
   category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab is greyed out and says why on hover, or in a card on a tap on a touch screen, from
@@ -211,7 +212,8 @@ the name.
   `src/planner/cyberdeck-wording.ts`
   ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)). A phone
   stacks the weapon under the tiles, so a tile's tap scrolls the list or the weapon into sight when it
-  opens below the screen. Summary lists the quickhacks and the inventory with a way into each tab.
+  opens below the screen. Summary shows the quickhack slots as the same tiles and lists the
+  inventory, with a way into each tab.
 - **Stats**, the last tab: the stats grouped as damage, survival and quickhacks, a row per stat with
   its total that opens to its sources, a subtotal before the percentages, the total and what counts
   only in some situations. A likely or guessed number and the total it feeds are marked estimated, and

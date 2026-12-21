@@ -172,6 +172,42 @@
   list-style: none;
 }
 
+/* The quickhack slots two to a row, as on the Cyberdeck tab and the game's screen. */
+.summary-hacks {
+  display: grid;
+  grid-template-columns: repeat(2, var(--tile, 88px));
+  gap: 14px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary-hack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.summary-hack-name {
+  color: var(--bright);
+  overflow-wrap: anywhere;
+}
+
+.summary-hack small {
+  color: var(--yellow);
+}
+
+.summary-hack:hover .slot-tile-frame {
+  --tile-edge: var(--red);
+}
+
+.summary-hack:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 /* An item that opens its card: its icon beside its name and where it sits. */
 .summary-item {
   display: grid;

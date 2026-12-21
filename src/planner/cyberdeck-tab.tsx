@@ -22,6 +22,7 @@ import { ListPicker, type PickerEntry } from './list-picker';
 import { MultiSelect } from './multi-select';
 import { QuickhackCard } from './popup-cards';
 import { QuickhackDetails } from './quickhack-details';
+import { quickhackTile } from './quickhack-tile';
 import { filterQuickhacks } from './quickhack-filter';
 import { SlotTile, type TileContent } from './slot-tile';
 import { TierChips } from './tier-chips';
@@ -125,15 +126,7 @@ function QuickhackTile({
 }): JSX.Element {
   const slotted = build.quickhack(index);
   const name = quickhackSlotName(index);
-  const content: TileContent =
-    slotted === null
-      ? { kind: 'empty' }
-      : {
-          kind: 'filled',
-          picture: quickhackIconUrl(slotted.quickhack.id),
-          rarity: tierRarity(slotted.tier),
-          badge: quickhackTierLabel(slotted.tier),
-        };
+  const content: TileContent = slotted === null ? { kind: 'empty' } : quickhackTile(slotted);
   return (
     <li className="cd-slot">
       <SlotTile

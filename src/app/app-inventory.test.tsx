@@ -1086,7 +1086,14 @@ describe('App cyberdeck', () => {
     const { user } = await openTab('Summary', codec.encode(build));
     const card = (name: string): HTMLElement => screen.getByRole('group', { name });
 
-    expect(card('Quickhack slot 1: Overheat Iconic')).toHaveTextContent('Slot 1');
+    const hack = card('Quickhack slot 1: Overheat Iconic');
+
+    expect(
+      within(screen.getByRole('list', { name: 'Quickhack slots' })).getAllByRole('group'),
+    ).toHaveLength(build.quickhackSlots());
+    expect(hack).toHaveTextContent(/^Overheat\d+ RAM$/);
+    expect(hack.querySelector('.slot-tile.iconic')).not.toBeNull();
+    expect(card('Quickhack slot 2: empty').textContent).toBe('');
     expect(card('Weapon 1: M251s Ajax')).toHaveTextContent('M251s AjaxAssault rifle · Power');
     expect(
       within(screen.getByRole('list', { name: 'Mods on M251s Ajax' })).getAllByRole('group'),

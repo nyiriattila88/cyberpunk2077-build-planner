@@ -3,13 +3,7 @@ import type { BuildView, InstalledCyberware } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import { MOD_SOCKETS } from '../data/inventory-slots';
-import {
-  cyberwareIconUrl,
-  modIconUrl,
-  quickhackIconUrl,
-  quickItemIconUrl,
-  weaponIconUrl,
-} from './asset-urls';
+import { cyberwareIconUrl, modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { cyberdeckText, quickhackSlotName, quickhackTierLabel } from './cyberdeck-wording';
 import { CyberwareDetails } from './cyberware-picker';
 import {
@@ -28,6 +22,8 @@ import {
 } from './inventory-wording';
 import { ModDetails } from './mod-details';
 import { EquippedWeaponCard, QuickhackCard, QuickItemCard } from './popup-cards';
+import { quickhackTile } from './quickhack-tile';
+import { SlotFace } from './slot-tile';
 import { SummaryEntry } from './summary-entry';
 import { tierRarity } from './tile-rarity';
 
@@ -212,7 +208,7 @@ export function InventorySummary({
   );
 }
 
-// The quickhacks in the cyberdeck's slots with their tier and RAM cost.
+// The cyberdeck's quickhack slots as its screen shows them, two to a row, each with its RAM cost.
 export function QuickhackSummary({
   build,
   onEdit,
@@ -220,30 +216,36 @@ export function QuickhackSummary({
   readonly build: BuildView;
   readonly onEdit: () => void;
 }): JSX.Element {
-  const slotted = Array.from({ length: build.quickhackSlots() }, (_, index) =>
+  const slots = Array.from({ length: build.quickhackSlots() }, (_, index) =>
     build.quickhack(index),
-  ).flatMap((found, index) => (found === null ? [] : [{ index, found }]));
+  );
   const deck = build.cyberdeck();
   return (
     <div className="summary-loadout">
       <p>{cyberdeckText(deck)}</p>
-      {slotted.length > 0 && (
-        <ul className="summary-items">
-          {slotted.map(({ index, found }) => (
+      {slots.length > 0 && (
+        <ul className="summary-hacks" aria-label="Quickhack slots">
+          {slots.map((found, index) => (
             <li key={index}>
-              <SummaryEntry
-                label={`${quickhackSlotName(index)}: ${found.quickhack.name} ${quickhackTierLabel(found.tier)}`}
-                className="summary-item"
-                popup={() => <QuickhackCard slotted={found} />}
-              >
-                <img src={quickhackIconUrl(found.quickhack.id)} alt="" width="40" height="40" />
-                <span className="summary-name">
-                  {found.quickhack.name} {quickhackTierLabel(found.tier)}
-                </span>
-                <small>
-                  Slot {index + 1} · {found.ram} RAM
-                </small>
-              </SummaryEntry>
+              {found === null ? (
+                <div
+                  className="summary-hack"
+                  role="group"
+                  aria-label={`${quickhackSlotName(index)}: empty`}
+                >
+                  <SlotFace tile={null} />
+                </div>
+              ) : (
+                <SummaryEntry
+                  label={`${quickhackSlotName(index)}: ${found.quickhack.name} ${quickhackTierLabel(found.tier)}`}
+                  className="summary-hack"
+                  popup={() => <QuickhackCard slotted={found} />}
+                >
+                  <SlotFace tile={quickhackTile(found)} />
+                  <span className="summary-hack-name">{found.quickhack.name}</span>
+                  <small>{found.ram} RAM</small>
+                </SummaryEntry>
+              )}
             </li>
           ))}
         </ul>

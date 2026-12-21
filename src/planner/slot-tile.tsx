@@ -17,6 +17,8 @@ export type TileContent =
       readonly iconic?: boolean;
     };
 
+export type FilledTile = Extract<TileContent, { readonly kind: 'filled' }>;
+
 type SlotTileProps = {
   readonly id: string;
   // The button's accessible name: the slot and what it holds, or why it is locked.
@@ -50,6 +52,30 @@ function Silhouette(): JSX.Element {
   );
 }
 
+const tileClass = (content: TileContent): string =>
+  `slot-tile ${content.kind}${content.kind === 'filled' && content.iconic === true ? ' iconic' : ''}`;
+
+function Filling({ tile }: { readonly tile: FilledTile }): JSX.Element {
+  return (
+    <>
+      <img src={tile.picture} alt="" width="128" height="128" />
+      <span className={`slot-tile-rarity ${tile.rarity}`} />
+      {tile.badge !== '' && <span className="slot-tile-badge">{tile.badge}</span>}
+    </>
+  );
+}
+
+// A slot as it looks, without the button, where a page only shows what a slot holds. An empty one is a
+// bare frame, with no plus that offers to fill it.
+export function SlotFace({ tile }: { readonly tile: FilledTile | null }): JSX.Element {
+  return (
+    <div className={tile === null ? 'slot-tile empty' : tileClass(tile)} aria-hidden="true">
+      <span className="slot-tile-frame">{tile !== null && <Filling tile={tile} />}</span>
+      {tile !== null && <span className="slot-tile-mark" />}
+    </div>
+  );
+}
+
 // A square slot of the game's equipment screens with a cut corner: empty, holding an item, or locked.
 export function SlotTile({
   id,
@@ -64,11 +90,7 @@ export function SlotTile({
   const locked = content.kind === 'locked';
   const { trigger, popup: card } = usePopup(popup);
   return (
-    <div
-      className={`slot-tile ${content.kind}${selected ? ' selected' : ''}${
-        content.kind === 'filled' && content.iconic === true ? ' iconic' : ''
-      }`}
-    >
+    <div className={`${tileClass(content)}${selected ? ' selected' : ''}`}>
       <button
         {...trigger}
         id={id}
@@ -91,13 +113,7 @@ export function SlotTile({
               <Padlock />
             </>
           )}
-          {content.kind === 'filled' && (
-            <>
-              <img src={content.picture} alt="" width="128" height="128" />
-              <span className={`slot-tile-rarity ${content.rarity}`} />
-              {content.badge !== '' && <span className="slot-tile-badge">{content.badge}</span>}
-            </>
-          )}
+          {content.kind === 'filled' && <Filling tile={content} />}
         </span>
         {content.kind === 'filled' && <span className="slot-tile-mark" aria-hidden="true" />}
       </button>

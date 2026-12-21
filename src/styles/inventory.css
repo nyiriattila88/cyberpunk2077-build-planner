@@ -799,9 +799,10 @@
   align-self: flex-start;
 }
 
+/* Two slots to a row, as the game's cyberdeck screen stacks them. */
 .cd-slots {
   display: grid;
-  grid-template-columns: repeat(auto-fill, var(--tile, 88px));
+  grid-template-columns: repeat(2, var(--tile, 88px));
   gap: 14px 12px;
 }
 
