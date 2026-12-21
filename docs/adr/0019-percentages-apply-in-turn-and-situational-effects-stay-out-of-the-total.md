@@ -1,6 +1,7 @@
 # ADR 0019: Percentages apply in turn and situational effects stay out of the total
 
-- Status: Accepted (2026-12-05). Amended by [ADR 0018](0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md#amendment-2026-12-21-every-number-at-its-real-precision) on 2026-12-21: the owner's build shows 381.20775, the display no longer rounds
+- Status: Accepted (2026-12-05). Amended by [ADR 0018](0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md#amendment-2026-12-21-every-number-at-its-real-precision) on 2026-12-21: the owner's build shows 381.20775, the display no longer rounds. Amended again on 2026-12-21, see the amendment below: License to Chrome's
+  boost is the game data's raised copy of each skeleton item, not a factor
 - Date: 2026-12-05
 
 ## Context
@@ -53,6 +54,23 @@ moment of play.
   with and without License to Chrome settles the boost.
 - Not verified: the combination, the boost and where Para Bellum's and Rara Avis's percentages apply.
 
+## Amendment (2026-12-21): the boost comes from the game data
+
+The game's own records settle the boost. At its last level License to Chrome swaps each installed
+skeleton item for the item's `sideUpgradeItem`, a hidden copy with higher values set by hand per
+quality, so no factor fits all items: Spring Joints goes from 16 to 19% mitigation strength, Titanium
+Bones from 62 to 66% carrying capacity, Feen-X not at all. Epimorphic Skeleton's copy has 15% at T5++,
+the 15% of the owner's build, which stays 381.2. Two copies add armor, Bionic Joints 35 and Kinetic
+Frame 40 from T5, and the attunement stays.
+
+`CYBERWARE_STATS` carries each raised value as `boosted`, `SKELETON_BOOST` the armor, both
+`verified` (`src/data/stats.ts`, `src/build/stat-breakdown.ts`). The same records correct the items'
+own values where the wiki's top was the raised one, which also overrides the wiki's top armor of Bionic
+Joints and Kinetic Frame that
+[ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) took. The list is in
+[docs/data.md](../data.md#stats). The decision above holds otherwise. Not verified in game: the
+percentages' combination and where Para Bellum's and Rara Avis's percentages apply.
+
 ## Sources
 
 - `src/build/stat-breakdown.ts:249,277@ee79815`, `src/data/stats.ts:796@ee79815`
@@ -60,3 +78,8 @@ moment of play.
   only
 - [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), the owner's Health
   breakdown, read on 2026-12-05
+- The game's tweak records as [Cyberpunk-Tweaks](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks)
+  mirrors them at v2.5 (`NewPerks.Tech_Central_Milestone_3`, `musculoskeletal_system_advanced.tweak`),
+  and `powerUpCyberwareEffector.script` in
+  [Cyberpunk-Scripts](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Scripts), read on
+  2026-12-21

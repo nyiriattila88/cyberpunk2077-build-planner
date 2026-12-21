@@ -1,5 +1,5 @@
 import type { Catalog, Perk } from '../catalog/catalog';
-import type { Cyberware } from '../catalog/cyberware-catalog';
+import { atTier, type Cyberware } from '../catalog/cyberware-catalog';
 import { BUDGETS } from '../data/character';
 import type { Tier } from '../data/cyberware';
 import { CAPACITY_PERKS } from '../data/cyberware-capacity';
@@ -135,12 +135,7 @@ const situationOf = (data: SituationData): Pick<SituationalRow, 'when' | 'weapon
 });
 
 // The item's value at its top tier, where the build keeps it.
-const atTop = (
-  data: CyberwareStatData,
-): { readonly value: number; readonly confidence: Confidence } => ({
-  value: data.range[1],
-  confidence: data.confidence,
-});
+const atTop = (range: CyberwareStatData['range']): number => range[1];
 
 // The parts of every source in turn, so each list keeps the order of the sources.
 const joinParts = (parts: readonly Partial<StatParts>[]): StatParts => ({
@@ -272,8 +267,8 @@ const attunementParts = (stat: StatData, { build, installed }: StatContext): Par
   return { rows, situational };
 };
 
-// Each installed item's armor at its tier and its effects at its top tier, the skeleton's raised by
-// License to Chrome. An effect in percent applies in turn after the subtotal.
+// Each installed item's armor at its tier and its effects at its top tier, a skeleton item's raised
+// by License to Chrome. An effect in percent applies in turn after the subtotal.
 const cyberwareParts = (
   stat: StatData,
   { build, catalog, installed }: StatContext,
@@ -283,8 +278,9 @@ const cyberwareParts = (
   const situational: SituationalRow[] = [];
   const boostPerk = catalog.perk(SKELETON_BOOST.perk);
   const boosted = build.level(boostPerk) >= SKELETON_BOOST.level;
+  const raised: CyberwareRule = { kind: 'effect', boostedBy: boostPerk };
   for (const { item, tier } of installed) {
-    const armor = item.armor?.[item.tierList.indexOf(tier)];
+    const armor = atTier(item.armor, item, tier);
     if (stat.id === 'armor' && armor !== undefined) {
       rows.push({
         source: { kind: 'cyberware', item, tier, rule: { kind: 'armor' } },
@@ -292,23 +288,30 @@ const cyberwareParts = (
         confidence: 'likely',
       });
     }
+    const boostArmor = boosted ? atTier(SKELETON_BOOST.armor[item.id], item, tier) : undefined;
+    if (stat.id === 'armor' && boostArmor !== undefined) {
+      rows.push({
+        source: { kind: 'cyberware', item, tier, rule: raised },
+        amount: boostArmor,
+        confidence: SKELETON_BOOST.confidence,
+      });
+    }
     for (const data of CYBERWARE_STATS) {
       if (data.item !== item.id || data.stat !== stat.id) continue;
-      const { value, confidence } = atTop(data);
-      const boost = boosted && item.system === SKELETON_BOOST.system;
+      const boost = boosted ? data.boosted : undefined;
       const source: StatSource = {
         kind: 'cyberware',
         item,
         tier,
-        rule: { kind: 'effect', boostedBy: boost ? boostPerk : null },
+        rule: boost === undefined ? { kind: 'effect', boostedBy: null } : raised,
       };
-      const amount = boost ? value * SKELETON_BOOST.factor : value;
-      const sure = boost ? weakest(confidence, SKELETON_BOOST.confidence) : confidence;
+      const amount = atTop(boost ?? data.range);
+      const { confidence } = data;
       const percent = data.percent === true;
       if (!always(data)) {
-        situational.push({ source, amount, percent, ...situationOf(data), confidence: sure });
+        situational.push({ source, amount, percent, ...situationOf(data), confidence });
       } else {
-        (percent ? percentages : rows).push({ source, amount, confidence: sure });
+        (percent ? percentages : rows).push({ source, amount, confidence });
       }
     }
   }

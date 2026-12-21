@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
-import type { StatId } from '../data/stats';
+import { CYBERWARE_STATS, SKELETON_BOOST, type StatId } from '../data/stats';
 import { Build } from './build';
 import { maxedBuild, maxWithParents, raiseTo } from './build-fixtures';
 import {
@@ -229,7 +229,17 @@ describe('statBreakdown measurements', () => {
 });
 
 describe('statBreakdown rules', () => {
-  it('raises a skeleton item effect with License to Chrome level 3 and marks it a guess', () => {
+  it('gives Spring Joints its own 16% at T5++ without License to Chrome level 3', () => {
+    const build = new Build(catalog);
+    install(build, 'skeleton-1', 'spring-joints');
+
+    const row = of(build, 'mitigation-strength').rows[1];
+
+    expect([row?.amount, row?.confidence]).toEqual([16, 'verified']);
+    expect(row?.source).toMatchObject({ rule: { kind: 'effect', boostedBy: null } });
+  });
+
+  it("raises Spring Joints to its raised copy's 19% with License to Chrome level 3, verified", () => {
     const build = new Build(catalog);
     raiseTo(build, 'technical-ability', 20);
     maxWithParents(build, catalog.perk('license-to-chrome'));
@@ -238,13 +248,94 @@ describe('statBreakdown rules', () => {
 
     const strength = of(build, 'mitigation-strength');
 
-    expect(strength.rows.map((row) => [label(row.source), row.confidence])).toEqual([
-      ['level', 'verified'],
-      ['spring-joints effect', 'guessed'],
-      ['neofiber effect', 'verified'],
+    expect(strength.rows.map((row) => [label(row.source), row.amount, row.confidence])).toEqual([
+      ['level', 50, 'verified'],
+      ['spring-joints effect', 19, 'verified'],
+      ['neofiber effect', 11, 'verified'],
     ]);
-    expect(strength.total).toBeCloseTo(50 + (18 * 15) / 13 + 11, 10);
-    expect(strength.capped).toBe(false);
+    expect(strength.rows[1]?.source).toMatchObject({
+      rule: { kind: 'effect', boostedBy: { id: 'license-to-chrome' } },
+    });
+    expect(strength.total).toBe(80);
+  });
+
+  it('keeps RAM Recoup at 2 RAM with License to Chrome level 3, its raised copy has the same', () => {
+    const build = new Build(catalog);
+    raiseTo(build, 'technical-ability', 20);
+    maxWithParents(build, catalog.perk('license-to-chrome'));
+    install(build, 'skeleton-1', 'ram-recoup');
+
+    const row = of(build, 'ram').rows.find((each) => each.source.kind === 'cyberware');
+
+    expect([row?.amount, row?.confidence]).toEqual([2, 'verified']);
+    expect(row?.source).toMatchObject({ rule: { kind: 'effect', boostedBy: null } });
+  });
+
+  it('adds the armor License to Chrome level 3 gives Bionic Joints and Kinetic Frame', () => {
+    const cyberwareRows = (build: Build) =>
+      of(build, 'armor')
+        .rows.filter((row) => row.source.kind === 'cyberware')
+        .map((row) => [label(row.source), row.amount, row.confidence]);
+    const without = new Build(catalog);
+    raiseTo(without, 'technical-ability', 20);
+    const withPerk = new Build(catalog);
+    raiseTo(withPerk, 'technical-ability', 20);
+    maxWithParents(withPerk, catalog.perk('license-to-chrome'));
+    for (const build of [without, withPerk]) {
+      install(build, 'skeleton-1', 'bionic-joints');
+      install(build, 'skeleton-2', 'kinetic-frame');
+    }
+
+    expect([cyberwareRows(without), cyberwareRows(withPerk)]).toEqual([
+      [
+        ['bionic-joints attunement', 10, 'verified'],
+        ['bionic-joints armor', 95, 'likely'],
+        ['kinetic-frame armor', 77, 'likely'],
+      ],
+      [
+        ['bionic-joints attunement', 10, 'verified'],
+        ['bionic-joints armor', 95, 'likely'],
+        ['bionic-joints effect', 35, 'verified'],
+        ['kinetic-frame armor', 77, 'likely'],
+        ['kinetic-frame effect', 40, 'verified'],
+      ],
+    ]);
+  });
+
+  it('gives each skeleton effect its T5++ value without and with License to Chrome level 3', () => {
+    const tops = CYBERWARE_STATS.filter(
+      (data) => catalog.cyberware.item(data.item).system === 'skeleton',
+    ).map((data) => [data.item, data.stat, data.range[1], data.boosted?.[1] ?? null]);
+
+    expect(tops).toEqual([
+      ['epimorphic-skeleton', 'health', 13, 15],
+      ['para-bellum', 'armor', 12, 13],
+      ['rara-avis', 'armor', 40, 42],
+      ['scar-coalescer', 'armor', 20, 22],
+      ['scarab', 'armor', 110, 130],
+      ['kinetic-frame', 'mitigation-chance', 16, 18],
+      ['spring-joints', 'mitigation-strength', 16, 19],
+      ['titanium-bones', 'carrying-capacity', 62, 66],
+      ['ram-recoup', 'ram', 2, null],
+    ]);
+  });
+
+  it('raises only skeleton items with License to Chrome and gives its armor for every tier', () => {
+    const boosted = CYBERWARE_STATS.filter((data) => data.boosted !== undefined).map(
+      (data) => data.item,
+    );
+    const armor = Object.entries(SKELETON_BOOST.armor).map(([id, values]) => {
+      const item = catalog.cyberware.item(id as CyberwareId);
+      return [item.system, values.length === item.tierList.length];
+    });
+
+    expect(new Set(boosted.map((id) => catalog.cyberware.item(id).system))).toEqual(
+      new Set(['skeleton']),
+    );
+    expect(armor).toEqual([
+      ['skeleton', true],
+      ['skeleton', true],
+    ]);
   });
 
   it('keeps a perk that needs a situation out of the total and lists it apart', () => {

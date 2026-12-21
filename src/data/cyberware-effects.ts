@@ -1,8 +1,9 @@
 import type { CyberwareId, Tier } from './cyberware';
 import type { EffectLineData } from './effect-lines';
 
-// What every cyberware item does, per tier, in our own words with the wiki's numbers. An item with
-// no line has only the short summary in `effect`. The sources and the readings are in docs/data.md.
+// What every cyberware item does, per tier, in our own words with the wiki's numbers, the skeleton
+// items' from the game data. An item with no line has only the short summary in `effect`. The
+// sources and the readings are in docs/data.md.
 export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLineData<Tier>[]>> = {
   'arasaka-shadow': [
     { text: 'Quickhacks enemies and devices while you scan.' },
@@ -557,9 +558,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'dense-marrow': [
     {
       text: '{damage}% more melee damage.',
-      values: {
-        damage: [15, [15, 27], [15, 27], [15, 27], [15, 27], [15, 27], [15, 27], [15, 27], 27],
-      },
+      values: { damage: [15, 15, 18, 18, 21, 21, 24, 24, 24] },
     },
     { text: 'Melee attacks cost 20% more Stamina.' },
   ],
@@ -578,42 +577,14 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'kinetic-frame': [
     {
       text: '+{chance}% mitigation chance while Stamina is above 85%.',
-      values: {
-        chance: [
-          8,
-          [8, 18],
-          [8, 18],
-          [8, 18],
-          [8, 18],
-          [8, 18],
-          [8, 18],
-          [8, 18],
-          [8, 18],
-          [8, 18],
-          18,
-        ],
-      },
+      values: { chance: [8, 8, 10, 10, 12, 12, 14, 14, 16, 16, 16] },
     },
   ],
   'para-bellum': [{ text: '{armor}% more armor.', values: { armor: [8, 8, 10, 10, 12, 12, 12] } }],
   'ram-recoup': [
     {
       text: 'Taking damage gives back RAM worth {share}% of the damage.',
-      values: {
-        share: [
-          0.2,
-          [0.2, 0.3],
-          [0.2, 0.3],
-          [0.2, 0.3],
-          [0.2, 0.3],
-          [0.2, 0.3],
-          [0.2, 0.3],
-          [0.2, 0.3],
-          [0.2, 0.3],
-          [0.2, 0.3],
-          0.3,
-        ],
-      },
+      values: { share: [2, 2, 2.2, 2.2, 2.4, 2.4, 2.6, 2.6, 2.8, 2.8, 2.8] },
     },
     {
       text: '+{ram} max RAM.',
@@ -623,63 +594,31 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   'rara-avis': [
     {
       text: '{armor}% more armor.',
-      values: { armor: [30, [30, 40], [30, 40], [30, 40], 40, 40, 40] },
+      values: { armor: [26, 28, 31, 32, 35, 37, 40] },
     },
   ],
   'scar-coalescer': [
     {
       text: '{armor}% more armor while Health is under 50%.',
-      values: {
-        armor: [10, 10, 12.5, 12.5, 15, 15, 17.5, 17.5, 20, 20, 22],
-      },
+      values: { armor: [10, 10, 12.5, 12.5, 15, 15, 17.5, 17.5, 20, 20, 20] },
     },
   ],
   scarab: [
     {
       text: 'While crouched: +{armor} armor, 20% slower movement.',
-      values: {
-        armor: [
-          30,
-          [30, 130],
-          [30, 130],
-          [30, 130],
-          [30, 130],
-          [30, 130],
-          [30, 130],
-          [30, 130],
-          [30, 130],
-          [30, 130],
-          130,
-        ],
-      },
+      values: { armor: [30, 30, 50, 50, 70, 70, 90, 90, 110, 110, 110] },
     },
   ],
   'spring-joints': [
     {
       text: '+{strength}% mitigation strength, up to the 90% cap.',
-      values: {
-        strength: [10, [10, 18], [10, 18], [10, 18], [10, 18], [10, 18], [10, 18], [10, 18], 18],
-      },
+      values: { strength: [10, 10, 12, 12, 14, 14, 16, 16, 16] },
     },
   ],
   'titanium-bones': [
     {
       text: '{carry}% more carrying capacity.',
-      values: {
-        carry: [
-          30,
-          [30, 66],
-          [30, 66],
-          [30, 66],
-          [30, 66],
-          [30, 66],
-          [30, 66],
-          [30, 66],
-          [30, 66],
-          [30, 66],
-          66,
-        ],
-      },
+      values: { carry: [30, 30, 38, 38, 46, 46, 54, 54, 62, 62, 62] },
     },
   ],
   'universal-booster': [
@@ -688,11 +627,11 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       points: [
         {
           text: '{armor}% more armor',
-          values: { armor: [5, [5, 10], [5, 10], [5, 10], [5, 10], [5, 10], 10] },
+          values: { armor: [5, 5, 7, 7, 9, 9, 9] },
         },
         {
           text: '{stamina}% lower Stamina costs',
-          values: { stamina: [15, [15, 30], [15, 30], [15, 30], [15, 30], [15, 30], 30] },
+          values: { stamina: [15, 15, 21, 21, 27, 27, 27] },
         },
       ],
     },

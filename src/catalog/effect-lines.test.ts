@@ -352,9 +352,7 @@ describe('effectsAt, pinned from the wiki', () => {
 
   it("gives the wiki's highest armor at T5++ where gamestegy's per-tier armor differs", () => {
     const tops = {
-      'bionic-joints': 130,
       carapace: 94,
-      'kinetic-frame': 117,
       'leeroy-ligament-system': 26,
       'lynx-paws': 34,
       'nano-plating': 78,
@@ -368,6 +366,29 @@ describe('effectsAt, pinned from the wiki', () => {
     });
 
     expect(Object.fromEntries(armor)).toEqual(tops);
+  });
+
+  it('takes the skeleton numbers from the game data, such as Spring Joints 16% at T5++', () => {
+    const lines = [
+      cyberware('spring-joints', 'T3'),
+      cyberware('spring-joints', 'T5++'),
+      cyberware('rara-avis', 'T3'),
+      cyberware('ram-recoup', 'T5++'),
+      cyberware('universal-booster', 'T5++'),
+    ].map((each) => each[0]);
+    const armor = (['bionic-joints', 'kinetic-frame'] as const).map((id) => {
+      const item = catalog.cyberware.item(id);
+      return atTier(item.armor, item, 'T5++');
+    });
+
+    expect(lines).toEqual([
+      '+12% mitigation strength, up to the 90% cap.',
+      '+16% mitigation strength, up to the 90% cap.',
+      '26% more armor.',
+      'Taking damage gives back RAM worth 2.8% of the damage.',
+      'For 5 s after a health item, stacking: / 9% more armor / 27% lower Stamina costs',
+    ]);
+    expect(armor).toEqual([95, 77]);
   });
 
   it('gives Chitin no line of its own, its health regen is its Body attunement', () => {

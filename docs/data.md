@@ -42,6 +42,7 @@ which the planner already requires.
 | Stats: base values, value per attribute point       | [Cyberpunk Wiki: stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats) and its attributes page             |
 | Stats: cyberware effects, lowest and highest tier   | Each item's wiki page, in our own words                                                                             |
 | Stats: gamestegy's figures, one input at a time     | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its numbers and breakdown layout         |
+| Skeleton items' values, License to Chrome's boost   | The game's own records, see [Stats](#stats)                                                                         |
 
 The wiki's text is under CC BY-SA, so the planner takes facts from it and none of its sentences.
 
@@ -152,11 +153,13 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   | Shock-n-Awe            | T1 44          | T1 28          |
   | Spring Joints          | T2 18          | T2 16          |
 
-  So T5++ holds the wiki's figure for eight items: Bionic Joints 130, Carapace 94, Kinetic Frame 117,
-  Leeroy Ligament System 26, Lynx Paws 34, Nano-plating 78, Peripheral Inverse 36 and ProxiShield 36.
-  Cellular Adapter's 162 and Para Bellum's 150 are already gamestegy's T5++, and Defenzikov,
-  Shock-n-Awe and Spring Joints differ at their lowest tier only. Jenkins' Tendons and Reinforced
-  Tendons keep gamestegy's top: the wiki gives each one figure, its T2 armor, and no highest.
+  So T5++ holds the wiki's figure for six items: Carapace 94, Leeroy Ligament System 26, Lynx Paws 34,
+  Nano-plating 78, Peripheral Inverse 36 and ProxiShield 36. Bionic Joints and Kinetic Frame hold the
+  game data's 95 and 77 since 2026-12-21: the wiki's 130 and 117 add the 35 and 40 armor of License to
+  Chrome's raised copies, see [Stats](#stats). Cellular Adapter's 162 and Para Bellum's 150 are
+  already gamestegy's T5++, and Defenzikov, Shock-n-Awe and Spring Joints differ at their lowest tier
+  only. Jenkins' Tendons and Reinforced Tendons keep gamestegy's top: the wiki gives each one figure,
+  its T2 armor, and no highest.
 
 - **Chrome Compressor's bonus** per tier is gamestegy's 40, 43, 47, 50, 54, 57, 61, 65 and 70, which
   matches the wiki's lowest and highest.
@@ -334,28 +337,26 @@ seconds 35 (40), Cogito Lattice's bonus 240 (250), Ballistic Coprocessor's damag
 Heart's cooldown 220 (200). In the other 45 the wiki's number is already gamestegy's at T5++, and
 gamestegy's numbers below the top stay.
 
-29 lists of 27 items keep their pairs, because gamestegy's number at the wiki's own tier is not the
+Nine lists of skeleton items kept their pairs until 2026-12-21 and take every tier from the game data
+since, which agrees with gamestegy's numbers. The wiki's tops of Dense Marrow (27), Kinetic Frame
+(18), Scarab (130), Titanium Bones (66) and Universal Booster (10 and 30) are the values of License to
+Chrome's raised copies, see [Stats](#stats). Spring Joints' 18 is neither its 16 nor its raised 19,
+Rara Avis starts at 26, not 30, and RAM Recoup gives back 2 to 2.8% of the damage, not 0.2 to 0.3%.
+
+20 lists of 19 items keep their pairs, because gamestegy's number at the wiki's own tier is not the
 wiki's. The wiki's ends are the infobox's, the planner keeps them, and the disagreement is for the
 owner to decide:
 
-| Item                                                                                                 | Line               | The wiki                | gamestegy                                                  |
-| ---------------------------------------------------------------------------------------------------- | ------------------ | ----------------------- | ---------------------------------------------------------- |
-| Gorilla Arms, Mantis Blades, Monowire, and the Electrifying, Thermal and Toxic variants of each (12) | chance             | 10 at T2, 20 at T5      | 7 at T2, 11 at T3, 15 at T4, 20 at T5                      |
-| Dense Marrow                                                                                         | damage             | 27 at the top           | 24 at T5                                                   |
-| Kinetic Frame                                                                                        | chance             | 18 at the top           | 16 at T5                                                   |
-| Rara Avis                                                                                            | armor              | 30 at T3, 40 at the top | 26 at T3, 35 at T5, 40 at T5++                             |
-| Scarab                                                                                               | armor              | 130 at the top          | 110 at T5                                                  |
-| Spring Joints                                                                                        | strength           | 18 at the top           | 16 at T5                                                   |
-| Titanium Bones                                                                                       | carry              | 66 at the top           | 62 at T5                                                   |
-| Universal Booster                                                                                    | armor, stamina     | 10 and 30 at the top    | 9 and 27 at T5                                             |
-| Revulsor                                                                                             | seconds            | 3.5 at T3               | 3 at T3, 3.5 at T4                                         |
-| Camillo RAM Manager                                                                                  | threshold, recover | 15 to 20 and 20 to 23   | threshold 20 at every tier, recover 15 at T4 to 30 at T5++ |
-| RAM Reallocator                                                                                      | cooldown           | 95 to 85                | 95 at T4 to 75 at T5++                                     |
-| RAM Upgrade                                                                                          | rate               | 0.05 to 0.2             | 0.1 at T1 to 0.3 at T5++                                   |
-| RAM Recoup                                                                                           | share              | 0.2 to 0.3              | 2% at T1 to 2.8% at T5                                     |
-| Moore Tech Berserk                                                                                   | cooldown           | 60 to 25                | 60 at T2 to 35 at T5++                                     |
-| Tetratronic Rippler                                                                                  | buffer             | 1 at T1                 | none at T1, 1 at T2                                        |
-| MaxTac Mantis Blades                                                                                 | health             | 6 to 7.5                | no such line                                               |
+| Item                                                                                                 | Line               | The wiki              | gamestegy                                                  |
+| ---------------------------------------------------------------------------------------------------- | ------------------ | --------------------- | ---------------------------------------------------------- |
+| Gorilla Arms, Mantis Blades, Monowire, and the Electrifying, Thermal and Toxic variants of each (12) | chance             | 10 at T2, 20 at T5    | 7 at T2, 11 at T3, 15 at T4, 20 at T5                      |
+| Revulsor                                                                                             | seconds            | 3.5 at T3             | 3 at T3, 3.5 at T4                                         |
+| Camillo RAM Manager                                                                                  | threshold, recover | 15 to 20 and 20 to 23 | threshold 20 at every tier, recover 15 at T4 to 30 at T5++ |
+| RAM Reallocator                                                                                      | cooldown           | 95 to 85              | 95 at T4 to 75 at T5++                                     |
+| RAM Upgrade                                                                                          | rate               | 0.05 to 0.2           | 0.1 at T1 to 0.3 at T5++                                   |
+| Moore Tech Berserk                                                                                   | cooldown           | 60 to 25              | 60 at T2 to 35 at T5++                                     |
+| Tetratronic Rippler                                                                                  | buffer             | 1 at T1               | none at T1, 1 at T2                                        |
+| MaxTac Mantis Blades                                                                                 | health             | 6 to 7.5              | no such line                                               |
 
 Where the wiki is unclear or contradicts itself, and what the planner took:
 
@@ -366,7 +367,7 @@ Where the wiki is unclear or contradicts itself, and what the planner took:
 | Camillo RAM Manager | Infobox: 20 to 23% back at 15 to 20% RAM, Overview: 20 to 30% back at 20%                      | The infobox              |
 | RAM Reallocator     | Infobox: 30 to 45% back from T3 (the planner's lowest is T4), Overview: 20 to 23% from T4      | The infobox's range      |
 | Moore-Tech Berserk  | Infobox: 30 to 50% reduction and cooldown 60 to 25 s, Overview: 35 to 50% from T3 and 60 to 35 | The infobox              |
-| Kinetic Frame       | Infobox: 8 to 18% up to T5++, Overview: 8 to 16 up to T5                                       | The infobox              |
+| Kinetic Frame       | Infobox: 8 to 18% up to T5++, Overview: 8 to 16 up to T5                                       | The Overview             |
 | Para Bellum         | Infobox: 8 to 12% armor, Overview: 8 to 13%                                                    | The infobox              |
 | QianT Warp Dancer   | Infobox: lasts 9 to 10 s, cooldown 70 to 40 s, Overview: 9 s and 70 s flat                     | The infobox              |
 | Raven Microcyber    | Infobox: buffer 2 to 4, Overview: 6 to 8. Spread bonus: Overview's 40, 65 at T5+, 100 at T5++  | Infobox buffer, Overview |
@@ -759,9 +760,20 @@ combining is not verified shows as estimated
 - **Percentages** (Epimorphic Skeleton's health, Edgerunner's overrun, Titanium Bones, Para Bellum and
   Rara Avis) apply in turn to the sum of the flat rows, the overrun last, as gamestegy counts them
   ([ADR 0019](adr/0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)).
-- **License to Chrome at level 3** raises the effects of skeleton cyberware by 15/13, the one ratio
-  measured: gamestegy shows Epimorphic Skeleton T5++ at +15% with it, the wiki gives 13%. Armor and
-  attunement are left as they are, gamestegy shows them unraised.
+- **License to Chrome at level 3** swaps each installed skeleton item for a raised copy, which the
+  game data holds per item and quality with its own values, set by hand, so there is no factor
+  (`PowerUpCyberwareEffector` swaps an item for its `sideUpgradeItem`, read on 2026-12-21 from the
+  game's tweak records mirrored in
+  [Cyberpunk-Tweaks](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks) at v2.5, and
+  [Cyberpunk-Scripts](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Scripts)). At T5++,
+  without and with it: Epimorphic Skeleton 13 and 15% health, Para Bellum 12 and 13% armor, Rara Avis
+  40 and 42%, Scar Coalescer 20 and 22%, Scarab 110 and 130 armor, Kinetic Frame 16 and 18%
+  mitigation chance, Spring Joints 16 and 19% mitigation strength, Titanium Bones 62 and 66% carrying
+  capacity. Bionic Joints' copy has 35 more armor at every tier and Kinetic Frame's 40 more from T5.
+  Feen-X's copy is the same as the item, and so is RAM Recoup's RAM. Dense Marrow and Universal
+  Booster rise too (24 to 27% melee damage, 9 and 27 to 10 and 30%), which no stat counts. The
+  attunement stays. The 13 items' own values and armor are the game data's too. Level 1 raises only
+  the modifiers a stats shard rolls, which the planner does not store.
 - **The owner's build on gamestegy** (Body 3, Reflexes 18, the other three at 20, Solo 60, License to
   Chrome, Edgerunner, 352 of 356 capacity used) shows Health 382. The planner gives 381.20775 from the same
   rows: 395 + 6 + 25 + 0 + 4.5 = 430.5, then +15% and -23%. `src/build/stat-breakdown.test.ts` pins it,
@@ -933,9 +945,9 @@ Question 14 is settled.
 
 15. Do the percentages of one stat multiply, as gamestegy counts them, or add? The owner's build gives
     381.2 one way and 396 the other.
-16. How much does License to Chrome level 3 raise skeleton cyberware, and does it raise their armor?
-    The wiki's perk page says only that skeleton cyberware gets boosted stats, with no number (rev
-    283291).
+
+Question 16, what License to Chrome level 3 raises, is settled by the game data, see [Stats](#stats).
+
 17. Do Para Bellum's and Rara Avis's armor percentages apply to the item's own armor or to all of it?
     The wiki does not say: both pages only say the implant increases Armor by a share (revs 313427,
     313428).

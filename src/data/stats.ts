@@ -1,4 +1,4 @@
-import type { AttunementStat, CyberwareId, SystemId } from './cyberware';
+import type { AttunementStat, CyberwareId } from './cyberware';
 import type { PerkId } from './perks';
 import type { SkillId } from './skills';
 import type { AttributeId } from './trees';
@@ -258,6 +258,8 @@ export const PERK_STATS: readonly PerkStatData[] = [
     confidence: 'verified',
     when: 'Adrenaline Rush: health items and Blood Pump add adrenaline, up to half of max health',
   },
+  // Level 1 raises only the modifiers a cyberware's stats shard rolls, which the planner does not
+  // store, so it adds nothing here. Level 3 is SKELETON_BOOST.
   { perk: 'license-to-chrome', level: 2, stat: 'armor', amount: 40, confidence: 'verified' },
   { perk: 'hack-queue', level: 1, stat: 'ram', amount: 1, confidence: 'verified' },
   { perk: 'queue-acceleration', level: 1, stat: 'ram', amount: 1, confidence: 'verified' },
@@ -546,6 +548,9 @@ export type CyberwareStatData = Situational & {
   readonly stat: StatId;
   // The value at the item's lowest and highest tier. The tiers between are read off a straight line.
   readonly range: readonly [number, number];
+  // The same with License to Chrome's last level, which swaps a skeleton item for the raised copy
+  // the game data holds of it. Left out where the copy keeps the value.
+  readonly boosted?: readonly [number, number];
   // A percentage of the stat, applied after the sum, rather than an amount added to it.
   readonly percent?: true;
   readonly confidence: Confidence;
@@ -553,7 +558,8 @@ export type CyberwareStatData = Situational & {
 
 const WHILE_ACTIVE = 'while it is active';
 
-// What an item adds besides its armor and attunement, from the wiki's item pages.
+// What an item adds besides its armor and attunement, from the wiki's item pages, and the skeleton
+// items' from the game data.
 export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
   {
     item: 'kiroshi-cockatrice-optics',
@@ -713,16 +719,32 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
     item: 'epimorphic-skeleton',
     stat: 'health',
     range: [10, 13],
+    boosted: [12, 15],
     percent: true,
     confidence: 'verified',
   },
   // Whether the percentage scales the item's own armor or all of it is open.
-  { item: 'para-bellum', stat: 'armor', range: [8, 12], percent: true, confidence: 'guessed' },
-  { item: 'rara-avis', stat: 'armor', range: [30, 40], percent: true, confidence: 'guessed' },
+  {
+    item: 'para-bellum',
+    stat: 'armor',
+    range: [8, 12],
+    boosted: [9, 13],
+    percent: true,
+    confidence: 'guessed',
+  },
+  {
+    item: 'rara-avis',
+    stat: 'armor',
+    range: [26, 40],
+    boosted: [28, 42],
+    percent: true,
+    confidence: 'guessed',
+  },
   {
     item: 'scar-coalescer',
     stat: 'armor',
-    range: [10, 22],
+    range: [10, 20],
+    boosted: [12, 22],
     percent: true,
     confidence: 'verified',
     when: 'below half health',
@@ -738,7 +760,8 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
   {
     item: 'scarab',
     stat: 'armor',
-    range: [30, 130],
+    range: [30, 110],
+    boosted: [50, 130],
     confidence: 'verified',
     when: 'crouched',
   },
@@ -753,7 +776,8 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
   {
     item: 'kinetic-frame',
     stat: 'mitigation-chance',
-    range: [8, 18],
+    range: [8, 16],
+    boosted: [10, 18],
     confidence: 'verified',
     when: 'above 85% stamina',
   },
@@ -779,7 +803,13 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
     when: WHILE_ACTIVE,
   },
   { item: 'neofiber', stat: 'mitigation-strength', range: [5, 11], confidence: 'verified' },
-  { item: 'spring-joints', stat: 'mitigation-strength', range: [10, 18], confidence: 'verified' },
+  {
+    item: 'spring-joints',
+    stat: 'mitigation-strength',
+    range: [10, 16],
+    boosted: [13, 19],
+    confidence: 'verified',
+  },
   {
     item: 'qiant-warp-dancer',
     stat: 'mitigation-strength',
@@ -791,7 +821,8 @@ export const CYBERWARE_STATS: readonly CyberwareStatData[] = [
   {
     item: 'titanium-bones',
     stat: 'carrying-capacity',
-    range: [30, 66],
+    range: [30, 62],
+    boosted: [34, 66],
     percent: true,
     confidence: 'verified',
   },
@@ -829,19 +860,20 @@ export const ATTUNEMENT_TO_STAT: Partial<
   'health-item-effectiveness': { stat: 'health-item-effectiveness' },
 };
 
-// License to Chrome at its last level raises the stats of skeleton cyberware. One data point:
-// gamestegy shows Epimorphic Skeleton T5++ at +15% max health with it, the wiki +13% without.
-// Applied to every item effect above, not to armor or attunement, which gamestegy shows unraised.
+// License to Chrome at its last level swaps each installed skeleton item for a raised copy in the
+// game data, whose values are set by hand, not scaled: the effects' `boosted` values, and the armor
+// two of the copies add to the item's own, per tier from the item's lowest.
 export const SKELETON_BOOST: {
   readonly perk: PerkId;
   readonly level: number;
-  readonly system: SystemId;
-  readonly factor: number;
+  readonly armor: Partial<Readonly<Record<CyberwareId, readonly number[]>>>;
   readonly confidence: Confidence;
 } = {
   perk: 'license-to-chrome',
   level: 3,
-  system: 'skeleton',
-  factor: 15 / 13,
-  confidence: 'guessed',
+  armor: {
+    'bionic-joints': [35, 35, 35, 35, 35, 35, 35, 35, 35, 35, 35],
+    'kinetic-frame': [0, 0, 0, 0, 0, 0, 0, 0, 40, 40, 40],
+  },
+  confidence: 'verified',
 };
