@@ -209,8 +209,9 @@ the name.
   A tile opens a list in place of the weapon, one click picks, and the reasons
   are the model's `*Block` results worded in `src/planner/inventory-wording.ts` and
   `src/planner/cyberdeck-wording.ts`
-  ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)). Summary
-  lists the quickhacks and the inventory with a way into each tab.
+  ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md)). A phone
+  stacks the weapon under the tiles, so a tile's tap scrolls the list or the weapon into sight when it
+  opens below the screen. Summary lists the quickhacks and the inventory with a way into each tab.
 - **Stats**, the last tab: the stats grouped as damage, survival and quickhacks, a row per stat with
   its total that opens to its sources, a subtotal before the percentages, the total and what counts
   only in some situations. A likely or guessed number and the total it feeds are marked estimated, and

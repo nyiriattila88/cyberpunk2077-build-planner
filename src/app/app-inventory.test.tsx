@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { userEvent, type UserEvent } from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Build } from '../build/build';
 import { createBuildCodec } from '../build/build-code';
 import { createGameCatalog } from '../catalog/game-catalog';
@@ -129,6 +129,10 @@ const deckBuild = (): Build => {
 };
 
 describe('App inventory', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('lists the tabs in the game order with Cyberdeck and Inventory before Stats', async () => {
     await openTab('Summary');
 
@@ -880,6 +884,24 @@ describe('App inventory', () => {
     expect(
       within(slot ?? document.body).queryByRole('heading', { name: 'Primary weapon' }),
     ).toBeNull();
+  });
+
+  it('scrolls the weapon a tap opens into sight when a phone stacks it under the tiles, not the tab opening', async () => {
+    // jsdom lays nothing out, so every panel is put under the bottom of its 768 pixel screen.
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, 2000, 300, 500),
+    );
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+    const scrolledPanels = (): number =>
+      scroll.mock.contexts.filter((panel) => panel === document.getElementById('inv-middle'))
+        .length;
+    const { user } = await openTab('Inventory');
+    const onOpening = scrolledPanels();
+
+    await user.click(tile(/^Weapon 2: empty/));
+
+    expect(onOpening).toBe(0);
+    expect(scrolledPanels()).toBe(1);
   });
 });
 

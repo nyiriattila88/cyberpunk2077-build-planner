@@ -27,6 +27,7 @@ import {
   weaponTierLabel,
   wheelSlotName,
 } from './inventory-wording';
+import { revealIfBelowScreen } from './reveal-below-screen';
 import { SlotTile, type TileContent } from './slot-tile';
 import { tierRarity } from './tile-rarity';
 import { WeaponDetail } from './weapon-detail';
@@ -243,12 +244,22 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
   const [picking, setPicking] = useState<Picking | null>(null);
   // The control to focus once the picker has closed and the detail is back.
   const returnFocus = useRef<string | null>(null);
+  const middle = useRef<HTMLDivElement>(null);
+  // Set by a tap on a tile, so the panel the tap fills comes into sight once it has rendered, and not
+  // when the tab opens or a picker closes.
+  const reveal = useRef(false);
 
   useEffect(() => {
     if (picking !== null || returnFocus.current === null) return;
     document.getElementById(returnFocus.current)?.focus();
     returnFocus.current = null;
   }, [picking]);
+
+  useEffect(() => {
+    if (!reveal.current || middle.current === null) return;
+    reveal.current = false;
+    revealIfBelowScreen(middle.current, window.innerHeight);
+  }, [place, picking]);
 
   const close = (): void => {
     if (picking === null) return;
@@ -284,6 +295,7 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
                         place.kind === 'weapon' && place.slot === hand && picking?.kind !== 'quick'
                       }
                       onSelect={() => {
+                        reveal.current = true;
                         setPlace({ kind: 'weapon', slot: hand });
                         setPicking(build.weapon(hand) === null ? { kind: 'weapon' } : null);
                       }}
@@ -300,6 +312,7 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
                     slot={armWeaponSlot}
                     selected={place.kind === 'arm' && picking?.kind !== 'quick'}
                     onOpen={() => {
+                      reveal.current = true;
                       setPlace({ kind: 'arm', slot: armWeaponSlot });
                       setPicking(build.armWeapon() === null ? { kind: 'arm' } : null);
                     }}
@@ -320,11 +333,9 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
                   slot={slot}
                   selected={picking?.kind === 'quick' && picking.slot === slot}
                   onOpen={() => {
-                    setPicking(
-                      picking?.kind === 'quick' && picking.slot === slot
-                        ? null
-                        : { kind: 'quick', slot },
-                    );
+                    const open = !(picking?.kind === 'quick' && picking.slot === slot);
+                    reveal.current = open;
+                    setPicking(open ? { kind: 'quick', slot } : null);
                   }}
                   onChange={onChange}
                 />
@@ -332,7 +343,7 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
             </ul>
           </section>
         </div>
-        <div id="inv-middle" className="inv-middle">
+        <div id="inv-middle" ref={middle} className="inv-middle">
           {place.kind === 'arm' && picking === null && (
             <ArmWeaponDetail
               catalog={catalog}
