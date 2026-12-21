@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.22 - 2026-12-21
+
+- Summary shows the cyberware as the Cyberware tab's screen in small, the systems around the
+  body with every slot as it stands, locked, empty or filled, and each item's card on hover.
+- Summary leaves the quickhacks out while no quickhack is slotted.
+
 ## 0.7.21 - 2026-12-21
 
 - The quickhack slots stand two to a row on the Cyberdeck and Summary tabs, as in the game, and
