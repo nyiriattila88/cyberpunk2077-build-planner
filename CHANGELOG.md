@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.26 - 2026-12-23
+
+- A Monowire takes a Control quickhack on the Inventory tab, as a weapon takes a mod, once the build
+  has the Jailbreak perk. The Summary and the Monowire's card show it, and the build code holds it.
+  Links shared before open as they did.
+
 ## 0.7.25 - 2026-12-22
 
 - A weapon's text gives the value it ends at, such as Bleed chance 30%, instead of the way there
