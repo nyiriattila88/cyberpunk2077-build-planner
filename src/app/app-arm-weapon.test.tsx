@@ -6,6 +6,7 @@ import { createBuildCodec } from '../build/build-code';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
+import type { QuickhackId } from '../data/quickhacks';
 import { App } from './app';
 import type { BuildAddress } from './build-address';
 
@@ -93,6 +94,134 @@ const armEntry = (name: RegExp): HTMLElement => within(armPicker()).getByRole('b
 
 const decodedArms = (code: string | null | undefined) =>
   (code ? codec.decode(code) : null)?.installed(arms) ?? null;
+
+// A new build with a Monowire and Jailbreak, and the given quickhack in the Monowire.
+const jailbroken = (quickhack: QuickhackId | null = null): Build => {
+  const build = withArms('monowire');
+  build.addLevel(catalog.perk('jailbreak'));
+  if (quickhack !== null) build.slotArmQuickhack(catalog.inventory.quickhack(quickhack));
+  return build;
+};
+
+const hackTile = (): HTMLElement => screen.getByRole('button', { name: /^Quickhack:/ });
+
+const hackPicker = (): HTMLElement =>
+  screen.getByRole('region', { name: 'Quickhacks for Arm cyberware' });
+
+const hackEntry = (name: RegExp): HTMLElement => within(hackPicker()).getByRole('button', { name });
+
+const decodedHack = (code: string | null | undefined): string | null =>
+  (code ? codec.decode(code) : null)?.armQuickhack()?.quickhack.id ?? null;
+
+describe('App arm cyberware quickhack', () => {
+  it('shows the slot of a Monowire locked without Jailbreak, and a click on it opens no list', async () => {
+    const { user } = await openTab('Inventory', withArms('monowire'));
+    await user.click(armTile());
+
+    await user.click(hackTile());
+
+    expect(hackTile()).toHaveAccessibleName('Quickhack: Needs Jailbreak');
+    expect(hackTile()).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('region', { name: 'Quickhacks for Arm cyberware' })).toBeNull();
+  });
+
+  it('shows no quickhack slot for the Gorilla Arms, with Jailbreak too', async () => {
+    const build = withArms('gorilla-arms');
+    build.addLevel(catalog.perk('jailbreak'));
+    const { user } = await openTab('Inventory', build);
+
+    await user.click(armTile());
+
+    expect(screen.getByRole('button', { name: 'Change arm weapon' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Quickhack:/ })).toBeNull();
+  });
+
+  it('lists the four Control quickhacks alone', async () => {
+    const { user } = await openTab('Inventory', jailbroken());
+    await user.click(armTile());
+
+    await user.click(hackTile());
+
+    expect(
+      within(hackPicker())
+        .getAllByRole('button')
+        .filter((entry) => entry.classList.contains('inv-item'))
+        .map((entry) => entry.textContent),
+    ).toEqual(['Reboot Optics', 'Cyberware Malfunction', 'Cripple Movement', 'Weapon Glitch']);
+  });
+
+  it('puts the clicked quickhack in, shown with what it does and in the link, and gives the focus back', async () => {
+    const { user, shown } = await openTab('Inventory', jailbroken());
+    await user.click(armTile());
+    await user.click(hackTile());
+
+    await user.click(hackEntry(/^Weapon Glitch/));
+    const detail = screen.getByRole('region', { name: 'Arm cyberware detail' });
+
+    expect(hackTile()).toHaveAccessibleName('Quickhack: Weapon Glitch');
+    expect(hackTile()).toHaveFocus();
+    expect(hackTile().closest('.slot-tile')).toHaveClass('iconic');
+    expect(within(detail).getByRole('heading', { name: 'Weapon Glitch' })).toBeInTheDocument();
+    expect(detail).toHaveTextContent('RAM0');
+    expect(decodedHack(shown.at(-1))).toBe('weapon-glitch');
+  });
+
+  it('takes the quickhack out with the control on its tile or a second click in the list', async () => {
+    const { user, shown } = await openTab('Inventory', jailbroken('weapon-glitch'));
+    await user.click(armTile());
+    await user.click(
+      screen.getByRole('button', { name: 'Remove Weapon Glitch from Arm cyberware' }),
+    );
+    const removed = [hackTile().getAttribute('aria-label'), decodedHack(shown.at(-1))];
+    await user.click(hackTile());
+    await user.click(hackEntry(/^Reboot Optics/));
+    const replaced = decodedHack(shown.at(-1));
+    await user.click(hackTile());
+
+    await user.click(hackEntry(/^Reboot Optics/));
+
+    expect(removed).toEqual(['Quickhack: empty', null]);
+    expect(replaced).toBe('reboot-optics');
+    expect([hackTile().getAttribute('aria-label'), decodedHack(shown.at(-1))]).toEqual([
+      'Quickhack: empty',
+      null,
+    ]);
+  });
+
+  it('closes the quickhack list when the Monowire is taken out while it is open', async () => {
+    const { user } = await openTab('Inventory', jailbroken());
+    await user.click(armTile());
+    await user.click(hackTile());
+
+    await user.click(screen.getByRole('button', { name: 'Remove Monowire from Arm cyberware' }));
+
+    expect(screen.queryByRole('region', { name: 'Quickhacks for Arm cyberware' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Arm cyberware detail' })).toBeInTheDocument();
+  });
+
+  it("lists the quickhack on the arm weapon's card", async () => {
+    const { user } = await openTab('Inventory', jailbroken('cripple-movement'));
+
+    await user.hover(armTile());
+
+    expect(screen.getByRole('tooltip')).toHaveTextContent(/Quickhack.*Cripple Movement/);
+  });
+
+  it('lists the quickhack under the arm weapon on the Summary, and none without one', async () => {
+    await openTab('Summary', jailbroken('cripple-movement'));
+    const list = screen.getByRole('list', { name: 'Quickhack on Monowire' });
+
+    expect(within(list).getByRole('group', { name: 'Quickhack: Cripple Movement' })).toBeVisible();
+    expect(list.closest('li')?.querySelector('h4')?.textContent).toBe('Arm cyberware');
+  });
+
+  it('lists no quickhack under the arm weapon on the Summary while its slot is empty', async () => {
+    await openTab('Summary', jailbroken());
+
+    expect(screen.getByRole('group', { name: 'Arm cyberware: Monowire' })).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Quickhack on Monowire' })).toBeNull();
+  });
+});
 
 describe('App arm cyberware in the weapon row', () => {
   it('shows the arm cyberware place empty after Weapon 3 and its secondary weapon', async () => {

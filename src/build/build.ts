@@ -22,6 +22,8 @@ import type { ModTier } from '../data/weapon-mods';
 import type { WeaponTier } from '../data/weapons';
 import {
   Loadout,
+  type ArmQuickhackBlock,
+  type ArmQuickhackLock,
   type Cyberdeck,
   type EquippedItem,
   type EquippedWeapon,
@@ -137,6 +139,7 @@ export class Build {
         [...this.#cyberware.values()].find(({ item }) => item.system === 'operating-system') ??
         null,
       installed: () => [...this.#cyberware.values()],
+      armWeapon: () => this.armWeapon()?.item.armWeapon ?? null,
       perk: (id) => {
         const perk = this.#catalog.perk(id);
         return { perk, level: this.level(perk) };
@@ -531,6 +534,26 @@ export class Build {
     this.#loadout.setQuickhackTier(index, tier);
   }
 
+  armQuickhack(): SlottedQuickhack | null {
+    return this.#loadout.armQuickhack();
+  }
+
+  armQuickhackLock(): ArmQuickhackLock | null {
+    return this.#loadout.armQuickhackLock();
+  }
+
+  armQuickhackBlock(quickhack: Quickhack): ArmQuickhackBlock | null {
+    return this.#loadout.armQuickhackBlock(quickhack);
+  }
+
+  slotArmQuickhack(quickhack: Quickhack): void {
+    this.#loadout.slotArmQuickhack(quickhack);
+  }
+
+  removeArmQuickhack(): void {
+    this.#loadout.removeArmQuickhack();
+  }
+
   // --- Quick access
 
   quickItem(slot: QuickAccessSlot): EquippedItem | null {
@@ -573,11 +596,13 @@ export class Build {
     this.#loadout.clear();
   }
 
-  // The Inventory tab's Remove all, which leaves the quickhacks in the cyberdeck.
+  // The Inventory tab's Remove all, which leaves the quickhacks in the cyberdeck and the arm weapon
+  // with its own.
   removeAllWeaponsAndItems(): void {
     this.#loadout.clearWeaponsAndItems();
   }
 
+  // The Cyberdeck tab's Remove all, which leaves the arm weapon's quickhack.
   removeAllQuickhacks(): void {
     this.#loadout.clearQuickhacks();
   }
@@ -721,7 +746,8 @@ export class Build {
   // Takes back every perk a change has left closed, and the last perk levels in data order while more
   // perk points are spent than there are, until nothing changes. Then the cyberware the perks no
   // longer open, the last installed in slot order while more capacity is used than there is, and the
-  // second hands' weapons, quickhacks and chosen quick access takers that lost their place.
+  // second hands' weapons, quickhacks, the arm weapon's own included, and chosen quick access takers
+  // that lost their place.
   #normalize(): void {
     for (let changed = true; changed;) {
       changed = false;

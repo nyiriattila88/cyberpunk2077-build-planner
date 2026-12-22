@@ -9,8 +9,9 @@ import type {
   WeaponMod,
   WeaponSlot,
 } from '../catalog/inventory-catalog';
-import type { Tier } from '../data/cyberware';
+import type { ArmWeapon, Tier } from '../data/cyberware';
 import {
+  ARM_QUICKHACK,
   DUAL_WIELD,
   MOD_SLOT_SOCKETS,
   MOD_SOCKETS,
@@ -82,6 +83,14 @@ export type QuickhackBlock =
   | { readonly kind: 'needs-deck'; readonly deck: Cyberware }
   | { readonly kind: 'slotted'; readonly index: number };
 
+// What keeps the arm weapon's quickhack slot closed: the arms hold no weapon with one, or the build
+// lacks the perk.
+export type ArmQuickhackLock =
+  { readonly kind: 'no-slot' } | { readonly kind: 'no-perk'; readonly perk: Perk };
+
+// Why a quickhack cannot go into the arm weapon's slot.
+export type ArmQuickhackBlock = ArmQuickhackLock | { readonly kind: 'wrong-category' };
+
 export type EquippedItem = { readonly item: QuickAccessItem; readonly tier: WeaponTier };
 
 // Why an item cannot go into a quick access slot: it is for the other slot.
@@ -100,6 +109,7 @@ type QuickSlotContent =
 export type LoadoutBuild = {
   readonly operatingSystem: () => CyberwareAtTier | null;
   readonly installed: () => readonly CyberwareAtTier[];
+  readonly armWeapon: () => ArmWeapon | null;
   readonly perk: (id: PerkId) => { readonly perk: Perk; readonly level: number };
 };
 
@@ -130,9 +140,9 @@ const fits = (mod: WeaponMod, weapon: Weapon): boolean => {
   );
 };
 
-// The weapons, their tiers and mods, the quickhacks in the cyberdeck and the quick access items of a
-// build, with their rules. Build owns one and passes its commands through, so the rules stay in the
-// model while Build keeps the perks and cyberware.
+// The weapons, their tiers and mods, the quickhacks in the cyberdeck and in the arm weapon, and the
+// quick access items of a build, with their rules. Build owns one and passes its commands through, so
+// the rules stay in the model while Build keeps the perks and cyberware.
 export class Loadout {
   readonly #catalog: InventoryCatalog;
   readonly #build: LoadoutBuild;
@@ -140,6 +150,7 @@ export class Loadout {
   // By the cyberdeck slot, counted from 0.
   readonly #quickhacks = new Map<number, Omit<SlottedQuickhack, 'ram'>>();
   readonly #quickSlots = new Map<QuickAccessType, QuickSlotContent>();
+  #armQuickhack: Quickhack | null = null;
 
   constructor(catalog: InventoryCatalog, build: LoadoutBuild) {
     this.#catalog = catalog;
@@ -150,16 +161,23 @@ export class Loadout {
     for (const [id, equipped] of this.#weapons) target.#weapons.set(id, equipped);
     for (const [index, slotted] of this.#quickhacks) target.#quickhacks.set(index, slotted);
     for (const [id, content] of this.#quickSlots) target.#quickSlots.set(id, content);
+    target.#armQuickhack = this.#armQuickhack;
   }
 
   isEmpty(): boolean {
-    return this.#weapons.size === 0 && this.#quickhacks.size === 0 && this.#quickSlots.size === 0;
+    return (
+      this.#weapons.size === 0 &&
+      this.#quickhacks.size === 0 &&
+      this.#quickSlots.size === 0 &&
+      this.#armQuickhack === null
+    );
   }
 
   clear(): void {
     this.#weapons.clear();
     this.#quickhacks.clear();
     this.#quickSlots.clear();
+    this.#armQuickhack = null;
   }
 
   clearWeaponsAndItems(): void {
@@ -397,6 +415,37 @@ export class Loadout {
     this.#quickhacks.set(index, { ...slotted, tier });
   }
 
+  // The quickhack in the arm weapon's slot at its highest tier, where it stays as a weapon's mod does.
+  // The arm weapon uploads it without its RAM cost.
+  armQuickhack(): SlottedQuickhack | null {
+    const quickhack = this.#armQuickhack;
+    if (quickhack === null) return null;
+    return { quickhack, tier: highest(quickhack.tierList, quickhack.minTier), ram: 0 };
+  }
+
+  // What keeps the arm weapon's quickhack slot closed, or null for an open one.
+  armQuickhackLock(): ArmQuickhackLock | null {
+    if (this.#build.armWeapon()?.quickhackSlot !== true) return { kind: 'no-slot' };
+    const { perk, level } = this.#build.perk(ARM_QUICKHACK.perk);
+    return level < ARM_QUICKHACK.level ? { kind: 'no-perk', perk } : null;
+  }
+
+  // What keeps the quickhack out of the arm weapon's slot, or null when it can go in. It waits for no
+  // cyberdeck, and the deck may hold the same quickhack.
+  armQuickhackBlock(quickhack: Quickhack): ArmQuickhackBlock | null {
+    const lock = this.armQuickhackLock();
+    if (lock !== null) return lock;
+    return quickhack.category === ARM_QUICKHACK.category ? null : { kind: 'wrong-category' };
+  }
+
+  slotArmQuickhack(quickhack: Quickhack): void {
+    if (this.armQuickhackBlock(quickhack) === null) this.#armQuickhack = quickhack;
+  }
+
+  removeArmQuickhack(): void {
+    this.#armQuickhack = null;
+  }
+
   // --- Quick access
 
   // The item in the slot, or null when the slot shows a taker or is empty.
@@ -460,12 +509,16 @@ export class Loadout {
 
   // Takes out what a perk or cyberware change has left without a place: the second hands' weapons
   // without the perk, every quickhack without a cyberdeck, the ones past the last slot of a smaller
-  // one or needing another one, and the chosen taker of a quick access slot once it is out or has
-  // become the slot's first installed taker. An item stays.
+  // one or needing another one, the arm weapon's quickhack without the perk or a Monowire, and the
+  // chosen taker of a quick access slot once it is out or has become the slot's first installed taker.
+  // An item stays.
   normalize(): void {
     this.#emptyClosedSecondHands();
     for (const [index, slotted] of this.#quickhacks) {
       if (this.quickhackBlock(index, slotted.quickhack) !== null) this.#quickhacks.delete(index);
+    }
+    if (this.#armQuickhack !== null && this.armQuickhackBlock(this.#armQuickhack) !== null) {
+      this.#armQuickhack = null;
     }
     for (const slot of this.#catalog.quickAccessSlots) {
       const chosen = this.quickSlotChosenTaker(slot);

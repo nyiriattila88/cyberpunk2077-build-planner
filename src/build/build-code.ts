@@ -19,10 +19,13 @@ export type BuildCodec = {
 // A code written today has no mark and starts with a digit of the number, which no released planner
 // wrote (ADR 0032). The `~` codes before it held a tier digit for every item the build keeps at its
 // top, and the `.` codes before those also walked three alternative weapon slots after the three
-// weapon slots (ADR 0026). Both are read with their own layout and never written. A later layout
-// takes a mark of two characters that no code of today starts with, such as `~~`.
+// weapon slots (ADR 0026). Both are read with their own layout and never written.
 const TILDE_MARK = '~';
 const LEGACY_MARK = '.';
+// A build with a quickhack in its arm weapon is written with this mark and one digit more, right after
+// the cyberware. At the end of the walk of today it would sit past every weapon and quickhack slot and
+// make a code up to 54 characters longer (ADR 0033).
+const ARM_QUICKHACK_MARK = '..';
 const LEGACY_ALTERNATIVE_SLOTS = 3;
 // Separates the name from the number, in every layout.
 const NAME_MARK = '.';
@@ -345,6 +348,19 @@ function quickFields(catalog: Catalog, dialect: Dialect): readonly Field[] {
   return [...quickhackFields, ...quickAccessFields];
 }
 
+// The quickhack in the arm weapon. Its layout is for a build that has one, so a 0 is refused and such
+// a build keeps one spelling.
+function armQuickhackField(catalog: Catalog): Field {
+  const field = itemField(
+    { name: 'quickhack list', items: catalog.inventory.quickhacks, radix: ITEM_RADIX },
+    (build) => build.armQuickhack()?.quickhack ?? null,
+    (build, quickhack) => {
+      build.slotArmQuickhack(quickhack);
+    },
+  );
+  return { ...field, accepts: (build, digit) => digit > 0 && field.read(build) === digit };
+}
+
 // A perk's digit is the points spent on it (ADR 0003, amended).
 const perkField = (perk: Perk): Field => ({
   radix: perk.levels * perk.cost + 1,
@@ -429,10 +445,13 @@ function characterFields(catalog: Catalog, dialect: Dialect): readonly Field[] {
 // The digits of each layout. After the character come the weapon slots, then the quickhacks and quick
 // access items, whose slots the cyberware decides, then the second hands with the digits of a weapon
 // slot, last so that a code without a second weapon is the number it was before them (ADR 0030). The
-// `~` layout walks the same parts with their tier digits. The `.` layout had an alternative weapon
-// slot of those digits after each of the three, which a `.` code is read past, and no second hands.
+// `..` layout has the arm weapon's quickhack right after the character, whose cyberware and perks open
+// its slot. The `~` layout walks the same parts with their tier digits. The `.` layout had an
+// alternative weapon slot of those digits after each of the three, which a `.` code is read past, and
+// no second hands.
 function walks(catalog: Catalog): {
   readonly current: readonly Field[];
+  readonly armQuickhack: readonly Field[];
   readonly tilde: readonly Field[];
   readonly legacy: readonly (Field | Skipped)[];
 } {
@@ -450,6 +469,13 @@ function walks(catalog: Catalog): {
   const alternatives = Array.from({ length: LEGACY_ALTERNATIVE_SLOTS }, () => alternative);
   return {
     current: [...now.character, ...now.weapons, ...now.quick, ...now.seconds],
+    armQuickhack: [
+      ...now.character,
+      armQuickhackField(catalog),
+      ...now.weapons,
+      ...now.quick,
+      ...now.seconds,
+    ],
     tilde: [...tiered.character, ...tiered.weapons, ...tiered.quick, ...tiered.seconds],
     legacy: [...tiered.character, ...tiered.weapons, ...alternatives, ...tiered.quick],
   };
@@ -526,33 +552,41 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
   longest: toText(walk.reduce((weight, field) => weight * BigInt(field.radix), 1n) - 1n).length,
 });
 
-// Writes a build as one mixed-radix number in base64url with no mark, and a named build adds a `.`
-// and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
-// exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its
-// one spelling whose every digit the result holds. In every layout, an iconic weapon that an earlier
-// place holds is left out with its digits, as planners up to 0.7.13 wrote it twice, so such a code
-// and the code without it open the same build. A `~` or `.` code is read with its own layout and
-// the same checks, but for the tier digits of the cyberware, the weapons and the quick access items,
-// which open a lower tier as the top, a perk digit between two levels, which opens the level below,
-// and a cyberware item an earlier slot's item excludes, which is left out.
+// Writes a build as one mixed-radix number in base64url with no mark, or behind `..` with a
+// quickhack in its arm weapon, and a named build adds a `.` and the name's UTF-8 in base64url. A
+// build has exactly one code it is written as, and a code exactly one build: decoding rebuilds
+// through the commands of Build and accepts only a code in its one spelling whose every digit the
+// result holds. In every layout, an iconic weapon that an earlier place holds is left out with its
+// digits, as planners up to 0.7.13 wrote it twice, so such a code and the code without it open the
+// same build. A `~` or `.` code is read with its own layout and the same checks, but for the tier
+// digits of the cyberware, the weapons and the quick access items, which open a lower tier as the
+// top, a perk digit between two levels, which opens the level below, and a cyberware item an
+// earlier slot's item excludes, which is left out.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
   const walk = walks(catalog);
   const current = layout('', walk.current);
-  const marked = [layout(TILDE_MARK, walk.tilde), layout(LEGACY_MARK, walk.legacy)];
+  // The `..` codes start with the `.` mark too, so theirs is tried first.
+  const marked = [
+    layout(ARM_QUICKHACK_MARK, walk.armQuickhack),
+    layout(TILDE_MARK, walk.tilde),
+    layout(LEGACY_MARK, walk.legacy),
+  ];
 
   const encode = (build: BuildView): string => {
+    const [mark, fields] =
+      build.armQuickhack() === null ? ['', walk.current] : [ARM_QUICKHACK_MARK, walk.armQuickhack];
     let value = 0n;
     let weight = 1n;
-    for (const field of walk.current) {
+    for (const field of fields) {
       value += BigInt(field.read(build)) * weight;
       weight *= BigInt(field.radix);
     }
     const name = build.name();
-    return toText(value) + (name === '' ? '' : NAME_MARK + nameToText(name));
+    return mark + toText(value) + (name === '' ? '' : NAME_MARK + nameToText(name));
   };
 
   const decode = (code: string): Build | null => {
-    // A code without a mark starts with a base64url digit, which neither mark is.
+    // A code without a mark starts with a base64url digit, which no mark does.
     const read = marked.find((each) => code.startsWith(each.mark)) ?? current;
     const [text, nameText, ...more] = code.slice(read.mark.length).split(NAME_MARK);
     if (text === undefined || more.length > 0 || text.length > read.longest) return null;

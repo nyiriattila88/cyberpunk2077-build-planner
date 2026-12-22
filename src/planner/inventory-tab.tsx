@@ -4,6 +4,7 @@ import type { Catalog } from '../catalog/catalog';
 import type { CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
+import { ArmQuickhackPicker } from './arm-quickhack';
 import { ArmWeaponCard, ArmWeaponDetail, ArmWeaponPicker } from './arm-weapon';
 import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { CyberwareDetails } from './cyberware-picker';
@@ -11,6 +12,7 @@ import { cyberwareTile } from './cyberware-tile';
 import { ModPicker, QuickItemPicker, WeaponPicker } from './inventory-pickers';
 import { EquippedWeaponCard, QuickItemCard } from './popup-cards';
 import {
+  ARM_QUICKHACK_TILE_ID,
   ARM_WEAPON_TILE_ID,
   PICK_WEAPON_ID,
   quickTileId,
@@ -47,12 +49,13 @@ type Place =
   | { readonly kind: 'weapon'; readonly slot: WeaponSlot }
   | { readonly kind: 'arm'; readonly slot: CyberwareSlot };
 
-// What the open list picks for: a weapon or a mod of the selected slot, an arm weapon, or a quick
-// access item.
+// What the open list picks for: a weapon or a mod of the selected slot, an arm weapon or its
+// quickhack, or a quick access item.
 type Picking =
   | { readonly kind: 'weapon' }
   | { readonly kind: 'mod'; readonly socket: ModSocketId }
   | { readonly kind: 'arm' }
+  | { readonly kind: 'arm-quickhack' }
   | { readonly kind: 'quick'; readonly slot: QuickAccessSlot };
 
 // The control that takes the focus back once the list closes. A filled place's list opens from the
@@ -67,6 +70,8 @@ const pickerOpener = (picking: Picking, place: Place, build: BuildView): string 
       return build.weapon(place.slot) === null ? weaponTileId(place.slot.id) : PICK_WEAPON_ID;
     case 'mod':
       return socketTileId(picking.socket);
+    case 'arm-quickhack':
+      return ARM_QUICKHACK_TILE_ID;
     case 'quick':
       return quickTileId(picking.slot.id);
   }
@@ -283,6 +288,10 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
     },
   });
 
+  // The quickhack list closes by itself once the slot it picks for is gone, with its Monowire.
+  const pickingArmQuickhack =
+    picking?.kind === 'arm-quickhack' && build.armQuickhackLock() === null;
+
   const empty =
     weaponSlots.every((slot) => build.weapon(slot) === null) &&
     quickAccessSlots.every((slot) => build.quickItem(slot) === null);
@@ -361,13 +370,26 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
           </section>
         </div>
         <div id="inv-middle" ref={middle} className="inv-middle">
-          {place.kind === 'arm' && picking === null && (
-            <ArmWeaponDetail
+          {place.kind === 'arm' &&
+            (picking === null || (picking.kind === 'arm-quickhack' && !pickingArmQuickhack)) && (
+              <ArmWeaponDetail
+                catalog={catalog}
+                build={build}
+                onPick={() => {
+                  setPicking({ kind: 'arm' });
+                }}
+                onPickQuickhack={() => {
+                  setPicking({ kind: 'arm-quickhack' });
+                }}
+                onChange={onChange}
+              />
+            )}
+          {place.kind === 'arm' && pickingArmQuickhack && (
+            <ArmQuickhackPicker
               catalog={catalog}
               build={build}
-              onPick={() => {
-                setPicking({ kind: 'arm' });
-              }}
+              onChange={onChange}
+              onClose={close}
             />
           )}
           {place.kind === 'arm' && picking?.kind === 'arm' && (

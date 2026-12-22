@@ -10,4 +10,6 @@ export const quickTileId = (slot: QuickAccessType): string => `inv-quick-${slot}
 
 export const ARM_WEAPON_TILE_ID = 'inv-arm-weapon';
 
+export const ARM_QUICKHACK_TILE_ID = 'inv-arm-quickhack';
+
 export const PICK_WEAPON_ID = 'inv-pick-weapon';

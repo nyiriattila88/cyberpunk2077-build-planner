@@ -1,7 +1,8 @@
 import type { JSX } from 'react';
-import type { Build, BuildView } from '../build/build';
+import type { Build, BuildView, InstalledCyberware } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { CyberwareSlot } from '../catalog/cyberware-catalog';
+import { ArmQuickhackFacts, ArmQuickhackSection } from './arm-quickhack';
 import { cyberwareIconUrl } from './asset-urls';
 import { CyberwareDetails } from './cyberware-picker';
 import { cyberwareTile } from './cyberware-tile';
@@ -18,6 +19,26 @@ import { ListPicker, type PickerEntry } from './list-picker';
 import { SlotTile, type TileContent } from './slot-tile';
 
 type Change = (change: (draft: Build) => void) => void;
+
+// The card of the installed arm weapon: what it does and the quickhack in it, as a weapon's card lists
+// its fitted mods.
+export function InstalledArmWeaponCard({
+  catalog,
+  build,
+  armed,
+}: {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly armed: InstalledCyberware;
+}): JSX.Element {
+  const slotted = build.armQuickhack();
+  return (
+    <>
+      <CyberwareDetails catalog={catalog} build={build} item={armed.item} tier={armed.tier} />
+      {slotted !== null && <ArmQuickhackFacts slotted={slotted} />}
+    </>
+  );
+}
 
 // The weapon wheel's fourth place, a view of the arm weapon slot (ADR 0031): the installed arm weapon,
 // or empty, also while the arms hold an item that is no weapon. Removing it takes the cyberware out.
@@ -49,14 +70,7 @@ export function ArmWeaponCard({
         popup={
           armed === null
             ? undefined
-            : () => (
-                <CyberwareDetails
-                  catalog={catalog}
-                  build={build}
-                  item={armed.item}
-                  tier={armed.tier}
-                />
-              )
+            : () => <InstalledArmWeaponCard catalog={catalog} build={build} armed={armed} />
         }
         onOpen={onOpen}
         remove={
@@ -138,16 +152,20 @@ export function ArmWeaponPicker({
   );
 }
 
-// What the installed arm weapon does at its tier, as the Cyberware tab shows an item, or that the
-// place is empty.
+// What the installed arm weapon does at its tier, as the Cyberware tab shows an item, with its
+// quickhack slot when it has one, or that the place is empty.
 export function ArmWeaponDetail({
   catalog,
   build,
   onPick,
+  onPickQuickhack,
+  onChange,
 }: {
   readonly catalog: Catalog;
   readonly build: BuildView;
   readonly onPick: () => void;
+  readonly onPickQuickhack: () => void;
+  readonly onChange: Change;
 }): JSX.Element {
   const armed = build.armWeapon();
   return (
@@ -168,6 +186,7 @@ export function ArmWeaponDetail({
               {ARM_WEAPON.change}
             </button>
           </div>
+          <ArmQuickhackSection build={build} onPick={onPickQuickhack} onChange={onChange} />
         </>
       )}
     </section>

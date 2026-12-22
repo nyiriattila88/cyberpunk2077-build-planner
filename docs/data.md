@@ -947,6 +947,10 @@ Inventory, settled by an in-game check:
 
 Questions 12 and 13 are settled.
 
+22. Does a Monowire take its quickhack without a cyberdeck, can the deck hold the same quickhack, and
+    does the slot take the iconic variants? The planner allows all three. The game's text of Jailbreak
+    and the wiki's Monowire and Jailbreak pages, read on 2026-12-23, do not say.
+
 Stats, each marked estimated in the tab until an in-game check settles it:
 
 Question 14 is settled.

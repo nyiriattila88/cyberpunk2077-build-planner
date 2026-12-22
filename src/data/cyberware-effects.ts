@@ -420,7 +420,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       text: 'Hits deal Electrical damage with a {chance}% chance to shock.',
       values: { chance: [10, [10, 20], [10, 20], [10, 20], [10, 20], [10, 20], 20, 20, 20] },
     },
-    { text: 'Has a slot for a Control quickhack, uploaded to every enemy it hits.' },
+    { text: 'With the Jailbreak perk it takes a Control quickhack, uploaded by charged hits.' },
   ],
   'electrifying-projectile-launch-system': [
     { text: 'Fires an explosive shell that deals heavy Electrical damage.' },
@@ -501,7 +501,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       text: 'Hits deal Thermal damage with a {chance}% chance to burn.',
       values: { chance: [10, [10, 20], [10, 20], [10, 20], [10, 20], [10, 20], 20, 20, 20] },
     },
-    { text: 'Has a slot for a Control quickhack, uploaded to the enemies it hits.' },
+    { text: 'With the Jailbreak perk it takes a Control quickhack, uploaded by charged hits.' },
   ],
   'thermal-projectile-launch-system': [
     {
@@ -538,7 +538,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
       text: 'Hits deal Chemical damage with a {chance}% chance to poison.',
       values: { chance: [10, [10, 20], [10, 20], [10, 20], [10, 20], [10, 20], 20, 20, 20] },
     },
-    { text: 'Has a slot for a Control quickhack, uploaded to the enemies it hits.' },
+    { text: 'With the Jailbreak perk it takes a Control quickhack, uploaded by charged hits.' },
   ],
   'toxic-projectile-launch-system': [
     {

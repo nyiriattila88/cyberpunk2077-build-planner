@@ -627,6 +627,169 @@ describe('Build quickhacks', () => {
   });
 });
 
+describe('Build arm quickhack', () => {
+  const ARMS = cyberwareSlot('arms-1');
+  const JAILBREAK = catalog.perk('jailbreak');
+  const MONOWIRES = [
+    'electrifying-monowire',
+    'monowire',
+    'thermal-monowire',
+    'toxic-monowire',
+  ] as const;
+
+  // A build with the item in its arms, and Jailbreak unless it is left out.
+  const withArms = (id: CyberwareId, jailbreak = true): Build => {
+    const build = new Build(catalog);
+    build.install(ARMS, catalog.cyberware.item(id));
+    if (jailbreak) build.addLevel(JAILBREAK);
+    return build;
+  };
+
+  // A Monowire with Jailbreak and a Weapon Glitch in it.
+  const hacked = (): Build => {
+    const build = withArms('monowire');
+    build.slotArmQuickhack(quickhack('weapon-glitch'));
+    return build;
+  };
+
+  const armQuickhackId = (build: Build): string | null =>
+    build.armQuickhack()?.quickhack.id ?? null;
+
+  it('has no quickhack slot in empty arms or in an arm item that is no Monowire', () => {
+    const empty = new Build(catalog);
+    empty.addLevel(JAILBREAK);
+    const builds = [
+      empty,
+      withArms('gorilla-arms'),
+      withArms('mantis-blades'),
+      withArms('projectile-launch-system'),
+    ];
+
+    for (const build of builds) build.slotArmQuickhack(quickhack('weapon-glitch'));
+
+    expect(builds.map((build) => build.armQuickhackLock())).toEqual(
+      builds.map(() => ({ kind: 'no-slot' })),
+    );
+    expect(builds.map(armQuickhackId)).toEqual([null, null, null, null]);
+  });
+
+  it('keeps the slot of every Monowire closed until the build has Jailbreak', () => {
+    const closed = MONOWIRES.map((id) => withArms(id, false));
+    const open = MONOWIRES.map((id) => withArms(id));
+
+    for (const build of [...closed, ...open]) build.slotArmQuickhack(quickhack('weapon-glitch'));
+
+    expect(closed.map((build) => build.armQuickhackLock())).toEqual(
+      MONOWIRES.map(() => ({ kind: 'no-perk', perk: JAILBREAK })),
+    );
+    expect(closed.map(armQuickhackId)).toEqual(MONOWIRES.map(() => null));
+    expect(open.map((build) => build.armQuickhackLock())).toEqual(MONOWIRES.map(() => null));
+    expect(open.map(armQuickhackId)).toEqual(MONOWIRES.map(() => 'weapon-glitch'));
+  });
+
+  it('takes the Control quickhacks and refuses every other one', () => {
+    const build = withArms('monowire');
+    const taken = inventory.quickhacks.filter((each) => build.armQuickhackBlock(each) === null);
+    const refused = inventory.quickhacks.filter((each) => !taken.includes(each));
+
+    build.slotArmQuickhack(quickhack('overheat'));
+
+    expect(taken.map((each) => each.id)).toEqual([
+      'reboot-optics',
+      'cyberware-malfunction',
+      'cripple-movement',
+      'weapon-glitch',
+    ]);
+    expect(refused.map((each) => build.armQuickhackBlock(each))).toEqual(
+      refused.map(() => ({ kind: 'wrong-category' })),
+    );
+    expect(armQuickhackId(build)).toBeNull();
+  });
+
+  it('holds the quickhack as its iconic variant without a RAM cost', () => {
+    expect(hacked().armQuickhack()).toEqual({
+      quickhack: quickhack('weapon-glitch'),
+      tier: 'iconic',
+      ram: 0,
+    });
+  });
+
+  it('replaces the quickhack with another one and takes it out on request', () => {
+    const build = hacked();
+
+    build.slotArmQuickhack(quickhack('cripple-movement'));
+    const replaced = armQuickhackId(build);
+    build.removeArmQuickhack();
+
+    expect([replaced, armQuickhackId(build)]).toEqual(['cripple-movement', null]);
+  });
+
+  it('waits for no cyberdeck, and the deck may hold the same quickhack', () => {
+    const build = hacked();
+    build.install(OS, catalog.cyberware.item('arasaka-shadow'));
+
+    build.slotQuickhack(0, quickhack('weapon-glitch'));
+    const both = [armQuickhackId(build), slottedIds(build)[0]];
+    build.install(OS, catalog.cyberware.item('militech-berserk'));
+
+    expect(both).toEqual(['weapon-glitch', 'weapon-glitch']);
+    expect([armQuickhackId(build), slottedIds(build)[0]]).toEqual(['weapon-glitch', null]);
+  });
+
+  it('keeps the quickhack when another Monowire replaces the Monowire', () => {
+    const build = hacked();
+
+    build.install(ARMS, catalog.cyberware.item('toxic-monowire'));
+
+    expect(armQuickhackId(build)).toBe('weapon-glitch');
+  });
+
+  it('takes the quickhack out once the Monowire or Jailbreak goes, and does not bring it back', () => {
+    const steps: readonly ((build: Build) => void)[] = [
+      (build) => {
+        build.install(ARMS, catalog.cyberware.item('mantis-blades'));
+        build.install(ARMS, catalog.cyberware.item('monowire'));
+      },
+      (build) => {
+        build.remove(ARMS);
+        build.install(ARMS, catalog.cyberware.item('monowire'));
+      },
+      (build) => {
+        build.removeLevel(JAILBREAK);
+        build.addLevel(JAILBREAK);
+      },
+    ];
+
+    const left = steps.map((step) => {
+      const build = hacked();
+      step(build);
+      return [build.armQuickhackLock(), armQuickhackId(build)];
+    });
+
+    expect(left).toEqual(steps.map(() => [null, null]));
+  });
+
+  it('stays through both partial clears and goes with Remove all of the whole inventory', () => {
+    const build = hacked();
+
+    build.removeAllWeaponsAndItems();
+    build.removeAllQuickhacks();
+    const kept = armQuickhackId(build);
+    build.removeAllInventory();
+
+    expect([kept, armQuickhackId(build)]).toEqual(['weapon-glitch', null]);
+  });
+
+  it('is copied with the build', () => {
+    const build = hacked();
+
+    const copy = build.clone();
+    build.removeArmQuickhack();
+
+    expect([armQuickhackId(copy), armQuickhackId(build)]).toEqual(['weapon-glitch', null]);
+  });
+});
+
 describe('Build quick access', () => {
   it('equips a health item and a grenade at their highest tier in their own slots', () => {
     const build = new Build(catalog);

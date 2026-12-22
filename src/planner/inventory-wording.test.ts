@@ -4,6 +4,9 @@ import { raiseToRow } from '../build/build-fixtures';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { WeaponSlotId } from '../data/inventory-slots';
 import {
+  armQuickhackBlockReason,
+  armQuickhackRemoveLabel,
+  armQuickhackTileLabel,
   armWeaponRemoveLabel,
   armWeaponSummaryLabel,
   armWeaponTileLabel,
@@ -178,6 +181,27 @@ describe('inventory wording', () => {
       'Arm cyberware: empty',
       'Remove Mantis Blades from Arm cyberware',
       'Arm cyberware: Mantis Blades',
+    ]);
+  });
+
+  it('names the arm weapon quickhack slot by its quickhack, empty, or by what keeps it closed', () => {
+    const glitch = catalog.inventory.quickhack('weapon-glitch');
+    const perk = catalog.perk('jailbreak');
+
+    expect([
+      armQuickhackTileLabel(null, glitch),
+      armQuickhackTileLabel(null, null),
+      armQuickhackTileLabel({ kind: 'no-perk', perk }, null),
+      armQuickhackRemoveLabel(glitch),
+      armQuickhackBlockReason({ kind: 'no-slot' }),
+      armQuickhackBlockReason({ kind: 'wrong-category' }),
+    ]).toEqual([
+      'Quickhack: Weapon Glitch',
+      'Quickhack: empty',
+      'Quickhack: Needs Jailbreak',
+      'Remove Weapon Glitch from Arm cyberware',
+      'The arm weapon has no quickhack slot',
+      'Not a Control quickhack',
     ]);
   });
 

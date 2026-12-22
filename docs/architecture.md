@@ -84,9 +84,11 @@ slots apart, and `modSocketOpensAt` names the tier that opens a closed mod slot,
 ([ADR 0017](adr/0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md)), which the
 perk tile and the info panel word. An arm weapon counts by its kind. `Build.armWeapon()` gives the
 Gorilla Arms, Mantis Blades or Monowire in the arms, which the Inventory tab shows as a fourth weapon
-place: it is a view of the cyberware slot, installed and removed through `install` and `remove`, and
-the loadout and the code hold nothing of it
-([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)).
+place: it is a view of the cyberware slot, installed and removed through `install` and `remove`
+([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)). The loadout
+keeps one thing of it, the Control quickhack a Monowire holds with Jailbreak. `armQuickhackLock` tells
+what keeps that slot closed, and `normalize` takes the quickhack out with the Monowire or the perk
+([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)).
 
 The stats are read from a build, not kept in it
 ([ADR 0018](adr/0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)).
@@ -125,6 +127,9 @@ before them
 cyberware item, a weapon and a quick access item stay at their top tier, so the code has no digit for
 their tier
 ([ADR 0032](adr/0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md)).
+A build with a quickhack in its Monowire is written behind the mark `..`, with a digit of radix 32 for
+it right after the cyberware, and every other build without one
+([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)).
 Item digits have fixed radices so an item added to the end of its list moves no other digit. A build
 with everything filled but the second hands is 97 characters. Decoding rebuilds the build through
 the commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code
@@ -150,7 +155,8 @@ its own
 ([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md#amendment-2026-12-19-one-copy-of-an-iconic-weapon),
 [ADR 0032](adr/0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md#amendment-2026-12-19-an-iconic-weapon-in-two-places)).
 
-A named build adds a `.` and its name, the UTF-8 bytes in base64url: `<number>.<name>`, or
+A named build adds a `.` and its name, the UTF-8 bytes in base64url: `<number>.<name>`,
+`..<number>.<name>` with a quickhack in the arm weapon, or
 `~<number>.<name>` and `.<number>.<name>` in an older code. The name is stored in one spelling (NFC, one space for any
 whitespace, no control characters, at most 60 code points), and a name segment in any other spelling
 turns the code away ([ADR 0013](adr/0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md)).
@@ -172,7 +178,8 @@ the name.
 - **Summary:** the attributes, the skills, every tree in small, a square per perk where the official
   planner puts its tile and a bought perk's icon on it, with a button into the tree, the Cyberware
   tab's screen in small, the quickhacks when one is slotted, and the three weapons as picture cards with their mods under them, a
-  dual wielded pair as its primary and secondary weapon, then the installed arm weapon.
+  dual wielded pair as its primary and secondary weapon, then the installed arm weapon with the
+  quickhack in it.
 - **Attributes and Perks**, where an empty planner opens, as the game does (a loaded build opens on
   Summary): the five attributes around the
   character level and the Relic below, each card with its buttons, built from the official planner's
@@ -205,7 +212,9 @@ the name.
   size under it, greyed out with the reason while it is closed, and the slot's own tile named its
   primary weapon while the secondary holds one, then the Arm cyberware tile, which shows the
   installed arm weapon and picks one from the arm weapons
-  ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)), and the quick access tiles on the left, the selected
+  ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)), a Monowire
+  with a quickhack tile under its detail
+  ([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)), and the quick access tiles on the left, the selected
   weapon beside them at its highest tier with its mod sockets as tiles. A scope, muzzle or mod shows what it does at its top tier, without writing the tier
   ([ADR 0029](adr/0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)).
   A tile opens a list in place of the weapon, one click picks, and the reasons

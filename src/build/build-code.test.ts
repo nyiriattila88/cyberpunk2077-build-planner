@@ -74,6 +74,16 @@ const randomBuild = (seed: number): Build => {
     if (tiers.length > 0) build.setQuickhackTier(index, pick(roll, tiers));
   }
   for (const each of inventory.quickAccessSlots) build.equipQuickItem(each, pick(roll, each.items));
+  if (roll(2) === 0) {
+    build.install(slot('arms-1'), item('monowire'));
+    build.addLevel(catalog.perk('jailbreak'));
+    build.slotArmQuickhack(
+      pick(
+        roll,
+        inventory.quickhacks.filter((each) => each.category === 'control'),
+      ),
+    );
+  }
   return build;
 };
 
@@ -230,6 +240,15 @@ const dualArmedBuild = (): Build => {
   return build;
 };
 
+// The small armed build with a Weapon Glitch in its Monowire, which Jailbreak opens, or without it.
+const monowireBuild = (quickhack: QuickhackId | null = 'weapon-glitch'): Build => {
+  const build = smallArmedBuild();
+  build.install(slot('arms-1'), item('monowire'));
+  build.addLevel(catalog.perk('jailbreak'));
+  if (quickhack !== null) build.slotArmQuickhack(catalog.inventory.quickhack(quickhack));
+  return build;
+};
+
 // Every attribute point and every perk and Relic point spent, with as many perk shards as given.
 const fullBuild = (perkShards = 14): Build => {
   const build = maxedBuild(catalog);
@@ -263,10 +282,10 @@ const smallBuild = (): Build => {
 };
 
 // The code's own arithmetic, to write a code the planner would never write. A code of today has no
-// mark, a `~` or `.` code has one before its number.
+// mark, a `..`, `~` or `.` code has one before its number.
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const valueOf = (code: string): bigint =>
-  Array.from(code.replace(/^[~.]/, '')).reduce(
+  Array.from(code.replace(/^(?:\.\.|[~.])/, '')).reduce(
     (value, char) => value * 64n + BigInt(ALPHABET.indexOf(char)),
     0n,
   );
@@ -358,8 +377,13 @@ const WRITTEN = {
     'Ha5a1c_7j-HFrT1YHgcgAAAAAAAAAAAAAABF8isG7Nn1mUOTAAAAAAAAAAAAAAAAAAQcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
   launcher:
     'EzSNgL3TKX3lKcwAAAAAAAAAAAAAAAAAAAAAAAAAACLhGsEWmHj_7nzdbIwgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+  monowire:
+    '33rLq4mZKKGwcgAAAAAAAAAAAAAABF8isG7Nn1mUOTAAAEXCNYIjYaJ5kQcItKW0NPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
   named: 'QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA.w4FydsOtenTFsXLFkSBuaW5qYSDwn6W3',
 } as const;
+// The code of the monowire build with a Weapon Glitch in its Monowire.
+const WRITTEN_ARM_QUICKHACK =
+  '..b71l1cTMlFDYOQAAAAAAAAAAAAAAAi-VtFq-8eLkRDEAAAEXCNYIjYaJ5kQcItKW0NPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA';
 // The planner wrote the loaded build and the builds made from it with Smart Link, the sixth Hands
 // item, in the first Hands slot beside Together Forever, which the game does not allow. These codes
 // open without the tattoo since, and the same code with the first Hands item, Ballistic Coprocessor,
@@ -391,6 +415,15 @@ const opened = (code: string): string | null => {
   const decoded = codec.decode(code);
   return decoded && codec.encode(decoded);
 };
+// The code of a build with a number written behind `..`, whose layout has the arm weapon's quickhack
+// digit of 32 values between the cyberware and the weapons.
+const armQuickhackCode = (build: Build, digit: bigint): string => {
+  const value = valueOf(codec.encode(build));
+  const weapons = firstWeaponDigit(UNTIERED);
+  return codeOf((value % weapons) + weapons * (digit + 32n * (value / weapons)), '..');
+};
+const quickhackNumber = (id: QuickhackId): bigint =>
+  BigInt(catalog.inventory.quickhacks.indexOf(catalog.inventory.quickhack(id)) + 1);
 // The health item's digits come after the eight quickhack slots, then the grenade's.
 const grenadeDigit = (tier = UNTIERED): bigint => quickhackDigit(8, tier) * 32n * tier;
 const GRENADE_TIER = grenadeDigit(TIERED) * 32n;
@@ -466,6 +499,7 @@ describe('createBuildCodec', () => {
       filled: codec.encode(filledBuild()),
       dualArmed: codec.encode(dualArmedBuild()),
       launcher: codec.encode(launcherBuild()),
+      monowire: codec.encode(monowireBuild(null)),
       named: codec.encode(named),
     };
 
@@ -504,7 +538,67 @@ describe('createBuildCodec', () => {
     expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
   });
 
+  it('writes a quickhack in the arm weapon as one digit after the cyberware behind a .. mark, and reads it back', () => {
+    const code = codec.encode(monowireBuild());
+    const decoded = codec.decode(code);
+
+    expect(code).toBe(WRITTEN_ARM_QUICKHACK);
+    expect(code).toBe(armQuickhackCode(monowireBuild(null), quickhackNumber('weapon-glitch')));
+    expect(decoded?.armQuickhack()).toEqual({
+      quickhack: catalog.inventory.quickhack('weapon-glitch'),
+      tier: 'iconic',
+      ram: 0,
+    });
+    expect(decoded?.weapon(weaponSlot('weapon-1'))?.weapon.id).toBe('liberty');
+    expect(opened(code)).toBe(code);
+  });
+
+  it('writes the build with no mark again once the quickhack is out of the arm weapon', () => {
+    const build = monowireBuild();
+
+    build.removeArmQuickhack();
+
+    expect(codec.encode(build)).toBe(WRITTEN.monowire);
+  });
+
+  it('reads back a named build with a quickhack in its arm weapon', () => {
+    const build = monowireBuild();
+    build.rename('Solo');
+
+    const code = codec.encode(build);
+
+    expect(code).toBe(`${WRITTEN_ARM_QUICKHACK}.U29sbw`);
+    expect(codec.decode(code)?.name()).toBe('Solo');
+    expect(opened(code)).toBe(code);
+  });
+
+  // Without a quickhack the build has its code of today, so a .. code of it is a second spelling.
+  it('refuses a .. code with no quickhack, one of another category or one past the list', () => {
+    const digits = [0n, quickhackNumber('overheat'), quickhackNumber('ping'), 31n];
+
+    const decoded = digits.map((digit) =>
+      codec.decode(armQuickhackCode(monowireBuild(null), digit)),
+    );
+
+    expect(decoded).toEqual([null, null, null, null]);
+  });
+
+  it('refuses a .. code of a build without Jailbreak or without a Monowire', () => {
+    const unperked = monowireBuild(null);
+    unperked.removeLevel(catalog.perk('jailbreak'));
+    const blades = monowireBuild(null);
+    blades.install(slot('arms-1'), item('mantis-blades'));
+
+    const decoded = [monowireBuild(null), unperked, blades].map((build) =>
+      codec.decode(armQuickhackCode(build, quickhackNumber('weapon-glitch'))),
+    );
+
+    expect(decoded[0]?.armQuickhack()?.quickhack.id).toBe('weapon-glitch');
+    expect(decoded.slice(1)).toEqual([null, null]);
+  });
+
   it('reads back every random build exactly', () => {
+    let armQuickhacks = 0;
     for (let seed = 1; seed <= 300; seed++) {
       const build = randomBuild(seed);
 
@@ -512,7 +606,9 @@ describe('createBuildCodec', () => {
       const decoded = codec.decode(code);
 
       expect(decoded === null ? null : codec.encode(decoded), `seed ${seed}`).toBe(code);
+      if (code.startsWith('..')) armQuickhacks++;
     }
+    expect(armQuickhacks).toBeGreaterThan(50);
   });
 
   it('writes a build with every point spent in under a hundred characters', () => {
@@ -529,15 +625,21 @@ describe('createBuildCodec', () => {
     const inputs = [
       '',
       '.',
+      '..',
+      '...',
       '~',
       'not a code',
       '.!',
+      '..!',
       '~!',
       '!A',
       '~~A',
+      '..A',
+      '...A',
       '.~A',
       '~.A',
       `.${'z'.repeat(200)}`,
+      `..${'z'.repeat(200)}`,
       `~${'z'.repeat(200)}`,
       'z'.repeat(200),
     ];

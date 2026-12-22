@@ -23,13 +23,16 @@ const iconicRaises = (quickhack: Quickhack): ReadonlySet<number> => {
   );
 };
 
-// What the quickhack does at one tier, with every figure the data has for that tier.
+// What the quickhack does at one tier, with every figure the data has for that tier. An upload costs
+// the tier's RAM unless the page gives what it costs there.
 export function QuickhackDetails({
   quickhack,
   tier,
+  ram = quickhack.ramCost[tier],
 }: {
   readonly quickhack: Quickhack;
   readonly tier: QuickhackTier;
+  readonly ram?: number | undefined;
 }): JSX.Element {
   const uploadTime = quickhack.timing.get(tier)?.uploadTime ?? null;
   const duration = quickhack.timing.get(tier)?.duration ?? null;
@@ -50,7 +53,7 @@ export function QuickhackDetails({
         </div>
         <div>
           <dt>RAM</dt>
-          <dd>{quickhack.ramCost[tier] ?? '?'}</dd>
+          <dd>{ram ?? '?'}</dd>
         </div>
         {uploadTime !== null && (
           <div>

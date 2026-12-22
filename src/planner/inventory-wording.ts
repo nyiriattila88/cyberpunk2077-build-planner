@@ -1,7 +1,18 @@
 import type { BuildView } from '../build/build';
 import type { Cyberware } from '../catalog/cyberware-catalog';
-import type { QuickAccessSlot, WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
-import type { ModBlock, QuickItemBlock, WeaponBlock } from '../build/loadout';
+import type {
+  QuickAccessSlot,
+  Quickhack,
+  WeaponMod,
+  WeaponSlot,
+} from '../catalog/inventory-catalog';
+import type {
+  ArmQuickhackBlock,
+  ArmQuickhackLock,
+  ModBlock,
+  QuickItemBlock,
+  WeaponBlock,
+} from '../build/loadout';
 import type { ModSocketId } from '../data/inventory-slots';
 import type { ModSlotType, ModType } from '../data/weapon-mods';
 import type { WeaponClass, WeaponKind, WeaponTier } from '../data/weapons';
@@ -183,6 +194,38 @@ export const armWeaponRemoveLabel = (cyberware: Cyberware): string =>
 
 export const armWeaponSummaryLabel = (cyberware: Cyberware): string =>
   `${ARM_WEAPON.slot}: ${cyberware.name}`;
+
+// The quickhack slot of an arm weapon that has one, a Monowire (ADR 0033).
+export const ARM_QUICKHACK_SLOT = {
+  name: 'Quickhack',
+  empty: 'Empty',
+  picker: 'Quickhacks for Arm cyberware',
+  pickerTitle: 'Arm cyberware: Quickhack',
+} as const;
+
+// Why a quickhack cannot go into the arm weapon, or why its slot is closed, in a few words.
+export function armQuickhackBlockReason(block: ArmQuickhackBlock): string {
+  switch (block.kind) {
+    case 'no-slot':
+      return 'The arm weapon has no quickhack slot';
+    case 'no-perk':
+      return `Needs ${block.perk.name}`;
+    case 'wrong-category':
+      return 'Not a Control quickhack';
+  }
+}
+
+// "Quickhack: Weapon Glitch", "Quickhack: empty" or "Quickhack: Needs Jailbreak".
+export function armQuickhackTileLabel(
+  lock: ArmQuickhackLock | null,
+  quickhack: Quickhack | null,
+): string {
+  const held = lock === null ? (quickhack?.name ?? 'empty') : armQuickhackBlockReason(lock);
+  return `${ARM_QUICKHACK_SLOT.name}: ${held}`;
+}
+
+export const armQuickhackRemoveLabel = (quickhack: Quickhack): string =>
+  `Remove ${quickhack.name} from ${ARM_WEAPON.slot}`;
 
 // The capacity an item takes, beside it in a list: "8 capacity".
 export const capacityNote = (cost: number): string => `${cost} capacity`;

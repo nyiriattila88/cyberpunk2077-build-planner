@@ -3,11 +3,21 @@ import type { BuildView, InstalledCyberware } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import { MOD_SOCKETS } from '../data/inventory-slots';
-import { cyberwareIconUrl, modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
+import { ArmQuickhackDetails } from './arm-quickhack';
+import { InstalledArmWeaponCard } from './arm-weapon';
+import {
+  cyberwareIconUrl,
+  modIconUrl,
+  quickhackIconUrl,
+  quickItemIconUrl,
+  weaponIconUrl,
+} from './asset-urls';
 import { cyberdeckText, quickhackSlotName, quickhackTierLabel } from './cyberdeck-wording';
 import { CyberwareDetails } from './cyberware-picker';
 import {
+  ARM_QUICKHACK_SLOT,
   ARM_WEAPON,
+  armQuickhackTileLabel,
   armWeaponSummaryLabel,
   INSTALLED_CYBERWARE_NOTE,
   isPrimaryWeapon,
@@ -79,7 +89,8 @@ function WeaponSummary({
   );
 }
 
-// The installed arm weapon as a picture card like a weapon's, with the cyberware's card on hover.
+// The installed arm weapon as a picture card like a weapon's, with the cyberware's card on hover and
+// its quickhack under it, as a weapon has its mods.
 function ArmWeaponSummary({
   catalog,
   build,
@@ -90,16 +101,34 @@ function ArmWeaponSummary({
   readonly armed: InstalledCyberware;
 }): JSX.Element {
   const { item, tier } = armed;
+  const slotted = build.armQuickhack();
   return (
-    <SummaryEntry
-      label={armWeaponSummaryLabel(item)}
-      className="summary-weapon-card"
-      popup={() => <CyberwareDetails catalog={catalog} build={build} item={item} tier={tier} />}
-    >
-      <img src={cyberwareIconUrl(item.id)} alt="" width="128" height="128" />
-      <span className={`summary-weapon-name ${tierRarity(tier)}`}>{item.name}</span>
-      <small className="summary-weapon-kind">{INSTALLED_CYBERWARE_NOTE}</small>
-    </SummaryEntry>
+    <>
+      <SummaryEntry
+        label={armWeaponSummaryLabel(item)}
+        className="summary-weapon-card"
+        popup={() => <InstalledArmWeaponCard catalog={catalog} build={build} armed={armed} />}
+      >
+        <img src={cyberwareIconUrl(item.id)} alt="" width="128" height="128" />
+        <span className={`summary-weapon-name ${tierRarity(tier)}`}>{item.name}</span>
+        <small className="summary-weapon-kind">{INSTALLED_CYBERWARE_NOTE}</small>
+      </SummaryEntry>
+      {slotted !== null && (
+        <ul className="summary-mods" aria-label={`${ARM_QUICKHACK_SLOT.name} on ${item.name}`}>
+          <li>
+            <SummaryEntry
+              label={armQuickhackTileLabel(null, slotted.quickhack)}
+              className="summary-item"
+              popup={() => <ArmQuickhackDetails slotted={slotted} />}
+            >
+              <img src={quickhackIconUrl(slotted.quickhack.id)} alt="" width="40" height="40" />
+              <span className="summary-name">{slotted.quickhack.name}</span>
+              <small>{ARM_QUICKHACK_SLOT.name}</small>
+            </SummaryEntry>
+          </li>
+        </ul>
+      )}
+    </>
   );
 }
 

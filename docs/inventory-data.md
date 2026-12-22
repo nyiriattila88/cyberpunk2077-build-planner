@@ -225,6 +225,10 @@ cannot go into it
 ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)). The
 Projectile Launch System is no arm weapon, the grenade slot's `takenBy` holds it.
 
+The four Monowire have `quickhackSlot` too, and `ARM_QUICKHACK` in `src/data/inventory-slots.ts` names
+what it takes: a Control quickhack, from level 1 of Jailbreak, as the perk's text in the game says
+([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)).
+
 ### Tier of the infobox numbers
 
 The weapon infobox gives one figure per stat and names no tier, and no wiki page gives damage per tier.

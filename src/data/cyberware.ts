@@ -95,8 +95,12 @@ export const ATTUNEMENT_STATS: Readonly<
 type AttunementBonus = { readonly stat: AttunementStat; readonly perPoint: number };
 
 // An arm item the weapon wheel holds as a weapon (ADR 0031). Its kind is the melee kind the perks
-// limited to a kind count it as, null where the game counts it as none.
-export type ArmWeapon = { readonly kind: Exclude<WeaponKind, GunKind> | null };
+// limited to a kind count it as, null where the game counts it as none. A Monowire has a quickhack
+// slot of its own (ADR 0033).
+export type ArmWeapon = {
+  readonly kind: Exclude<WeaponKind, GunKind> | null;
+  readonly quickhackSlot?: true;
+};
 
 // Groups of items that do the same job, of which the game installs one at most, as it keeps an item
 // and its iconic variant apart. `smart-link` holds every item that enables smart targeting.
@@ -483,7 +487,7 @@ export const CYBERWARE = [
     id: 'electrifying-monowire',
     name: 'Electrifying Monowire',
     system: 'arms',
-    armWeapon: { kind: null },
+    armWeapon: { kind: null, quickhackSlot: true },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -532,7 +536,7 @@ export const CYBERWARE = [
     id: 'monowire',
     name: 'Monowire',
     system: 'arms',
-    armWeapon: { kind: null },
+    armWeapon: { kind: null, quickhackSlot: true },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {
@@ -577,7 +581,7 @@ export const CYBERWARE = [
     id: 'thermal-monowire',
     name: 'Thermal Monowire',
     system: 'arms',
-    armWeapon: { kind: null },
+    armWeapon: { kind: null, quickhackSlot: true },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -619,7 +623,7 @@ export const CYBERWARE = [
     id: 'toxic-monowire',
     name: 'Toxic Monowire',
     system: 'arms',
-    armWeapon: { kind: null },
+    armWeapon: { kind: null, quickhackSlot: true },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {

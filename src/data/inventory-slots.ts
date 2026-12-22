@@ -1,5 +1,6 @@
 import type { CyberwareId } from './cyberware';
 import type { PerkId } from './perks';
+import type { QuickhackCategory } from './quickhacks';
 import type { GunKind, WeaponClass, WeaponTier } from './weapons';
 
 export type WeaponSlotData = {
@@ -58,6 +59,14 @@ export const SCALING_MOD_SLOTS: Readonly<Record<WeaponTier, number>> = {
 // The most quickhacks a cyberdeck holds. A build code has this many quickhack slots, so a deck with
 // more needs a new code layout.
 export const QUICKHACK_SLOTS = 8;
+
+// What the quickhack slot of a Monowire takes: from the perk's level, a quickhack of the category
+// (ADR 0033).
+export const ARM_QUICKHACK: {
+  readonly perk: PerkId;
+  readonly level: number;
+  readonly category: QuickhackCategory;
+} = { perk: 'jailbreak', level: 1, category: 'control' };
 
 export type QuickAccessType = 'health' | 'grenade';
 

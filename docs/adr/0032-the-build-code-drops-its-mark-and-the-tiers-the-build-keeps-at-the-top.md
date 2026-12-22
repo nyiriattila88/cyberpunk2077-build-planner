@@ -2,7 +2,9 @@
 
 - Status: Accepted (2026-12-19). Amended on 2026-12-19: a code of today that holds an iconic
   weapon in two places opens without the later place, the one leniency of the walk of today, see
-  [the amendment](#amendment-2026-12-19-an-iconic-weapon-in-two-places).
+  [the amendment](#amendment-2026-12-19-an-iconic-weapon-in-two-places). Amended by
+  [ADR 0033](0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md): a build with a quickhack in
+  its arm weapon is written behind `..`.
 - Date: 2026-12-19
 - Amends: [ADR 0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md),
   [ADR 0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md),

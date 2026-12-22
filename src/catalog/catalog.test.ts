@@ -304,6 +304,19 @@ describe('createGameCatalog cyberware', () => {
     ]);
   });
 
+  it('gives the four Monowire alone a quickhack slot', () => {
+    const slotted = catalog.cyberware.items.filter(
+      (each) => each.armWeapon?.quickhackSlot === true,
+    );
+
+    expect(slotted.map((each) => each.id)).toEqual([
+      'electrifying-monowire',
+      'monowire',
+      'thermal-monowire',
+      'toxic-monowire',
+    ]);
+  });
+
   it('gives a Projectile Launch System and an item of another system no arm weapon', () => {
     const items: readonly CyberwareId[] = [
       'projectile-launch-system',

@@ -1,6 +1,7 @@
 # ADR 0031: The weapon row shows the installed arm weapon as a fourth place
 
-- Status: Accepted (2026-12-16)
+- Status: Accepted (2026-12-16). Amended by [ADR 0033](0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md): the place now keeps one thing of its
+  own, the quickhack in a Monowire.
 - Date: 2026-12-16
 - Amends: [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
   [ADR 0017](0017-a-perk-limited-to-weapon-classes-warns-when-the-build-carries-none.md),
