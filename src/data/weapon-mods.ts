@@ -825,11 +825,8 @@ export const WEAPON_MODS = [
         values: { seconds: [2, 2.5, 3, 3.5, 4] },
       },
       {
-        text: 'Each hit then gives +5% attack speed for 2 s, stacking {stacks} times, at most +{speed}%',
-        values: {
-          stacks: [2, 3, 4, 5, 7],
-          speed: [10, 15, 20, 25, 35],
-        },
+        text: 'Each hit then gives +5% attack speed for 2 s, stacking up to +{speed}%',
+        values: { speed: [10, 15, 20, 25, 35] },
       },
     ],
     stats: {},

@@ -155,6 +155,25 @@ describe('weapons', () => {
 
     expect(chances).toEqual(expected);
   });
+
+  it('writes the same status chance and magazine size in the text as on the bars', () => {
+    const different = WEAPONS.flatMap((weapon) =>
+      [...weapon.iconicMod, ...weapon.intrinsicMod, ...weapon.notes]
+        .filter((line) => typeof line === 'string')
+        .filter((line) => {
+          const [, effect, percent] = /^(Bleed|Burn|Shock|Poison) chance (\d+)%/.exec(line) ?? [];
+          const [, rounds] = /^Magazine size (\d+)/.exec(line) ?? [];
+          const chance = effect?.toLowerCase() as StatusEffect | undefined;
+          return (
+            (chance !== undefined && weapon.statusChances?.[chance] !== Number(percent)) ||
+            (rounds !== undefined && weapon.magazineSize !== Number(rounds))
+          );
+        })
+        .map((line) => `${weapon.id}: ${line}`),
+    );
+
+    expect(different).toEqual([]);
+  });
 });
 
 describe('weapon mods', () => {
