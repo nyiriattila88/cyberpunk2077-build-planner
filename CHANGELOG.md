@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.25 - 2026-12-22
+
+- A weapon's text gives the value it ends at, such as Bleed chance 30%, instead of the way there
+  through tiers and base values. Status chances and magazine sizes match the bars, and O'Five's
+  text now says 40% Burn chance as its bar does.
+
 ## 0.7.24 - 2026-12-21
 
 - Drag a cyberware item to another slot of its system, or a weapon to another weapon slot, to
