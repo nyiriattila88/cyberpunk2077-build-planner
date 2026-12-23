@@ -786,7 +786,7 @@ export const WEAPON_MODS = [
         text: 'Against an enemy below 50% Health, a head or limb hit has a 20% chance to dismember and kill',
       },
     ],
-    note: 'Can be taken off the weapon again.',
+    note: 'Can be taken off the weapon again. The one Chimera Core makes this mod, Hackatomy, Wallpuncher or Firecracker.',
     stats: {},
   },
   {
@@ -876,9 +876,11 @@ export const WEAPON_MODS = [
     preinstalledOn: [],
     lines: [
       { text: 'Fires explosive rounds' },
+      { text: 'Burn chance +5%' },
+      { text: 'Rounds no longer ricochet' },
       { text: 'On a weapon that already fires explosive rounds, each round deals more damage' },
     ],
-    note: 'Can be taken off the weapon again.',
+    note: 'Can be taken off the weapon again. The one Chimera Core makes this mod, Hackatomy, Severance or Wallpuncher.',
     stats: {},
   },
   {
@@ -955,12 +957,17 @@ export const WEAPON_MODS = [
     phantomLiberty: true,
     preinstalledOn: [],
     lines: [
-      { text: '5% chance on a hit to apply a T4 quickhack effect' },
       {
-        text: 'Head Reboot Optics, arms Weapon Glitch, legs Cripple Movement, torso Cyberware Malfunction',
+        text: '5% chance on a hit to put a T4 quickhack on the enemy, by where the round lands:',
+        points: [
+          { text: 'Head: Reboot Optics, which cuts their accuracy' },
+          { text: 'Torso: Cyberware Malfunction, which shuts off their cyberware' },
+          { text: 'Arms: Weapon Glitch, which breaks their weapon' },
+          { text: 'Legs: Cripple Movement, which stops them from moving' },
+        ],
       },
     ],
-    note: 'Can be taken off the weapon again.',
+    note: 'Can be taken off the weapon again. The one Chimera Core makes this mod, Severance, Wallpuncher or Firecracker.',
     stats: {},
   },
   {
@@ -1048,7 +1055,7 @@ export const WEAPON_MODS = [
       { text: 'Armor penetration +100%' },
       { text: 'No penalty for shooting through cover' },
     ],
-    note: 'Can be taken off the weapon again.',
+    note: 'Can be taken off the weapon again. The one Chimera Core makes this mod, Hackatomy, Severance or Firecracker.',
     stats: { armorPenetration: [100, 100] },
   },
   {
@@ -1449,12 +1456,14 @@ export const WEAPON_MODS = [
     lines: [
       {
         text: 'While aiming, effective range +{range}%',
-        values: { range: [11, 19, 27, 35, 35] },
+        to: '4',
+        values: { range: [11, 19, 27, 35] },
       },
       { text: 'While aiming, no damage drop-off at long range', from: '5' },
       {
         text: 'While aiming, weapon sway -{sway}%',
-        values: { sway: [12.5, 25, 37.5, 50, 50] },
+        to: '4',
+        values: { sway: [12.5, 25, 37.5, 50] },
       },
       { text: 'While aiming, no weapon sway', from: '5' },
       { text: 'While aiming, Stamina does not regenerate' },

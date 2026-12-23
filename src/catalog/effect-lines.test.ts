@@ -184,6 +184,8 @@ describe('createCatalog effect checks', () => {
       weaponSlots: [],
       quickAccessSlots: [],
       quickhackEffects: change.quickhacks ?? QUICKHACK_EFFECTS,
+      modChoices: [],
+      weaponChoices: [],
     },
   });
 
