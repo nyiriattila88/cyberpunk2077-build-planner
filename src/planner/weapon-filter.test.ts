@@ -95,8 +95,20 @@ describe('filterArmWeapons', () => {
     ]);
   });
 
-  it('hides them when another group or a gun kind alone is chosen', () => {
-    expect([names({ groups: ['blade'] }), names({ kinds: ['power'] })]).toEqual([[], []]);
+  it('counts Mantis Blades as Blade, Gorilla Arms as Blunt and a Monowire as neither', () => {
+    const family = (name: string) =>
+      armWeapons.map((item) => item.name).filter((each) => each.endsWith(name));
+
+    expect(names({ groups: ['blade'] })).toEqual(family('Mantis Blades'));
+    expect(names({ groups: ['blunt'] })).toEqual(family('Gorilla Arms'));
+    expect(names({ groups: ['blade', 'blunt'] })).not.toContain('Monowire');
+  });
+
+  it('hides them when no group of theirs or a gun kind alone is chosen', () => {
+    expect([names({ groups: ['pistol', 'throwable'] }), names({ kinds: ['power'] })]).toEqual([
+      [],
+      [],
+    ]);
   });
 
   it('narrows them to the iconic ones and to a name', () => {

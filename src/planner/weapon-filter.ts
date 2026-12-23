@@ -71,14 +71,20 @@ export const withoutArmWeapons = (filter: WeaponFilter): WeaponFilter => ({
   groups: filter.groups.filter((group) => group !== ARM_WEAPON_GROUP),
 });
 
-// The arm weapons the same filter lets through: a chosen gun kind or another group hides them.
+const inArmGroups = ({ armWeapon }: Cyberware, groups: readonly WeaponGroup[]): boolean =>
+  groups.some((group) => group === ARM_WEAPON_GROUP || group === armWeapon?.kind);
+
+// The arm weapons the same filter lets through, in their own group and in their kind's: Mantis Blades
+// are a Blade, Gorilla Arms a Blunt weapon and a Monowire neither. As for the melee weapons, a chosen
+// gun kind without a group hides them.
 export function filterArmWeapons(
   items: readonly Cyberware[],
   { groups, kinds, iconicOnly, query }: WeaponFilter,
 ): readonly Cyberware[] {
-  const chosen = groups.length === 0 ? kinds.length === 0 : groups.includes(ARM_WEAPON_GROUP);
-  if (!chosen) return [];
   return items.filter(
-    (item) => (!iconicOnly || item.iconic === true) && nameMatches(item.name, query),
+    (item) =>
+      (groups.length === 0 ? kinds.length === 0 : inArmGroups(item, groups)) &&
+      (!iconicOnly || item.iconic === true) &&
+      nameMatches(item.name, query),
   );
 }

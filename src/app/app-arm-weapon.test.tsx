@@ -472,6 +472,24 @@ describe('App arm cyberware in the weapon row', () => {
     expect(names()).not.toContain('Monowire');
   });
 
+  it('lists the Gorilla Arms among the Blunt weapons of a comparison, and no other arm weapon', async () => {
+    const { user } = await openTab('Inventory', withArms('gorilla-arms'));
+    await user.click(armTile());
+    await user.click(screen.getByRole('button', { name: 'Change arm weapon' }));
+    await user.click(compareBox());
+
+    await user.click(within(armPicker()).getByRole('button', { name: /^Weapon class/ }));
+    await user.click(screen.getByRole('checkbox', { name: 'Blunt' }));
+    await user.keyboard('{Escape}');
+
+    const names = [...armPicker().querySelectorAll('.inv-item-name')].map(
+      (name) => name.firstChild?.textContent,
+    );
+    expect(names).toEqual(expect.arrayContaining(['Gorilla Arms', 'Baseball Bat']));
+    expect(names).not.toContain('Mantis Blades');
+    expect(names).not.toContain('Monowire');
+  });
+
   it('starts Compare with the installed arm weapon and installs the other one with its Equip button', async () => {
     const { user, shown } = await openTab('Inventory', withArms('mantis-blades'));
     await user.click(armTile());

@@ -90,6 +90,9 @@ weapons, to see whether Mantis Blades are worth it over a katana.
   list's filters, with Arm cyberware as one more class. `useWeaponComparison`
   (`src/planner/use-weapon-comparison.tsx`) gives either list its entries and the panel. Without Compare
   each list offers what its slot takes, as before.
+- **An arm weapon is in its kind's class too:** Blade also brings the Mantis Blades and Blunt the Gorilla
+  Arms, as the game counts them, while a Monowire is neither and stands under Arm cyberware alone
+  (`filterArmWeapons` in `src/planner/weapon-filter.ts`). The owner asked for it the same day.
 - **The arm weapons come first,** where they are seen. After 189 weapons nobody would find them.
 - **Equip works for the slot the list was opened from.** The other kind shows a disabled Equip with
   "Goes in a weapon slot" or "Goes in the arm cyberware slot", and one the build already holds reads

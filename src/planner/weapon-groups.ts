@@ -3,7 +3,7 @@ import { GUN_KINDS, type GunKind, type WeaponClass, type WeaponKind } from '../d
 
 export type MeleeKind = Exclude<WeaponKind, GunKind>;
 
-// The arm weapons, a group of their own, which only a comparison offers beside the weapons.
+// Every arm weapon, whatever its kind, a group only a comparison offers beside the weapons'.
 export const ARM_WEAPON_GROUP = 'arm-cyberware' as const;
 
 // What the weapon list's first filter offers, as the wiki sorts the weapons: a gun by its class, a
