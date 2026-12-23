@@ -133,6 +133,15 @@ An iconic weapon has none (`count: 0`), except the x-MOD2 series, which has 2 gu
 Coronation, whose infobox says 4. A plain weapon is `{ count: 2, scalesWithTier: true }`: the wiki says
 slots unlock at tier 2 and that higher qualities have a better chance of one more, so the data reads it as
 none at tier 1, one from tier 2 and at most two. The maximum of two is our reading, the wiki gives no
+The owner said on 2026-12-23 that Severance fits throwing weapons, and the game's records agree
+([Cyberpunk-Tweaks](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks), read that day).
+`MeleeMod` lists the blunt, the blade and the throwable sockets, those of the iconic weapons included
+(`items/weapons/parts/mods.tweak:161`), and Severance, Airstrike, Cyclone and Silencio take their
+sockets from it. Severance's record even names a held throwing weapon beside a held blade (`:8249`).
+`Blade_Mod` lists the plain throwable sockets, not the iconic ones (`:183`), so Bleedout, Slice 'Em Up
+and Haemocide fit a throwing knife or a Tomahawk, and not Claw x-MOD2, the one iconic throwing weapon
+with sockets (`items/weapons/melee/presets/preset_axe.tweak:278`). `accepts.except` names it.
+
 number.
 
 An attachment slot is a `scope`, `sniper-scope` or `muzzle`. A weapon with a fixed scope or silencer
@@ -143,18 +152,20 @@ An attachment slot is a `scope`, `sniper-scope` or `muzzle`. A weapon with a fix
 `accepts` on a mod holds classes and kinds, a weapon fits when its class and its kind are both listed (an
 empty list means any).
 
-| Mod group                                                      | Fits                                           | Basis                                                                            |
-| -------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
-| Short scopes                                                   | pistol, revolver, SMG, shotgun                 | The weapon pages of those classes say "Short Scope"                              |
-| Long scopes                                                    | assault rifle, precision rifle                 | Midnight Arms SOR-22's page says it for precision rifles, assault rifles assumed |
-| Sniper scopes                                                  | sniper rifle, by kind: Power or Tech           | The scope pages say "Can only be installed on Power (or Tech) Sniper Rifles"     |
-| Silencers                                                      | pistol, SMG, assault rifle, Power kind         | The classes with a muzzle slot, only Power weapons have one                      |
-| Handgun muzzle brakes                                          | pistol                                         | By the name                                                                      |
-| Assault rifle and SMG muzzle brakes                            | assault rifle, SMG                             | By the name                                                                      |
-| General (Pax)                                                  | any weapon                                     | The wiki calls it a generic weapon mod                                           |
-| Ranged, Melee                                                  | the nine ranged classes, kinds blade and blunt | Melee mods on throwing weapons are not stated, Silencio's note hints they fit    |
-| Power, Smart, Tech, Blade, Blunt, Throwable                    | the kind                                       | The wiki's section titles                                                        |
-| AR / SMG / LMG, Pistol / Revolver, Shotgun, Sniper / Precision | the classes in the title                       | The wiki's section titles                                                        |
+| Mod group                                                      | Fits                                       | Basis                                                                            |
+| -------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------------------- |
+| Short scopes                                                   | pistol, revolver, SMG, shotgun             | The weapon pages of those classes say "Short Scope"                              |
+| Long scopes                                                    | assault rifle, precision rifle             | Midnight Arms SOR-22's page says it for precision rifles, assault rifles assumed |
+| Sniper scopes                                                  | sniper rifle, by kind: Power or Tech       | The scope pages say "Can only be installed on Power (or Tech) Sniper Rifles"     |
+| Silencers                                                      | pistol, SMG, assault rifle, Power kind     | The classes with a muzzle slot, only Power weapons have one                      |
+| Handgun muzzle brakes                                          | pistol                                     | By the name                                                                      |
+| Assault rifle and SMG muzzle brakes                            | assault rifle, SMG                         | By the name                                                                      |
+| General (Pax)                                                  | any weapon                                 | The wiki calls it a generic weapon mod                                           |
+| Ranged                                                         | the nine ranged classes                    | The wiki's section title                                                         |
+| Melee                                                          | kinds blade, blunt and throwable           | The game's record of the mods lists the sockets of all three, see below          |
+| Blade                                                          | kinds blade and throwable, not Claw x-MOD2 | The same record, without the sockets of an iconic throwing weapon                |
+| Power, Smart, Tech, Blunt, Throwable                           | the kind                                   | The wiki's section titles                                                        |
+| AR / SMG / LMG, Pistol / Revolver, Shotgun, Sniper / Precision | the classes in the title                   | The wiki's section titles                                                        |
 
 ## Quickhacks
 

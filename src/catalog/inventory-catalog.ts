@@ -32,8 +32,13 @@ export type Weapon = Omit<WeaponData, 'id'> & {
   readonly tierList: readonly WeaponTier[];
 };
 
-export type WeaponMod = Omit<WeaponModData, 'id' | 'preinstalledOn'> & {
+export type WeaponMod = Omit<WeaponModData, 'id' | 'accepts' | 'preinstalledOn'> & {
   readonly id: WeaponModId;
+  // The classes and kinds the mod fits, an empty list being all of them, and the weapons among those
+  // that refuse it all the same.
+  readonly accepts: Omit<WeaponModData['accepts'], 'except'> & {
+    readonly except: readonly Weapon[];
+  };
   // Every tier the mod comes in, lowest first, none for an iconic mod.
   readonly tierList: readonly ModTier[];
   // The effect lines at each tier, empty for an iconic mod, whose lines have no tier.
@@ -233,6 +238,10 @@ const modOf = (data: WeaponModData, weapon: (id: WeaponId) => Weapon): WeaponMod
     id: data.id as WeaponModId,
     tierList,
     effects: data.iconic ? new Map() : resolveEffects(tierList, data.lines, `the ${owner}`),
+    accepts: {
+      ...data.accepts,
+      except: (data.accepts.except ?? []).map((id) => weapon(id as WeaponId)),
+    },
     preinstalledOn: data.preinstalledOn.map((id) => weapon(id as WeaponId)),
   };
 };

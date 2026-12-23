@@ -33,10 +33,12 @@ export const MOD_TIERS = ['1', '2', '3', '4', '5'] as const;
 
 export type ModTier = (typeof MOD_TIERS)[number];
 
-// A weapon fits when its class is listed (or classes is empty) and its kind is listed (or kinds is empty).
+// A weapon fits when its class is listed (or classes is empty) and its kind is listed (or kinds is
+// empty), unless `except` names it by its id.
 type Accepts = {
   readonly classes: readonly WeaponClass[];
   readonly kinds: readonly WeaponKind[];
+  readonly except?: readonly string[];
 };
 
 // A low and a high end in percent, over the tiers the mod comes in. A single value repeats.
@@ -94,11 +96,17 @@ const RANGED_WEAPONS: Accepts = {
   ],
   kinds: [],
 };
-const MELEE_WEAPONS: Accepts = { classes: [], kinds: ['blade', 'blunt'] };
+const MELEE_WEAPONS: Accepts = { classes: [], kinds: ['blade', 'blunt', 'throwable'] };
 const POWER_WEAPONS: Accepts = { classes: [], kinds: ['power'] };
 const SMART_WEAPONS: Accepts = { classes: [], kinds: ['smart'] };
 const TECH_WEAPONS: Accepts = { classes: [], kinds: ['tech'] };
-const BLADE_WEAPONS: Accepts = { classes: [], kinds: ['blade'] };
+// The iconic throwing axe's sockets take the Melee and Throwable mods only, the plain throwing
+// weapons' take the Blade mods too.
+const BLADE_MOD_WEAPONS: Accepts = {
+  classes: [],
+  kinds: ['blade', 'throwable'],
+  except: ['claw-x-mod2'],
+};
 const BLUNT_WEAPONS: Accepts = { classes: [], kinds: ['blunt'] };
 const THROWABLE_WEAPONS: Accepts = { classes: [], kinds: ['throwable'] };
 const RIFLE_MOD_WEAPONS: Accepts = { classes: ['assault-rifle', 'smg', 'lmg'], kinds: [] };
@@ -1136,7 +1144,7 @@ export const WEAPON_MODS = [
     name: 'Bleedout',
     slot: 'weapon-mod',
     type: 'blade',
-    accepts: BLADE_WEAPONS,
+    accepts: BLADE_MOD_WEAPONS,
     minTier: '1',
     maxTier: '5',
     iconic: false,
@@ -1155,7 +1163,7 @@ export const WEAPON_MODS = [
     name: "Slice 'Em Up",
     slot: 'weapon-mod',
     type: 'blade',
-    accepts: BLADE_WEAPONS,
+    accepts: BLADE_MOD_WEAPONS,
     minTier: '5',
     maxTier: '5',
     iconic: false,
@@ -1174,7 +1182,7 @@ export const WEAPON_MODS = [
     name: 'Haemocide',
     slot: 'weapon-mod',
     type: 'blade',
-    accepts: BLADE_WEAPONS,
+    accepts: BLADE_MOD_WEAPONS,
     minTier: '1',
     maxTier: '5',
     iconic: false,

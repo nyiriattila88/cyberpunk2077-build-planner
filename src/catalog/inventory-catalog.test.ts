@@ -247,6 +247,13 @@ describe('createGameCatalog inventory', () => {
     expect(withChange({ inventory: { mods } })).toThrow('No weapon "no-such-weapon"');
   });
 
+  it('refuses a mod that leaves out a weapon that does not exist', () => {
+    const accepts = { classes: [], kinds: ['blade'], except: ['no-such-weapon'] } as const;
+    const mods = modsWith('jue', { accepts });
+
+    expect(withChange({ inventory: { mods } })).toThrow('No weapon "no-such-weapon"');
+  });
+
   it('refuses a mod stat range upside down', () => {
     const mods = modsWith('jue', { stats: { critChance: [5, 3] } });
 

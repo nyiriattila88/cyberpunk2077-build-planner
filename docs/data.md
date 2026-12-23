@@ -627,8 +627,8 @@ Where the wiki is unclear or contradicts itself, and what the planner took:
 Fixed scopes, not slots: Achilles x-MOD2 (a precision rifle) comes with a short scope, Borzaya (a sniper
 rifle) and MA70 HB x-MOD2 (an LMG) with a long scope. Midnight Arms SOR-22's page confirms long scopes on
 precision rifles. No page says a long scope fits an assault rifle, so that `accepts` stays an assumption.
-Silencio's note says it does not act on throws, which hints that melee mods may fit throwing weapons, the
-data does not let them.
+Silencio's note says it does not act on throws, so it goes into throwing weapons, which the game's
+records confirm for every melee mod ([inventory-data.md](inventory-data.md#weapon-mods)).
 
 Not settled by these pages, and not part of this work: questions 9 (the second mod slot) and 11 (two of
 the same mod on one weapon) below. The mod pages are silent on both, question 9 is settled since from

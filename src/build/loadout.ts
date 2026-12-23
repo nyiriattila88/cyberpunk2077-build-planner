@@ -133,10 +133,11 @@ const swapWeapons = (weapons: Weapons, a: WeaponSlot, b: WeaponSlot): void => {
 };
 
 const fits = (mod: WeaponMod, weapon: Weapon): boolean => {
-  const { classes, kinds } = mod.accepts;
+  const { classes, kinds, except } = mod.accepts;
   return (
     (classes.length === 0 || classes.includes(weapon.class)) &&
-    (kinds.length === 0 || kinds.includes(weapon.kind))
+    (kinds.length === 0 || kinds.includes(weapon.kind)) &&
+    !except.includes(weapon)
   );
 };
 

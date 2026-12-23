@@ -246,15 +246,22 @@ export const capacityNote = (cost: number): string => `${cost} capacity`;
 // The wiki's type of a scope, muzzle or mod, such as "Short scope" or "Blade mod".
 export const modKindLabel = (type: ModType): string => MOD_KIND_LABELS[type];
 
-// The weapons a mod fits, from its classes and kinds: "Pistol, Revolver" or "Power: Sniper rifle".
+// Any one of the names: "Blade", "Blade or Blunt" or "Blade, Blunt or Throwable".
+const anyOf = (names: readonly string[]): string =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} or ${names.at(-1) ?? ''}`;
+
+// The weapons a mod fits, from its classes and kinds: "Pistol, Revolver" or "Power: Sniper rifle",
+// and those of a kind that refuse it: "Blade or Throwable weapons, except Claw x-MOD2".
 export function modFitsText(mod: WeaponMod): string {
-  const { classes, kinds } = mod.accepts;
-  const kindText = kinds.map(weaponKindLabel).join(' or ');
+  const { classes, kinds, except } = mod.accepts;
+  const kindText = anyOf(kinds.map(weaponKindLabel));
   const classText = classes.map(weaponClassLabel).join(', ');
-  if (classes.length === 0 && kinds.length === 0) return 'Any weapon';
-  if (classes.length === 0) return `${kindText} weapons`;
-  if (kinds.length === 0) return classText;
-  return `${kindText}: ${classText}`;
+  const exceptText =
+    except.length === 0 ? '' : `, except ${except.map(({ name }) => name).join(', ')}`;
+  if (classes.length === 0 && kinds.length === 0) return `Any weapon${exceptText}`;
+  if (classes.length === 0) return `${kindText} weapons${exceptText}`;
+  if (kinds.length === 0) return `${classText}${exceptText}`;
+  return `${kindText}: ${classText}${exceptText}`;
 }
 
 // The labels of a mod's details.

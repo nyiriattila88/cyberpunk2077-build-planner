@@ -148,6 +148,26 @@ describe('Build weapons', () => {
     ]);
   });
 
+  it.each([
+    { weapon: 'knife', melee: null, blade: null },
+    { weapon: 'claw-x-mod2', melee: null, blade: { kind: 'wrong-weapon' } },
+    { weapon: 'baseball-bat-x-mod2', melee: null, blade: { kind: 'wrong-weapon' } },
+  ] as const)(
+    'fits the Melee mods on $weapon and the Blade mods only where the game does',
+    ({ weapon, melee, blade }) => {
+      const build = armed(weapon);
+      const blocks = (...ids: readonly WeaponModId[]) =>
+        ids.map((id) => build.modBlock(weaponSlot('weapon-1'), 'mod-1', mod(id)));
+
+      expect(blocks('severance', 'airstrike', 'cyclone', 'silencio')).toEqual(
+        Array.from({ length: 4 }, () => melee),
+      );
+      expect(blocks('bleedout', 'slice-em-up', 'haemocide')).toEqual(
+        Array.from({ length: 3 }, () => blade),
+      );
+    },
+  );
+
   it('puts a sniper scope only on a sniper rifle of its kind', () => {
     const build = armed('nekomata');
     const slot = weaponSlot('weapon-1');

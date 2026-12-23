@@ -239,13 +239,15 @@ describe('inventory wording', () => {
       'Tech: Sniper rifle',
       'Pistol, Revolver, SMG, Shotgun',
       'Any weapon',
-      'Blade weapons',
+      'Blade or Throwable weapons, except Claw x-MOD2',
       'Achilles x-MOD2, The Headsman',
     ]);
   });
 
   it('joins the kinds a mod fits with or', () => {
-    expect(modFitsText(catalog.inventory.mod('severance'))).toBe('Blade or Blunt weapons');
+    expect(modFitsText(catalog.inventory.mod('severance'))).toBe(
+      'Blade, Blunt or Throwable weapons',
+    );
   });
 
   it('words no weapon for a mod that no weapon comes with', () => {
