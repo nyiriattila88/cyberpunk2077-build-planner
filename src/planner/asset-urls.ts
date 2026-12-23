@@ -1,8 +1,8 @@
 // Files under public/ are served below the base path, which is the repository name on GitHub Pages.
-// GitHub Pages lets a browser keep a file for ten minutes, so the release in the query makes it fetch
-// an image a release has replaced under the same name.
+// GitHub Pages lets a browser keep a file for ten minutes, so the hash of the images in the query makes
+// it fetch them at once after one was replaced, and keep them through a release that touched none.
 const assetUrl = (path: string): string =>
-  `${import.meta.env.BASE_URL}${path}?v=${__APP_VERSION__}`;
+  `${import.meta.env.BASE_URL}${path}?v=${__IMAGES_HASH__}`;
 
 // White glyphs on a transparent ground: the page colours them through a CSS mask by the tile's state.
 export const perkIconUrl = (id: string): string => assetUrl(`images/perks/${id}.png`);

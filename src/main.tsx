@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/app';
 import { createBrowserBuildAddress } from './app/build-address';
+import { keepFiles } from './app/keep-files';
 import { createBuildCodec } from './build/build-code';
 import { createGameCatalog } from './catalog/game-catalog';
 import '@fontsource/barlow-semi-condensed/400.css';
@@ -24,3 +25,10 @@ createRoot(root).render(
     />
   </StrictMode>,
 );
+
+// The development server hands out the files as they are written, so nothing may keep them there.
+if (import.meta.env.PROD) {
+  window.addEventListener('load', () => {
+    keepFiles(window, import.meta.env.BASE_URL);
+  });
+}
