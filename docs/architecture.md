@@ -16,6 +16,7 @@ checks both (`import-x/no-restricted-paths` and `no-restricted-imports` in `esli
 | `src/build/`   | The `Build` model with every game rule, the build code and the official link reader |
 | `src/planner/` | React components and the pure UI logic beside them                                  |
 | `src/app/`     | State, the address bar and the page layout                                          |
+| `src/worker/`  | The service worker, a file of its own that shares no module with the rest           |
 
 `src/main.tsx` is the composition root: it creates the catalog, the build codec and the browser address
 once and hands them to `App`.
@@ -70,7 +71,9 @@ iconic weapon goes into one of the six places at most, as the game has one copy,
 names the place that holds it
 ([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md#amendment-2026-12-19-one-copy-of-an-iconic-weapon)). `modSockets` lists the scope, muzzle and mod
 slots the weapon has at its tier and `modBlock` names what keeps a mod out, an iconic mod another
-socket holds among them. A weapon stays at its
+socket holds among them. What a playthrough gives in place of each other, one of the four Chimera mods
+and one of Erebus, Pariah and Militech Canto, goes in once in the whole build
+([ADR 0037](adr/0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md)). A weapon stays at its
 highest tier, where every mod slot it has is open. The quickhack slots are the cyberdeck's at its tier, and
 `quickhackBlock` refuses a quickhack without a deck, past its last slot, needing another deck or
 slotted already. The health item and grenade slots take their own items at their highest tier,
@@ -150,10 +153,12 @@ codes are the exception where a later rule would turn a shared link away: a lowe
 top, a perk digit between two levels opens the level below, and a cyberware item that an earlier
 slot's item excludes is left out with its tier
 ([ADR 0014](adr/0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md#amendment-2026-12-19-items-that-do-the-same-job)).
-A code of today is turned away for any of them. One exception holds in every layout, a code of today
-included, as 0.7.13 and the planners before it wrote such links: an iconic weapon that an earlier
-weapon place holds is left out with its tier and mod digits, which must be what the weapon takes on
-its own
+A code of today is turned away for any of them. Two exceptions hold in every layout, a code of today
+included. Planners up to 0.7.30 wrote items together that a playthrough gives in place of each other,
+and the later one is left out
+([ADR 0037](adr/0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md)). And as
+0.7.13 and the planners before it wrote such links, an iconic weapon that an earlier weapon place
+holds is left out. A weapon goes with its tier and mod digits, which must be what it takes on its own
 ([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md#amendment-2026-12-19-one-copy-of-an-iconic-weapon),
 [ADR 0032](adr/0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md#amendment-2026-12-19-an-iconic-weapon-in-two-places)).
 
@@ -260,3 +265,8 @@ by `--fit-scale`, the scale `FitToWidth` hands down, so they still read and take
 CI (`.github/workflows/ci.yml`) runs `pnpm check`, `pnpm test` and `pnpm build` on every push and pull
 request. Pushing a `v<version>` tag runs the Release workflow, which builds the site, deploys it to
 GitHub Pages and publishes the GitHub release.
+
+The build is three JavaScript files, React, the game data and the app, and `sw.js`, the service worker of
+`src/worker/`, which keeps the files with a hash in their address in the browser. GitHub Pages marks every
+file as new with each release, so without it a visitor would download all of them again
+([ADR 0038](adr/0038-a-service-worker-keeps-the-sites-files-through-a-release.md)).

@@ -35,6 +35,7 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 | `src/build/`   | The `Build` model with every game rule, the build code and the official link reader.     |
 | `src/planner/` | React components and the pure UI logic beside them (geometry, tile state, asset URLs).   |
 | `src/app/`     | State, the address bar and the page layout: `useBuild`, `App`.                           |
+| `src/worker/`  | The service worker that keeps the site's files. It shares no module with the rest.       |
 | `src/main.tsx` | The composition root: builds the catalog, codec and address and renders `App`.           |
 
 ## What is easy to break
@@ -136,7 +137,7 @@ ESLint checks both, so a wrong import fails `pnpm check`.
 - **Assets are served under the base path.** `public/images/` is referenced through
   `import.meta.env.BASE_URL` in `src/planner/asset-urls.ts`, because GitHub Pages serves the site under
   `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id
-  loses its icon. A cyberware item needs its picture in `public/images/cyberware/<id>.webp`, a weapon in
+  loses its icon. Each address carries the hash of all pictures, which the service worker relies on. A cyberware item needs its picture in `public/images/cyberware/<id>.webp`, a weapon in
   `public/images/weapons/`, a scope, muzzle or mod in `public/images/mods/`, a quickhack in
   `public/images/quickhacks/` and a quick access item in `public/images/items/`.
   `src/data/inventory-data.test.ts` fails on a missing or extra picture.

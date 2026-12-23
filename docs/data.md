@@ -576,7 +576,8 @@ How the mod pages read:
 - **A mod goes onto a weapon of its tier or higher**, comparing the tier number without its plus signs
   (Weapons page, Quality section). The Weapons page exempts the four Phantom Liberty iconic mods.
   Disjunctor is iconic and has no tier either, so it is treated the same.
-- **The five iconic mods** have no tier, and their lines carry their numbers in the text.
+- **The five iconic mods** have no tier in the data, and their lines carry their numbers in the text. The
+  page names them Tier 5, as the game's records give all five `Quality.Legendary`.
 
 What the data holds: 67 of the 72 entries have numbers by tier, the five iconic mods have lines with
 fixed numbers. Every `minTier` matches the wiki. The `stats` ranges the Stats tab uses changed for seven

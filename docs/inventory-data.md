@@ -128,7 +128,7 @@ Beyond its name, slot, `accepts` and `stats`, each entry of `WEAPON_MODS` has:
 - `preinstalledOn`: the weapons whose page says they come with it, checked against `WEAPONS`.
 - `note`: what a line cannot hold, such as a wiki Bugs entry or how the mod is obtained.
 
-The build keeps no mod tier. The Inventory tab shows what a mod does at its top tier
+The build keeps no mod tier. The Inventory tab shows what a mod does at its top tier and names that tier
 ([ADR 0025](adr/0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md),
 [ADR 0029](adr/0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)). How each value
 was read, the corrections and the contradictions are in [data.md](data.md#scopes-muzzles-and-mods).
@@ -330,10 +330,17 @@ wiki's own and only the DPS and the mods are at that tier.
   0.5 and range +20%, gamestegy's T4 is 0.35 and +12.5%, for the owner to decide.
 - **Open: C-Thru** keeps its pairs: gamestegy has two lists that could each be the charge threshold or
   the cover penalty, and which is which cannot be told.
-- **Open: the top tier of five mods.** RC-7 Dybbuk, RC-7 Babaroga, RC-7 Strigoi, HPO Kanone MAX Mk.77
-  and Parallax keep the wiki's T5 (recoil direction 100%, ricochet damage 20%, recoil 20%, zoom 5,
-  Parallax's range and sway as at T4), and only their tiers between are gamestegy's. gamestegy's own
-  T5 is lower or missing (45%, 25%, 17.5%, 3.75, none). Its data also has a separate legendary variant
+- **Parallax at T5** drops its range and its 50% less sway for no drop-off and no sway. The game's record
+  of the T5 mod (`HGMod3_Base_HighTier`) replaces what the lower tiers do, where the other mods with a T5
+  line add to it, and it holds no range. Until 2026-12-23 the planner showed both, "weapon sway -50%"
+  beside "no weapon sway".
+- **What Hackatomy uploads** is by where the round lands: Reboot Optics on the head, Cyberware
+  Malfunction on the torso, Weapon Glitch on the arms, Cripple Movement on the legs, each at T4 with a
+  chance of 5%, while no other quickhack uploads to the target (the records of `ChimeraSmartMod`).
+  Firecracker adds 5% to the burn chance and stops the ricochet (`ChimeraPowerMod`).
+- **Open: the top tier of four mods.** RC-7 Dybbuk, RC-7 Babaroga, RC-7 Strigoi and HPO Kanone MAX Mk.77
+  keep the wiki's T5 (recoil direction 100%, ricochet damage 20%, recoil 20%, zoom 5), and only their
+  tiers between are gamestegy's. gamestegy's own T5 is lower (45%, 25%, 17.5%, 3.75). Its data also has a separate legendary variant
   of these mods, whose numbers are the wiki's T5 (Dybbuk 100%, Babaroga 20%, Strigoi 20%, and a higher
   zoom for the HPO). Which one the game's T5 is was not checked.
 - **Quick access.** MaxDoc and Bounce Back are the health items. Black Lace is an inhaler too but a

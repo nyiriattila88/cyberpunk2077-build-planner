@@ -9,8 +9,9 @@
   the same lines on hover. Amended again on 2026-12-15, see the amendment below: the weapon list opens
   the weapon's card beside the hovered weapon in place of the details under the list. Amended a third
   time on 2026-12-15, see the attribute screen's amendment below: its cards open a card too.
-  Amended a fourth time on 2026-12-21, see the last amendment below: on a screen that cannot hover,
-  the focus opens no card.
+  Amended a fourth time on 2026-12-21, see the amendment below: on a screen that cannot hover,
+  the focus opens no card. Amended a fifth time on 2026-12-23, see the last amendment below: a
+  weapon's number says on a card what it means.
 - Date: 2026-12-14
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md),
@@ -163,12 +164,35 @@ Tested in jsdom only, not yet in a browser or on a touch screen.
 Checked on 2026-12-21 in a desktop browser emulating a 375 pixel phone, with the touch events sent by
 script, not on a real phone.
 
+## Amendment (2026-12-23): a weapon's number says what it means
+
+- **Every row of a weapon's bars opens a card** with the number's name and a sentence or two on what it
+  means, and that lower is better where it is. The owner asked for it on 2026-12-23. It opens as every
+  other card: on hover, on the keyboard focus and on a tap (`src/planner/use-stat-explanation.tsx@fc4934e`).
+  The rows are in the detail of a weapon and of an arm weapon, and the row heads of the comparison.
+- **The texts are one list**, `WEAPON_STAT_EXPLANATIONS` in `src/planner/weapon-stat-explanations.ts`, one
+  per key of `WeaponStatKey`, so a new number without a text does not compile.
+- **A card opens no card.** The bars are on the weapon's hover card too. The content of a card is told
+  that it is on one (`useInsidePopup` in `src/planner/popup.tsx@fc4934e`), and a row there has no card and no tab
+  stop.
+- **What the texts say follows the game's own scripts and records**: a headshot's bonus is added to the
+  damage, armor penetration takes its share off the armor and at 100% the armor counts for nothing, the
+  damage falls off past the effective range, handling is made of recoil, spread and sway, and bleeding
+  keeps its target from sprinting.
+
+Checked on 2026-12-23 in a desktop browser at 1500 x 900, and at 375 x 812 with the touch events sent by
+script.
+
 ## Sources
 
 - `src/planner/popup.tsx:15,37,99@eb45418`, `src/planner/popup-placement.ts:15@eb45418`
 - `src/planner/popup-cards.tsx:29,43,84,145,155@eb45418`, `src/planner/slot-tile.tsx:26@eb45418`
 - `src/planner/weapon-stats.ts:61@eb45418`, `src/planner/cyberdeck-wording.ts:20@eb45418`,
   `src/planner/cyberware-picker.tsx:67@eb45418`, `src/planner/info-panel.tsx:38@eb45418`
+- `damageSystem.script` and `inventoryItemStats.script` of
+  [Cyberpunk-Scripts](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Scripts), `bleedings.tweak` and
+  `electric_shocks.tweak` of [Cyberpunk-Tweaks](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks),
+  read on 2026-12-23
 - [WAI-ARIA Authoring Practices, Tooltip Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/),
   read on 2026-12-14: the role, `aria-describedby`, focus staying on the element, Escape. The page
   marks the pattern as work in progress

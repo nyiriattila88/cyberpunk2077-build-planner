@@ -1,6 +1,6 @@
 # ADR 0010: The tree is drawn with the official planner's tile and cable art
 
-- Status: Accepted (2026-12-05). Amended by [ADR 0011](0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md) on 2026-12-05: the attribute screen is the Attributes and Perks tab, and the strip runs above the tree
+- Status: Accepted (2026-12-05). Amended by [ADR 0011](0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md) on 2026-12-05: the attribute screen is the Attributes and Perks tab, and the strip runs above the tree. Amended by [ADR 0038](0038-a-service-worker-keeps-the-sites-files-through-a-release.md) on 2026-12-23: the cable sheets are lossless WebP
 - Date: 2026-12-05
 
 ## Context

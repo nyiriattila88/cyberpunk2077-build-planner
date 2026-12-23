@@ -7,7 +7,9 @@
   ([ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md)).
   Amended again on 2026-12-19: an iconic weapon goes into one weapon place at most, and a code that
   holds one in two places opens without the later place, see
-  [the second amendment](#amendment-2026-12-19-one-copy-of-an-iconic-weapon).
+  [the second amendment](#amendment-2026-12-19-one-copy-of-an-iconic-weapon). Amended by
+  [ADR 0037](0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md) on
+  2026-12-23: Erebus, Pariah and Militech Canto keep each other out.
 - Date: 2026-12-16
 - Amends: [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
   [ADR 0026](0026-the-build-keeps-three-weapons-and-a-tilde-marks-the-shorter-code.md)

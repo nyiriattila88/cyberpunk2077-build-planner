@@ -41,11 +41,14 @@ file names read as a list of them.
 | [0034](0034-the-monowires-quickhack-has-a-tier-and-a-star-marks-its-code.md)              | The Monowire's quickhack has a tier, and a star marks its code            |
 | [0035](0035-a-weapons-bars-hold-what-its-own-mod-always-gives.md)                         | A weapon's bars hold what its own mod always gives, each with an icon     |
 | [0036](0036-two-arm-weapons-are-compared-by-the-melee-weapons-numbers.md)                 | Two arm weapons are compared by the melee weapons' numbers                |
+| [0037](0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md)       | Items a playthrough gives in place of each other exclude each other       |
+| [0038](0038-a-service-worker-keeps-the-sites-files-through-a-release.md)                  | A service worker keeps the site's files through a release                 |
+| [0039](0039-a-backend-would-hold-shared-builds-only.md)                                   | Proposed, not built: a backend would hold shared builds only              |
 
 ## How to write one
 
 - One decision per record, named after the decision, numbered in order.
-- Header: `# ADR NNNN: <the decision as a sentence>`, then `- Status: Accepted (<date>)` and
+- Header: `# ADR NNNN: <the decision as a sentence>`, then `- Status: Accepted (<date>)`, or Proposed, and
   `- Date: <date>`.
 - Sections: Context, Decision (present tense), Considered (the alternatives that lost, and why),
   Consequences (ending with what was not verified), Sources (`path:line@sha`, checked against

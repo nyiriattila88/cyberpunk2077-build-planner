@@ -24,7 +24,9 @@
   the weapon row shows the installed arm weapon as a fourth place, a view of the arms slot that is
   not part of the loadout or its code. Amended by
   [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on
-  2026-12-19: a code of today has no tier digit after a weapon or a quick access item
+  2026-12-19: a code of today has no tier digit after a weapon or a quick access item. Amended by
+  [ADR 0037](0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md) on
+  2026-12-23: one of the four Chimera mods in a build, and one of Erebus, Pariah and Militech Canto.
 - Date: 2026-12-05
 
 ## Context

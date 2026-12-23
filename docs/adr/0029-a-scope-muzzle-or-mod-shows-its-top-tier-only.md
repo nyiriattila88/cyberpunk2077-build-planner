@@ -1,7 +1,9 @@
 # ADR 0029: A scope, muzzle or mod shows its top tier only
 
 - Status: Accepted (2026-12-15). Amended on 2026-12-15: the tier is no longer written, see
-  [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md#amendment-2026-12-15-the-top-tier-is-no-longer-written)
+  [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md#amendment-2026-12-15-the-top-tier-is-no-longer-written).
+  Amended on 2026-12-23: the tier is written again, see
+  [the amendment](#amendment-2026-12-23-a-mod-names-its-tier-again)
 - Date: 2026-12-15
 - Amends: [ADR 0025](0025-a-mods-effects-are-lines-by-tier-and-the-build-keeps-no-mod-tier.md),
   [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)
@@ -36,3 +38,23 @@ as they are: their tiers read well side by side, and the owner asked to leave th
 - A mod's `minTier` and the weapon's tier still decide what fits (`Loadout.modBlock`), which blocks no
   mod on any weapon today, as ADR 0028 says.
 - The build code does not change, a mod never had a tier digit.
+
+## Amendment 2026-12-23: a mod names its tier again
+
+The tier came off the mods together with the weapons' and the cyberware's, as the top tier everyone has
+anyway. For a mod that is not so: of the 72 mods 49 go up to T5, 18 stop at T4, and the five iconic ones
+have a tier of their own. The colour on the tile's edge showed it and no word did. The owner asked for it
+on 2026-12-23, at least in a mod's details and on the card that opens from it.
+
+- **The details read "Tier 5 · Long scope"**, in the picker, in the list under the weapon and on the
+  cards of the Inventory and Summary tabs, all of which are `ModDetails`. The weapon's own card names
+  the tier after each fitted mod. The word has the colour of the tile's edge
+  (`src/planner/mod-tier-name.tsx@fc4934e`).
+- **An iconic mod is Tier 5.** The game's records give all five `Quality.Legendary`. They still have no
+  tier in the data, because the tier there decides which weapon takes a mod, and an iconic mod goes onto
+  any (`highestModTier` in `src/build/mod-effects.ts@fc4934e`).
+- The numbers are still the top tier's alone.
+
+Source: the records `ChimeraPowerMod`, `ChimeraSmartMod`, `ChimeraTechMod`, `ChimeraMeleeMod` and
+`ClampdownTechMod` (Disjunctor) of
+[Cyberpunk-Tweaks](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks), read on 2026-12-23.

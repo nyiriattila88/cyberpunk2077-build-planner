@@ -2,7 +2,9 @@
 
 - Status: Accepted (2026-12-05). Amended by
   [ADR 0015](0015-cyberware-pictures-are-the-wikis-images-scaled-to-128-pixels.md) on 2026-12-05:
-  the cyberware pictures, WebP at 128 pixels from the wiki's image server, 724,620 bytes
+  the cyberware pictures, WebP at 128 pixels from the wiki's image server, 724,620 bytes. Amended by
+  [ADR 0038](0038-a-service-worker-keeps-the-sites-files-through-a-release.md) on 2026-12-23: the
+  query is a hash of the pictures and no longer the release, and the perk glyphs are lossless WebP
 - Date: 2026-12-05
 
 ## Context

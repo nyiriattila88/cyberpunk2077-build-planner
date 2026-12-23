@@ -80,7 +80,8 @@ Every item is always at its top tier, so a "T5++" on a tile, a Tiers row, a "Wha
 heading and the tier in a weapon's caption said the same thing everywhere and told the reader
 nothing. The owner asked for them out. A cyberware tile, a weapon tile, the Summary entries and the
 popup cards name the item only, and the details heading reads "What it does". A scope, muzzle or mod
-gives the same ([ADR 0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)). What stays is
+gives the same ([ADR 0029](0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md), whose amendment of
+2026-12-23 writes the tier of a mod again). What stays is
 what says something: an iconic item is marked Iconic, a mod or weapon that needs a higher weapon
 tier says so beside it ("Needs a T5 weapon", "Opens at T4"), the DPS breakdown names the tier its
 base figure is for, and quickhacks, the health item and the grenade keep their tier chips.
