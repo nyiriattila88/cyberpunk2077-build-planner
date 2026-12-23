@@ -1,4 +1,4 @@
-import type { StatSource } from '../build/stat-breakdown';
+import type { SituationalRow, StatSource } from '../build/stat-breakdown';
 import type { BaseDps, DpsPercentRow, DpsSituation, DpsStat } from '../build/weapon-dps';
 import type { Catalog } from '../catalog/catalog';
 import { SKILLS } from '../data/skills';
@@ -52,7 +52,7 @@ export const GROUP_NAMES: Readonly<Record<StatGroup, string>> = {
   quickhacks: 'Quickhacks',
 };
 
-// A total as the tab shows it, at its real precision.
+// A total as the tab shows it.
 export const statValue = (value: number, unit: Unit): string => `${shownNumber(value)}${unit}`;
 
 // A row's amount with its sign, such as "+6" or "-23%".
@@ -73,6 +73,10 @@ export function sourceName(catalog: Catalog, source: StatSource): string {
       return source.perk.name;
     case 'cyberware':
       return source.item.name;
+    case 'weapon':
+      return source.weapon.name;
+    case 'weapon-mod':
+      return source.mod.name;
     case 'gear':
       return source.name;
   }
@@ -136,6 +140,10 @@ export function sourceRule(catalog: Catalog, source: StatSource, unit: Unit): st
     }
     case 'cyberware':
       return cyberwareRule(catalog, source, unit);
+    case 'weapon':
+      return 'Comes with the weapon';
+    case 'weapon-mod':
+      return `Mod on ${source.weapon.name}, tier ${source.tier}`;
     case 'gear':
       return 'Gear';
   }
@@ -153,6 +161,16 @@ export function situationText(when: string | null, weapons: WeaponLimitData | nu
   return [when, only].filter((part) => part !== null).join(', ');
 }
 
+// The second line of a row that waits for its situation, a mod's with the weapon it is on.
+export function situationRule({
+  source,
+  when,
+  weapons,
+}: Pick<SituationalRow, 'source' | 'when' | 'weapons'>): string {
+  const situation = situationText(when, weapons);
+  return source.kind === 'weapon-mod' ? `Mod on ${source.weapon.name}, ${situation}` : situation;
+}
+
 const DPS_STAT_NAMES: Readonly<Record<DpsStat, string>> = {
   damage: 'Damage',
   'attack-speed': 'Attack speed',
@@ -166,14 +184,10 @@ export function dpsBaseRule(
   tier: WeaponTier,
   base: Pick<BaseDps, 'origin' | 'betweenTiers'>,
 ): string {
-  const between = base.betweenTiers ? ', halfway between the tiers gamestegy has' : '';
-  if (base.origin.kind === 'gamestegy') {
-    return base.betweenTiers
-      ? `Tier ${tier}, which gamestegy lacks, halfway between the tiers around it`
-      : `Tier ${tier}, gamestegy's DPS before any bonus or crit`;
-  }
+  const placed = base.betweenTiers ? ', halfway between the tiers around it' : '';
+  if (base.origin.kind === 'gamestegy') return `Tier ${tier}${placed}, before any bonus or crit`;
   const [peers = 'weapon'] = weaponNames({ classes: [base.origin.against], kinds: [] });
-  return `Tier ${tier}, estimated from the wiki's damage and attack speed, calibrated on gamestegy's ${peers}s${between}`;
+  return `Tier ${tier}${placed}, estimated from its damage and attack speed beside other ${peers}s`;
 }
 
 // The first and second line of a row that multiplies a weapon's DPS.

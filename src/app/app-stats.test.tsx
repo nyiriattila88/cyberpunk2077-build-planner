@@ -75,6 +75,35 @@ describe('App stats', () => {
     expect(screen.queryAllByRole('button', { expanded: true })).toHaveLength(0);
   });
 
+  it('shows a stat with the equipped weapon beside the total of V, and where it comes from', async () => {
+    const build = new Build(catalog);
+    const { inventory } = catalog;
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('cheetah'));
+    const { user } = await openStats(codec.encode(build));
+
+    await user.click(statButton(/^Crit Damage 53\.75%, estimated, 103\.75% with Cheetah$/));
+    const damage = within(screen.getByRole('region', { name: 'Where Crit Damage comes from' }));
+
+    expect(damage.getByText('With Cheetah in hand')).toBeInTheDocument();
+    expect(damage.getByText('Total with Cheetah')).toBeInTheDocument();
+    expect(damage.getByText('103.75%')).toBeInTheDocument();
+  });
+
+  it("lists the Crit Chance of the weapon's own mod among the situations", async () => {
+    const build = new Build(catalog);
+    const { inventory } = catalog;
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('cheetah'));
+    const { user } = await openStats(codec.encode(build));
+
+    await user.click(statButton(/^Crit Chance 6\.5%, estimated$/));
+    const chance = within(screen.getByRole('region', { name: 'Where Crit Chance comes from' }));
+
+    expect(chance.getByText('+33%')).toBeInTheDocument();
+    expect(
+      chance.getByText('up to this within 10 m, more the closer the target'),
+    ).toBeInTheDocument();
+  });
+
   // Every skill at 60, so Shinobi 60 is there.
   it('lists a situational source apart and keeps it out of the total', async () => {
     const build = new Build(catalog);

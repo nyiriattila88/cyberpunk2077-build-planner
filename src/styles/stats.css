@@ -78,6 +78,24 @@
   letter-spacing: 0;
 }
 
+.st-in-hand {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  justify-content: flex-end;
+  gap: 2px 16px;
+  color: var(--text);
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.st-in-hand b {
+  color: var(--yellow);
+  font-family: Rajdhani, sans-serif;
+  font-size: 20px;
+}
+
 .st-estimated {
   padding: 0 4px;
   border: 1px solid var(--gold-deep);

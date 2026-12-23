@@ -36,6 +36,10 @@ const label = (source: StatSource): string => {
       return source.perk.id;
     case 'cyberware':
       return `${source.item.id} ${source.rule.kind}`;
+    case 'weapon':
+      return source.weapon.id;
+    case 'weapon-mod':
+      return source.mod.id;
     case 'gear':
       return source.name;
   }

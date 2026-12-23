@@ -1,5 +1,6 @@
 import { useState, type JSX } from 'react';
 import type { BuildView } from '../build/build';
+import { inHandStats, type InHandStat } from '../build/in-hand-stat';
 import {
   statBreakdowns,
   type SituationalRow,
@@ -13,7 +14,7 @@ import { Estimated } from './estimated-mark';
 import {
   GROUP_NAMES,
   signedValue,
-  situationText,
+  situationRule,
   sourceName,
   sourceRule,
   STAT_WORDS,
@@ -68,7 +69,7 @@ function SituationRow({
     <li className="st-row">
       <span className="st-source">
         {sourceName(catalog, row.source)}
-        <small>{situationText(row.when, row.weapons)}</small>
+        <small>{situationRule(row)}</small>
       </span>
       <span className="st-amount">
         {row.amount === null ? 'no number given' : signedValue(row.amount, shownIn)}
@@ -78,14 +79,55 @@ function SituationRow({
   );
 }
 
+// What one equipped weapon adds to the stat, and the stat's total with it in hand.
+function InHand({
+  catalog,
+  inHand: { weapon, rows, total, capped, confidence },
+  unit,
+}: {
+  readonly catalog: Catalog;
+  readonly inHand: InHandStat;
+  readonly unit: '' | '%';
+}): JSX.Element {
+  return (
+    <>
+      <h4 className="st-situational">With {weapon.name} in hand</h4>
+      <ol className="st-rows">
+        {rows.map((row, index) => (
+          <SourceRow key={index} catalog={catalog} row={row} unit={unit} />
+        ))}
+        <li className="st-row st-total">
+          <span className="st-source">
+            Total with {weapon.name}
+            {capped && <small>Capped at {statValue(total, unit)}</small>}
+          </span>
+          <span className="st-amount">
+            {statValue(total, unit)}
+            <Estimated when={confidence} />
+          </span>
+        </li>
+      </ol>
+    </>
+  );
+}
+
 function Breakdown({
   catalog,
   breakdown,
+  inHand,
 }: {
   readonly catalog: Catalog;
   readonly breakdown: StatBreakdown;
+  readonly inHand: readonly InHandStat[];
 }): JSX.Element {
-  const { stat, rows, percentages, situational } = breakdown;
+  const { stat, rows, percentages } = breakdown;
+  const changed = inHand.filter((each) => each.rows.length > 0);
+  // A row an equipped weapon's total counts is no longer one that waits.
+  const counted = new Set(changed.flatMap((each) => each.rows.map((row) => row.source)));
+  const situational = [
+    ...inHand.flatMap((each) => each.situational),
+    ...breakdown.situational.filter((row) => !counted.has(row.source)),
+  ];
   return (
     <div
       id={breakdownId(stat.id)}
@@ -124,7 +166,10 @@ function Breakdown({
           which is not yet checked.
         </p>
       )}
-      {stat.weaponPart === true && (
+      {changed.map((each, index) => (
+        <InHand key={index} catalog={catalog} inHand={each} unit={stat.unit} />
+      ))}
+      {stat.weaponPart === true && changed.length === 0 && (
         <p className="st-note">
           The weapon in hand brings its own headshot multiplier on top, it comes with the weapon.
         </p>
@@ -164,8 +209,9 @@ export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
     <div className="st-tab">
       <div className="st-tab-head">
         <p className="st-note">
-          Every stat at level 60 without clothes, and the DPS of each equipped weapon, open one to
-          see where it comes from. Numbers marked estimated are not yet checked in the game.
+          Every stat at level 60 without clothes, with each equipped weapon in hand where that
+          changes it, then the DPS of each. Open one to see where it comes from. Numbers marked
+          estimated are not yet checked in the game.
         </p>
         <button
           type="button"
@@ -188,12 +234,17 @@ export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
                 const expanded = open.has(breakdownId(stat.id));
                 const name = STAT_WORDS[stat.id].name;
                 const value = statValue(breakdown.total, stat.unit);
+                const inHand = inHandStats(build, catalog, breakdown);
+                const changed = inHand.filter((each) => each.rows.length > 0);
+                const withWeapons = changed.map(
+                  ({ weapon, total }) => `, ${statValue(total, stat.unit)} with ${weapon.name}`,
+                );
                 return (
                   <li key={stat.id} className={`st-item${expanded ? ' expanded' : ''}`}>
                     <button
                       type="button"
                       className="st-head"
-                      aria-label={`${name} ${value}${breakdown.estimated ? ', estimated' : ''}`}
+                      aria-label={`${name} ${value}${breakdown.estimated ? ', estimated' : ''}${withWeapons.join('')}`}
                       aria-expanded={expanded}
                       aria-controls={expanded ? breakdownId(stat.id) : undefined}
                       onClick={() => {
@@ -208,8 +259,19 @@ export function StatsTab({ catalog, build }: StatsTabProps): JSX.Element {
                         {value}
                         <Estimated when={breakdown.estimated} />
                       </span>
+                      {changed.length > 0 && (
+                        <span className="st-in-hand">
+                          {changed.map(({ weapon, total }, index) => (
+                            <span key={index}>
+                              with {weapon.name} <b>{statValue(total, stat.unit)}</b>
+                            </span>
+                          ))}
+                        </span>
+                      )}
                     </button>
-                    {expanded && <Breakdown catalog={catalog} breakdown={breakdown} />}
+                    {expanded && (
+                      <Breakdown catalog={catalog} breakdown={breakdown} inHand={inHand} />
+                    )}
                   </li>
                 );
               })}

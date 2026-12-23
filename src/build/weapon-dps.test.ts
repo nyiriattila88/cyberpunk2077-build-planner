@@ -241,6 +241,35 @@ describe('weaponDpsBreakdowns', () => {
     );
   });
 
+  it("counts the weapon's own Crit Damage in its crit row", () => {
+    const crit = first(armed('cheetah')).percentages.find((row) => row.kind === 'crit');
+
+    expect(crit).toEqual(
+      expect.objectContaining({
+        chance: 6.5,
+        damage: 103.75,
+        extras: [expect.objectContaining({ stat: 'crit-damage', amount: 50 })],
+      }),
+    );
+  });
+
+  it("lists the weapon's own Crit Chance that waits for a close target apart", () => {
+    expect(first(armed('cheetah')).situational).toContainEqual(
+      expect.objectContaining({ kind: 'bonus', stat: 'crit-chance', amount: 33 }),
+    );
+  });
+
+  it('counts the damage and attack speed a mod changes at all times', () => {
+    const build = armed('hammer');
+    build.fitMod(inventory.weaponSlot('weapon-1'), 'mod-1', inventory.mod('k-o'));
+
+    const breakdown = first(build);
+
+    expect(breakdown.percentages.map((row) => row.amount)).toEqual([25, -20, expect.any(Number)]);
+    const base = weaponBaseDps(inventory.weapon('hammer'), '5++')?.amount ?? 0;
+    expect(breakdown.total).toBeCloseTo(base * 1.25 * 0.8 * EMPTY_CRIT, 10);
+  });
+
   // Every skill at 60, so V's own bonus is Headhunter's 10 and 15.
   it('lists the weapon headshot multiplier and V own headshot bonus apart', () => {
     const build = armed('overture');

@@ -1,5 +1,6 @@
 import type { Catalog, Perk } from '../catalog/catalog';
 import { atTier, type Cyberware } from '../catalog/cyberware-catalog';
+import type { Weapon, WeaponMod } from '../catalog/inventory-catalog';
 import { BUDGETS } from '../data/character';
 import type { Tier } from '../data/cyberware';
 import { CAPACITY_PERKS } from '../data/cyberware-capacity';
@@ -18,6 +19,7 @@ import {
 } from '../data/stats';
 import type { AttributeId } from '../data/trees';
 import type { WeaponLimitData } from '../data/weapon-limits';
+import type { ModTier } from '../data/weapon-mods';
 import type { BuildView, InstalledCyberware } from './build';
 import { weakest } from './confidence';
 
@@ -40,7 +42,7 @@ type CyberwareRule =
   | { readonly kind: 'armor' }
   | { readonly kind: 'effect' };
 
-// Where an amount comes from. Gear joins with the inventory: the weapon in hand, the clothes.
+// Where an amount comes from. Gear joins with the clothes.
 export type StatSource =
   | {
       readonly kind: 'level';
@@ -67,6 +69,13 @@ export type StatSource =
       readonly item: Cyberware;
       readonly tier: Tier;
       readonly rule: CyberwareRule;
+    }
+  | { readonly kind: 'weapon'; readonly weapon: Weapon }
+  | {
+      readonly kind: 'weapon-mod';
+      readonly mod: WeaponMod;
+      readonly tier: ModTier;
+      readonly weapon: Weapon;
     }
   | { readonly kind: 'gear'; readonly name: string };
 
@@ -328,26 +337,30 @@ export const statConfidence = (
     ...[...breakdown.rows, ...breakdown.percentages].map((row) => row.confidence),
   );
 
-// The subtotal of the rows, then the percentages on it one after another, then the cap.
+// The subtotal of the rows, then the percentages on it one after another, held between 0 and the cap.
+export const combinedRows = (
+  stat: StatData,
+  rows: readonly StatRow[],
+  percentages: readonly StatRow[],
+): Pick<StatBreakdown, 'subtotal' | 'total' | 'capped'> => {
+  const subtotal = rows.reduce((total, row) => total + row.amount, 0);
+  const free = percentages.reduce((total, row) => total * (1 + row.amount / 100), subtotal);
+  const { cap } = stat;
+  const capped = cap !== undefined && free > cap;
+  return { subtotal, total: capped ? cap : Math.max(free, 0), capped };
+};
+
 const breakdownOf = (
   stat: StatData,
   { rows, percentages, situational }: StatParts,
-): StatBreakdown => {
-  const subtotal = rows.reduce((total, row) => total + row.amount, 0);
-  const uncapped = percentages.reduce((total, row) => total * (1 + row.amount / 100), subtotal);
-  const { cap } = stat;
-  const capped = cap !== undefined && uncapped > cap;
-  return {
-    stat,
-    rows,
-    subtotal,
-    percentages,
-    total: capped ? cap : uncapped,
-    capped,
-    situational,
-    estimated: statConfidence({ stat, rows, percentages }) !== 'verified',
-  };
-};
+): StatBreakdown => ({
+  stat,
+  rows,
+  percentages,
+  ...combinedRows(stat, rows, percentages),
+  situational,
+  estimated: statConfidence({ stat, rows, percentages }) !== 'verified',
+});
 
 // Every stat of the build, each with the sources that make it up.
 export function statBreakdowns(build: BuildView, catalog: Catalog): readonly StatBreakdown[] {

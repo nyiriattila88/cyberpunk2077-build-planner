@@ -5,6 +5,7 @@ import {
   dpsPercentWords,
   dpsSituationWords,
   signedValue,
+  situationRule,
   situationText,
   sourceName,
   sourceRule,
@@ -266,8 +267,41 @@ describe('situationText', () => {
   });
 });
 
+describe('the parts of a weapon', () => {
+  const overture = catalog.inventory.weapon('overture');
+  const source = {
+    kind: 'weapon-mod',
+    mod: catalog.inventory.mod('silencio'),
+    tier: '5',
+    weapon: overture,
+  } as const;
+
+  it('names the weapon, or the mod with the weapon it is on', () => {
+    const own = { kind: 'weapon', weapon: overture } as const;
+
+    expect([sourceName(catalog, own), sourceRule(catalog, own, '%')]).toEqual([
+      'Overture',
+      'Comes with the weapon',
+    ]);
+    expect([sourceName(catalog, source), sourceRule(catalog, source, '%')]).toEqual([
+      'Silencio',
+      'Mod on Overture, tier 5',
+    ]);
+  });
+
+  it("puts the weapon before a mod's situation and before no other", () => {
+    const own = { kind: 'weapon', weapon: overture } as const;
+    const when = 'crouched and undetected';
+
+    expect(situationRule({ source, when, weapons: null })).toBe(
+      'Mod on Overture, crouched and undetected',
+    );
+    expect(situationRule({ source: own, when, weapons: null })).toBe('crouched and undetected');
+  });
+});
+
 describe('weapon DPS wording', () => {
-  it('says a plus tier gamestegy lacks is placed between its neighbours', () => {
+  it('says a plus tier without a figure is placed between its neighbours', () => {
     const gamestegy = { kind: 'gamestegy' } as const;
 
     const rules = [
@@ -276,12 +310,12 @@ describe('weapon DPS wording', () => {
     ];
 
     expect(rules).toEqual([
-      "Tier 5, gamestegy's DPS before any bonus or crit",
-      'Tier 3+, which gamestegy lacks, halfway between the tiers around it',
+      'Tier 5, before any bonus or crit',
+      'Tier 3+, halfway between the tiers around it, before any bonus or crit',
     ]);
   });
 
-  it('says an estimated base comes from the wiki, calibrated on the class it names', () => {
+  it('says an estimated base is one, and beside which class it was estimated', () => {
     const origin = { kind: 'calibrated', against: 'lmg' } as const;
 
     const rules = [
@@ -290,8 +324,8 @@ describe('weapon DPS wording', () => {
     ];
 
     expect(rules).toEqual([
-      "Tier 5, estimated from the wiki's damage and attack speed, calibrated on gamestegy's LMGs",
-      "Tier 4+, estimated from the wiki's damage and attack speed, calibrated on gamestegy's LMGs, halfway between the tiers gamestegy has",
+      'Tier 5, estimated from its damage and attack speed beside other LMGs',
+      'Tier 4+, halfway between the tiers around it, estimated from its damage and attack speed beside other LMGs',
     ]);
   });
 
