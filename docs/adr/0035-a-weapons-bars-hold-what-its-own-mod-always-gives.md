@@ -29,6 +29,8 @@ comparison to show 0 for the weapon that lacks one.
 - **In the comparison every percentage a weapon lacks is 0%** and loses, the headshot bonus and the armor
   penetration included, which showed a dash before. The dash stays for a number a weapon cannot have,
   such as a melee weapon's magazine.
+- **The difference stands in brackets,** 191 (+58), so it does not read as a part of the value. The owner
+  asked for it on the same day.
 - **Each number has an icon,** in front of its bar in the detail and the card, before its label in the
   comparison. `StatIcon` (`src/planner/stat-icon.tsx`) draws them as SVG paths in the colour of the bars.
   The label stays, and a screen reader skips the icon.

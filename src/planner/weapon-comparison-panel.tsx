@@ -59,8 +59,8 @@ const standingOf = (row: ComparisonRow, side: 'first' | 'second'): Standing => {
   return row.better === side ? 'better' : 'worse';
 };
 
-// One side of a number: its value and bar with how far it is from the other side's, green when it is
-// the better one and red when the worse, or a dash when the weapon has no value for it.
+// One side of a number: its value and bar with how far it is from the other side's in brackets, green
+// when it is the better one and red when the worse, or a dash when the weapon has no value for it.
 function ComparedValue({
   stat,
   difference,
@@ -77,7 +77,7 @@ function ComparedValue({
     <td className={standing === null ? undefined : `cmp-${standing}`}>
       <span className="cmp-value">
         <b>{stat.value}</b>
-        {difference !== null && <small>{difference}</small>}
+        {difference !== null && <small>({difference})</small>}
       </span>
       <StatBar amount={stat.amount} highest={highest} />
     </td>

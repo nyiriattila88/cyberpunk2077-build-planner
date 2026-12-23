@@ -402,9 +402,9 @@ describe('App inventory', () => {
     expect(hint).toBe('Crimestopper is marked. Pick one more weapon to compare it with.');
     expect(crimestopper).toHaveAttribute('aria-pressed', 'true');
     expect(comparedNames()).toEqual(['Crimestopper', 'A-22B Chao']);
-    expect(comparedValues('Damage per hit')).toEqual(['36-8', '44+8']);
+    expect(comparedValues('Damage per hit')).toEqual(['36(-8)', '44(+8)']);
     expect(comparedStandings('Damage per hit')).toEqual(['cmp-worse', 'cmp-better']);
-    expect(comparedValues('Reload')).toEqual(['1.1 s-0.3 s', '1.4 s+0.3 s']);
+    expect(comparedValues('Reload')).toEqual(['1.1 s(-0.3 s)', '1.4 s(+0.3 s)']);
     expect(comparedStandings('Reload')).toEqual(['cmp-better', 'cmp-worse']);
     expect(comparedValues('Headshot damage')).toEqual(['+85%', '+85%']);
     expect(tile(/^Weapon 1: empty/)).toBeInTheDocument();
@@ -419,7 +419,7 @@ describe('App inventory', () => {
     await clickWeapons(user, [/^Psalm 11:6/, /^M251s Ajax/]);
 
     expect(comparedNames()).toEqual(['Psalm 11:6', 'M251s Ajax']);
-    expect(comparedValues('Burn chance')).toEqual(['30%+30%', '0%-30%']);
+    expect(comparedValues('Burn chance')).toEqual(['30%(+30%)', '0%(-30%)']);
     expect(comparedStandings('Burn chance')).toEqual(['cmp-better', 'cmp-worse']);
     expect(within(comparison()).queryByRole('row', { name: /^Bleed chance/ })).toBeNull();
   });
