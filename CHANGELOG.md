@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.27 - 2026-12-23
+
+- The quickhack in a Monowire has a tier to choose, as in a cyberdeck: its list stays open after a
+  pick and shows the tiers. The tile, the Summary and the build code hold the chosen tier. Links
+  shared before open as they did, with the quickhack at its highest tier.
+
 ## 0.7.26 - 2026-12-23
 
 - A Monowire takes a Control quickhack on the Inventory tab, as a weapon takes a mod, once the build
