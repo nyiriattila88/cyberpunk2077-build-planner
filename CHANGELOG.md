@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.33 - 2026-12-23
+
+- While comparing, the Blade filter also brings the Mantis Blades and the Blunt filter the Gorilla Arms.
+  Arm cyberware still brings every arm weapon, and a Monowire is listed there alone.
+
 ## 0.7.32 - 2026-12-23
 
 - An arm weapon is compared with any weapon: with Compare on, the weapon list and the arm weapon list
