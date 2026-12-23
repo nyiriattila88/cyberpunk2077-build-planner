@@ -307,7 +307,7 @@ describe('App arm cyberware in the weapon row', () => {
 
     expect(tile).toEqual({
       label: 'Arm cyberware: Mantis Blades, installed cyberware',
-      picture: '/images/cyberware/mantis-blades.webp',
+      picture: '/images/arm-weapons/mantis-blades.webp',
       caption: 'Arm cyberwareMantis BladesInstalled cyberware',
       remove: 'Remove Mantis Blades from Arm cyberware',
     });
@@ -423,7 +423,7 @@ describe('App arm cyberware in the weapon row', () => {
     expect(place?.querySelector('h4')?.textContent).toBe('Arm cyberware');
     expect(place?.previousElementSibling?.querySelector('h4')?.textContent).toBe('Weapon 3');
     expect(card.querySelector('img')?.getAttribute('src')?.split('?')[0]).toBe(
-      '/images/cyberware/toxic-gorilla-arms.webp',
+      '/images/arm-weapons/toxic-gorilla-arms.webp',
     );
     expect(card).toHaveTextContent('Toxic Gorilla ArmsInstalled cyberware');
   });

@@ -201,7 +201,9 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   (`canto-mk-6`), Kiroshi Stalker Optics (`stalker`), Kiroshi The Oracle Optics (`the-oracle`) and
   Tattoo: Johnny's Special (`tattoo-johnny-s-special`). Each is fit into 104 pixels in the middle of a
   transparent 128 pixel square, the margin the wiki pictures had, and saved as
-  `public/images/cyberware/<id>.webp`, see the amendment of ADR 0015.
+  `public/images/cyberware/<id>.webp`, see the amendments of ADR 0015. The 13 arm weapons have a second,
+  wide one under `public/images/arm-weapons/`, 320 x 160 like the weapons', for the Inventory tab and the
+  Summary.
 - **The body render** in the middle of the tab is gamestegy's render of the body on the game's
   cyberware screen (`assets/gamestegy/build-planner/cyberware/cyberware_body.png`, 1093 x 1864, clear
   around the body), chosen by the owner. It is scaled to 751 x 1280, about twice the height the tab

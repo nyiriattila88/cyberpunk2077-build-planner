@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CYBERWARE, type CyberwareData } from './cyberware';
 import { QUICK_ACCESS_ITEMS } from './quick-access';
 import { QUICKHACK_TIERS, QUICKHACKS } from './quickhacks';
 import { WEAPON_MODS } from './weapon-mods';
@@ -13,12 +14,16 @@ import {
 
 // The data keeps its literal types, the checks below compare across the entries.
 const WEAPONS: readonly WeaponData[] = WEAPON_ENTRIES;
+const ARM_WEAPONS = (CYBERWARE as readonly CyberwareData[]).filter(
+  ({ armWeapon }) => armWeapon !== undefined,
+);
 
 // The loaders are never called, only the file names are read, and Vite expands the pattern at build time.
 const imageIds = (files: Record<string, unknown>): string[] =>
   Object.keys(files).map((path) => /([^/]+)\.webp$/.exec(path)?.[1] ?? path);
 
 const WEAPON_IMAGES = imageIds(import.meta.glob('../../public/images/weapons/*.webp'));
+const ARM_WEAPON_IMAGES = imageIds(import.meta.glob('../../public/images/arm-weapons/*.webp'));
 const MOD_IMAGES = imageIds(import.meta.glob('../../public/images/mods/*.webp'));
 const QUICKHACK_IMAGES = imageIds(import.meta.glob('../../public/images/quickhacks/*.webp'));
 const ITEM_IMAGES = imageIds(import.meta.glob('../../public/images/items/*.webp'));
@@ -347,6 +352,7 @@ describe('quick access items', () => {
 describe('images', () => {
   it.each([
     ['weapons', WEAPONS, WEAPON_IMAGES],
+    ['arm weapons', ARM_WEAPONS, ARM_WEAPON_IMAGES],
     ['scopes, muzzles and weapon mods', WEAPON_MODS, MOD_IMAGES],
     ['quickhacks', QUICKHACKS, QUICKHACK_IMAGES],
     ['quick access items', QUICK_ACCESS_ITEMS, ITEM_IMAGES],

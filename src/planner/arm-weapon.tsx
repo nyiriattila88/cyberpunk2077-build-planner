@@ -3,7 +3,7 @@ import type { Build, BuildView, InstalledCyberware } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { CyberwareSlot } from '../catalog/cyberware-catalog';
 import { ArmQuickhackFacts, ArmQuickhackSection } from './arm-quickhack';
-import { cyberwareIconUrl } from './asset-urls';
+import { armWeaponIconUrl, cyberwareIconUrl } from './asset-urls';
 import { CyberwareDetails } from './cyberware-picker';
 import { cyberwareTile } from './cyberware-tile';
 import { blockReason } from './cyberware-wording';
@@ -58,9 +58,10 @@ export function ArmWeaponCard({
   readonly onChange: Change;
 }): JSX.Element {
   const armed = build.armWeapon();
-  const content: TileContent = armed === null ? { kind: 'empty' } : cyberwareTile(armed);
+  const content: TileContent =
+    armed === null ? { kind: 'empty' } : cyberwareTile(armed, armWeaponIconUrl(armed.item.id));
   return (
-    <div className="inv-weapon inv-arm-weapon">
+    <div className="inv-weapon">
       <SlotTile
         id={ARM_WEAPON_TILE_ID}
         label={armWeaponTileLabel(armed?.item ?? null)}

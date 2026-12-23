@@ -16,6 +16,10 @@ export const plannerArtUrl = (path: string): string => assetUrl(`images/planner/
 // gamestegy's item pictures, fit into 128 pixels, one per cyberware id.
 export const cyberwareIconUrl = (id: string): string => assetUrl(`images/cyberware/${id}.webp`);
 
+// gamestegy's arm weapon pictures on the weapon pictures' 320 x 160 canvas, for the places that show an
+// arm weapon as a weapon. One per arm weapon's cyberware id.
+export const armWeaponIconUrl = (id: string): string => assetUrl(`images/arm-weapons/${id}.webp`);
+
 // gamestegy's weapon pictures at their own 320 x 160, centred on a transparent canvas of that size.
 export const weaponIconUrl = (id: string): string => assetUrl(`images/weapons/${id}.webp`);
 

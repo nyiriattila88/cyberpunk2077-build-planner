@@ -63,6 +63,22 @@ square), and centred in a transparent 128 x 128 square. They are saved as lossy 
 The decision above holds otherwise: the files are kept in the repository at 128 pixels, named after the
 ids. Not verified: that gamestegy's picture shows the item as the game draws it at every tier.
 
+## Amendment (2026-12-23): an arm weapon shown as a weapon has a wide picture
+
+The Inventory tab's Arm cyberware tile is a weapon's wide tile
+([ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)). It showed the
+square picture cropped to its middle and enlarged by 1.2, so 104 pixels of art covered 137 to 150 CSS
+pixels, and more on a display with a higher pixel ratio. The owner found it pixelated on 2026-12-23.
+
+The 13 arm weapons have a second picture, `public/images/arm-weapons/<id>.webp`: the same source fitted
+into the weapon pictures' 320 x 160 with Lanczos, the colours multiplied by the alpha first. The tile and
+the Summary's card draw it with the weapons' own styles, through `armWeaponIconUrl`, and the crop is
+gone. The Cyberware tab, the lists and the square tiles keep the 128 pixel one.
+
+The source is 160 pixels wide, so the wide picture holds all the detail there is, about one and a half
+times the square one's, and no more. No larger source was found: gamestegy's server has no other size
+under the names tried, and the wiki's pictures of the arms are 100 x 100.
+
 ## Sources
 
 - `src/planner/asset-urls.ts:17@f77571f`

@@ -6,6 +6,7 @@ import { MOD_SOCKETS } from '../data/inventory-slots';
 import { ArmQuickhackDetails } from './arm-quickhack';
 import { InstalledArmWeaponCard } from './arm-weapon';
 import {
+  armWeaponIconUrl,
   cyberwareIconUrl,
   modIconUrl,
   quickhackIconUrl,
@@ -110,7 +111,7 @@ function ArmWeaponSummary({
         className="summary-weapon-card"
         popup={() => <InstalledArmWeaponCard catalog={catalog} build={build} armed={armed} />}
       >
-        <img src={cyberwareIconUrl(item.id)} alt="" width="128" height="128" />
+        <img src={armWeaponIconUrl(item.id)} alt="" width="240" height="120" />
         <span className={`summary-weapon-name ${tierRarity(tier)}`}>{item.name}</span>
         <small className="summary-weapon-kind">{INSTALLED_CYBERWARE_NOTE}</small>
       </SummaryEntry>
