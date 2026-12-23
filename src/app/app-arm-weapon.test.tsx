@@ -113,6 +113,12 @@ const hackEntry = (name: RegExp): HTMLElement => within(hackPicker()).getByRole(
 const decodedHack = (code: string | null | undefined): string | null =>
   (code ? codec.decode(code) : null)?.armQuickhack()?.quickhack.id ?? null;
 
+const decodedHackTier = (code: string | null | undefined): string | null =>
+  (code ? codec.decode(code) : null)?.armQuickhack()?.tier ?? null;
+
+const closeHackPicker = (user: UserEvent): Promise<void> =>
+  user.click(within(hackPicker()).getByRole('button', { name: /^Close/ }));
+
 describe('App arm cyberware quickhack', () => {
   it('shows the slot of a Monowire locked without Jailbreak, and a click on it opens no list', async () => {
     const { user } = await openTab('Inventory', withArms('monowire'));
@@ -156,14 +162,45 @@ describe('App arm cyberware quickhack', () => {
     await user.click(hackTile());
 
     await user.click(hackEntry(/^Weapon Glitch/));
+    await closeHackPicker(user);
     const detail = screen.getByRole('region', { name: 'Arm cyberware detail' });
 
-    expect(hackTile()).toHaveAccessibleName('Quickhack: Weapon Glitch');
+    expect(hackTile()).toHaveAccessibleName('Quickhack: Weapon Glitch Iconic');
     expect(hackTile()).toHaveFocus();
     expect(hackTile().closest('.slot-tile')).toHaveClass('iconic');
     expect(within(detail).getByRole('heading', { name: 'Weapon Glitch' })).toBeInTheDocument();
     expect(detail).toHaveTextContent('RAM0');
     expect(decodedHack(shown.at(-1))).toBe('weapon-glitch');
+  });
+
+  it('sets the tier in the list, which stays open, and shows it on the tile, its detail and in the link', async () => {
+    const { user, shown } = await openTab('Inventory', jailbroken());
+    await user.click(armTile());
+    await user.click(hackTile());
+    const before = screen.queryByRole('group', { name: 'Weapon Glitch tier' });
+    await user.click(hackEntry(/^Weapon Glitch/));
+    const chips = within(within(hackPicker()).getByRole('group', { name: 'Weapon Glitch tier' }));
+    const pressed = () =>
+      chips
+        .getAllByRole('button', { pressed: true })
+        .map((chip) => chip.textContent)
+        .join();
+    const picked = [pressed(), decodedHackTier(shown.at(-1))];
+
+    await user.click(chips.getByRole('button', { name: 'T3' }));
+    const lowered = [pressed(), decodedHackTier(shown.at(-1))];
+    await closeHackPicker(user);
+
+    expect(before).toBeNull();
+    expect(picked).toEqual(['Iconic', 'iconic']);
+    expect(lowered).toEqual(['T3', '3']);
+    expect(hackTile()).toHaveAccessibleName('Quickhack: Weapon Glitch T3');
+    expect(hackTile().closest('.slot-tile')).not.toHaveClass('iconic');
+    expect(
+      within(screen.getByRole('region', { name: 'Arm cyberware detail' })).getByRole('heading', {
+        name: 'Effects at T3',
+      }),
+    ).toBeInTheDocument();
   });
 
   it('takes the quickhack out with the control on its tile or a second click in the list', async () => {
@@ -176,9 +213,9 @@ describe('App arm cyberware quickhack', () => {
     await user.click(hackTile());
     await user.click(hackEntry(/^Reboot Optics/));
     const replaced = decodedHack(shown.at(-1));
-    await user.click(hackTile());
 
     await user.click(hackEntry(/^Reboot Optics/));
+    await closeHackPicker(user);
 
     expect(removed).toEqual(['Quickhack: empty', null]);
     expect(replaced).toBe('reboot-optics');
@@ -208,10 +245,13 @@ describe('App arm cyberware quickhack', () => {
   });
 
   it('lists the quickhack under the arm weapon on the Summary, and none without one', async () => {
-    await openTab('Summary', jailbroken('cripple-movement'));
+    const build = jailbroken('cripple-movement');
+    build.setArmQuickhackTier('4');
+    await openTab('Summary', build);
     const list = screen.getByRole('list', { name: 'Quickhack on Monowire' });
+    const entry = within(list).getByRole('group', { name: 'Quickhack: Cripple Movement T4' });
 
-    expect(within(list).getByRole('group', { name: 'Quickhack: Cripple Movement' })).toBeVisible();
+    expect(entry).toHaveTextContent('Cripple MovementQuickhack T4');
     expect(list.closest('li')?.querySelector('h4')?.textContent).toBe('Arm cyberware');
   });
 

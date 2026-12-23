@@ -150,7 +150,7 @@ export class Loadout {
   // By the cyberdeck slot, counted from 0.
   readonly #quickhacks = new Map<number, Omit<SlottedQuickhack, 'ram'>>();
   readonly #quickSlots = new Map<QuickAccessType, QuickSlotContent>();
-  #armQuickhack: Quickhack | null = null;
+  #armQuickhack: Omit<SlottedQuickhack, 'ram'> | null = null;
 
   constructor(catalog: InventoryCatalog, build: LoadoutBuild) {
     this.#catalog = catalog;
@@ -415,12 +415,9 @@ export class Loadout {
     this.#quickhacks.set(index, { ...slotted, tier });
   }
 
-  // The quickhack in the arm weapon's slot at its highest tier, where it stays as a weapon's mod does.
-  // The arm weapon uploads it without its RAM cost.
+  // The quickhack in the arm weapon's slot, which the arm weapon uploads without its RAM cost.
   armQuickhack(): SlottedQuickhack | null {
-    const quickhack = this.#armQuickhack;
-    if (quickhack === null) return null;
-    return { quickhack, tier: highest(quickhack.tierList, quickhack.minTier), ram: 0 };
+    return this.#armQuickhack === null ? null : { ...this.#armQuickhack, ram: 0 };
   }
 
   // What keeps the arm weapon's quickhack slot closed, or null for an open one.
@@ -438,12 +435,23 @@ export class Loadout {
     return quickhack.category === ARM_QUICKHACK.category ? null : { kind: 'wrong-category' };
   }
 
+  // A new quickhack goes in at its highest tier, as it does in a cyberdeck.
   slotArmQuickhack(quickhack: Quickhack): void {
-    if (this.armQuickhackBlock(quickhack) === null) this.#armQuickhack = quickhack;
+    if (this.armQuickhackBlock(quickhack) !== null) return;
+    this.#armQuickhack = { quickhack, tier: highest(quickhack.tierList, quickhack.minTier) };
   }
 
   removeArmQuickhack(): void {
     this.#armQuickhack = null;
+  }
+
+  canSetArmQuickhackTier(tier: QuickhackTier): boolean {
+    return this.#armQuickhack?.quickhack.tierList.includes(tier) ?? false;
+  }
+
+  setArmQuickhackTier(tier: QuickhackTier): void {
+    if (this.#armQuickhack === null || !this.canSetArmQuickhackTier(tier)) return;
+    this.#armQuickhack = { ...this.#armQuickhack, tier };
   }
 
   // --- Quick access
@@ -517,9 +525,9 @@ export class Loadout {
     for (const [index, slotted] of this.#quickhacks) {
       if (this.quickhackBlock(index, slotted.quickhack) !== null) this.#quickhacks.delete(index);
     }
-    if (this.#armQuickhack !== null && this.armQuickhackBlock(this.#armQuickhack) !== null) {
+    const armed = this.#armQuickhack;
+    if (armed !== null && this.armQuickhackBlock(armed.quickhack) !== null)
       this.#armQuickhack = null;
-    }
     for (const slot of this.#catalog.quickAccessSlots) {
       const chosen = this.quickSlotChosenTaker(slot);
       if (chosen === null) continue;

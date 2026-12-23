@@ -83,6 +83,8 @@ const randomBuild = (seed: number): Build => {
         inventory.quickhacks.filter((each) => each.category === 'control'),
       ),
     );
+    const tiers = build.armQuickhack()?.quickhack.tierList ?? [];
+    if (tiers.length > 0) build.setArmQuickhackTier(pick(roll, tiers));
   }
   return build;
 };
@@ -381,8 +383,15 @@ const WRITTEN = {
     '33rLq4mZKKGwcgAAAAAAAAAAAAAABF8isG7Nn1mUOTAAAEXCNYIjYaJ5kQcItKW0NPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
   named: 'QcIwNPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA.w4FydsOtenTFsXLFkSBuaW5qYSDwn6W3',
 } as const;
-// The code of the monowire build with a Weapon Glitch in its Monowire.
-const WRITTEN_ARM_QUICKHACK =
+// The codes of the monowire build with a Weapon Glitch in its Monowire, at its top tier and at tier 3.
+const WRITTEN_ARM_QUICKHACK = {
+  iconic:
+    '*CnnBjApzLeeURVgAAAAAAAAAAAAAADR1sbW_BAELW0ykAAAEXCNYIjYaJ5kQcItKW0NPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+  tier3:
+    '*CnnBjApzLeeURVgAAAAAAAAAAAAAADR2gvxfimswQrlUAAAEXCNYIjYaJ5kQcItKW0NPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA',
+} as const;
+// The code 0.7.26 wrote for the monowire build with a Weapon Glitch in its Monowire, at its top tier.
+const WRITTEN_TOP_ARM_QUICKHACK =
   '..b71l1cTMlFDYOQAAAAAAAAAAAAAAAi-VtFq-8eLkRDEAAAEXCNYIjYaJ5kQcItKW0NPeKnuRAAAAAAAAAAAAAAAAAAAAAEzjA';
 // The planner wrote the loaded build and the builds made from it with Smart Link, the sixth Hands
 // item, in the first Hands slot beside Together Forever, which the game does not allow. These codes
@@ -415,13 +424,18 @@ const opened = (code: string): string | null => {
   const decoded = codec.decode(code);
   return decoded && codec.encode(decoded);
 };
-// The code of a build with a number written behind `..`, whose layout has the arm weapon's quickhack
-// digit of 32 values between the cyberware and the weapons.
-const armQuickhackCode = (build: Build, digit: bigint): string => {
+// The code of a build with a digit put between the cyberware and the weapons behind the mark.
+const codeWithDigit = (build: Build, mark: string, digit: bigint, radix: bigint): string => {
   const value = valueOf(codec.encode(build));
   const weapons = firstWeaponDigit(UNTIERED);
-  return codeOf((value % weapons) + weapons * (digit + 32n * (value / weapons)), '..');
+  return codeOf((value % weapons) + weapons * (digit + radix * (value / weapons)), mark);
 };
+// The `*` layout puts the arm weapon's quickhack there, of 32 values, and its tier, of 6, counted down
+// from its highest. The `..` layout of 0.7.26 puts the quickhack alone.
+const armQuickhackCode = (build: Build, digit: bigint, tier = 0n): string =>
+  codeWithDigit(build, '*', digit + 32n * tier, 32n * 6n);
+const topArmQuickhackCode = (build: Build, digit: bigint): string =>
+  codeWithDigit(build, '..', digit, 32n);
 const quickhackNumber = (id: QuickhackId): bigint =>
   BigInt(catalog.inventory.quickhacks.indexOf(catalog.inventory.quickhack(id)) + 1);
 // The health item's digits come after the eight quickhack slots, then the grenade's.
@@ -538,19 +552,44 @@ describe('createBuildCodec', () => {
     expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
   });
 
-  it('writes a quickhack in the arm weapon as one digit after the cyberware behind a .. mark, and reads it back', () => {
-    const code = codec.encode(monowireBuild());
+  it('writes a quickhack in the arm weapon and its tier after the cyberware behind a * mark, and reads them back', () => {
+    const glitch = catalog.inventory.quickhack('weapon-glitch');
+
+    for (const [fromTop, tier] of glitch.tierList.toReversed().entries()) {
+      const build = monowireBuild();
+      build.setArmQuickhackTier(tier);
+      const code = codec.encode(build);
+      const decoded = codec.decode(code);
+
+      expect(code).toBe(
+        armQuickhackCode(monowireBuild(null), quickhackNumber('weapon-glitch'), BigInt(fromTop)),
+      );
+      expect(decoded?.armQuickhack()).toEqual({ quickhack: glitch, tier, ram: 0 });
+      expect(decoded?.weapon(weaponSlot('weapon-1'))?.weapon.id).toBe('liberty');
+      expect(opened(code)).toBe(code);
+    }
+  });
+
+  it('writes the pinned code of a quickhack in the arm weapon at a chosen tier', () => {
+    const build = monowireBuild();
+    build.setArmQuickhackTier('3');
+
+    expect([codec.encode(monowireBuild()), codec.encode(build)]).toEqual([
+      WRITTEN_ARM_QUICKHACK.iconic,
+      WRITTEN_ARM_QUICKHACK.tier3,
+    ]);
+  });
+
+  it('opens a .. code of 0.7.26 with the quickhack at its top tier, and writes it behind * from then on', () => {
+    const code = WRITTEN_TOP_ARM_QUICKHACK;
+
     const decoded = codec.decode(code);
 
-    expect(code).toBe(WRITTEN_ARM_QUICKHACK);
-    expect(code).toBe(armQuickhackCode(monowireBuild(null), quickhackNumber('weapon-glitch')));
-    expect(decoded?.armQuickhack()).toEqual({
-      quickhack: catalog.inventory.quickhack('weapon-glitch'),
-      tier: 'iconic',
-      ram: 0,
-    });
-    expect(decoded?.weapon(weaponSlot('weapon-1'))?.weapon.id).toBe('liberty');
-    expect(opened(code)).toBe(code);
+    expect(code).toBe(topArmQuickhackCode(monowireBuild(null), quickhackNumber('weapon-glitch')));
+    expect(decoded?.armQuickhack()?.quickhack.id).toBe('weapon-glitch');
+    expect(decoded?.armQuickhack()?.tier).toBe('iconic');
+    expect(opened(code)).toBe(codec.encode(monowireBuild()));
+    expect(opened(`${code}.U29sbw`)).toBe(`${codec.encode(monowireBuild())}.U29sbw`);
   });
 
   it('writes the build with no mark again once the quickhack is out of the arm weapon', () => {
@@ -567,34 +606,45 @@ describe('createBuildCodec', () => {
 
     const code = codec.encode(build);
 
-    expect(code).toBe(`${WRITTEN_ARM_QUICKHACK}.U29sbw`);
+    expect(code).toBe(`${codec.encode(monowireBuild())}.U29sbw`);
     expect(codec.decode(code)?.name()).toBe('Solo');
     expect(opened(code)).toBe(code);
   });
 
-  // Without a quickhack the build has its code of today, so a .. code of it is a second spelling.
-  it('refuses a .. code with no quickhack, one of another category or one past the list', () => {
+  // Without a quickhack the build has its code of today, so a * or .. code of it is a second spelling.
+  it('refuses a * or .. code with no quickhack, one of another category or one past the list', () => {
     const digits = [0n, quickhackNumber('overheat'), quickhackNumber('ping'), 31n];
 
-    const decoded = digits.map((digit) =>
-      codec.decode(armQuickhackCode(monowireBuild(null), digit)),
+    const decoded = [armQuickhackCode, topArmQuickhackCode].flatMap((codeWith) =>
+      digits.map((digit) => codec.decode(codeWith(monowireBuild(null), digit))),
     );
 
-    expect(decoded).toEqual([null, null, null, null]);
+    expect(decoded).toEqual(decoded.map(() => null));
   });
 
-  it('refuses a .. code of a build without Jailbreak or without a Monowire', () => {
+  // Weapon Glitch comes in five tiers from tier 2, Reboot Optics in six from tier 1.
+  it('refuses a * code with a tier the quickhack does not come in', () => {
+    const lowest = (id: QuickhackId): Build | null =>
+      codec.decode(armQuickhackCode(monowireBuild(null), quickhackNumber(id), 5n));
+
+    expect(lowest('weapon-glitch')).toBeNull();
+    expect(lowest('reboot-optics')?.armQuickhack()?.tier).toBe('1');
+  });
+
+  it('refuses a * or .. code of a build without Jailbreak or without a Monowire', () => {
     const unperked = monowireBuild(null);
     unperked.removeLevel(catalog.perk('jailbreak'));
     const blades = monowireBuild(null);
     blades.install(slot('arms-1'), item('mantis-blades'));
 
-    const decoded = [monowireBuild(null), unperked, blades].map((build) =>
-      codec.decode(armQuickhackCode(build, quickhackNumber('weapon-glitch'))),
-    );
+    for (const codeWith of [armQuickhackCode, topArmQuickhackCode]) {
+      const decoded = [monowireBuild(null), unperked, blades].map((build) =>
+        codec.decode(codeWith(build, quickhackNumber('weapon-glitch'))),
+      );
 
-    expect(decoded[0]?.armQuickhack()?.quickhack.id).toBe('weapon-glitch');
-    expect(decoded.slice(1)).toEqual([null, null]);
+      expect(decoded[0]?.armQuickhack()?.quickhack.id).toBe('weapon-glitch');
+      expect(decoded.slice(1)).toEqual([null, null]);
+    }
   });
 
   it('reads back every random build exactly', () => {
@@ -606,7 +656,7 @@ describe('createBuildCodec', () => {
       const decoded = codec.decode(code);
 
       expect(decoded === null ? null : codec.encode(decoded), `seed ${seed}`).toBe(code);
-      if (code.startsWith('..')) armQuickhacks++;
+      if (code.startsWith('*')) armQuickhacks++;
     }
     expect(armQuickhacks).toBeGreaterThan(50);
   });

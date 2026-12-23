@@ -86,9 +86,10 @@ perk tile and the info panel word. An arm weapon counts by its kind. `Build.armW
 Gorilla Arms, Mantis Blades or Monowire in the arms, which the Inventory tab shows as a fourth weapon
 place: it is a view of the cyberware slot, installed and removed through `install` and `remove`
 ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)). The loadout
-keeps one thing of it, the Control quickhack a Monowire holds with Jailbreak. `armQuickhackLock` tells
-what keeps that slot closed, and `normalize` takes the quickhack out with the Monowire or the perk
-([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)).
+keeps one thing of it, the Control quickhack a Monowire holds with Jailbreak, at the tier picked for it.
+`armQuickhackLock` tells what keeps that slot closed, and `normalize` takes the quickhack out with the
+Monowire or the perk ([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md),
+[ADR 0034](adr/0034-the-monowires-quickhack-has-a-tier-and-a-star-marks-its-code.md)).
 
 The stats are read from a build, not kept in it
 ([ADR 0018](adr/0018-every-stat-is-broken-down-in-the-model-into-typed-rows-with-a-confidence.md)).
@@ -127,9 +128,10 @@ before them
 cyberware item, a weapon and a quick access item stay at their top tier, so the code has no digit for
 their tier
 ([ADR 0032](adr/0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md)).
-A build with a quickhack in its Monowire is written behind the mark `..`, with a digit of radix 32 for
-it right after the cyberware, and every other build without one
-([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)).
+A build with a quickhack in its Monowire is written behind the mark `*`, with a digit of radix 32 for
+it and one of radix 6 for its tier right after the cyberware, and every other build without them. The
+`..` codes of 0.7.26, which hold no tier, are read as its highest
+([ADR 0034](adr/0034-the-monowires-quickhack-has-a-tier-and-a-star-marks-its-code.md)).
 Item digits have fixed radices so an item added to the end of its list moves no other digit. A build
 with everything filled but the second hands is 97 characters. Decoding rebuilds the build through
 the commands of `Build`, so a code the rules would not allow is turned away, and it accepts a code
@@ -213,7 +215,7 @@ the name.
   primary weapon while the secondary holds one, then the Arm cyberware tile, which shows the
   installed arm weapon and picks one from the arm weapons
   ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)), a Monowire
-  with a quickhack tile under its detail
+  with a quickhack tile under its detail, whose list picks the tier as a cyberdeck slot's does
   ([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)), and the quick access tiles on the left, the selected
   weapon beside them at its highest tier with its mod sockets as tiles. A scope, muzzle or mod shows what it does at its top tier, without writing the tier
   ([ADR 0029](adr/0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)).

@@ -43,8 +43,8 @@ fits in a short code in the page address, so a link opens exactly the build it w
   slots, which the tab says.
 - **Inventory.** The three weapons of the weapon wheel, each at its highest tier with its scope,
   muzzle and mod slots, the Gorilla Arms, Mantis Blades or Monowire as a fourth weapon, installed in
-  the arms, a Control quickhack in a Monowire with Jailbreak, and a health item and a grenade. All 189 weapons, 72 scopes,
-  muzzles and mods and 11 quick access items, with gamestegy's pictures. One click picks an item in a
+  the arms, a Control quickhack at a tier of your choice in a Monowire with Jailbreak, and a health item
+  and a grenade. All 189 weapons, 72 scopes, muzzles and mods and 11 quick access items, with gamestegy's pictures. One click picks an item in a
   list beside the slots, no dialog.
 - **Stats.** Crit Chance, Crit Damage, Headshot and Quickhack Damage, Health, Armor, Mitigation,
   Health Item Effectiveness, Carrying Capacity and RAM at level 60, each opening to every source that

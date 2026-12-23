@@ -706,12 +706,49 @@ describe('Build arm quickhack', () => {
     expect(armQuickhackId(build)).toBeNull();
   });
 
-  it('holds the quickhack as its iconic variant without a RAM cost', () => {
+  it('takes a new quickhack as its iconic variant without a RAM cost', () => {
     expect(hacked().armQuickhack()).toEqual({
       quickhack: quickhack('weapon-glitch'),
       tier: 'iconic',
       ram: 0,
     });
+  });
+
+  it('sets the quickhack to each tier it comes in, without a RAM cost, and to no other', () => {
+    const build = hacked();
+    const tierOf = () => build.armQuickhack()?.tier;
+    const tiers = quickhack('weapon-glitch').tierList;
+
+    const set = tiers.map((tier) => {
+      build.setArmQuickhackTier(tier);
+      return [tierOf(), build.armQuickhack()?.ram];
+    });
+    build.setArmQuickhackTier('3');
+    build.setArmQuickhackTier('1');
+
+    expect(tiers).toEqual(['2', '3', '4', '5', 'iconic']);
+    expect(set).toEqual(tiers.map((tier) => [tier, 0]));
+    expect(build.canSetArmQuickhackTier('1')).toBe(false);
+    expect(tierOf()).toBe('3');
+  });
+
+  it('sets no tier in an empty slot', () => {
+    const build = withArms('monowire');
+
+    build.setArmQuickhackTier('3');
+
+    expect([build.canSetArmQuickhackTier('3'), build.armQuickhack()]).toEqual([false, null]);
+  });
+
+  it('keeps the tier in another Monowire and in a copy, and starts a new quickhack at its top', () => {
+    const build = hacked();
+    build.setArmQuickhackTier('3');
+
+    build.install(ARMS, catalog.cyberware.item('toxic-monowire'));
+    const copy = build.clone();
+    build.slotArmQuickhack(quickhack('reboot-optics'));
+
+    expect([copy.armQuickhack()?.tier, build.armQuickhack()?.tier]).toEqual(['3', 'iconic']);
   });
 
   it('replaces the quickhack with another one and takes it out on request', () => {

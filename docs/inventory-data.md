@@ -227,7 +227,9 @@ Projectile Launch System is no arm weapon, the grenade slot's `takenBy` holds it
 
 The four Monowire have `quickhackSlot` too, and `ARM_QUICKHACK` in `src/data/inventory-slots.ts` names
 what it takes: a Control quickhack, from level 1 of Jailbreak, as the perk's text in the game says
-([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)).
+([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)). The game's records give
+the slot to the four Control quickhacks alone, at every tier
+([ADR 0034](adr/0034-the-monowires-quickhack-has-a-tier-and-a-star-marks-its-code.md)).
 
 ### Tier of the infobox numbers
 

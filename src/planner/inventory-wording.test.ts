@@ -5,6 +5,7 @@ import { createGameCatalog } from '../catalog/game-catalog';
 import type { WeaponSlotId } from '../data/inventory-slots';
 import {
   armQuickhackBlockReason,
+  armQuickhackNote,
   armQuickhackRemoveLabel,
   armQuickhackTileLabel,
   armWeaponRemoveLabel,
@@ -184,19 +185,29 @@ describe('inventory wording', () => {
     ]);
   });
 
+  it('notes the tier of the arm weapon quickhack below its iconic variant', () => {
+    expect([armQuickhackNote('2'), armQuickhackNote('5'), armQuickhackNote('iconic')]).toEqual([
+      'Quickhack T2',
+      'Quickhack T5',
+      'Quickhack',
+    ]);
+  });
+
   it('names the arm weapon quickhack slot by its quickhack, empty, or by what keeps it closed', () => {
     const glitch = catalog.inventory.quickhack('weapon-glitch');
     const perk = catalog.perk('jailbreak');
 
     expect([
-      armQuickhackTileLabel(null, glitch),
+      armQuickhackTileLabel(null, { quickhack: glitch, tier: '3', ram: 0 }),
+      armQuickhackTileLabel(null, { quickhack: glitch, tier: 'iconic', ram: 0 }),
       armQuickhackTileLabel(null, null),
       armQuickhackTileLabel({ kind: 'no-perk', perk }, null),
       armQuickhackRemoveLabel(glitch),
       armQuickhackBlockReason({ kind: 'no-slot' }),
       armQuickhackBlockReason({ kind: 'wrong-category' }),
     ]).toEqual([
-      'Quickhack: Weapon Glitch',
+      'Quickhack: Weapon Glitch T3',
+      'Quickhack: Weapon Glitch Iconic',
       'Quickhack: empty',
       'Quickhack: Needs Jailbreak',
       'Remove Weapon Glitch from Arm cyberware',

@@ -1,6 +1,8 @@
 # ADR 0033: A Monowire holds a Control quickhack with Jailbreak
 
-- Status: Accepted (2026-12-23)
+- Status: Accepted (2026-12-23). Amended by [ADR 0034](0034-the-monowires-quickhack-has-a-tier-and-a-star-marks-its-code.md):
+  the quickhack has a tier, its code is written behind `*`, and the game's records settle what the slot
+  takes.
 - Date: 2026-12-23
 - Amends: [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),
   [ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md),

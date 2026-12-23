@@ -947,9 +947,11 @@ Inventory, settled by an in-game check:
 
 Questions 12 and 13 are settled.
 
-22. Does a Monowire take its quickhack without a cyberdeck, can the deck hold the same quickhack, and
-    does the slot take the iconic variants? The planner allows all three. The game's text of Jailbreak
-    and the wiki's Monowire and Jailbreak pages, read on 2026-12-23, do not say.
+22. Does a Monowire upload its quickhack without a cyberdeck, and can the deck hold the same quickhack?
+    The planner allows both. The game's records and scripts name neither as a condition, read on
+    2026-12-23. That the slot takes the iconic variants, and the four Control quickhacks alone, is
+    settled by the same records
+    ([ADR 0034](adr/0034-the-monowires-quickhack-has-a-tier-and-a-star-marks-its-code.md)).
 
 Stats, each marked estimated in the tab until an in-game check settles it:
 

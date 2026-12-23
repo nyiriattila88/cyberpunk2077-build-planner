@@ -38,6 +38,7 @@ file names read as a list of them.
 | [0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)           | The weapon row shows the installed arm weapon as a fourth place           |
 | [0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md)    | The build code drops its mark and the tiers the build keeps at the top    |
 | [0033](0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)                       | A Monowire holds a Control quickhack with Jailbreak                       |
+| [0034](0034-the-monowires-quickhack-has-a-tier-and-a-star-marks-its-code.md)              | The Monowire's quickhack has a tier, and a star marks its code            |
 
 ## How to write one
 

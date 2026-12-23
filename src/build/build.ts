@@ -554,6 +554,14 @@ export class Build {
     this.#loadout.removeArmQuickhack();
   }
 
+  canSetArmQuickhackTier(tier: QuickhackTier): boolean {
+    return this.#loadout.canSetArmQuickhackTier(tier);
+  }
+
+  setArmQuickhackTier(tier: QuickhackTier): void {
+    this.#loadout.setArmQuickhackTier(tier);
+  }
+
   // --- Quick access
 
   quickItem(slot: QuickAccessSlot): EquippedItem | null {

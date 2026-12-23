@@ -17,6 +17,7 @@ import { CyberwareDetails } from './cyberware-picker';
 import {
   ARM_QUICKHACK_SLOT,
   ARM_WEAPON,
+  armQuickhackNote,
   armQuickhackTileLabel,
   armWeaponSummaryLabel,
   INSTALLED_CYBERWARE_NOTE,
@@ -117,13 +118,13 @@ function ArmWeaponSummary({
         <ul className="summary-mods" aria-label={`${ARM_QUICKHACK_SLOT.name} on ${item.name}`}>
           <li>
             <SummaryEntry
-              label={armQuickhackTileLabel(null, slotted.quickhack)}
+              label={armQuickhackTileLabel(null, slotted)}
               className="summary-item"
               popup={() => <ArmQuickhackDetails slotted={slotted} />}
             >
               <img src={quickhackIconUrl(slotted.quickhack.id)} alt="" width="40" height="40" />
               <span className="summary-name">{slotted.quickhack.name}</span>
-              <small>{ARM_QUICKHACK_SLOT.name}</small>
+              <small>{armQuickhackNote(slotted.tier)}</small>
             </SummaryEntry>
           </li>
         </ul>

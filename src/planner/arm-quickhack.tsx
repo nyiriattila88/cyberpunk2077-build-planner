@@ -4,6 +4,7 @@ import type { SlottedQuickhack } from '../build/loadout';
 import type { Catalog } from '../catalog/catalog';
 import { effectsAt } from '../catalog/effect-lines';
 import { quickhackIconUrl } from './asset-urls';
+import { quickhackTierLabel } from './cyberdeck-wording';
 import { EffectLineList } from './effect-line-list';
 import { ARM_QUICKHACK_TILE_ID } from './inventory-ids';
 import {
@@ -16,6 +17,7 @@ import { ListPicker, type PickerEntry } from './list-picker';
 import { QuickhackDetails } from './quickhack-details';
 import { quickhackTile } from './quickhack-tile';
 import { SlotTile, type TileContent } from './slot-tile';
+import { TierChips } from './tier-chips';
 
 type Change = (change: (draft: Build) => void) => void;
 
@@ -69,7 +71,7 @@ export function ArmQuickhackSection({
         <li className="inv-socket">
           <SlotTile
             id={ARM_QUICKHACK_TILE_ID}
-            label={armQuickhackTileLabel(lock, slotted?.quickhack ?? null)}
+            label={armQuickhackTileLabel(lock, slotted)}
             content={content}
             popup={
               slotted === null
@@ -112,8 +114,8 @@ export function ArmQuickhackSection({
   );
 }
 
-// The quickhacks the arm weapon takes, each at the tier it goes in at. One click puts one in, one
-// click on the one it holds takes it out, and either goes back to the detail.
+// The quickhacks the arm weapon takes, each at the tier it has or would go in at, with the slotted
+// one's tier chips. The list stays open, as a cyberdeck slot's does.
 export function ArmQuickhackPicker({
   catalog,
   build,
@@ -130,6 +132,7 @@ export function ArmQuickhackPicker({
     .filter((quickhack) => build.armQuickhackBlock(quickhack) === null)
     .map((quickhack): PickerEntry => {
       const current = quickhack === slotted?.quickhack;
+      const tier = current ? slotted.tier : (quickhack.tierList.at(-1) ?? quickhack.minTier);
       return {
         key: quickhack.id,
         name: quickhack.name,
@@ -137,19 +140,12 @@ export function ArmQuickhackPicker({
         note: '',
         reason: null,
         current,
-        details: (
-          <QuickhackDetails
-            quickhack={quickhack}
-            tier={quickhack.tierList.at(-1) ?? quickhack.minTier}
-            ram={0}
-          />
-        ),
+        details: <QuickhackDetails quickhack={quickhack} tier={tier} ram={0} />,
         onPick: () => {
           onChange((draft) => {
             if (current) draft.removeArmQuickhack();
             else draft.slotArmQuickhack(quickhack);
           });
-          onClose();
         },
       };
     });
@@ -161,6 +157,21 @@ export function ArmQuickhackPicker({
       shape="square"
       entries={entries}
       onClose={onClose}
-    />
+    >
+      {slotted !== null && (
+        <TierChips
+          name={slotted.quickhack.name}
+          tiers={slotted.quickhack.tierList}
+          current={slotted.tier}
+          label={quickhackTierLabel}
+          canSet={(tier) => build.canSetArmQuickhackTier(tier)}
+          onSet={(tier) => {
+            onChange((draft) => {
+              draft.setArmQuickhackTier(tier);
+            });
+          }}
+        />
+      )}
+    </ListPicker>
   );
 }

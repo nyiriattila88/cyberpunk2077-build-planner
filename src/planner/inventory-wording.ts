@@ -11,11 +11,14 @@ import type {
   ArmQuickhackLock,
   ModBlock,
   QuickItemBlock,
+  SlottedQuickhack,
   WeaponBlock,
 } from '../build/loadout';
 import type { ModSocketId } from '../data/inventory-slots';
+import type { QuickhackTier } from '../data/quickhacks';
 import type { ModSlotType, ModType } from '../data/weapon-mods';
 import type { WeaponClass, WeaponKind, WeaponTier } from '../data/weapons';
+import { quickhackTierLabel } from './cyberdeck-wording';
 
 const CLASS_LABELS: Readonly<Record<WeaponClass, string>> = {
   pistol: 'Pistol',
@@ -215,14 +218,24 @@ export function armQuickhackBlockReason(block: ArmQuickhackBlock): string {
   }
 }
 
-// "Quickhack: Weapon Glitch", "Quickhack: empty" or "Quickhack: Needs Jailbreak".
+// "Quickhack: Weapon Glitch T3", "Quickhack: empty" or "Quickhack: Needs Jailbreak".
 export function armQuickhackTileLabel(
   lock: ArmQuickhackLock | null,
-  quickhack: Quickhack | null,
+  slotted: SlottedQuickhack | null,
 ): string {
-  const held = lock === null ? (quickhack?.name ?? 'empty') : armQuickhackBlockReason(lock);
+  let held = 'empty';
+  if (lock !== null) held = armQuickhackBlockReason(lock);
+  else if (slotted !== null) {
+    held = `${slotted.quickhack.name} ${quickhackTierLabel(slotted.tier)}`;
+  }
   return `${ARM_QUICKHACK_SLOT.name}: ${held}`;
 }
+
+// Where the quickhack sits, for the Summary, with a tier below the iconic variant: "Quickhack T3".
+export const armQuickhackNote = (tier: QuickhackTier): string =>
+  tier === 'iconic'
+    ? ARM_QUICKHACK_SLOT.name
+    : `${ARM_QUICKHACK_SLOT.name} ${quickhackTierLabel(tier)}`;
 
 export const armQuickhackRemoveLabel = (quickhack: Quickhack): string =>
   `Remove ${quickhack.name} from ${ARM_WEAPON.slot}`;
