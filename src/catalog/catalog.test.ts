@@ -442,8 +442,18 @@ describe('createCatalog cyberware checks', () => {
     ]);
   });
 
+  const armWeapon = {
+    kind: 'blade',
+    damagePerHit: 100,
+    attacksPerSecond: 2,
+    effectiveRange: 2,
+    staminaCost: 5,
+    armorPenetration: 25,
+    statusChances: { bleed: 20 },
+  } as const;
+
   it('refuses an arm weapon outside the arms, with the arm weapon slot in the data or without it', () => {
-    const items = [{ ...item, armWeapon: { kind: 'blade' } }] as const;
+    const items = [{ ...item, armWeapon }] as const;
     const refusal = 'The cyberware "lynx-paws" is an arm weapon but cannot go into "arms-1"';
 
     expect(withCyberware({ systems, slots, items })).toThrow(refusal);
@@ -451,7 +461,7 @@ describe('createCatalog cyberware checks', () => {
   });
 
   it('takes an arm weapon of the arms into the arm weapon list and leaves an item without one out', () => {
-    const armed = { ...item, system: 'arms', armWeapon: { kind: 'blunt' } } as const;
+    const armed = { ...item, system: 'arms', armWeapon } as const;
     const plain = { ...item, system: 'arms' } as const;
 
     const lists = [armed, plain].map((each) => {
@@ -460,7 +470,7 @@ describe('createCatalog cyberware checks', () => {
     });
 
     expect(lists).toEqual([
-      ['arms-1', [{ kind: 'blunt' }]],
+      ['arms-1', [armWeapon]],
       ['arms-1', []],
     ]);
   });

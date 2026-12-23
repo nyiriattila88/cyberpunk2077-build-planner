@@ -1,6 +1,6 @@
 import type { TierValue } from './effect-lines';
 import type { AttributeId } from './trees';
-import type { GunKind, WeaponKind } from './weapons';
+import type { GunKind, StatusEffect, WeaponKind } from './weapons';
 
 // The quality tiers in the game's order. A build code counts an item's tier down from its highest.
 export const TIERS = [
@@ -94,13 +94,54 @@ export const ATTUNEMENT_STATS: Readonly<
 
 type AttunementBonus = { readonly stat: AttunementStat; readonly perPoint: number };
 
+// An arm weapon's numbers at Tier 5 without attunement, worked out from the game's records by the
+// formula that gives the melee weapons' infobox numbers, so the two are on one scale (ADR 0036).
+type ArmWeaponStats = {
+  readonly damagePerHit: number;
+  readonly attacksPerSecond: number;
+  readonly effectiveRange: number;
+  readonly staminaCost: number;
+  readonly armorPenetration: number;
+};
+
 // An arm item the weapon wheel holds as a weapon (ADR 0031). Its kind is the melee kind the perks
 // limited to a kind count it as, null where the game counts it as none. A Monowire has a quickhack
 // slot of its own (ADR 0033).
-export type ArmWeapon = {
+export type ArmWeapon = ArmWeaponStats & {
   readonly kind: Exclude<WeaponKind, GunKind> | null;
   readonly quickhackSlot?: true;
+  // The chance in percent of its status effect at the top tier, as in its effect line.
+  readonly statusChances: Readonly<Partial<Record<StatusEffect, number>>>;
 };
+
+// The variants of an arm weapon differ in the damage type and its status effect alone.
+const GORILLA_ARMS = {
+  kind: 'blunt',
+  damagePerHit: 140,
+  attacksPerSecond: 2.1,
+  effectiveRange: 1.5,
+  staminaCost: 9.6,
+  armorPenetration: 25,
+} as const;
+
+const MANTIS_BLADES = {
+  kind: 'blade',
+  damagePerHit: 120,
+  attacksPerSecond: 2.7,
+  effectiveRange: 2,
+  staminaCost: 5.6,
+  armorPenetration: 25,
+} as const;
+
+const MONOWIRE = {
+  kind: null,
+  quickhackSlot: true,
+  damagePerHit: 96,
+  attacksPerSecond: 2.1,
+  effectiveRange: 10,
+  staminaCost: 6.4,
+  armorPenetration: 50,
+} as const;
 
 // Groups of items that do the same job, of which the game installs one at most, as it keeps an item
 // and its iconic variant apart. `smart-link` holds every item that enables smart targeting.
@@ -461,7 +502,7 @@ export const CYBERWARE = [
     id: 'electrifying-gorilla-arms',
     name: 'Electrifying Gorilla Arms',
     system: 'arms',
-    armWeapon: { kind: 'blunt' },
+    armWeapon: { ...GORILLA_ARMS, statusChances: { shock: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {
@@ -474,7 +515,7 @@ export const CYBERWARE = [
     id: 'electrifying-mantis-blades',
     name: 'Electrifying Mantis Blades',
     system: 'arms',
-    armWeapon: { kind: 'blade' },
+    armWeapon: { ...MANTIS_BLADES, statusChances: { shock: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {
@@ -487,7 +528,7 @@ export const CYBERWARE = [
     id: 'electrifying-monowire',
     name: 'Electrifying Monowire',
     system: 'arms',
-    armWeapon: { kind: null, quickhackSlot: true },
+    armWeapon: { ...MONOWIRE, statusChances: { shock: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -506,7 +547,7 @@ export const CYBERWARE = [
     id: 'gorilla-arms',
     name: 'Gorilla Arms',
     system: 'arms',
-    armWeapon: { kind: 'blunt' },
+    armWeapon: { ...GORILLA_ARMS, statusChances: { bleed: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'body', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -516,7 +557,7 @@ export const CYBERWARE = [
     id: 'mantis-blades',
     name: 'Mantis Blades',
     system: 'arms',
-    armWeapon: { kind: 'blade' },
+    armWeapon: { ...MANTIS_BLADES, statusChances: { bleed: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -526,7 +567,7 @@ export const CYBERWARE = [
     id: 'maxtac-mantis-blades',
     name: 'MaxTac Mantis Blades',
     system: 'arms',
-    armWeapon: { kind: 'blade' },
+    armWeapon: { ...MANTIS_BLADES, statusChances: { bleed: 20 } },
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -536,7 +577,7 @@ export const CYBERWARE = [
     id: 'monowire',
     name: 'Monowire',
     system: 'arms',
-    armWeapon: { kind: null, quickhackSlot: true },
+    armWeapon: { ...MONOWIRE, statusChances: { bleed: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {
@@ -561,7 +602,7 @@ export const CYBERWARE = [
     id: 'thermal-gorilla-arms',
     name: 'Thermal Gorilla Arms',
     system: 'arms',
-    armWeapon: { kind: 'blunt' },
+    armWeapon: { ...GORILLA_ARMS, statusChances: { burn: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -571,7 +612,7 @@ export const CYBERWARE = [
     id: 'thermal-mantis-blades',
     name: 'Thermal Mantis Blades',
     system: 'arms',
-    armWeapon: { kind: 'blade' },
+    armWeapon: { ...MANTIS_BLADES, statusChances: { burn: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'body', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -581,7 +622,7 @@ export const CYBERWARE = [
     id: 'thermal-monowire',
     name: 'Thermal Monowire',
     system: 'arms',
-    armWeapon: { kind: null, quickhackSlot: true },
+    armWeapon: { ...MONOWIRE, statusChances: { burn: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -603,7 +644,7 @@ export const CYBERWARE = [
     id: 'toxic-gorilla-arms',
     name: 'Toxic Gorilla Arms',
     system: 'arms',
-    armWeapon: { kind: 'blunt' },
+    armWeapon: { ...GORILLA_ARMS, statusChances: { poison: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -613,7 +654,7 @@ export const CYBERWARE = [
     id: 'toxic-mantis-blades',
     name: 'Toxic Mantis Blades',
     system: 'arms',
-    armWeapon: { kind: 'blade' },
+    armWeapon: { ...MANTIS_BLADES, statusChances: { poison: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: { attribute: 'cool', bonuses: [{ stat: 'cyberware-damage', perPoint: 0.5 }] },
@@ -623,7 +664,7 @@ export const CYBERWARE = [
     id: 'toxic-monowire',
     name: 'Toxic Monowire',
     system: 'arms',
-    armWeapon: { kind: null, quickhackSlot: true },
+    armWeapon: { ...MONOWIRE, statusChances: { poison: 20 } },
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
     attunement: {

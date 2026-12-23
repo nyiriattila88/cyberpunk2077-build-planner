@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CYBERWARE, type CyberwareData } from './cyberware';
+import { CYBERWARE } from './cyberware';
+import { CYBERWARE_EFFECTS } from './cyberware-effects';
 import { QUICK_ACCESS_ITEMS } from './quick-access';
 import { QUICKHACK_TIERS, QUICKHACKS } from './quickhacks';
 import { WEAPON_MODS } from './weapon-mods';
@@ -14,8 +15,8 @@ import {
 
 // The data keeps its literal types, the checks below compare across the entries.
 const WEAPONS: readonly WeaponData[] = WEAPON_ENTRIES;
-const ARM_WEAPONS = (CYBERWARE as readonly CyberwareData[]).filter(
-  ({ armWeapon }) => armWeapon !== undefined,
+const ARM_WEAPONS = CYBERWARE.flatMap((item) =>
+  'armWeapon' in item ? [{ id: item.id, armWeapon: item.armWeapon }] : [],
 );
 
 // The loaders are never called, only the file names are read, and Vite expands the pattern at build time.
@@ -230,6 +231,49 @@ describe('weapons', () => {
     );
 
     expect(different).toEqual([]);
+  });
+});
+
+describe('arm weapons', () => {
+  it.each(ARM_WEAPONS)(
+    'gives $id the status chance its effect line has at the top tier',
+    (item) => {
+      const EFFECT_WORDS = {
+        bleed: 'to cause bleeding',
+        burn: 'to burn',
+        shock: 'to shock',
+        poison: 'to poison',
+      } as const;
+      const line = CYBERWARE_EFFECTS[item.id].find(({ text }) => text.includes('{chance}% chance'));
+      const [effect] = Object.entries(EFFECT_WORDS)
+        .filter(([, words]) => line?.text.includes(words))
+        .map(([id]) => id);
+
+      expect(item.armWeapon.statusChances).toEqual({
+        [String(effect)]: line?.values?.chance?.at(-1),
+      });
+    },
+  );
+
+  it('gives every variant the numbers of its family', () => {
+    const numbers = ARM_WEAPONS.map(({ id, armWeapon }) => [
+      /gorilla-arms|mantis-blades|monowire/.exec(id)?.[0],
+      [
+        armWeapon.damagePerHit,
+        armWeapon.attacksPerSecond,
+        armWeapon.effectiveRange,
+        armWeapon.staminaCost,
+        armWeapon.armorPenetration,
+      ].join(' '),
+    ]);
+
+    expect(new Set(numbers.map((entry) => entry.join(': ')))).toEqual(
+      new Set([
+        'gorilla-arms: 140 2.1 1.5 9.6 25',
+        'mantis-blades: 120 2.7 2 5.6 25',
+        'monowire: 96 2.1 10 6.4 50',
+      ]),
+    );
   });
 });
 
