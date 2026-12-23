@@ -306,7 +306,7 @@ describe('App', () => {
     await user.hover(painkiller);
     const popup = screen.getByRole('tooltip');
 
-    expect(painkiller.querySelector('image')?.getAttribute('href')).toMatch(/\/painkiller\.png/);
+    expect(painkiller.querySelector('image')?.getAttribute('href')).toMatch(/\/painkiller\.webp/);
     expect(within(popup).getByRole('heading', { name: 'Painkiller' })).toBeInTheDocument();
     expect(popup).toHaveTextContent(/Level 1\//);
   });

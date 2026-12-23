@@ -35,7 +35,7 @@ export function TreeCables({ tree, build }: TreeCablesProps): JSX.Element {
                 top,
                 width: sprite.width,
                 height: sprite.height,
-                backgroundImage: `url("${plannerArtUrl(`cables/${sprite.sheet}-${state}.png`)}")`,
+                backgroundImage: `url("${plannerArtUrl(`cables/${sprite.sheet}-${state}.webp`)}")`,
                 backgroundPosition: `${String(-sprite.x)}px ${String(-sprite.y)}px`,
                 backgroundSize: `${String(sheet.width)}px ${String(sheet.height)}px`,
               }}

@@ -5,7 +5,7 @@ const assetUrl = (path: string): string =>
   `${import.meta.env.BASE_URL}${path}?v=${__IMAGES_HASH__}`;
 
 // White glyphs on a transparent ground: the page colours them through a CSS mask by the tile's state.
-export const perkIconUrl = (id: string): string => assetUrl(`images/perks/${id}.png`);
+export const perkIconUrl = (id: string): string => assetUrl(`images/perks/${id}.webp`);
 
 // The game's attribute emblems and the Relic's sign, in their own colours.
 export const treeIconUrl = (id: string): string => assetUrl(`images/attributes/${id}.png`);
