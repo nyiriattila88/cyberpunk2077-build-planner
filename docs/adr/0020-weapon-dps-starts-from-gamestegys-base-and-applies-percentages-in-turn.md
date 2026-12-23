@@ -2,7 +2,9 @@
 
 - Status: Accepted (2026-12-05). Amended by
   [ADR 0024](0024-a-weapon-gamestegy-does-not-list-gets-a-base-calibrated-from-the-wiki.md) on
-  2026-12-05: a weapon gamestegy does not list gets a base calibrated from the wiki's figures
+  2026-12-05: a weapon gamestegy does not list gets a base calibrated from the wiki's figures, and by
+  [ADR 0040](0040-a-stat-also-shows-its-total-with-each-equipped-weapon-in-hand.md) on 2026-12-23: the
+  weapon's own crit and what its mods always give count too
 - Date: 2026-12-05
 
 ## Context

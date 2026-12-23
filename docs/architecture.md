@@ -108,9 +108,13 @@ same for each weapon in the three weapon slots: gamestegy's base DPS at the weap
 always-on damage and attack speed percentages in turn, the crit expectation last, and the bonuses that
 wait for a situation apart
 ([ADR 0020](adr/0020-weapon-dps-starts-from-gamestegys-base-and-applies-percentages-in-turn.md)).
-Both keep their totals exact, and the display shows every number at its real precision through
-`shownNumber` in `src/planner/shown-number.ts`, which drops only a float's tail: Cool's 1.25% per
-point reads 1.25%, never 1.3%.
+`inHandStats` in `src/build/in-hand-stat.ts` gives a stat's total with each equipped weapon in hand, with
+what the weapon and its fitted mods add from `src/data/in-hand-stats.ts`, and the DPS takes its crit from
+the same place
+([ADR 0040](adr/0040-a-stat-also-shows-its-total-with-each-equipped-weapon-in-hand.md)).
+All keep their totals exact, and the display shows every number with two decimals at most through
+`shownNumber` in `src/planner/shown-number.ts`: Cool's 1.25% per point reads 1.25%, and a DPS of
+266.22657 reads 266.23.
 
 React only ever sees a new build: `useBuild` runs a change on a clone (`apply(draft => ...)`), and
 components get a `BuildView`, which leaves the commands out.

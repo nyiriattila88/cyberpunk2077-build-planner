@@ -44,6 +44,7 @@ file names read as a list of them.
 | [0037](0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md)       | Items a playthrough gives in place of each other exclude each other       |
 | [0038](0038-a-service-worker-keeps-the-sites-files-through-a-release.md)                  | A service worker keeps the site's files through a release                 |
 | [0039](0039-a-backend-would-hold-shared-builds-only.md)                                   | Proposed, not built: a backend would hold shared builds only              |
+| [0040](0040-a-stat-also-shows-its-total-with-each-equipped-weapon-in-hand.md)             | A stat also shows its total with each equipped weapon in hand             |
 
 ## How to write one
 

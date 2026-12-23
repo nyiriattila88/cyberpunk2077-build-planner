@@ -128,12 +128,13 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   its own. The Inventory tab's Remove all keeps the quickhacks: `removeAllInventory` would take them
   too.
 - **A stat number goes into `src/data/stats.ts` with its confidence**, never into a component or
-  `stats-wording.ts`. `src/build/stat-breakdown.ts` turns the data into rows, and its tests pin the
+  `stats-wording.ts`. What a weapon in hand or its fitted mod adds to a stat goes into
+  `src/data/in-hand-stats.ts`, unless it is in the weapon's `modBonuses`, and the tests name a crit in a
+  text that is in neither. `src/build/stat-breakdown.ts` turns the data into rows, and its tests pin the
   owner's gamestegy build (Health 430.5 before the percentages, 381.20775 after) and the measurements
   in docs/data.md. Raise a confidence to `verified` only after an in-game check, and list every open
   value in docs/data.md. The breakdown keeps its total unrounded, and the display shows every number
-  through `shownNumber` in `src/planner/shown-number.ts`, which drops only a float's tail, never real
-  decimals.
+  through `shownNumber` in `src/planner/shown-number.ts`, with two decimals at most.
 - **Assets are served under the base path.** `public/images/` is referenced through
   `import.meta.env.BASE_URL` in `src/planner/asset-urls.ts`, because GitHub Pages serves the site under
   `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id

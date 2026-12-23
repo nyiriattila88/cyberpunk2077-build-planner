@@ -1,6 +1,6 @@
 # ADR 0018: Every stat is broken down in the model into typed rows with a confidence
 
-- Status: Accepted (2026-12-05). Amended on 2026-12-21: the display no longer rounds to one decimal, every number shows at its real precision, see [the amendment](#amendment-2026-12-21-every-number-at-its-real-precision)
+- Status: Accepted (2026-12-05). Amended on 2026-12-21: the display no longer rounds to one decimal, every number shows at its real precision, see [the amendment](#amendment-2026-12-21-every-number-at-its-real-precision). Amended on 2026-12-23: two decimals at most, see [the second amendment](#amendment-2026-12-23-two-decimals-at-most), and by [ADR 0040](0040-a-stat-also-shows-its-total-with-each-equipped-weapon-in-hand.md): a stat also shows its total with each equipped weapon in hand
 - Date: 2026-12-05
 
 ## Context
@@ -89,6 +89,21 @@ The display rounds nowhere else. The rounding left in the code is a game rule, n
 Cyber's cost cut to the nearest point (`Build.cyberwareCost`), an attribute's stat that grows every so
 many points (`stat-breakdown.ts`), and the build code's whole-level digits. The tree's pixel size is
 layout, not a value shown.
+
+## Amendment 2026-12-23: two decimals at most
+
+The real precision of a product is longer than anyone reads: the Weapon DPS list showed 266.22657 and
+205.602976. The owner asked for no more than two decimals on 2026-12-23. `shownNumber` now rounds to two
+and still drops trailing zeros, so those read 266.23 and 205.6, and the owner's Health 381.21.
+
+- **No exact value of the data is lost.** Every per-point and per-step value has two decimals at most, so
+  Cool's 1.25% stays 1.25%, which is what the first amendment was for.
+- **The model stays exact.** Only the display rounds, so a total can differ by a hundredth from the sum of
+  the rows shown above it.
+- A number inside a text is not touched: the "Reload time -0.033 seconds" of a weapon's mod is the wiki's
+  own figure, six stacks of which make 0.2 seconds.
+
+## Sources of the amendments
 
 - `src/data/stats.ts:23,46,780,796@ee79815`
 - `src/build/stat-breakdown.ts:43,89,108,125@ee79815`

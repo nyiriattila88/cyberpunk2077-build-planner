@@ -1,6 +1,8 @@
 # ADR 0035: A weapon's bars hold what its own mod always gives, each with an icon
 
-- Status: Accepted (2026-12-23)
+- Status: Accepted (2026-12-23). Amended by
+  [ADR 0040](0040-a-stat-also-shows-its-total-with-each-equipped-weapon-in-hand.md) on the same day: the
+  weapon's own crit counts into the DPS
 - Date: 2026-12-23
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)

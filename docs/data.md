@@ -845,9 +845,15 @@ source, **guessed** when inferred. The page marks anything below verified as est
 - **Attunement** that reaches a weapon (`ATTUNEMENT_WEAPON_BONUSES`): damage for every weapon and Smart
   or Tech damage for those kinds (likely), ricochet damage for Power weapons on ricochet hits and
   Berserk's damage while it runs. Crit and headshot attunement are stats in `src/data/stats.ts`.
-- **Crit and headshot:** the crit row takes the Stats tab's Crit Chance and Crit Damage plus the
-  always-on parts limited to the weapon, and applies last, as `chance x damage / 100` percent. The
-  weapon's own headshot multiplier and V's Headshot Damage are listed as situational.
+- **Crit and headshot:** the crit row takes the Stats tab's Crit Chance and Crit Damage with the weapon
+  in hand, so with its own mod's and its fitted mods' always-on parts and those limited to the weapon,
+  and applies last, as `chance x damage / 100` percent. The weapon's own headshot multiplier and V's
+  Headshot Damage are listed as situational.
+- **The weapon in hand** (`src/data/in-hand-stats.ts`,
+  [ADR 0040](adr/0040-a-stat-also-shows-its-total-with-each-equipped-weapon-in-hand.md)): what a fitted
+  mod adds to crit, headshots, damage and attack speed at each tier, and what a weapon's own mod adds to
+  them only in a situation, all read from the texts of `src/data/weapon-mods.ts` and
+  `src/data/weapons.ts`.
 - **Left out:** bonuses for fists, Gorilla Arms and other arm cyberware (Solo 20), quickhacks
   (Bioconductor, COX-2), explosions (Pyromania), vehicle weapons (Gearhead) and deflected bullets
   (Bullet Time), none of which is a weapon of `src/data/weapons.ts`.
@@ -864,7 +870,8 @@ Questions still open for the DPS:
    attack speed), Militech Falcon's damage or BioDyne Berserk's attack speed, so they are not in the
    data.
 5. How the weapon's headshot multiplier and the character's combine: gamestegy adds them (1 + 200% +
-   the character's), which the model lists but does not add to the DPS.
+   the character's), which the Stats tab does for each weapon in hand, marked
+   estimated, and which the DPS lists but does not add.
 6. Charge weapons, shotgun pellets and dual wield are not in the DPS yet.
 
 ## A perk opens when

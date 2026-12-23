@@ -1,7 +1,7 @@
 # ADR 0036: Two arm weapons are compared by the melee weapons' numbers
 
-- Status: Accepted (2026-12-23). Amended on the same day, see the amendment below: the arm weapon's own
-  detail and card show the numbers too
+- Status: Accepted (2026-12-23). Amended twice on the same day, see the amendments below: the arm
+  weapon's own detail and card show the numbers too, and an arm weapon is compared with any weapon
 - Date: 2026-12-23
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)
@@ -79,3 +79,21 @@ asked for the bars on its own detail too.
 - **They are measured against the arm weapons,** as in the comparison, so a bar is as long in both places.
 - **The Cyberware tab stays without them.** Its arm list also has the Projectile Launch System, which has
   no such numbers, so the description under the list would change its height from item to item.
+
+## Second amendment (2026-12-23): an arm weapon is compared with any weapon
+
+This record had set a comparison with the weapons of the wheel aside, since each list offers what its
+slot takes. That was the wrong reading of the request: the owner wanted the arm weapons beside the other
+weapons, to see whether Mantis Blades are worth it over a katana.
+
+- **With Compare on, both lists hold the same:** every arm weapon, then every weapon, under the weapon
+  list's filters, with Arm cyberware as one more class. `useWeaponComparison`
+  (`src/planner/use-weapon-comparison.tsx`) gives either list its entries and the panel. Without Compare
+  each list offers what its slot takes, as before.
+- **The arm weapons come first,** where they are seen. After 189 weapons nobody would find them.
+- **Equip works for the slot the list was opened from.** The other kind shows a disabled Equip with
+  "Goes in a weapon slot" or "Goes in the arm cyberware slot", and one the build already holds reads
+  Equipped.
+- **Every bar has one scale,** all the weapons and the arm weapons together (`barScale` in
+  `src/planner/weapon-stats.ts`). An arm weapon's bars are shorter than they were, as a katana's are, and
+  a bar is still as long on a card as in the comparison.
