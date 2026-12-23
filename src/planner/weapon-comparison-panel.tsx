@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from 'react';
 import type { TileRarity } from './slot-tile';
 import { StatIcon } from './stat-icon';
+import { useStatExplanation } from './use-stat-explanation';
 import { compareWeapons, type ComparisonRow } from './weapon-comparison';
 import { StatBar } from './weapon-stat-bars';
 import { weaponStatMaxima, type StatBearer, type WeaponStat } from './weapon-stats';
@@ -113,6 +114,37 @@ function ComparedValue({
   );
 }
 
+// One number of the two weapons, whose label says what the number means on a card of its own.
+function ComparedRow({
+  row,
+  highest,
+}: {
+  readonly row: ComparisonRow;
+  readonly highest: number | undefined;
+}): JSX.Element {
+  const { row: explained, popup } = useStatExplanation(row);
+  return (
+    <tr>
+      <th scope="row" {...explained}>
+        <span className="cmp-stat">
+          <StatIcon stat={row.key} />
+          {row.label}
+        </span>
+      </th>
+      {popup}
+      {(['first', 'second'] as const).map((side) => (
+        <ComparedValue
+          key={side}
+          stat={row[side]}
+          difference={row.differences?.[side] ?? null}
+          standing={standingOf(row, side)}
+          highest={highest}
+        />
+      ))}
+    </tr>
+  );
+}
+
 // The two weapons marked in the weapon list side by side: every number either has, each with both
 // bars, how far apart the two are and the better value marked, then what they do beyond the numbers.
 // Until two are marked it says what to do.
@@ -143,26 +175,7 @@ export function WeaponComparisonPanel({ scale, marked }: WeaponComparisonPanelPr
         </thead>
         <tbody>
           {compareWeapons(first.stats, second.stats).map((row) => (
-            <tr key={row.key}>
-              <th scope="row">
-                <span className="cmp-stat">
-                  <StatIcon stat={row.key} />
-                  {row.label}
-                </span>
-              </th>
-              <ComparedValue
-                stat={row.first}
-                difference={row.differences?.first ?? null}
-                standing={standingOf(row, 'first')}
-                highest={highest.get(row.key)}
-              />
-              <ComparedValue
-                stat={row.second}
-                difference={row.differences?.second ?? null}
-                standing={standingOf(row, 'second')}
-                highest={highest.get(row.key)}
-              />
-            </tr>
+            <ComparedRow key={row.key} row={row} highest={highest.get(row.key)} />
           ))}
           <tr className="cmp-mods">
             <td />

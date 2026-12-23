@@ -488,6 +488,44 @@ describe('App inventory', () => {
     expect(within(comparison()).getByRole('button', { name: 'Equip A-22B Chao' })).toBeEnabled();
   });
 
+  it('says what a compared number means when its label is pointed at', async () => {
+    const { user } = await openTab('Inventory');
+    await user.click(tile(/^Weapon 1: empty/));
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    await user.click(compareBox());
+    await clickWeapons(user, [/^Crimestopper/, /^A-22B Chao/]);
+
+    await user.hover(within(comparison()).getByRole('rowheader', { name: 'Reload' }));
+
+    const explanation = screen.getByText(/^Seconds a reload takes/);
+    expect(explanation.closest('[role="tooltip"]')).toHaveTextContent(/^Reload/);
+  });
+
+  it('greys Pariah and the Chimera mods out with what the build holds in their place', async () => {
+    const build = new Build(catalog);
+    const [first, second] = [inventory.weaponSlot('weapon-1'), inventory.weaponSlot('weapon-2')];
+    build.equipWeapon(first, inventory.weapon('erebus'));
+    build.equipWeapon(second, inventory.weapon('nekomata'));
+    build.fitMod(second, 'mod-1', inventory.mod('wallpuncher'));
+    build.equipWeapon(inventory.weaponSlot('weapon-3'), inventory.weapon('liberty'));
+    const { user } = await openTab('Inventory', codec.encode(build));
+    const reasonOf = (list: RegExp, name: RegExp) =>
+      within(picker(list)).getByRole('button', { name }).querySelector('.inv-item-reason')
+        ?.textContent;
+
+    await user.click(tile(/^Weapon 3: Liberty/));
+    await user.click(screen.getByRole('button', { name: 'Change weapon' }));
+    const pariah = reasonOf(/^Weapons for Weapon 3/, /^Pariah/);
+    await user.click(tile(/^Weapon 3: Liberty/));
+    await user.click(tile(/^Mod 1: empty/));
+    const firecracker = reasonOf(/^Mods for /, /^Firecracker/);
+
+    expect([pariah, firecracker]).toEqual([
+      'Not with Erebus on Weapon 1',
+      'Not with Wallpuncher on Weapon 2',
+    ]);
+  });
+
   it('equips a compared weapon with its Equip button, closes the list and changes the build code', async () => {
     const build = new Build(catalog);
     build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('crimestopper'));

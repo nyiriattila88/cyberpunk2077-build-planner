@@ -1,5 +1,7 @@
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -13,6 +15,11 @@ import { placePopup } from './popup-placement';
 
 // How long a popup stays after the pointer leaves its element, long enough to cross the gap to it.
 const HIDE_DELAY_MS = 150;
+
+const InsidePopup = createContext(false);
+
+// Whether the caller is rendered on a card, whose content opens no card of its own.
+export const useInsidePopup = (): boolean => useContext(InsidePopup);
 
 // What the element a popup describes spreads onto itself. An element with a click of its own sets its
 // `onClick` after the spread, so a tap on a touch screen runs that and the popup keeps to hover and
@@ -170,7 +177,7 @@ export function usePopup(content: (() => ReactNode) | undefined): {
             if (event.pointerType !== 'touch') hideSoon();
           }}
         >
-          {content()}
+          <InsidePopup value={true}>{content()}</InsidePopup>
         </div>,
         document.body,
       ),

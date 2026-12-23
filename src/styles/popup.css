@@ -138,6 +138,16 @@
   align-items: baseline;
 }
 
+/* A number's row that opens the card saying what the number means. */
+.stat-explained {
+  cursor: help;
+}
+
+.stat-explained:hover .stat-icon,
+.stat-explained:focus-visible .stat-icon {
+  color: var(--yellow);
+}
+
 /* The sign of a number, in front of its label and its bar. */
 .stat-icon {
   width: 20px;
