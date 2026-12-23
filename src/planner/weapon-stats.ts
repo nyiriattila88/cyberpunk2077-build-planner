@@ -1,3 +1,4 @@
+import type { Catalog } from '../catalog/catalog';
 import type { Weapon } from '../catalog/inventory-catalog';
 import type { StatusEffect, WeaponModBonus } from '../data/weapons';
 import { signed } from './signed-number';
@@ -172,6 +173,13 @@ export function absentStat(key: WeaponStatKey): WeaponStat | null {
   if (row === undefined || row.unit === 'plain' || row.unit === 'seconds') return null;
   return statOf(row, 0);
 }
+
+// Every weapon and arm weapon, which every bar is measured against, so a bar is as long on a card as
+// in a comparison of the two.
+export const barScale = (catalog: Catalog): readonly StatBearer[] => [
+  ...catalog.inventory.weapons,
+  ...catalog.cyberware.armWeapons.flatMap(({ armWeapon }) => armWeapon ?? []),
+];
 
 // The highest of each number over the weapons, which a bar of that number is measured against. A
 // chance is measured against 100%, so its bar shows the chance itself, not how rare a higher one is.

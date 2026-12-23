@@ -416,7 +416,7 @@ describe('App arm cyberware in the weapon row', () => {
     await user.click(armEntry(/^Gorilla Arms/));
     await user.click(armEntry(/^Toxic Monowire/));
 
-    expect(hint).toBe('Pick two weapons to compare them.');
+    expect(hint).toBe('Pick two weapons to compare them, guns, melee and arm weapons alike.');
     expect(comparedNames()).toEqual(['Gorilla Arms', 'Toxic Monowire']);
     expect(comparedValues('Damage per hit')).toEqual(['140(+44)', '96(-44)']);
     expect(comparedValues('Attacks per second')).toEqual(['2.1', '2.1']);
@@ -425,6 +425,51 @@ describe('App arm cyberware in the weapon row', () => {
     expect(comparison()).toHaveTextContent('+6 Body in attribute checks.');
     expect(comparison()).toHaveTextContent('Technical Ability Attuned');
     expect(shown).toEqual(before);
+  });
+
+  it('compares the installed arm weapon with a weapon of the wheel, which this slot does not take', async () => {
+    const { user, shown } = await openTab('Inventory', withArms('mantis-blades'));
+    const before = [...shown];
+    await user.click(armTile());
+    await user.click(screen.getByRole('button', { name: 'Change arm weapon' }));
+    await user.click(compareBox());
+
+    await user.type(within(armPicker()).getByRole('searchbox', { name: 'Search weapons' }), 'kata');
+    await user.click(armEntry(/^Katana/));
+
+    expect(comparedNames()).toEqual(['Mantis Blades', 'Katana']);
+    expect(comparison()).toHaveTextContent('Arm cyberware · Blade');
+    expect(within(comparison()).getByRole('button', { name: 'Equip Katana' })).toBeDisabled();
+    expect(comparison()).toHaveTextContent('Goes in a weapon slot');
+    expect(shown).toEqual(before);
+  });
+
+  it("lists the arm weapons in a weapon slot's comparison, narrowed to them by their class", async () => {
+    const { user } = await openTab('Inventory', withArms('monowire'));
+    await user.click(screen.getByRole('button', { name: /^Weapon 1: empty/ }));
+    const list = screen.getByRole('region', { name: 'Weapons for Weapon 1' });
+    const names = () =>
+      [...list.querySelectorAll('.inv-item-name')].map((name) => name.firstChild?.textContent);
+    const offered = names().includes('Monowire');
+
+    await user.click(within(list).getByRole('checkbox', { name: 'Compare' }));
+    await user.click(within(list).getByRole('button', { name: /^Weapon class/ }));
+    await user.click(screen.getByRole('checkbox', { name: 'Arm cyberware' }));
+    await user.keyboard('{Escape}');
+    const narrowed = names();
+    await user.click(within(list).getByRole('button', { name: /^Monowire/ }));
+    await user.click(within(list).getByRole('button', { name: /^Gorilla Arms/ }));
+
+    expect(offered).toBe(false);
+    expect(narrowed).toEqual(catalog.cyberware.armWeapons.map(({ name }) => name));
+    expect(comparedNames()).toEqual(['Monowire', 'Gorilla Arms']);
+    expect(within(comparison()).getByRole('button', { name: 'Equipped' })).toBeDisabled();
+    expect(comparison()).toHaveTextContent('Goes in the arm cyberware slot');
+
+    await user.click(within(list).getByRole('checkbox', { name: 'Compare' }));
+
+    expect(names()).toContain('Katana');
+    expect(names()).not.toContain('Monowire');
   });
 
   it('starts Compare with the installed arm weapon and installs the other one with its Equip button', async () => {
@@ -484,7 +529,7 @@ describe('App arm cyberware in the weapon row', () => {
     ]);
   });
 
-  it("measures an arm weapon's bars against the other arm weapons, as the comparison does", async () => {
+  it("measures an arm weapon's bars against every weapon, as a weapon's own bars are", async () => {
     const { user } = await openTab('Inventory', withArms('monowire'));
 
     await user.click(armTile());
@@ -493,7 +538,7 @@ describe('App arm cyberware in the weapon row', () => {
       Math.round(Number.parseFloat(bar.style.width)),
     );
 
-    expect(lengths).toEqual([69, 78, 100, 67, 100, 20]);
+    expect(lengths).toEqual([7, 11, 11, 40, 50, 20]);
   });
 
   it("shows the arm weapon's card while the pointer is on its tile, without the stamina cost", async () => {

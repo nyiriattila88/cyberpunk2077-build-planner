@@ -3,45 +3,29 @@ import type { Build, BuildView, InstalledCyberware } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
 import { effectsAt } from '../catalog/effect-lines';
-import type { ArmWeapon, Tier } from '../data/cyberware';
+import type { Tier } from '../data/cyberware';
 import { ArmQuickhackFacts, ArmQuickhackSection } from './arm-quickhack';
-import { armWeaponIconUrl, cyberwareIconUrl } from './asset-urls';
+import { armWeaponIconUrl } from './asset-urls';
 import { CyberwareDetails } from './cyberware-picker';
 import { cyberwareTile } from './cyberware-tile';
-import {
-  ATTUNED,
-  attunementTexts,
-  BETWEEN_TIERS,
-  blockReason,
-  EFFECTS_HEADING,
-} from './cyberware-wording';
+import { ATTUNED, attunementTexts, BETWEEN_TIERS, EFFECTS_HEADING } from './cyberware-wording';
 import { EffectLineList } from './effect-line-list';
 import { ARM_WEAPON_TILE_ID, PICK_WEAPON_ID } from './inventory-ids';
 import {
   ARM_WEAPON,
   armWeaponRemoveLabel,
   armWeaponTileLabel,
-  capacityNote,
   INSTALLED_CYBERWARE_NOTE,
-  weaponKindLabel,
 } from './inventory-wording';
-import { ListPicker, type PickerEntry } from './list-picker';
 import { SlotTile, type TileContent } from './slot-tile';
-import { tierRarity } from './tile-rarity';
-import { useComparison } from './use-comparison';
-import { CompareBox, WeaponComparisonPanel, type ComparedWeapon } from './weapon-comparison-panel';
 import { WeaponStatBars } from './weapon-stat-bars';
-import { DETAIL_ONLY_STATS, type WeaponStatKey } from './weapon-stats';
+import { barScale, DETAIL_ONLY_STATS, type WeaponStatKey } from './weapon-stats';
 
 type Change = (change: (draft: Build) => void) => void;
 
-// The numbers of every arm weapon, which the bars are measured against.
-const armWeaponStats = (catalog: Catalog): readonly ArmWeapon[] =>
-  catalog.cyberware.armWeapons.flatMap(({ armWeapon }) => armWeapon ?? []);
-
 // An arm weapon as the Cyberware tab describes it, with its numbers as a weapon's bars, those in
 // `leaveOut` aside.
-function ArmWeaponDescription({
+export function ArmWeaponDescription({
   catalog,
   build,
   item,
@@ -57,11 +41,7 @@ function ArmWeaponDescription({
   return (
     <CyberwareDetails catalog={catalog} build={build} item={item} tier={tier}>
       {item.armWeapon !== null && (
-        <WeaponStatBars
-          weapon={item.armWeapon}
-          weapons={armWeaponStats(catalog)}
-          leaveOut={leaveOut}
-        />
+        <WeaponStatBars weapon={item.armWeapon} weapons={barScale(catalog)} leaveOut={leaveOut} />
       )}
     </CyberwareDetails>
   );
@@ -150,7 +130,7 @@ export function ArmWeaponCard({
 }
 
 // An arm weapon's effects and attunement, for a short look beside another one.
-function ArmWeaponFacts({
+export function ArmWeaponFacts({
   catalog,
   item,
   tier,
@@ -179,112 +159,6 @@ function ArmWeaponFacts({
         </div>
       )}
     </div>
-  );
-}
-
-const kindText = ({ kind }: ArmWeapon): string =>
-  [ARM_WEAPON.slot, ...(kind === null ? [] : [weaponKindLabel(kind)])].join(' · ');
-
-// Every arm weapon, greyed with the reason the build cannot install it, worded as on the Cyberware
-// tab. One click installs one in place of what the arms hold, one click on the installed one takes it
-// out, and either goes back to the detail. With Compare on a click marks one instead, and the panel
-// under the list compares the two marked, as in the weapon list.
-export function ArmWeaponPicker({
-  catalog,
-  build,
-  slot,
-  onChange,
-  onClose,
-}: {
-  readonly catalog: Catalog;
-  readonly build: BuildView;
-  readonly slot: CyberwareSlot;
-  readonly onChange: Change;
-  readonly onClose: () => void;
-}): JSX.Element {
-  const { armWeapons } = catalog.cyberware;
-  const armed = build.armWeapon()?.item ?? null;
-  const { comparing, marked, setComparing, mark } = useComparison(armed);
-  const blocked = (item: Cyberware): string | null => {
-    const block = item === armed ? null : build.installBlock(slot, item);
-    return block === null ? null : blockReason(catalog, block);
-  };
-  const install = (item: Cyberware): void => {
-    onChange((draft) => {
-      draft.install(slot, item);
-    });
-    onClose();
-  };
-  const entries = armWeapons.map((item): PickerEntry => ({
-    key: item.id,
-    name: item.name,
-    picture: cyberwareIconUrl(item.id),
-    note: capacityNote(build.cyberwareCost(item)),
-    iconic: item.iconic === true,
-    // Comparing puts nothing in, so it takes an item the build cannot.
-    reason: comparing ? null : blocked(item),
-    current: comparing ? marked.includes(item) : item === armed,
-    details: (
-      <ArmWeaponDescription
-        catalog={catalog}
-        build={build}
-        item={item}
-        tier={build.installTier(item)}
-      />
-    ),
-    onPick: () => {
-      if (comparing) {
-        mark(item);
-      } else if (item === armed) {
-        onChange((draft) => {
-          draft.remove(slot);
-        });
-        onClose();
-      } else {
-        install(item);
-      }
-    },
-  }));
-  const compared = marked.flatMap((item): readonly ComparedWeapon[] => {
-    if (item.armWeapon === null) return [];
-    const tier = build.installTier(item);
-    return [
-      {
-        id: item.id,
-        name: item.name,
-        picture: armWeaponIconUrl(item.id),
-        rarity: tierRarity(tier),
-        kind: kindText(item.armWeapon),
-        stats: item.armWeapon,
-        facts: <ArmWeaponFacts catalog={catalog} item={item} tier={tier} />,
-        equipped: item === armed,
-        blocked: blocked(item),
-        onEquip: () => {
-          install(item);
-        },
-      },
-    ];
-  });
-  return (
-    <ListPicker
-      id="inv-picker"
-      label={ARM_WEAPON.picker}
-      title={ARM_WEAPON.slot}
-      shape="square"
-      // The comparison takes the details' place under the list, so they move onto a card.
-      details={comparing ? 'beside' : 'under'}
-      entries={entries}
-      onClose={onClose}
-      panel={
-        comparing ? (
-          <WeaponComparisonPanel scale={armWeaponStats(catalog)} marked={compared} />
-        ) : undefined
-      }
-    >
-      <div className="inv-filters">
-        <CompareBox checked={comparing} onChange={setComparing} />
-      </div>
-    </ListPicker>
   );
 }
 

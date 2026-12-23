@@ -5,7 +5,8 @@ import type { CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
 import type { ModSocketId } from '../data/inventory-slots';
 import { ArmQuickhackPicker } from './arm-quickhack';
-import { ArmWeaponCard, ArmWeaponDetail, ArmWeaponPicker } from './arm-weapon';
+import { ArmWeaponCard, ArmWeaponDetail } from './arm-weapon';
+import { ArmWeaponPicker } from './arm-weapon-picker';
 import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { CyberwareDetails } from './cyberware-picker';
 import { cyberwareTile } from './cyberware-tile';
@@ -34,6 +35,7 @@ import { useSlotMove } from './slot-move';
 import { SlotTile, type TileContent, type TileDrag } from './slot-tile';
 import { tierRarity } from './tile-rarity';
 import { WeaponDetail } from './weapon-detail';
+import { barScale } from './weapon-stats';
 
 type InventoryTabProps = {
   readonly catalog: Catalog;
@@ -405,7 +407,7 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
             <WeaponDetail
               build={build}
               slot={place.slot}
-              weapons={catalog.inventory.weapons}
+              weapons={barScale(catalog)}
               onChange={onChange}
               onPickWeapon={() => {
                 setPicking({ kind: 'weapon' });

@@ -2,15 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { Weapon } from '../catalog/inventory-catalog';
 import {
+  filterArmWeapons,
   filterWeapons,
+  NO_WEAPON_FILTER,
   offeredGunKinds,
   openingWeaponChoice,
+  withGroups,
+  withoutArmWeapons,
   type WeaponFilter,
 } from './weapon-filter';
 
-const { weapons } = createGameCatalog().inventory;
+const { cyberware, inventory } = createGameCatalog();
+const { weapons } = inventory;
+const { armWeapons } = cyberware;
 
-const NO_FILTER: WeaponFilter = { groups: [], kinds: [], iconicOnly: false, query: '' };
+const NO_FILTER: WeaponFilter = NO_WEAPON_FILTER;
 
 const ids = (list: readonly Weapon[]): readonly string[] => list.map((weapon) => weapon.id);
 
@@ -73,6 +79,53 @@ describe('filterWeapons', () => {
     const shown = filterWeapons(weapons, { ...NO_FILTER, query: '  CRIME ' });
 
     expect(ids(shown)).toEqual(['crimestopper']);
+  });
+});
+
+describe('filterArmWeapons', () => {
+  const names = (filter: Partial<WeaponFilter>) =>
+    filterArmWeapons(armWeapons, { ...NO_FILTER, ...filter }).map(({ name }) => name);
+
+  it('lets every arm weapon through when nothing is chosen, or their group beside another', () => {
+    const every = armWeapons.map(({ name }) => name);
+
+    expect([names({}), names({ groups: ['pistol', 'arm-cyberware'], kinds: ['tech'] })]).toEqual([
+      every,
+      every,
+    ]);
+  });
+
+  it('hides them when another group or a gun kind alone is chosen', () => {
+    expect([names({ groups: ['blade'] }), names({ kinds: ['power'] })]).toEqual([[], []]);
+  });
+
+  it('narrows them to the iconic ones and to a name', () => {
+    expect(names({ iconicOnly: true })).toEqual(
+      armWeapons.filter(({ iconic }) => iconic === true).map(({ name }) => name),
+    );
+    expect(names({ query: 'mono' })).toEqual(
+      armWeapons.map(({ name }) => name).filter((name) => name.endsWith('Monowire')),
+    );
+  });
+});
+
+describe('withGroups', () => {
+  it('drops a gun kind the new groups do not have', () => {
+    const filter = { ...NO_FILTER, kinds: ['smart', 'power'] } as const;
+
+    expect(withGroups(weapons, filter, ['revolver'])).toEqual({
+      ...NO_FILTER,
+      groups: ['revolver'],
+      kinds: ['power'],
+    });
+  });
+});
+
+describe('withoutArmWeapons', () => {
+  it('keeps the other groups and the rest of the filter', () => {
+    const filter = { ...NO_FILTER, groups: ['arm-cyberware', 'blade'], query: 'x' } as const;
+
+    expect(withoutArmWeapons(filter)).toEqual({ ...NO_FILTER, groups: ['blade'], query: 'x' });
   });
 });
 

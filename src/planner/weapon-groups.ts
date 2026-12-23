@@ -3,9 +3,12 @@ import { GUN_KINDS, type GunKind, type WeaponClass, type WeaponKind } from '../d
 
 export type MeleeKind = Exclude<WeaponKind, GunKind>;
 
+// The arm weapons, a group of their own, which only a comparison offers beside the weapons.
+export const ARM_WEAPON_GROUP = 'arm-cyberware' as const;
+
 // What the weapon list's first filter offers, as the wiki sorts the weapons: a gun by its class, a
 // melee weapon by its kind alone, so a throwing knife and a throwing axe are both Throwable.
-export type WeaponGroup = WeaponClass | MeleeKind;
+export type WeaponGroup = WeaponClass | MeleeKind | typeof ARM_WEAPON_GROUP;
 
 export const isGunKind = (kind: WeaponKind): kind is GunKind =>
   GUN_KINDS.some((gun) => gun === kind);

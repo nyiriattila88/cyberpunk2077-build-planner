@@ -203,6 +203,12 @@ export const ARM_WEAPON = {
   change: 'Change arm weapon',
 } as const;
 
+// Why a compared weapon cannot be equipped from a list: its place is another slot than the list's.
+export const OTHER_SLOT = {
+  weapon: 'Goes in a weapon slot',
+  armWeapon: 'Goes in the arm cyberware slot',
+} as const;
+
 // "Arm cyberware: Mantis Blades, installed cyberware", or "Arm cyberware: empty" without one.
 export const armWeaponTileLabel = (cyberware: Cyberware | null): string =>
   cyberware === null ? `${ARM_WEAPON.slot}: empty` : installedLabel(ARM_WEAPON.slot, cyberware);

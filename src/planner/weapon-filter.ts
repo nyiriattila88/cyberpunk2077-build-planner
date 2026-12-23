@@ -1,8 +1,9 @@
+import type { Cyberware } from '../catalog/cyberware-catalog';
 import type { Weapon, WeaponSlot } from '../catalog/inventory-catalog';
 import { DUAL_WIELD } from '../data/inventory-slots';
 import { GUN_KINDS, type GunKind } from '../data/weapons';
 import { nameMatches } from './name-search';
-import { isGunKind, weaponGroupOf, type WeaponGroup } from './weapon-groups';
+import { ARM_WEAPON_GROUP, isGunKind, weaponGroupOf, type WeaponGroup } from './weapon-groups';
 
 // What the weapon list is narrowed to. An empty choice of groups or kinds lets every weapon through.
 export type WeaponFilter = {
@@ -10,6 +11,13 @@ export type WeaponFilter = {
   readonly kinds: readonly GunKind[];
   readonly iconicOnly: boolean;
   readonly query: string;
+};
+
+export const NO_WEAPON_FILTER: WeaponFilter = {
+  groups: [],
+  kinds: [],
+  iconicOnly: false,
+  query: '',
 };
 
 // The groups and kinds a slot's weapon list opens with: a secondary weapon's preset to the guns dual
@@ -32,6 +40,17 @@ export function offeredGunKinds(
   return GUN_KINDS.filter((kind) => grouped.some((weapon) => weapon.kind === kind));
 }
 
+// The filter with other groups chosen. A gun kind the new groups do not have goes, since it would hide
+// every gun of theirs.
+export function withGroups(
+  weapons: readonly Weapon[],
+  filter: WeaponFilter,
+  groups: readonly WeaponGroup[],
+): WeaponFilter {
+  const offered = offeredGunKinds(weapons, groups);
+  return { ...filter, groups, kinds: filter.kinds.filter((kind) => offered.includes(kind)) };
+}
+
 // The weapons of any chosen group whose kind is any chosen kind, iconic when asked and with the search
 // in their name, in list order. The kinds are gun kinds, so a melee weapon stays in only when its group
 // was chosen: with no group chosen, a chosen kind shows guns alone.
@@ -44,5 +63,22 @@ export function filterWeapons(weapons: readonly Weapon[], filter: WeaponFilter):
         (isGunKind(weapon.kind) ? kinds.includes(weapon.kind) : groups.length > 0)) &&
       (!iconicOnly || weapon.iconic) &&
       nameMatches(weapon.name, query),
+  );
+}
+
+export const withoutArmWeapons = (filter: WeaponFilter): WeaponFilter => ({
+  ...filter,
+  groups: filter.groups.filter((group) => group !== ARM_WEAPON_GROUP),
+});
+
+// The arm weapons the same filter lets through: a chosen gun kind or another group hides them.
+export function filterArmWeapons(
+  items: readonly Cyberware[],
+  { groups, kinds, iconicOnly, query }: WeaponFilter,
+): readonly Cyberware[] {
+  const chosen = groups.length === 0 ? kinds.length === 0 : groups.includes(ARM_WEAPON_GROUP);
+  if (!chosen) return [];
+  return items.filter(
+    (item) => (!iconicOnly || item.iconic === true) && nameMatches(item.name, query),
   );
 }

@@ -6,6 +6,13 @@ import { compareWeapons, type ComparisonRow } from './weapon-comparison';
 import { StatBar } from './weapon-stat-bars';
 import { weaponStatMaxima, type StatBearer, type WeaponStat } from './weapon-stats';
 
+// What the Equip button of a compared weapon does: nothing for one the build holds already, says why
+// the slot does not take it, or puts it in.
+export type EquipOffer =
+  | { readonly kind: 'equipped' }
+  | { readonly kind: 'refused'; readonly reason: string }
+  | { readonly kind: 'free'; readonly equip: () => void };
+
 // A weapon or an arm weapon as the comparison shows it.
 export type ComparedWeapon = {
   readonly id: string;
@@ -18,15 +25,11 @@ export type ComparedWeapon = {
   readonly stats: StatBearer;
   // What it does beyond its numbers.
   readonly facts: ReactNode;
-  // Whether the slot holds it, so there is nothing to equip.
-  readonly equipped: boolean;
-  // Why the build cannot take it, or null when Equip puts it in.
-  readonly blocked: string | null;
-  readonly onEquip: () => void;
+  readonly offer: EquipOffer;
 };
 
 type WeaponComparisonPanelProps = {
-  // Every weapon of the list, which the bars are measured against.
+  // The weapons the bars are measured against.
   readonly scale: readonly StatBearer[];
   // The weapons marked for comparison, the one marked first first.
   readonly marked: readonly ComparedWeapon[];
@@ -57,12 +60,13 @@ export function CompareBox({
 // A compared weapon's column head: its picture, its name in its tier's colour, its class and type,
 // and the button that equips it, disabled with the reason when the build cannot take it.
 function ComparedHead({ weapon }: { readonly weapon: ComparedWeapon }): JSX.Element {
+  const { offer } = weapon;
   return (
     <th scope="col">
       <img src={weapon.picture} alt="" width="160" height="80" />
       <span className={`cmp-name ${weapon.rarity}`}>{weapon.name}</span>
       <span className="cmp-kind">{weapon.kind}</span>
-      {weapon.equipped ? (
+      {offer.kind === 'equipped' ? (
         <button type="button" disabled>
           Equipped
         </button>
@@ -70,13 +74,13 @@ function ComparedHead({ weapon }: { readonly weapon: ComparedWeapon }): JSX.Elem
         <button
           type="button"
           aria-label={`Equip ${weapon.name}`}
-          disabled={weapon.blocked !== null}
-          onClick={weapon.onEquip}
+          disabled={offer.kind === 'refused'}
+          onClick={offer.kind === 'free' ? offer.equip : undefined}
         >
           Equip
         </button>
       )}
-      {weapon.blocked !== null && <span className="cmp-reason">{weapon.blocked}</span>}
+      {offer.kind === 'refused' && <span className="cmp-reason">{offer.reason}</span>}
     </th>
   );
 }
@@ -155,7 +159,7 @@ export function WeaponComparisonPanel({ scale, marked }: WeaponComparisonPanelPr
       <section className="cmp" aria-label="Weapon comparison">
         <p className="hint">
           {first === undefined
-            ? 'Pick two weapons to compare them.'
+            ? 'Pick two weapons to compare them, guns, melee and arm weapons alike.'
             : `${first.name} is marked. Pick one more weapon to compare it with.`}
         </p>
       </section>

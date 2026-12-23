@@ -24,7 +24,7 @@ import { QuickhackDetails } from './quickhack-details';
 import { tierRarity } from './tile-rarity';
 import { WeaponModFacts } from './weapon-facts';
 import { WeaponStatBars } from './weapon-stat-bars';
-import { DETAIL_ONLY_STATS } from './weapon-stats';
+import { barScale, DETAIL_ONLY_STATS } from './weapon-stats';
 
 export function PerkCard({
   perk,
@@ -86,11 +86,7 @@ export function WeaponCard({
           </p>
         </div>
       </div>
-      <WeaponStatBars
-        weapon={weapon}
-        weapons={catalog.inventory.weapons}
-        leaveOut={DETAIL_ONLY_STATS}
-      />
+      <WeaponStatBars weapon={weapon} weapons={barScale(catalog)} leaveOut={DETAIL_ONLY_STATS} />
       <WeaponModFacts weapon={weapon} />
       {children}
     </div>

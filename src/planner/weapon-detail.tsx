@@ -1,6 +1,6 @@
 import type { JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
-import type { Weapon, WeaponSlot } from '../catalog/inventory-catalog';
+import type { WeaponSlot } from '../catalog/inventory-catalog';
 import { MOD_SOCKETS, type ModSocketId } from '../data/inventory-slots';
 import type { WeaponTier } from '../data/weapons';
 import { modIconUrl, weaponIconUrl } from './asset-urls';
@@ -19,12 +19,13 @@ import { SlotTile, type TileContent } from './slot-tile';
 import { modRarity, tierRarity } from './tile-rarity';
 import { WeaponFacts } from './weapon-facts';
 import { WeaponStatBars } from './weapon-stat-bars';
+import type { StatBearer } from './weapon-stats';
 
 type WeaponDetailProps = {
   readonly build: BuildView;
   readonly slot: WeaponSlot;
-  // Every weapon, which the bars are measured against.
-  readonly weapons: readonly Weapon[];
+  // The weapons the bars are measured against.
+  readonly weapons: readonly StatBearer[];
   readonly onChange: (change: (draft: Build) => void) => void;
   readonly onPickWeapon: () => void;
   readonly onPickMod: (socket: ModSocketId) => void;
