@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.32 - 2026-12-23
+
+- An arm weapon is compared with any weapon: with Compare on, the weapon list and the arm weapon list
+  both hold every weapon and every arm weapon.
+- Crit Chance, Crit Damage and Headshot Damage also show their total with each equipped weapon in hand,
+  with the weapon's own bonus, such as Cheetah's 50% Crit Damage, and its mods'.
+- The crits a weapon or its mod gives only in a situation, such as Cheetah's within 10 m, are listed
+  among the stat's situations.
+- The DPS counts the weapon's own crit and what its mods always give.
+- Every number shows two decimals at most.
+
 ## 0.7.31 - 2026-12-23
 
 - One of Hackatomy, Severance, Wallpuncher and Firecracker goes into a build, and one of Erebus, Pariah
