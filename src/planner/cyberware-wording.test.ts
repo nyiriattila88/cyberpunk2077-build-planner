@@ -81,6 +81,11 @@ describe('cyberware wording', () => {
         slot: slot('frontal-cortex-1'),
       }),
       blockReason(catalog, { kind: 'excluded', by: item('smart-link'), slot: slot('hands-1') }),
+      blockReason(catalog, {
+        kind: 'excluded-by-weapon',
+        by: catalog.inventory.weapon('erebus'),
+        slot: catalog.inventory.weaponSlot('weapon-1'),
+      }),
       blockReason(catalog, { kind: 'capacity', short: 12 }),
     ];
 
@@ -91,6 +96,7 @@ describe('cyberware wording', () => {
       'In Frontal Cortex slot 2',
       'Not with Camillo RAM Manager',
       'Not with Smart Link',
+      'Not with Erebus on Weapon 1',
       '12 capacity short',
     ]);
   });

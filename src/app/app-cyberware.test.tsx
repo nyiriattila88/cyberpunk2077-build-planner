@@ -387,6 +387,18 @@ describe('App cyberware', () => {
     expect(newton).toHaveTextContent('Not with Axolotl');
   });
 
+  it('marks Militech Canto as one a playthrough gives in place of the Erebus the build holds', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(catalog.inventory.weaponSlot('weapon-1'), catalog.inventory.weapon('erebus'));
+    const { user } = await openCyberware(codec.encode(build));
+
+    await user.click(slotButton(/^Operating System: empty/));
+
+    expect(within(picker()).getByRole('button', { name: /^Militech Canto/ })).toHaveTextContent(
+      'Not with Erebus on Weapon 1',
+    );
+  });
+
   it('marks the smart link tattoos in the second Hands slot as ones the game does not take beside Smart Link', async () => {
     const build = maxedBuild(catalog);
     raiseTo(build, 'technical-ability', ATTRIBUTE_RANGE.max);

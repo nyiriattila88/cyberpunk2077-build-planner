@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createGameCatalog } from '../catalog/game-catalog';
+import { createCatalog } from '../catalog/catalog';
+import { createGameCatalog, GAME_INVENTORY, GAME_SOURCES } from '../catalog/game-catalog';
 import type { CyberwareId } from '../data/cyberware';
 import type { SlotId } from '../data/cyberware-slots';
 import type { ModSocketId, WeaponSlotId } from '../data/inventory-slots';
@@ -16,6 +17,11 @@ import { createBuildCodec } from './build-code';
 
 const catalog = createGameCatalog();
 const codec = createBuildCodec(catalog);
+// The planner up to 0.7.30, which let the items a playthrough gives in place of each other in together.
+const lenientCatalog = createCatalog({
+  ...GAME_SOURCES,
+  inventory: { ...GAME_INVENTORY, modChoices: [], weaponChoices: [] },
+});
 const slot = (id: SlotId) => catalog.cyberware.slot(id);
 const item = (id: CyberwareId) => catalog.cyberware.item(id);
 const weaponSlot = (id: WeaponSlotId) => catalog.inventory.weaponSlot(id);
@@ -1246,6 +1252,104 @@ describe('createBuildCodec', () => {
     );
     expect(once.map(opened)).toEqual(once.map(() => codec.encode(expected)));
     expect(once[0]).toBe(codec.encode(expected));
+  });
+
+  // Planners up to 0.7.30 let these in together, and their links are out there. The earlier digit wins.
+  it('opens a code of every layout holding Erebus and Pariah with the later one left out', () => {
+    const muzzles = catalog.inventory.mods.filter((mod) => mod.slot === 'muzzle');
+    const silencer = BigInt(muzzles.indexOf(catalog.inventory.mod('cs-1-taipan')) + 1);
+    // Weapon 1's Liberty with its silencer makes room for the first weapon, and Weapon 2 holds the other.
+    const pair = ({ mark, value, tier }: SmallArmedLayout, first: WeaponId, second: WeaponId) =>
+      codeOf(
+        value +
+          (weaponNumber(first) - weaponNumber('liberty') - 256n * tier * 32n * silencer) *
+            weaponDigit('weapon-1', tier) +
+          weaponNumber(second) * weaponDigit('weapon-2', tier),
+        mark,
+      );
+    const holding = (first: WeaponId, second: WeaponId | null): string => {
+      const build = smallArmedBuild();
+      build.removeMod(weaponSlot('weapon-1'), 'muzzle');
+      build.equipWeapon(weaponSlot('weapon-1'), catalog.inventory.weapon(first));
+      if (second !== null)
+        build.equipWeapon(weaponSlot('weapon-2'), catalog.inventory.weapon(second));
+      return codec.encode(build);
+    };
+
+    const decoded = SMALL_ARMED_LAYOUTS.map((layout) => [
+      opened(pair(layout, 'erebus', 'pariah')),
+      opened(pair(layout, 'pariah', 'erebus')),
+      opened(pair(layout, 'erebus', 'liberty')),
+    ]);
+
+    expect(decoded).toEqual(
+      SMALL_ARMED_LAYOUTS.map(() => [
+        holding('erebus', null),
+        holding('pariah', null),
+        holding('erebus', 'liberty'),
+      ]),
+    );
+  });
+
+  it('opens a code holding Militech Canto and Erebus or Pariah with the weapons left out', () => {
+    const withWeapons = (ids: readonly WeaponId[], from = catalog): Build => {
+      const build = new Build(from);
+      build.install(
+        from.cyberware.slot('operating-system-1'),
+        from.cyberware.item('militech-canto'),
+      );
+      from.inventory.weaponSlots.forEach((each, index) => {
+        const id = ids[index];
+        if (id !== undefined) build.equipWeapon(each, from.inventory.weapon(id));
+      });
+      return build;
+    };
+    const written = createBuildCodec(lenientCatalog).encode(
+      withWeapons(['erebus', 'liberty', 'pariah'], lenientCatalog),
+    );
+
+    const decoded = codec.decode(written);
+
+    expect(decoded?.installed(OS)?.item.id).toBe('militech-canto');
+    expect(
+      catalog.inventory.weaponSlots.map((each) => decoded?.weapon(each)?.weapon.id ?? null),
+    ).toEqual([null, 'liberty', null]);
+  });
+
+  it('opens a code holding several Chimera mods with the first one kept and the rest of the mods', () => {
+    const build = new Build(lenientCatalog);
+    const { inventory } = lenientCatalog;
+    const fitted = [
+      ['weapon-1', 'nekomata', ['wallpuncher', 'disjunctor']],
+      ['weapon-2', 'liberty', ['firecracker', 'pinpoint']],
+      ['weapon-3', 'katana', ['severance']],
+    ] as const;
+    for (const [place, weapon, mods] of fitted) {
+      build.equipWeapon(inventory.weaponSlot(place), inventory.weapon(weapon));
+      mods.forEach((mod, index) => {
+        const socket = index === 0 ? 'mod-1' : 'mod-2';
+        build.fitMod(inventory.weaponSlot(place), socket, inventory.mod(mod));
+      });
+    }
+
+    const decoded = codec.decode(createBuildCodec(lenientCatalog).encode(build));
+
+    expect(
+      fitted.map(([place]) =>
+        Object.entries(decoded?.weapon(weaponSlot(place))?.mods ?? {}).map(([socket, mod]) => [
+          socket,
+          mod.id,
+        ]),
+      ),
+    ).toEqual([
+      [
+        ['mod-1', 'wallpuncher'],
+        ['mod-2', 'disjunctor'],
+      ],
+      [['mod-2', 'pinpoint']],
+      [],
+    ]);
+    expect(decoded && opened(codec.encode(decoded))).toBe(decoded && codec.encode(decoded));
   });
 
   it('keeps a weapon that is not iconic in both places of a code of every layout', () => {

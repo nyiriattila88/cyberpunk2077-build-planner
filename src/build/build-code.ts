@@ -1,14 +1,20 @@
 import type { Catalog, Perk } from '../catalog/catalog';
-import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
+import type { QuickAccessSlot, WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import { ATTRIBUTE_RANGE, PERK_SHARDS } from '../data/character';
 import { TIERS } from '../data/cyberware';
 import { CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
-import { ATTACHMENT_SOCKETS, MOD_SLOT_SOCKETS, QUICKHACK_SLOTS } from '../data/inventory-slots';
+import {
+  ATTACHMENT_SOCKETS,
+  MOD_SLOT_SOCKETS,
+  QUICKHACK_SLOTS,
+  type ModSocketId,
+} from '../data/inventory-slots';
 import { QUICKHACK_TIERS } from '../data/quickhacks';
 import { SKILL_LEVELS, SKILLS } from '../data/skills';
 import { isAttribute, type AttributeId } from '../data/trees';
 import { WEAPON_TIERS } from '../data/weapons';
 import { Build, NAME_LENGTH, normalizeBuildName, type BuildView } from './build';
+import type { WeaponBlock } from './loadout';
 
 export type BuildCodec = {
   readonly encode: (build: BuildView) => string;
@@ -230,16 +236,35 @@ function weaponFields(catalog: Catalog, slot: WeaponSlot, dialect: Dialect): rea
         socket,
         list: { name: 'weapon mod list', items: weaponMods, radix: MOD_RADIX },
       })),
-    ].map(({ socket, list }) =>
-      itemField(
-        list,
-        (build) => build.weapon(slot)?.mods[socket] ?? null,
-        (build, mod) => {
-          build.fitMod(slot, socket, mod);
-        },
-      ),
-    ),
+    ].map(({ socket, list }) => modField(slot, socket, list)),
   ];
+}
+
+// One socket's mod. A mod that one earlier in the walk excludes, which a link written up to 0.7.30 can
+// hold, is left out, so the rest of the build still opens.
+function modField(
+  slot: WeaponSlot,
+  socket: ModSocketId,
+  list: { readonly name: string; readonly items: readonly WeaponMod[]; readonly radix: number },
+): Field {
+  const field = itemField(
+    list,
+    (build) => build.weapon(slot)?.mods[socket] ?? null,
+    (build, mod) => {
+      build.fitMod(slot, socket, mod);
+    },
+  );
+  return {
+    ...field,
+    accepts: (build, digit) => {
+      const held = field.read(build);
+      const mod = list.items[digit - 1];
+      return (
+        held === digit ||
+        (held === 0 && mod !== undefined && build.modBlock(slot, socket, mod)?.kind === 'excluded')
+      );
+    },
+  };
 }
 
 // Several digits as one field of the product of their radices, which is the same number, so one check
@@ -268,10 +293,18 @@ function joinedField(fields: readonly Field[]): Field {
   };
 }
 
-// A weapon slot's or second hand's digits as one field. An iconic weapon that a place earlier in the
-// walk holds, which a link written up to 0.7.13 can hold twice, is left out with its tier and mods, so
-// the rest of the build still opens. Those digits must be what the weapon takes on its own, on a slot
-// of the wheel of an empty build, so a digit no planner wrote is still refused.
+// Why a link shared before the rule can hold a weapon its slot turns away: an iconic weapon in a second
+// place (up to 0.7.13), or one beside what a playthrough gives in its place (up to 0.7.30).
+const LEFT_OUT_WEAPONS: ReadonlySet<WeaponBlock['kind'] | undefined> = new Set([
+  'in-use',
+  'excluded',
+  'excluded-by-cyberware',
+] as const);
+
+// A weapon slot's or second hand's digits as one field. A weapon that something earlier in the walk
+// turns away (LEFT_OUT_WEAPONS) is left out with its tier and mods, so the rest of the build still
+// opens. Those digits must be what the weapon takes on its own, on a slot of the wheel of an empty
+// build, so a digit no planner wrote is still refused.
 function weaponPlaceField(catalog: Catalog, slot: WeaponSlot, dialect: Dialect): Field {
   const place = joinedField(weaponFields(catalog, slot, dialect));
   const wheel = slot.main ?? slot;
@@ -285,7 +318,7 @@ function weaponPlaceField(catalog: Catalog, slot: WeaponSlot, dialect: Dialect):
       const weapon = scratch.weapon(wheel)?.weapon;
       return (
         weapon !== undefined &&
-        build.weaponBlock(slot, weapon)?.kind === 'in-use' &&
+        LEFT_OUT_WEAPONS.has(build.weaponBlock(slot, weapon)?.kind) &&
         holds(scratch, { field: alone, digit })
       );
     },
@@ -569,9 +602,10 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
 // quickhack in its arm weapon, and a named build adds a `.` and the name's UTF-8 in base64url. A
 // build has exactly one code it is written as, and a code exactly one build: decoding rebuilds
 // through the commands of Build and accepts only a code in its one spelling whose every digit the
-// result holds. In every layout, an iconic weapon that an earlier place holds is left out with its
-// digits, as planners up to 0.7.13 wrote it twice, so such a code and the code without it open the
-// same build. A `~` or `.` code is read with its own layout and the same checks, but for the tier
+// result holds. In every layout, a weapon or mod that a rule younger than the link turns away for
+// something earlier in the walk is left out with its digits: an iconic weapon in a second place, and
+// what a playthrough gives only in place of the earlier item. Such a code and the code without it open
+// the same build. A `~` or `.` code is read with its own layout and the same checks, but for the tier
 // digits of the cyberware, the weapons and the quick access items, which open a lower tier as the
 // top, a perk digit between two levels, which opens the level below, and a cyberware item an
 // earlier slot's item excludes, which is left out.

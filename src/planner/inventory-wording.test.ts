@@ -122,6 +122,21 @@ describe('inventory wording', () => {
     ]);
   });
 
+  it('names the weapon and its slot, or the cyberware, that a playthrough gives in place of a weapon', () => {
+    const { weapon } = catalog.inventory;
+
+    expect([
+      weaponBlockReason(
+        { kind: 'excluded', by: weapon('erebus'), slot: weaponSlot('weapon-2') },
+        dualBuild(null),
+      ),
+      weaponBlockReason(
+        { kind: 'excluded-by-cyberware', by: catalog.cyberware.item('militech-canto') },
+        dualBuild(null),
+      ),
+    ]).toEqual(['Not with Erebus on Weapon 2', 'Not with Militech Canto']);
+  });
+
   it('words every reason a mod stays out, with the tier it needs or the weapon that has it', () => {
     const build = dualBuild(null);
     const reasons = [
@@ -132,6 +147,10 @@ describe('inventory wording', () => {
       modBlockReason({ kind: 'tier', minTier: '4' }, build),
       modBlockReason({ kind: 'in-use', slot: weaponSlot('weapon-2') }, build),
       modBlockReason({ kind: 'in-use', slot: weaponSlot('weapon-1-second') }, build),
+      modBlockReason(
+        { kind: 'excluded', by: catalog.inventory.mod('severance'), slot: weaponSlot('weapon-3') },
+        build,
+      ),
     ];
 
     expect(reasons).toEqual([
@@ -142,6 +161,7 @@ describe('inventory wording', () => {
       'Needs a T4 weapon',
       'Already on Weapon 2',
       'Already on Weapon 1, secondary weapon',
+      'Not with Severance on Weapon 3',
     ]);
   });
 

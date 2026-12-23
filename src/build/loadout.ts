@@ -38,12 +38,14 @@ export type EquippedWeapon = {
 export type SecondHandLock =
   { readonly kind: 'no-perk'; readonly perk: Perk } | { readonly kind: 'first-hand' };
 
-// Why a weapon cannot go into a slot: a second hand's own rules, or an iconic weapon that another
-// slot or second hand holds.
+// Why a weapon cannot go into a slot: a second hand's own rules, an iconic weapon that another slot or
+// second hand holds, or a weapon or cyberware in the build that a playthrough gives in its place.
 export type WeaponBlock =
   | SecondHandLock
   | { readonly kind: 'not-dual-wieldable' }
-  | { readonly kind: 'in-use'; readonly slot: WeaponSlot };
+  | { readonly kind: 'in-use'; readonly slot: WeaponSlot }
+  | { readonly kind: 'excluded'; readonly by: Weapon; readonly slot: WeaponSlot }
+  | { readonly kind: 'excluded-by-cyberware'; readonly by: Cyberware };
 
 // A place on the equipped weapon that is open at its tier, and the kind of mod it takes.
 export type ModSocket = { readonly id: ModSocketId; readonly type: ModSlotType };
@@ -55,7 +57,9 @@ export type ModBlock =
   | { readonly kind: 'wrong-socket' }
   | { readonly kind: 'wrong-weapon' }
   | { readonly kind: 'tier'; readonly minTier: WeaponTier }
-  | { readonly kind: 'in-use'; readonly slot: WeaponSlot };
+  | { readonly kind: 'in-use'; readonly slot: WeaponSlot }
+  // The weapon in the slot holds a mod that a playthrough gives in place of this one.
+  | { readonly kind: 'excluded'; readonly by: WeaponMod; readonly slot: WeaponSlot };
 
 // The operating system as the quickhacks see it: none installed, one that holds no quickhacks (a
 // Sandevistan or a Berserk), or a cyberdeck with its slots at its tier.
@@ -211,20 +215,32 @@ export class Loadout {
   }
 
   // What keeps the weapon out of the slot, or null when it can go in. A slot of the wheel takes any
-  // weapon but an iconic one another slot or second hand holds, as the game has one copy, and the
-  // slot that holds it may take it again.
+  // weapon but an iconic one another slot or second hand holds, as the game has one copy, and one
+  // that a playthrough gives in place of what the build holds. The weapon in the slot now makes room.
   weaponBlock(slot: WeaponSlot, weapon: Weapon): WeaponBlock | null {
     const lock = this.secondHandLock(slot);
     if (lock !== null) return lock;
     if (slot.main !== null && !dualWieldable(weapon)) return { kind: 'not-dual-wieldable' };
-    const holder = weapon.iconic ? this.#weaponHolderOf(weapon, slot) : null;
-    return holder === null ? null : { kind: 'in-use', slot: holder };
+    for (const [id, { weapon: other }] of this.#weapons) {
+      if (id === slot.id) continue;
+      const holder = this.#catalog.weaponSlot(id);
+      if (weapon.iconic && other.id === weapon.id) return { kind: 'in-use', slot: holder };
+      if (weapon.excludes.weapons.includes(other.id)) {
+        return { kind: 'excluded', by: other, slot: holder };
+      }
+    }
+    const instead = this.#build
+      .installed()
+      .find(({ item }) => weapon.excludes.cyberware.includes(item.id));
+    return instead === undefined ? null : { kind: 'excluded-by-cyberware', by: instead.item };
   }
 
-  // The other weapon slot or second hand that holds the iconic weapon: the game has one of each.
-  #weaponHolderOf(weapon: Weapon, slot: WeaponSlot): WeaponSlot | null {
-    for (const [id, equipped] of this.#weapons) {
-      if (id !== slot.id && equipped.weapon.id === weapon.id) return this.#catalog.weaponSlot(id);
+  // The equipped weapon that a playthrough gives in place of the cyberware, with its slot, or null.
+  weaponInPlaceOf(cyberware: Cyberware): { weapon: Weapon; slot: WeaponSlot } | null {
+    for (const [id, { weapon }] of this.#weapons) {
+      if (weapon.excludes.cyberware.includes(cyberware.id)) {
+        return { weapon, slot: this.#catalog.weaponSlot(id) };
+      }
     }
     return null;
   }
@@ -300,7 +316,8 @@ export class Loadout {
     );
   }
 
-  // What keeps the mod out of the socket, or null when it fits. The mod there now makes room for it.
+  // What keeps the mod out of the socket, or null when it fits. The game has one of each iconic mod, and
+  // a playthrough gives one of the mods that exclude each other. The mod there now makes room for it.
   modBlock(slot: WeaponSlot, socket: ModSocketId, mod: WeaponMod): ModBlock | null {
     const equipped = this.weapon(slot);
     if (equipped === null) return { kind: 'no-weapon' };
@@ -311,19 +328,25 @@ export class Loadout {
     if (mod.minTier !== null && tierIndex(equipped.tier) < tierIndex(mod.minTier)) {
       return { kind: 'tier', minTier: mod.minTier };
     }
-    const holder = mod.iconic ? this.#modHolderOf(mod, slot, socket) : null;
-    return holder === null ? null : { kind: 'in-use', slot: holder };
-  }
-
-  // The weapon slot whose weapon holds the iconic mod in another socket: the game has one of each.
-  #modHolderOf(mod: WeaponMod, slot: WeaponSlot, socket: ModSocketId): WeaponSlot | null {
-    for (const [id, equipped] of this.#weapons) {
-      const elsewhere = Object.entries(equipped.mods).some(
-        ([held, fitted]) => fitted.id === mod.id && (id !== slot.id || held !== socket),
-      );
-      if (elsewhere) return this.#catalog.weaponSlot(id);
+    for (const other of this.#modsOutside(slot, socket)) {
+      if (mod.iconic && other.mod.id === mod.id) return { kind: 'in-use', slot: other.slot };
+      if (mod.excludes.includes(other.mod.id)) {
+        return { kind: 'excluded', by: other.mod, slot: other.slot };
+      }
     }
     return null;
+  }
+
+  // Every fitted mod but the socket's own, with the slot of the weapon that holds it.
+  #modsOutside(
+    slot: WeaponSlot,
+    socket: ModSocketId,
+  ): readonly { readonly mod: WeaponMod; readonly slot: WeaponSlot }[] {
+    return [...this.#weapons].flatMap(([id, equipped]) =>
+      Object.entries(equipped.mods)
+        .filter(([held]) => id !== slot.id || held !== socket)
+        .map(([, mod]) => ({ mod, slot: this.#catalog.weaponSlot(id) })),
+    );
   }
 
   // The highest tier of the mod the weapon in the slot takes, since a mod's tier cannot pass the

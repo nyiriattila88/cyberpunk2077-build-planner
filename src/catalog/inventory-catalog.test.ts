@@ -2,35 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { CYBERWARE, type CyberwareData, type CyberwareId } from '../data/cyberware';
 import { CYBERWARE_EFFECTS } from '../data/cyberware-effects';
 import { CYBERWARE_SLOTS, CYBERWARE_SYSTEMS } from '../data/cyberware-slots';
-import {
-  QUICK_ACCESS_SLOTS,
-  WEAPON_SLOTS,
-  type QuickAccessSlotData,
-} from '../data/inventory-slots';
+import { QUICK_ACCESS_SLOTS, type QuickAccessSlotData } from '../data/inventory-slots';
 import { PERKS } from '../data/perks';
 import { QUICK_ACCESS_ITEMS, type QuickAccessItemData } from '../data/quick-access';
-import { QUICKHACK_EFFECTS } from '../data/quickhack-effects';
 import { QUICKHACKS, type QuickhackData } from '../data/quickhacks';
 import { TREES } from '../data/trees';
 import { WEAPON_LIMITS, type WeaponLimitData } from '../data/weapon-limits';
 import { WEAPON_MODS, type WeaponModData } from '../data/weapon-mods';
 import { WEAPONS, type WeaponData } from '../data/weapons';
 import { createCatalog } from './catalog';
-import { effectsAt, type EffectLine } from './effect-lines';
-import { createGameCatalog } from './game-catalog';
+import { effectsAt, plainLine, type EffectLine } from './effect-lines';
+import { createGameCatalog, GAME_INVENTORY } from './game-catalog';
 import type { InventorySources } from './inventory-catalog';
 
 const catalog = createGameCatalog();
-
-const GAME_INVENTORY: InventorySources = {
-  weapons: WEAPONS,
-  mods: WEAPON_MODS,
-  quickhacks: QUICKHACKS,
-  quickAccessItems: QUICK_ACCESS_ITEMS,
-  weaponSlots: WEAPON_SLOTS,
-  quickAccessSlots: QUICK_ACCESS_SLOTS,
-  quickhackEffects: QUICKHACK_EFFECTS,
-};
 
 // The game data with one part replaced, built when the test calls it.
 const withChange =
@@ -211,8 +196,70 @@ describe('createGameCatalog inventory', () => {
     expect([firecracker.tierList, firecracker.effects.size, firecracker.lines.length]).toEqual([
       [],
       0,
-      2,
+      4,
     ]);
+  });
+
+  it('says what each Chimera mod does part by part, and drops an effect a higher tier replaces', () => {
+    const lines = (id: 'hackatomy' | 'firecracker') =>
+      catalog.inventory.mod(id).lines.map((line) => lineText(plainLine(line)));
+    const parallax = catalog.inventory.mod('parallax');
+    const at = (tier: '4' | '5') =>
+      effectsAt(parallax, tier)
+        .map(lineText)
+        .filter((line) => /sway|range/i.test(line));
+
+    expect(lines('hackatomy').join(' / ')).toMatch(
+      /Head: Reboot Optics.*Torso: Cyberware Malfunction.*Arms: Weapon Glitch.*Legs: Cripple Movement/,
+    );
+    expect(lines('firecracker')).toContain('Burn chance +5%');
+    expect(at('4')).toEqual([
+      'While aiming, effective range +35%',
+      'While aiming, weapon sway -50%',
+    ]);
+    expect(at('5')).toEqual([
+      'While aiming, no damage drop-off at long range',
+      'While aiming, no weapon sway',
+    ]);
+  });
+
+  it('tells each mod and weapon what a playthrough gives in its place, and the others nothing', () => {
+    const { inventory } = catalog;
+
+    expect(inventory.mod('firecracker').excludes).toEqual([
+      'hackatomy',
+      'severance',
+      'wallpuncher',
+    ]);
+    expect(inventory.mod('disjunctor').excludes).toEqual([]);
+    expect([
+      inventory.weapon('erebus').excludes,
+      inventory.weapon('pariah').excludes,
+      inventory.weapon('liberty').excludes,
+    ]).toEqual([
+      { weapons: ['pariah'], cyberware: ['militech-canto'] },
+      { weapons: ['erebus'], cyberware: ['militech-canto'] },
+      { weapons: [], cyberware: [] },
+    ]);
+  });
+
+  it('refuses a choice that names an unknown item, has nothing to choose from or shares an item', () => {
+    const mods = (...modChoices: readonly (readonly string[])[]) =>
+      withChange({ inventory: { modChoices: modChoices as InventorySources['modChoices'] } });
+    const weapons = (choice: { weapons: readonly string[]; cyberware: readonly string[] }) =>
+      withChange({
+        inventory: { weaponChoices: [choice] as InventorySources['weaponChoices'] },
+      });
+
+    expect(mods(['severance', 'no-such-mod'])).toThrow('no-such-mod');
+    expect(mods(['severance'])).toThrow('The choice of "severance" has nothing to choose from');
+    expect(mods(['severance', 'hackatomy'], ['hackatomy', 'firecracker'])).toThrow(
+      'The item "hackatomy" is in two choices',
+    );
+    expect(weapons({ weapons: ['erebus', 'no-such-weapon'], cyberware: [] })).toThrow(
+      'no-such-weapon',
+    );
+    expect(weapons({ weapons: ['erebus'], cyberware: ['no-such-deck'] })).toThrow('no-such-deck');
   });
 
   it('refuses a mod whose type belongs to another slot', () => {

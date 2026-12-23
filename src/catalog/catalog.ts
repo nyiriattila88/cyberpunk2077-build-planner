@@ -57,6 +57,8 @@ const NO_INVENTORY: InventorySources = {
   weaponSlots: [],
   quickAccessSlots: [],
   quickhackEffects: {},
+  modChoices: [],
+  weaponChoices: [],
 };
 
 const lookup = <K extends string, V>(entries: readonly V[], key: (value: V) => K, what: string) => {

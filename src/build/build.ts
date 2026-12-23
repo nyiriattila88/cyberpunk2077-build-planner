@@ -74,6 +74,8 @@ export type InstallBlock =
   | { readonly kind: 'installed'; readonly slot: CyberwareSlot }
   // Another slot holds an item the game never installs beside this one.
   | { readonly kind: 'excluded'; readonly by: Cyberware; readonly slot: CyberwareSlot }
+  // A weapon slot holds a weapon that a playthrough gives in place of this item.
+  | { readonly kind: 'excluded-by-weapon'; readonly by: Weapon; readonly slot: WeaponSlot }
   | { readonly kind: 'capacity'; readonly short: number };
 
 const LIMIT = BUDGETS.phantomLiberty;
@@ -341,6 +343,10 @@ export class Build {
       const by = this.#catalog.cyberware.item(id);
       const bySlot = this.#slotHolding(by);
       if (bySlot !== null && bySlot !== slot) return { kind: 'excluded', by, slot: bySlot };
+    }
+    const instead = this.#loadout.weaponInPlaceOf(item);
+    if (instead !== null) {
+      return { kind: 'excluded-by-weapon', by: instead.weapon, slot: instead.slot };
     }
     const short = this.#shortfall(slot, { item, tier: highestTier(item) });
     return short > 0 ? { kind: 'capacity', short } : null;

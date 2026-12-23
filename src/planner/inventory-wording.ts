@@ -3,6 +3,7 @@ import type { Cyberware } from '../catalog/cyberware-catalog';
 import type {
   QuickAccessSlot,
   Quickhack,
+  Weapon,
   WeaponMod,
   WeaponSlot,
 } from '../catalog/inventory-catalog';
@@ -124,6 +125,14 @@ export function weaponSlotName(slot: WeaponSlot, build: WeaponHolder): string {
   return isPrimaryWeapon(slot, build) ? `${wheel}, ${PRIMARY_WEAPON.toLowerCase()}` : wheel;
 }
 
+// "Not with Severance on Weapon 1", for an item a playthrough gives in place of the one in the slot.
+const notWith = (item: { readonly name: string }, slot: string): string =>
+  `Not with ${item.name} on ${slot}`;
+
+// The same for a cyberware item, whose list names a weapon by its place on the wheel.
+export const notWithWeapon = (weapon: Weapon, slot: WeaponSlot): string =>
+  notWith(weapon, wheelSlotName(slot));
+
 // Why a weapon cannot go into the slot, or why the secondary is closed, in a few words.
 export function weaponBlockReason(block: WeaponBlock, build: WeaponHolder): string {
   switch (block.kind) {
@@ -135,6 +144,10 @@ export function weaponBlockReason(block: WeaponBlock, build: WeaponHolder): stri
       return 'Not a Power pistol or revolver';
     case 'in-use':
       return `Already on ${weaponSlotName(block.slot, build)}`;
+    case 'excluded':
+      return notWith(block.by, weaponSlotName(block.slot, build));
+    case 'excluded-by-cyberware':
+      return `Not with ${block.by.name}`;
   }
 }
 
@@ -155,6 +168,8 @@ export function modBlockReason(block: ModBlock, build: WeaponHolder): string {
       return `Needs a ${weaponTierLabel(block.minTier)} weapon`;
     case 'in-use':
       return `Already on ${weaponSlotName(block.slot, build)}`;
+    case 'excluded':
+      return notWith(block.by, weaponSlotName(block.slot, build));
   }
 }
 

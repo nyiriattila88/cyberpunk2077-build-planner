@@ -1,3 +1,4 @@
+import type { CyberwareId } from '../data/cyberware';
 import {
   MOD_SLOT_SOCKETS,
   QUICKHACK_SLOTS,
@@ -6,6 +7,7 @@ import {
   type WeaponSlotData,
   type WeaponSlotId,
 } from '../data/inventory-slots';
+import type { WeaponChoiceData } from '../data/playthrough-choices';
 import type { QuickAccessItemData, QuickAccessItemId } from '../data/quick-access';
 import type { QuickhackEffectData } from '../data/quickhack-effects';
 import {
@@ -30,6 +32,8 @@ export type Weapon = Omit<WeaponData, 'id'> & {
   readonly id: WeaponId;
   // Every quality the weapon comes in, lowest first.
   readonly tierList: readonly WeaponTier[];
+  // The weapons and cyberware that a playthrough gives in place of this one.
+  readonly excludes: WeaponChoiceData;
 };
 
 export type WeaponMod = Omit<WeaponModData, 'id' | 'accepts' | 'preinstalledOn'> & {
@@ -44,6 +48,8 @@ export type WeaponMod = Omit<WeaponModData, 'id' | 'accepts' | 'preinstalledOn'>
   // The effect lines at each tier, empty for an iconic mod, whose lines have no tier.
   readonly effects: TierEffects<ModTier>;
   readonly preinstalledOn: readonly Weapon[];
+  // The mods that a playthrough gives in place of this one.
+  readonly excludes: readonly WeaponModId[];
 };
 
 // A quickhack's upload time and duration in seconds at one tier, null where the wiki gives none.
@@ -108,6 +114,8 @@ export type InventorySources = {
   readonly quickAccessSlots: readonly QuickAccessSlotData[];
   // Every quickhack's effect lines and timing, by quickhack id.
   readonly quickhackEffects: Readonly<Record<string, QuickhackEffectData>>;
+  readonly modChoices: readonly (readonly WeaponModId[])[];
+  readonly weaponChoices: readonly WeaponChoiceData[];
 };
 
 const lookup = <K, V extends { readonly id: K }>(values: readonly V[], what: string) => {
@@ -131,7 +139,24 @@ const range = <T>(tiers: readonly T[], min: T, max: T, owner: string): readonly 
   return tiers.slice(from, to + 1);
 };
 
-const weaponOf = (data: WeaponData): Weapon => {
+// The choice each item is in, refusing a choice of one item and an item in two choices.
+const choicesById = <C, K extends string>(
+  choices: readonly C[],
+  idsOf: (choice: C) => readonly K[],
+): ReadonlyMap<K, C> => {
+  const byId = new Map<K, C>();
+  for (const choice of choices) {
+    const ids = idsOf(choice);
+    if (ids.length < 2) throw new Error(`The choice of "${ids.join()}" has nothing to choose from`);
+    for (const id of ids) {
+      if (byId.has(id)) throw new Error(`The item "${id}" is in two choices`);
+      byId.set(id, choice);
+    }
+  }
+  return byId;
+};
+
+const weaponOf = (data: WeaponData, choice: WeaponChoiceData | undefined): Weapon => {
   const owner = `weapon "${data.id}"`;
   if (data.modSlots.count > MOD_SLOT_SOCKETS.length) {
     throw new Error(`The ${owner} has more mod slots than a build code holds`);
@@ -152,6 +177,10 @@ const weaponOf = (data: WeaponData): Weapon => {
     ...data,
     id: data.id as WeaponId,
     tierList: range(WEAPON_TIERS, data.tiers.min, data.tiers.max, owner),
+    excludes: {
+      weapons: choice?.weapons.filter((id) => id !== data.id) ?? [],
+      cyberware: choice?.cyberware ?? [],
+    },
   };
 };
 
@@ -210,7 +239,11 @@ const MOD_TYPE_SLOTS: Readonly<Record<ModType, ModSlotType>> = {
 // in the wrong slot, an iconic mod with a tier or a non-iconic one without, a tier range that runs
 // backwards, an iconic line with numbers, a line that does not fit the tiers (resolveEffects), and a
 // stat range upside down.
-const modOf = (data: WeaponModData, weapon: (id: WeaponId) => Weapon): WeaponMod => {
+const modOf = (
+  data: WeaponModData,
+  weapon: (id: WeaponId) => Weapon,
+  choice: readonly WeaponModId[] | undefined,
+): WeaponMod => {
   const owner = `mod "${data.id}"`;
   if (MOD_TYPE_SLOTS[data.type] !== data.slot) {
     throw new Error(`The ${owner} has a type of another slot`);
@@ -243,6 +276,7 @@ const modOf = (data: WeaponModData, weapon: (id: WeaponId) => Weapon): WeaponMod
       except: (data.accepts.except ?? []).map((id) => weapon(id as WeaponId)),
     },
     preinstalledOn: data.preinstalledOn.map((id) => weapon(id as WeaponId)),
+    excludes: choice?.filter((id) => id !== data.id) ?? [],
   };
 };
 
@@ -278,15 +312,30 @@ const quickhackOf = (
 };
 
 // Joins the weapons, mods, quickhacks and quick access items into lookups and checks every reference
-// once: tier ranges, mod slots a build code can hold, the cyberdeck a quickhack needs and the
-// cyberware that takes a quick access slot.
+// once: tier ranges, mod slots a build code can hold, the cyberdeck a quickhack needs, the cyberware
+// that takes a quick access slot and the items of each choice.
 export function createInventoryCatalog(
   sources: InventorySources,
   cyberware: CyberwareCatalog,
 ): InventoryCatalog {
-  const weapons = sources.weapons.map(weaponOf);
+  const weaponChoices = choicesById(sources.weaponChoices, (choice): (WeaponId | CyberwareId)[] => [
+    ...choice.weapons,
+    ...choice.cyberware,
+  ]);
+  const weapons = sources.weapons.map((data) =>
+    weaponOf(data, weaponChoices.get(data.id as WeaponId)),
+  );
   const weapon = lookup(weapons, 'weapon');
-  const mods = sources.mods.map((data) => modOf(data, weapon));
+  for (const choice of sources.weaponChoices) {
+    choice.weapons.forEach(weapon);
+    choice.cyberware.forEach(cyberware.item);
+  }
+  const modChoices = choicesById(sources.modChoices, (choice) => choice);
+  const mods = sources.mods.map((data) =>
+    modOf(data, weapon, modChoices.get(data.id as WeaponModId)),
+  );
+  const mod = lookup(mods, 'weapon mod');
+  sources.modChoices.flat().forEach(mod);
   const quickhackIds = new Set(sources.quickhacks.map((data) => data.id));
   const stray = Object.keys(sources.quickhackEffects).find((id) => !quickhackIds.has(id));
   if (stray !== undefined) throw new Error(`Effect lines for "${stray}", which is no quickhack`);
@@ -334,7 +383,7 @@ export function createInventoryCatalog(
     secondWeaponSlots,
     quickAccessSlots,
     weapon,
-    mod: lookup(mods, 'weapon mod'),
+    mod,
     quickhack: lookup(quickhacks, 'quickhack'),
     weaponSlot: lookup([...weaponSlots, ...secondWeaponSlots], 'weapon slot'),
     quickAccessSlot: lookup(quickAccessSlots, 'quick access slot'),

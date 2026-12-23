@@ -3,6 +3,7 @@ import type { Catalog } from '../catalog/catalog';
 import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
 import { ATTUNEMENT_STATS, type AttunementStat } from '../data/cyberware';
 import { CAPACITY_COST_PERK } from '../data/cyberware-capacity';
+import { notWithWeapon } from './inventory-wording';
 import { signed } from './signed-number';
 
 // The perk and, for a perk with more levels, the level a slot or item waits for.
@@ -28,6 +29,8 @@ export function blockReason(catalog: Catalog, block: InstallBlock): string {
       return `In ${slotName(catalog, block.slot)}`;
     case 'excluded':
       return `Not with ${block.by.name}`;
+    case 'excluded-by-weapon':
+      return notWithWeapon(block.by, block.slot);
     case 'capacity':
       return `${block.short} capacity short`;
   }

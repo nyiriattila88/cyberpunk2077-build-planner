@@ -215,6 +215,49 @@ describe('Build weapons', () => {
     ]);
   });
 
+  it('fits one of the four Chimera mods in the whole build, as a playthrough gives one core', () => {
+    const chimera = [
+      ['nekomata', 'wallpuncher'],
+      ['liberty', 'firecracker'],
+      ['katana', 'severance'],
+      ['kappa', 'hackatomy'],
+    ] as const;
+    const pairs = chimera.flatMap((first) =>
+      chimera.filter((second) => second !== first).map((second) => [first, second] as const),
+    );
+
+    const refused = pairs.map(([[holder, held], [other, wanted]]) => {
+      const build = armed(holder);
+      build.fitMod(weaponSlot('weapon-1'), 'mod-1', mod(held));
+      build.equipWeapon(weaponSlot('weapon-3'), weapon(other));
+      const block = build.modBlock(weaponSlot('weapon-3'), 'mod-2', mod(wanted));
+      build.fitMod(weaponSlot('weapon-3'), 'mod-2', mod(wanted));
+      return [block, modsOf(build, 'weapon-1'), modsOf(build, 'weapon-3')];
+    });
+
+    expect(refused).toEqual(
+      pairs.map(([[, held]]) => [
+        { kind: 'excluded', by: mod(held), slot: weaponSlot('weapon-1') },
+        { 'mod-1': held },
+        {},
+      ]),
+    );
+  });
+
+  it('fits another Chimera mod once the first comes off, and other iconic mods beside it', () => {
+    const build = armed('nekomata');
+    build.equipWeapon(weaponSlot('weapon-2'), weapon('liberty'));
+    build.fitMod(weaponSlot('weapon-1'), 'mod-1', mod('wallpuncher'));
+
+    build.fitMod(weaponSlot('weapon-1'), 'mod-2', mod('disjunctor'));
+    const beside = modsOf(build, 'weapon-1');
+    build.removeMod(weaponSlot('weapon-1'), 'mod-1');
+    build.fitMod(weaponSlot('weapon-2'), 'mod-1', mod('firecracker'));
+
+    expect(beside).toEqual({ 'mod-1': 'wallpuncher', 'mod-2': 'disjunctor' });
+    expect(modsOf(build, 'weapon-2')).toEqual({ 'mod-1': 'firecracker' });
+  });
+
   it('frees an iconic mod for another weapon once it comes off or its weapon goes', () => {
     const build = armed('nekomata');
     build.equipWeapon(weaponSlot('weapon-2'), weapon('nekomata'));
@@ -538,6 +581,55 @@ describe('Build iconic weapons', () => {
     expect(again).toEqual([null, null]);
     expect(kept).toEqual(['liberty', 'liberty', null, '3516', null, null]);
     expect(held(build)).toEqual(['liberty', '3516', null, null, null, null]);
+  });
+
+  it('equips one of Erebus, Pariah and Militech Canto, as a playthrough gives one', () => {
+    const canto = catalog.cyberware.item('militech-canto');
+    const erebus = armed('erebus');
+    const pariah = armed('pariah');
+    const netrunner = running('militech-canto');
+    const second = weaponSlot('weapon-2');
+
+    const blocks = [
+      erebus.weaponBlock(second, weapon('pariah')),
+      pariah.weaponBlock(second, weapon('erebus')),
+      netrunner.weaponBlock(second, weapon('erebus')),
+      netrunner.weaponBlock(second, weapon('pariah')),
+      erebus.installBlock(OS, canto),
+      pariah.installBlock(OS, canto),
+    ];
+    erebus.equipWeapon(second, weapon('pariah'));
+    netrunner.equipWeapon(second, weapon('erebus'));
+    for (const each of [erebus, pariah]) each.install(OS, canto);
+
+    const byWeapon = (id: WeaponId) => ({ by: weapon(id), slot: weaponSlot('weapon-1') });
+    expect(blocks).toEqual([
+      { kind: 'excluded', ...byWeapon('erebus') },
+      { kind: 'excluded', ...byWeapon('pariah') },
+      { kind: 'excluded-by-cyberware', by: canto },
+      { kind: 'excluded-by-cyberware', by: canto },
+      { kind: 'excluded-by-weapon', ...byWeapon('erebus') },
+      { kind: 'excluded-by-weapon', ...byWeapon('pariah') },
+    ]);
+    expect([held(erebus), held(netrunner)]).toEqual([
+      ['erebus', null, null, null, null, null],
+      [null, null, null, null, null, null],
+    ]);
+    expect([erebus.installed(OS), pariah.installed(OS)]).toEqual([null, null]);
+  });
+
+  it('swaps Erebus for Pariah in its own slot, and takes Militech Canto once neither is there', () => {
+    const build = armed('erebus');
+    const first = weaponSlot('weapon-1');
+
+    build.equipWeapon(first, weapon('pariah'));
+    const swapped = held(build)[0];
+    build.unequipWeapon(first);
+    build.install(OS, catalog.cyberware.item('militech-canto'));
+
+    expect(swapped).toBe('pariah');
+    expect(build.installed(OS)?.item.id).toBe('militech-canto');
+    expect(build.weaponBlock(first, weapon('liberty'))).toBeNull();
   });
 
   it('lets a weapon that is not iconic sit in several places, as the game has copies', () => {
