@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.29 - 2026-12-23
+
+- Two arm weapons can be compared on the Inventory tab, as two weapons can: Compare in the list of
+  the arm cyberware marks them. Gorilla Arms, Mantis Blades and Monowire have damage, attack speed,
+  range, stamina cost, armor penetration and a status chance, at Tier 5 and without attunement.
+- Compare also marks a weapon the slot cannot take, such as an iconic one another slot holds. Its
+  Equip button is disabled, with the reason under it.
+
 ## 0.7.28 - 2026-12-23
 
 - What a weapon's iconic or intrinsic mod always gives is among its stats too: Crit Chance, Crit
