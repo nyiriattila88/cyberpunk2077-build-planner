@@ -14,6 +14,14 @@ export function topModTier(mod: WeaponMod, tier: WeaponTier): ModTier | null {
   return mod.tierList.filter((own) => MOD_TIERS.indexOf(own) <= cap).at(-1) ?? null;
 }
 
+// The tier the game marks an iconic mod with. Such a mod comes in this tier alone and goes onto a weapon
+// of any tier, so it has no list of tiers.
+const ICONIC_MOD_TIER: ModTier = '5';
+
+// The tier a mod is known by: the highest it comes in, the one whose numbers its details show.
+export const highestModTier = (mod: Pick<WeaponMod, 'tierList'>): ModTier =>
+  mod.tierList.at(-1) ?? ICONIC_MOD_TIER;
+
 // The mod's effect lines at one of its tiers. An iconic mod has no tier (null), and its lines are
 // its text as it stands.
 export function modEffectsAt(mod: WeaponMod, tier: ModTier | null): readonly EffectLine[] {

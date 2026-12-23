@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from 'react';
 import type { BuildView } from '../build/build';
 import type { EquippedItem, SlottedQuickhack } from '../build/loadout';
-import { modEffectsAt } from '../build/mod-effects';
+import { highestModTier, modEffectsAt } from '../build/mod-effects';
 import type { Catalog, Perk } from '../catalog/catalog';
 import type { Weapon, WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import { MOD_SOCKETS } from '../data/inventory-slots';
@@ -18,6 +18,7 @@ import {
   weaponKindLabel,
   weaponTierLabel,
 } from './inventory-wording';
+import { ModTierName } from './mod-tier-name';
 import { QuickItemDetails } from './quick-item-details';
 import { QuickhackDetails } from './quickhack-details';
 import { tierRarity } from './tile-rarity';
@@ -52,7 +53,9 @@ function FittedMod({
   const lines = mod.iconic || tier !== null ? modEffectsAt(mod, tier) : [];
   return (
     <>
-      <p className="pop-mod-name">{mod.name}</p>
+      <p className="pop-mod-name">
+        {mod.name} <ModTierName tier={tier ?? highestModTier(mod)} />
+      </p>
       {lines.length > 0 && <EffectLineList lines={lines} />}
     </>
   );

@@ -1,11 +1,12 @@
 import type { JSX } from 'react';
-import { modEffectsAt } from '../build/mod-effects';
+import { highestModTier, modEffectsAt } from '../build/mod-effects';
 import type { WeaponMod } from '../catalog/inventory-catalog';
 import { EffectLineList } from './effect-line-list';
 import { MOD_LABELS, modFitsText, modKindLabel, preinstalledText } from './inventory-wording';
+import { ModTierName } from './mod-tier-name';
 
 // What a scope, muzzle or mod does at its top tier, the one every weapon takes it at, and the weapons
-// it fits. The tier itself is not written: it is the top, and an iconic mod has none.
+// it fits. The tier is written, since a mod tops out at 4 or 5.
 export function ModDetails({ mod }: { readonly mod: WeaponMod }): JSX.Element {
   const preinstalled = preinstalledText(mod);
   const top = mod.tierList.at(-1) ?? null;
@@ -13,7 +14,7 @@ export function ModDetails({ mod }: { readonly mod: WeaponMod }): JSX.Element {
     <div className="inv-mod">
       <h4>{mod.name}</h4>
       <p className="hint">
-        {modKindLabel(mod.type)}
+        <ModTierName tier={highestModTier(mod)} /> · {modKindLabel(mod.type)}
         {mod.iconic && ` · ${MOD_LABELS.iconic}`}
         {mod.phantomLiberty && ` · ${MOD_LABELS.phantomLiberty}`}
       </p>

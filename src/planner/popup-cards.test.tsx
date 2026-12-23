@@ -79,8 +79,7 @@ describe('popup cards', () => {
 
     const fitted = screen.getByRole('list', { name: 'Fitted mods' });
     expect(within(fitted).getByText('Scope')).toBeInTheDocument();
-    expect(fitted).toHaveTextContent('Jue');
-    expect(fitted).not.toHaveTextContent('T5');
+    expect(fitted).toHaveTextContent('Jue Tier 5');
     expect(fitted).toHaveTextContent('Zoom +1.3Effective range +60%Aim-down-sights time -10%');
     expect(fitted).not.toHaveTextContent('+1.1');
   });

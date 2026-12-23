@@ -1,3 +1,4 @@
+import { highestModTier } from '../build/mod-effects';
 import type { WeaponMod } from '../catalog/inventory-catalog';
 import type { TileRarity } from './slot-tile';
 
@@ -10,7 +11,6 @@ export const tierRarity = (tier: string): TileRarity => {
   return RARITY[number - 1] ?? 'legendary';
 };
 
-// A mod's rarity at its highest tier, the one whose numbers its details show. An iconic mod has no
-// tier and is legendary.
+// A mod's rarity at its highest tier, the one whose numbers its details show.
 export const modRarity = (mod: Pick<WeaponMod, 'tierList'>): TileRarity =>
-  tierRarity(mod.tierList.at(-1) ?? 'iconic');
+  tierRarity(highestModTier(mod));

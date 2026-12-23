@@ -204,8 +204,8 @@
   color: var(--bright);
 }
 
-.pop-mod-name small {
-  color: var(--yellow);
+.pop-mod-name .tier-name {
+  margin-left: 4px;
   font-size: 12px;
 }
 

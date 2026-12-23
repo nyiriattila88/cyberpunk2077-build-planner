@@ -57,7 +57,7 @@ describe('modRarity', () => {
     expect(rarity).toBe('epic');
   });
 
-  it('makes an iconic mod, which has no tier, legendary', () => {
+  it('makes an iconic mod, which has no list of tiers, legendary', () => {
     const rarity = modRarity({ tierList: [] });
 
     expect(rarity).toBe('legendary');

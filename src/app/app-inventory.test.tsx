@@ -677,7 +677,7 @@ describe('App inventory', () => {
     expect(within(detail).getByRole('list', { name: 'Characteristics' })).toBeInTheDocument();
   });
 
-  it('shows a mod at its top tier only, without writing the tier', async () => {
+  it('shows a mod at its top tier only and names that tier', async () => {
     const build = new Build(catalog);
     const slot = inventory.weaponSlot('weapon-1');
     build.equipWeapon(slot, inventory.weapon('m251s-ajax'));
@@ -690,8 +690,7 @@ describe('App inventory', () => {
     if (!(details instanceof HTMLElement)) throw new Error('No mod details');
 
     expect(details).toHaveTextContent('Zoom +1.3');
-    expect(details).toHaveTextContent('Long scope');
-    expect(details).not.toHaveTextContent('T5');
+    expect(details).toHaveTextContent('Tier 5 · Long scope');
     expect(details).not.toHaveTextContent('Zoom +1.1');
     expect(details.querySelectorAll('.mod-tier')).toHaveLength(0);
   });

@@ -286,7 +286,8 @@
   margin-top: 0;
 }
 
-/* The rarity of the weapon's tier on its name, in the tiles' colours. */
+/* The rarity of a tier on a weapon's name or on the tier itself, in the tiles' colours. */
+.tier-name.uncommon,
 .inv-detail-name.uncommon,
 .pop-head h4.uncommon,
 .cmp-name.uncommon,
@@ -294,6 +295,7 @@
   color: #3fd46a;
 }
 
+.tier-name.rare,
 .inv-detail-name.rare,
 .pop-head h4.rare,
 .cmp-name.rare,
@@ -301,6 +303,7 @@
   color: #3d9bff;
 }
 
+.tier-name.epic,
 .inv-detail-name.epic,
 .pop-head h4.epic,
 .cmp-name.epic,
@@ -308,6 +311,7 @@
   color: #b35cff;
 }
 
+.tier-name.legendary,
 .inv-detail-name.legendary,
 .pop-head h4.legendary,
 .cmp-name.legendary,
