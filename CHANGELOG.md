@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.28 - 2026-12-23
+
+- What a weapon's iconic or intrinsic mod always gives is among its stats too: Crit Chance, Crit
+  Damage, Knockdown and Dismemberment bonuses, and Stun, Blinding, EMP and quickhack upload chances.
+  The Cut-o-Matic x-MOD2 shows its headshot bonus. The mod's text keeps every line.
+- Every stat has an icon in front of it, on the Inventory tab, on the card and in the comparison.
+- The comparison shows 0% for a bonus or a chance only one of the two weapons has, the headshot
+  bonus and the armor penetration included. The difference stands in brackets.
+- Severance, Airstrike, Cyclone and Silencio fit throwing weapons too. Bleedout, Slice 'Em Up and
+  Haemocide fit throwing knives and axes, except Claw x-MOD2.
+- The arm cyberware on the Inventory tab and the Summary has a sharper picture.
+
 ## 0.7.27 - 2026-12-23
 
 - The quickhack in a Monowire has a tier to choose, as in a cyberdeck: its list stays open after a
