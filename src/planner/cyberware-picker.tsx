@@ -1,4 +1,4 @@
-import { Fragment, useState, type JSX } from 'react';
+import { Fragment, useState, type JSX, type ReactNode } from 'react';
 import type { BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import { atTier, type Cyberware, type CyberwareSlot } from '../catalog/cyberware-catalog';
@@ -35,17 +35,19 @@ type CyberwarePickerProps = {
 };
 
 // What the item does at its top tier, where the build keeps it: its numbers first, as the wiki's
-// infobox lists them, then its effects.
+// infobox lists them, then its effects. `children` are further numbers, such as an arm weapon's bars.
 export function CyberwareDetails({
   catalog,
   build,
   item,
   tier,
+  children,
 }: {
   readonly catalog: Catalog;
   readonly build: BuildView;
   readonly item: Cyberware;
   readonly tier: Tier;
+  readonly children?: ReactNode;
 }): JSX.Element {
   const attuned = item.attunements[0];
   const armor = atTier(item.armor, item, tier);
@@ -98,6 +100,7 @@ export function CyberwareDetails({
           </div>
         )}
       </dl>
+      {children}
       <h5>{EFFECTS_HEADING}</h5>
       <EffectLineList lines={effectsAt(item, tier)} rangeNote={BETWEEN_TIERS} />
       {attuned !== undefined && (

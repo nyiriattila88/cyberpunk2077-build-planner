@@ -27,6 +27,17 @@ export type WeaponStatKey = InfoboxStatKey | WeaponModBonus | `${StatusEffect}Ch
 export type StatBearer = Partial<Pick<Weapon, InfoboxStatKey>> &
   Pick<Weapon, 'statusChances' | 'modBonuses'>;
 
+// The numbers a card leaves to the Inventory tab's detail, so it stays short.
+export const DETAIL_ONLY_STATS: ReadonlySet<WeaponStatKey> = new Set([
+  'magazineSize',
+  'chargeSeconds',
+  'projectiles',
+  'lockOnSeconds',
+  'staminaCost',
+  'returnSeconds',
+  'weight',
+]);
+
 export type WeaponStat = {
   readonly key: WeaponStatKey;
   readonly label: string;

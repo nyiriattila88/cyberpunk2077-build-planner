@@ -92,6 +92,13 @@ const armEntries = (): (string | null)[][] =>
 
 const armEntry = (name: RegExp): HTMLElement => within(armPicker()).getByRole('button', { name });
 
+// The bars in a panel or a card, each as its label and its value.
+const barsIn = (container: HTMLElement): (string | undefined)[][] =>
+  [...container.querySelectorAll('.pop-bars li')].map((bar) => [
+    bar.querySelector('.stat-icon + span')?.textContent,
+    bar.querySelector('b')?.textContent,
+  ]);
+
 const compareBox = (): HTMLElement =>
   within(armPicker()).getByRole('checkbox', { name: 'Compare' });
 
@@ -451,7 +458,45 @@ describe('App arm cyberware in the weapon row', () => {
     expect(within(comparison()).getAllByText('4 capacity short')).toHaveLength(2);
   });
 
-  it("shows the arm weapon's card while the pointer is on its tile", async () => {
+  it("shows the arm weapon's numbers as bars in its detail and in the list", async () => {
+    const { user } = await openTab('Inventory', withArms('toxic-mantis-blades'));
+
+    await user.click(armTile());
+    const detail = barsIn(screen.getByRole('region', { name: 'Arm cyberware detail' }));
+    await user.click(screen.getByRole('button', { name: 'Change arm weapon' }));
+    await user.hover(armEntry(/^Gorilla Arms/));
+
+    expect(detail).toEqual([
+      ['Damage per hit', '120'],
+      ['Attacks per second', '2.7'],
+      ['Effective range', '2'],
+      ['Stamina cost', '5.6'],
+      ['Armor penetration', '+25%'],
+      ['Poison chance', '20%'],
+    ]);
+    expect(barsIn(armPicker())).toEqual([
+      ['Damage per hit', '140'],
+      ['Attacks per second', '2.1'],
+      ['Effective range', '1.5'],
+      ['Stamina cost', '9.6'],
+      ['Armor penetration', '+25%'],
+      ['Bleed chance', '20%'],
+    ]);
+  });
+
+  it("measures an arm weapon's bars against the other arm weapons, as the comparison does", async () => {
+    const { user } = await openTab('Inventory', withArms('monowire'));
+
+    await user.click(armTile());
+    const detail = screen.getByRole('region', { name: 'Arm cyberware detail' });
+    const lengths = [...detail.querySelectorAll<HTMLElement>('.pop-bar span')].map((bar) =>
+      Math.round(Number.parseFloat(bar.style.width)),
+    );
+
+    expect(lengths).toEqual([69, 78, 100, 67, 100, 20]);
+  });
+
+  it("shows the arm weapon's card while the pointer is on its tile, without the stamina cost", async () => {
     const { user } = await openTab('Inventory', withArms('monowire'));
 
     await user.hover(armTile());
@@ -459,6 +504,13 @@ describe('App arm cyberware in the weapon row', () => {
 
     expect(within(card).getByRole('heading', { name: 'Monowire' })).toBeInTheDocument();
     expect(card).toHaveTextContent('Cyberware capacity');
+    expect(barsIn(card)).toEqual([
+      ['Damage per hit', '96'],
+      ['Attacks per second', '2.1'],
+      ['Effective range', '10'],
+      ['Armor penetration', '+50%'],
+      ['Bleed chance', '20%'],
+    ]);
   });
 
   it('gives the focus back to the empty tile when its list closes', async () => {

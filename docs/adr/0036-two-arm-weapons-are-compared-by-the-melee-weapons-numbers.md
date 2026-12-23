@@ -1,6 +1,7 @@
 # ADR 0036: Two arm weapons are compared by the melee weapons' numbers
 
-- Status: Accepted (2026-12-23)
+- Status: Accepted (2026-12-23). Amended on the same day, see the amendment below: the arm weapon's own
+  detail and card show the numbers too
 - Date: 2026-12-23
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0031](0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)
@@ -65,3 +66,16 @@ between 4.296 and 4.299.
 - The wiki's infobox numbers of the melee weapons turn out to be Tier 5 numbers, by the stamina factor.
 - An update that changes these records has to be followed by hand, as for the skeleton items.
 - The build code is unchanged.
+
+## Amendment (2026-12-23): the arm weapon's detail and card show its numbers
+
+The numbers stood in the comparison alone, so a single arm weapon still read without them. The owner
+asked for the bars on its own detail too.
+
+- **The bars stand between the capacity and the effects,** in the arm weapon's detail and in the
+  description under its list on the Inventory tab, and on the card its tile and the Summary open
+  (`ArmWeaponDescription` in `src/planner/arm-weapon.tsx`). The card leaves out the stamina cost, as a
+  weapon's card does (`DETAIL_ONLY_STATS` in `src/planner/weapon-stats.ts`).
+- **They are measured against the arm weapons,** as in the comparison, so a bar is as long in both places.
+- **The Cyberware tab stays without them.** Its arm list also has the Projectile Launch System, which has
+  no such numbers, so the description under the list would change its height from item to item.

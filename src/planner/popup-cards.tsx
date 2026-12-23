@@ -23,18 +23,7 @@ import { QuickhackDetails } from './quickhack-details';
 import { tierRarity } from './tile-rarity';
 import { WeaponModFacts } from './weapon-facts';
 import { WeaponStatBars } from './weapon-stat-bars';
-import type { WeaponStatKey } from './weapon-stats';
-
-// The numbers a weapon's popup leaves to the Inventory tab, so it stays short.
-const DETAIL_ONLY_STATS: ReadonlySet<WeaponStatKey> = new Set([
-  'magazineSize',
-  'chargeSeconds',
-  'projectiles',
-  'lockOnSeconds',
-  'staminaCost',
-  'returnSeconds',
-  'weight',
-]);
+import { DETAIL_ONLY_STATS } from './weapon-stats';
 
 export function PerkCard({
   perk,

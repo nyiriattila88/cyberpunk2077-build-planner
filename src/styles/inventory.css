@@ -232,12 +232,18 @@
   text-transform: uppercase;
 }
 
-/* The equipped weapon's numbers as the popup's bars, in columns across the detail. */
-.inv-detail-title .pop-bars {
+/* A weapon's numbers as the popup's bars, in columns across its detail or under the list. */
+.inv-detail .pop-bars,
+.inv-details .pop-bars {
   grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
   gap: 8px 28px;
   margin: 8px 0 0;
   font-size: 14px;
+}
+
+/* An arm weapon's bars stand between its capacity and the Effects heading. */
+.cw-details .pop-bars {
+  margin: 8px 0 10px;
 }
 
 /* What a weapon does beyond its numbers: the iconic mod, the intrinsic mod and the notes. */

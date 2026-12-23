@@ -30,8 +30,42 @@ import { SlotTile, type TileContent } from './slot-tile';
 import { tierRarity } from './tile-rarity';
 import { useComparison } from './use-comparison';
 import { CompareBox, WeaponComparisonPanel, type ComparedWeapon } from './weapon-comparison-panel';
+import { WeaponStatBars } from './weapon-stat-bars';
+import { DETAIL_ONLY_STATS, type WeaponStatKey } from './weapon-stats';
 
 type Change = (change: (draft: Build) => void) => void;
+
+// The numbers of every arm weapon, which the bars are measured against.
+const armWeaponStats = (catalog: Catalog): readonly ArmWeapon[] =>
+  catalog.cyberware.armWeapons.flatMap(({ armWeapon }) => armWeapon ?? []);
+
+// An arm weapon as the Cyberware tab describes it, with its numbers as a weapon's bars, those in
+// `leaveOut` aside.
+function ArmWeaponDescription({
+  catalog,
+  build,
+  item,
+  tier,
+  leaveOut,
+}: {
+  readonly catalog: Catalog;
+  readonly build: BuildView;
+  readonly item: Cyberware;
+  readonly tier: Tier;
+  readonly leaveOut?: ReadonlySet<WeaponStatKey>;
+}): JSX.Element {
+  return (
+    <CyberwareDetails catalog={catalog} build={build} item={item} tier={tier}>
+      {item.armWeapon !== null && (
+        <WeaponStatBars
+          weapon={item.armWeapon}
+          weapons={armWeaponStats(catalog)}
+          leaveOut={leaveOut}
+        />
+      )}
+    </CyberwareDetails>
+  );
+}
 
 // The card of the installed arm weapon: what it does and the quickhack in it, as a weapon's card lists
 // its fitted mods.
@@ -47,7 +81,13 @@ export function InstalledArmWeaponCard({
   const slotted = build.armQuickhack();
   return (
     <>
-      <CyberwareDetails catalog={catalog} build={build} item={armed.item} tier={armed.tier} />
+      <ArmWeaponDescription
+        catalog={catalog}
+        build={build}
+        item={armed.item}
+        tier={armed.tier}
+        leaveOut={DETAIL_ONLY_STATS}
+      />
       {slotted !== null && <ArmQuickhackFacts slotted={slotted} />}
     </>
   );
@@ -185,7 +225,7 @@ export function ArmWeaponPicker({
     reason: comparing ? null : blocked(item),
     current: comparing ? marked.includes(item) : item === armed,
     details: (
-      <CyberwareDetails
+      <ArmWeaponDescription
         catalog={catalog}
         build={build}
         item={item}
@@ -205,7 +245,6 @@ export function ArmWeaponPicker({
       }
     },
   }));
-  const stats = armWeapons.flatMap(({ armWeapon }) => armWeapon ?? []);
   const compared = marked.flatMap((item): readonly ComparedWeapon[] => {
     if (item.armWeapon === null) return [];
     const tier = build.installTier(item);
@@ -236,7 +275,11 @@ export function ArmWeaponPicker({
       details={comparing ? 'beside' : 'under'}
       entries={entries}
       onClose={onClose}
-      panel={comparing ? <WeaponComparisonPanel scale={stats} marked={compared} /> : undefined}
+      panel={
+        comparing ? (
+          <WeaponComparisonPanel scale={armWeaponStats(catalog)} marked={compared} />
+        ) : undefined
+      }
     >
       <div className="inv-filters">
         <CompareBox checked={comparing} onChange={setComparing} />
@@ -245,8 +288,8 @@ export function ArmWeaponPicker({
   );
 }
 
-// What the installed arm weapon does at its tier, as the Cyberware tab shows an item, with its
-// quickhack slot when it has one, or that the place is empty.
+// The installed arm weapon's numbers and what it does at its tier, with its quickhack slot when it has
+// one, or that the place is empty.
 export function ArmWeaponDetail({
   catalog,
   build,
@@ -273,7 +316,12 @@ export function ArmWeaponDetail({
         </>
       ) : (
         <>
-          <CyberwareDetails catalog={catalog} build={build} item={armed.item} tier={armed.tier} />
+          <ArmWeaponDescription
+            catalog={catalog}
+            build={build}
+            item={armed.item}
+            tier={armed.tier}
+          />
           <div className="inv-detail-actions">
             <button id={PICK_WEAPON_ID} type="button" onClick={onPick}>
               {ARM_WEAPON.change}

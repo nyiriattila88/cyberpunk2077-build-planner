@@ -1,7 +1,6 @@
 import type { JSX } from 'react';
-import type { Weapon } from '../catalog/inventory-catalog';
 import { StatIcon } from './stat-icon';
-import { weaponStatMaxima, weaponStats, type WeaponStatKey } from './weapon-stats';
+import { weaponStatMaxima, weaponStats, type StatBearer, type WeaponStatKey } from './weapon-stats';
 
 // A bar's length in percent of the highest value any weapon has.
 const barLength = (amount: number, highest: number | undefined): number =>
@@ -29,9 +28,9 @@ export function WeaponStatBars({
   weapons,
   leaveOut,
 }: {
-  readonly weapon: Weapon;
-  readonly weapons: readonly Weapon[];
-  readonly leaveOut?: ReadonlySet<WeaponStatKey>;
+  readonly weapon: StatBearer;
+  readonly weapons: readonly StatBearer[];
+  readonly leaveOut?: ReadonlySet<WeaponStatKey> | undefined;
 }): JSX.Element {
   const highest = weaponStatMaxima(weapons);
   return (
