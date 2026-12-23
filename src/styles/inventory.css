@@ -265,6 +265,11 @@
   margin-top: 4px;
 }
 
+/* The lines have a bar of their own on the left, so they need no indent. */
+.inv-facts .effect-lines {
+  padding-left: 0;
+}
+
 /* The effects a fact lists, one under the other, as the wiki lists them. */
 .inv-facts .inv-fact-points {
   margin-top: 2px;
@@ -592,6 +597,14 @@
   font-size: 13px;
   letter-spacing: 1px;
   text-transform: uppercase;
+}
+
+/* Why the build cannot take the compared weapon, under its disabled button. */
+.cmp-reason {
+  display: block;
+  margin-top: 4px;
+  color: var(--red);
+  font-size: 13px;
 }
 
 .cmp-table tbody tr {

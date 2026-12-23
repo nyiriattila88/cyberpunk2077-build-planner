@@ -40,6 +40,7 @@ file names read as a list of them.
 | [0033](0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)                       | A Monowire holds a Control quickhack with Jailbreak                       |
 | [0034](0034-the-monowires-quickhack-has-a-tier-and-a-star-marks-its-code.md)              | The Monowire's quickhack has a tier, and a star marks its code            |
 | [0035](0035-a-weapons-bars-hold-what-its-own-mod-always-gives.md)                         | A weapon's bars hold what its own mod always gives, each with an icon     |
+| [0036](0036-two-arm-weapons-are-compared-by-the-melee-weapons-numbers.md)                 | Two arm weapons are compared by the melee weapons' numbers                |
 
 ## How to write one
 

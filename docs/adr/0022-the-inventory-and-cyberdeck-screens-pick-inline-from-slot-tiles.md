@@ -19,7 +19,9 @@
   the Weapons group ends with the arm cyberware place, which picks from the arm weapons, and the
   Summary lists the arm weapon after the weapons. Amended on 2026-12-19, see the last amendment
   below: the comparison also sets the Bleed, Burn, Shock and Poison chances side by side, and a chance
-  a weapon lacks reads 0% and loses
+  a weapon lacks reads 0% and loses. Amended by
+  [ADR 0036](0036-two-arm-weapons-are-compared-by-the-melee-weapons-numbers.md) on 2026-12-23: the arm
+  weapon list compares too, and Compare also marks a weapon the slot cannot take
 - Date: 2026-12-05
 
 ## Context

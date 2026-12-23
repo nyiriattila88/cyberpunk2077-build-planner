@@ -1,52 +1,81 @@
-import type { JSX } from 'react';
-import type { Weapon } from '../catalog/inventory-catalog';
-import { weaponIconUrl } from './asset-urls';
-import { weaponClassLabel, weaponKindLabel } from './inventory-wording';
+import type { JSX, ReactNode } from 'react';
+import type { TileRarity } from './slot-tile';
 import { StatIcon } from './stat-icon';
-import { tierRarity } from './tile-rarity';
 import { compareWeapons, type ComparisonRow } from './weapon-comparison';
-import { WeaponModFacts } from './weapon-facts';
 import { StatBar } from './weapon-stat-bars';
-import { weaponStatMaxima, type WeaponStat } from './weapon-stats';
+import { weaponStatMaxima, type StatBearer, type WeaponStat } from './weapon-stats';
 
-type WeaponComparisonPanelProps = {
-  // Every weapon, which the bars are measured against.
-  readonly weapons: readonly Weapon[];
-  // The weapons marked for comparison, the one marked first first.
-  readonly marked: readonly Weapon[];
-  // The weapon the slot holds, which has nothing to equip.
-  readonly equipped: Weapon | null;
-  readonly onEquip: (weapon: Weapon) => void;
+// A weapon or an arm weapon as the comparison shows it.
+export type ComparedWeapon = {
+  readonly id: string;
+  readonly name: string;
+  readonly picture: string;
+  // Of the top tier, the one equipping gives it.
+  readonly rarity: TileRarity;
+  // Its class and type.
+  readonly kind: string;
+  readonly stats: StatBearer;
+  // What it does beyond its numbers.
+  readonly facts: ReactNode;
+  // Whether the slot holds it, so there is nothing to equip.
+  readonly equipped: boolean;
+  // Why the build cannot take it, or null when Equip puts it in.
+  readonly blocked: string | null;
+  readonly onEquip: () => void;
 };
 
-// A compared weapon's column head: its picture, its name in the colour of the top tier that equipping
-// gives it, its class and type, and the button that equips it.
-function ComparedHead({
-  weapon,
-  equipped,
-  onEquip,
+type WeaponComparisonPanelProps = {
+  // Every weapon of the list, which the bars are measured against.
+  readonly scale: readonly StatBearer[];
+  // The weapons marked for comparison, the one marked first first.
+  readonly marked: readonly ComparedWeapon[];
+};
+
+// The box over a weapon list that turns a click on a weapon into a mark for comparison.
+export function CompareBox({
+  checked,
+  onChange,
 }: {
-  readonly weapon: Weapon;
-  readonly equipped: boolean;
-  readonly onEquip: () => void;
+  readonly checked: boolean;
+  readonly onChange: (on: boolean) => void;
 }): JSX.Element {
   return (
+    <label className="inv-check">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(event) => {
+          onChange(event.target.checked);
+        }}
+      />
+      Compare
+    </label>
+  );
+}
+
+// A compared weapon's column head: its picture, its name in its tier's colour, its class and type,
+// and the button that equips it, disabled with the reason when the build cannot take it.
+function ComparedHead({ weapon }: { readonly weapon: ComparedWeapon }): JSX.Element {
+  return (
     <th scope="col">
-      <img src={weaponIconUrl(weapon.id)} alt="" width="160" height="80" />
-      <span className={`cmp-name ${tierRarity(weapon.tiers.max)}`}>{weapon.name}</span>
-      <span className="cmp-kind">
-        {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
-        {weapon.iconic && ' · Iconic'}
-      </span>
-      {equipped ? (
+      <img src={weapon.picture} alt="" width="160" height="80" />
+      <span className={`cmp-name ${weapon.rarity}`}>{weapon.name}</span>
+      <span className="cmp-kind">{weapon.kind}</span>
+      {weapon.equipped ? (
         <button type="button" disabled>
           Equipped
         </button>
       ) : (
-        <button type="button" aria-label={`Equip ${weapon.name}`} onClick={onEquip}>
+        <button
+          type="button"
+          aria-label={`Equip ${weapon.name}`}
+          disabled={weapon.blocked !== null}
+          onClick={weapon.onEquip}
+        >
           Equip
         </button>
       )}
+      {weapon.blocked !== null && <span className="cmp-reason">{weapon.blocked}</span>}
     </th>
   );
 }
@@ -85,14 +114,9 @@ function ComparedValue({
 }
 
 // The two weapons marked in the weapon list side by side: every number either has, each with both
-// bars, how far apart the two are and the better value marked, then their iconic and intrinsic mods.
+// bars, how far apart the two are and the better value marked, then what they do beyond the numbers.
 // Until two are marked it says what to do.
-export function WeaponComparisonPanel({
-  weapons,
-  marked,
-  equipped,
-  onEquip,
-}: WeaponComparisonPanelProps): JSX.Element {
+export function WeaponComparisonPanel({ scale, marked }: WeaponComparisonPanelProps): JSX.Element {
   const [first, second] = marked;
   if (first === undefined || second === undefined) {
     return (
@@ -105,7 +129,7 @@ export function WeaponComparisonPanel({
       </section>
     );
   }
-  const highest = weaponStatMaxima(weapons);
+  const highest = weaponStatMaxima(scale);
   return (
     <section className="cmp" aria-label="Weapon comparison">
       <table className="cmp-table">
@@ -113,19 +137,12 @@ export function WeaponComparisonPanel({
           <tr>
             <td />
             {[first, second].map((weapon) => (
-              <ComparedHead
-                key={weapon.id}
-                weapon={weapon}
-                equipped={weapon === equipped}
-                onEquip={() => {
-                  onEquip(weapon);
-                }}
-              />
+              <ComparedHead key={weapon.id} weapon={weapon} />
             ))}
           </tr>
         </thead>
         <tbody>
-          {compareWeapons(first, second).map((row) => (
+          {compareWeapons(first.stats, second.stats).map((row) => (
             <tr key={row.key}>
               <th scope="row">
                 <span className="cmp-stat">
@@ -149,12 +166,8 @@ export function WeaponComparisonPanel({
           ))}
           <tr className="cmp-mods">
             <td />
-            <td>
-              <WeaponModFacts weapon={first} />
-            </td>
-            <td>
-              <WeaponModFacts weapon={second} />
-            </td>
+            <td>{first.facts}</td>
+            <td>{second.facts}</td>
           </tr>
         </tbody>
       </table>

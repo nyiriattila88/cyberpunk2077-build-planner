@@ -26,8 +26,10 @@ import { nameMatches } from './name-search';
 import { WeaponCard } from './popup-cards';
 import { QuickItemDetails } from './quick-item-details';
 import { SearchField } from './search-field';
-import { markForComparison } from './weapon-comparison';
-import { WeaponComparisonPanel } from './weapon-comparison-panel';
+import { tierRarity } from './tile-rarity';
+import { useComparison } from './use-comparison';
+import { CompareBox, WeaponComparisonPanel, type ComparedWeapon } from './weapon-comparison-panel';
+import { WeaponModFacts } from './weapon-facts';
 import { filterWeapons, offeredGunKinds, openingWeaponChoice } from './weapon-filter';
 import { weaponGroups, type WeaponGroup } from './weapon-groups';
 
@@ -63,11 +65,10 @@ export function WeaponPicker({
   );
   const [iconicOnly, setIconicOnly] = useState(false);
   const [query, setQuery] = useState('');
-  const [comparing, setComparing] = useState(false);
-  const [marked, setMarked] = useState<readonly Weapon[]>([]);
   const groups = weaponGroups(weapons);
   const kinds = offeredGunKinds(weapons, chosenGroups);
   const equipped = build.weapon(slot)?.weapon ?? null;
+  const { comparing, marked, setComparing, mark } = useComparison(equipped);
   const shown = filterWeapons(weapons, {
     groups: chosenGroups,
     kinds: chosenKinds,
@@ -80,31 +81,51 @@ export function WeaponPicker({
     });
     onClose();
   };
-  const entries = shown.map((weapon): PickerEntry => {
+  const blocked = (weapon: Weapon): string | null => {
     const block = weapon === equipped ? null : build.weaponBlock(slot, weapon);
-    return {
-      key: weapon.id,
-      name: weapon.name,
-      picture: weaponIconUrl(weapon.id),
-      note: weaponClassLabel(weapon.class),
-      iconic: weapon.iconic,
-      reason: block === null ? null : weaponBlockReason(block, build),
-      current: comparing ? marked.includes(weapon) : weapon === equipped,
-      // The top tier, the one equipping gives it, so the name has the colour the tile will have.
-      details: <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,
-      onPick: () => {
-        if (comparing) {
-          setMarked((current) => markForComparison(current, weapon));
-        } else if (weapon === equipped) {
-          onChange((draft) => {
-            draft.unequipWeapon(slot);
-          });
-          onClose();
-        } else {
-          equip(weapon);
-        }
-      },
-    };
+    return block === null ? null : weaponBlockReason(block, build);
+  };
+  const entries = shown.map((weapon): PickerEntry => ({
+    key: weapon.id,
+    name: weapon.name,
+    picture: weaponIconUrl(weapon.id),
+    note: weaponClassLabel(weapon.class),
+    iconic: weapon.iconic,
+    // Comparing puts nothing in, so it takes a weapon the slot cannot.
+    reason: comparing ? null : blocked(weapon),
+    current: comparing ? marked.includes(weapon) : weapon === equipped,
+    // The top tier, the one equipping gives it, so the name has the colour the tile will have.
+    details: <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,
+    onPick: () => {
+      if (comparing) {
+        mark(weapon);
+      } else if (weapon === equipped) {
+        onChange((draft) => {
+          draft.unequipWeapon(slot);
+        });
+        onClose();
+      } else {
+        equip(weapon);
+      }
+    },
+  }));
+  const compared = (weapon: Weapon): ComparedWeapon => ({
+    id: weapon.id,
+    name: weapon.name,
+    picture: weaponIconUrl(weapon.id),
+    rarity: tierRarity(weapon.tiers.max),
+    kind: [
+      weaponClassLabel(weapon.class),
+      weaponKindLabel(weapon.kind),
+      ...(weapon.iconic ? ['Iconic'] : []),
+    ].join(' · '),
+    stats: weapon,
+    facts: <WeaponModFacts weapon={weapon} />,
+    equipped: weapon === equipped,
+    blocked: blocked(weapon),
+    onEquip: () => {
+      equip(weapon);
+    },
   });
   const name = weaponSlotName(slot, build);
   return (
@@ -118,12 +139,7 @@ export function WeaponPicker({
       onClose={onClose}
       panel={
         comparing ? (
-          <WeaponComparisonPanel
-            weapons={weapons}
-            marked={marked}
-            equipped={equipped}
-            onEquip={equip}
-          />
+          <WeaponComparisonPanel scale={weapons} marked={marked.map(compared)} />
         ) : undefined
       }
     >
@@ -176,19 +192,7 @@ export function WeaponPicker({
           Iconic only
         </label>
         <SearchField label="Search weapons" value={query} onChange={setQuery} />
-        <label className="inv-check">
-          <input
-            type="checkbox"
-            checked={comparing}
-            onChange={(event) => {
-              const on = event.target.checked;
-              setComparing(on);
-              // From a filled slot the comparison starts from the weapon it holds.
-              setMarked(on && equipped !== null ? [equipped] : []);
-            }}
-          />
-          Compare
-        </label>
+        <CompareBox checked={comparing} onChange={setComparing} />
       </div>
     </ListPicker>
   );

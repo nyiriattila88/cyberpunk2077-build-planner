@@ -242,6 +242,13 @@ cannot go into it
 ([ADR 0031](adr/0031-the-weapon-row-shows-the-installed-arm-weapon-as-a-fourth-place.md)). The
 Projectile Launch System is no arm weapon, the grenade slot's `takenBy` holds it.
 
+Their `damagePerHit`, `attacksPerSecond`, `effectiveRange`, `staminaCost` and `armorPenetration` are worked
+out from the game's records by the formula that gives the melee weapons' infobox numbers, at Tier 5 and
+without attunement. The wiki has none of them.
+[ADR 0036](adr/0036-two-arm-weapons-are-compared-by-the-melee-weapons-numbers.md) has the formula, the
+records' values and the check on twelve melee weapons. `statusChances` repeats the chance of the effect
+line at the top tier.
+
 The four Monowire have `quickhackSlot` too, and `ARM_QUICKHACK` in `src/data/inventory-slots.ts` names
 what it takes: a Control quickhack, from level 1 of Jailbreak, as the perk's text in the game says
 ([ADR 0033](adr/0033-a-monowire-holds-a-control-quickhack-with-jailbreak.md)). The game's records give
@@ -254,6 +261,11 @@ The weapon infobox gives one figure per stat and names no tier, and no wiki page
 Overture's 128 damage is an example. The stage 5 research could not tell either. Stage 5 should treat
 `damagePerHit` as one tier's value of unknown tier, and not scale it by the tier until a per-tier source
 is found.
+
+For the melee weapons the game's records tell since 2026-12-23: their stamina costs are the records' at
+Tier 5, so the infobox numbers are Tier 5 numbers
+([ADR 0036](adr/0036-two-arm-weapons-are-compared-by-the-melee-weapons-numbers.md)). The guns were not
+checked.
 
 The Weapons page's tables carry the same figures and name no tier either (checked on 2026-12-15, rev
 316248, 189 weapon rows). Every figure of the tables except Boar Carver's equals ours, and Boar Carver

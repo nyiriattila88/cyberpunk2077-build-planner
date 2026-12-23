@@ -1,9 +1,9 @@
-import type { Weapon } from '../catalog/inventory-catalog';
 import {
   absentStat,
   statDifference,
   WEAPON_STAT_KEYS,
   weaponStats,
+  type StatBearer,
   type WeaponStat,
   type WeaponStatKey,
 } from './weapon-stats';
@@ -43,7 +43,7 @@ const betterSide = (key: WeaponStatKey, first: number, second: number): Compared
 
 // Every number either weapon has, in the order of its stats, with the side that is better at it and
 // how far apart the two are.
-export function compareWeapons(first: Weapon, second: Weapon): readonly ComparisonRow[] {
+export function compareWeapons(first: StatBearer, second: StatBearer): readonly ComparisonRow[] {
   const firstStats = new Map(weaponStats(first).map((stat) => [stat.key, stat]));
   const secondStats = new Map(weaponStats(second).map((stat) => [stat.key, stat]));
   return WEAPON_STAT_KEYS.flatMap((key): ComparisonRow[] => {
@@ -69,7 +69,7 @@ export function compareWeapons(first: Weapon, second: Weapon): readonly Comparis
 
 // The weapons marked for comparison after a click on `weapon`, the one marked first first: a marked
 // weapon is unmarked, and a third replaces the one marked first.
-export function markForComparison(marked: readonly Weapon[], weapon: Weapon): readonly Weapon[] {
+export function markForComparison<T>(marked: readonly T[], weapon: T): readonly T[] {
   if (marked.includes(weapon)) return marked.filter((other) => other !== weapon);
   return [...marked, weapon].slice(-2);
 }

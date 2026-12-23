@@ -102,9 +102,13 @@ const comparedStandings = (label: string): string[] =>
     .map((cell) => cell.className);
 
 // Clicks the named weapons in the weapon list of Weapon 1, in order.
-const clickWeapons = async (user: UserEvent, names: readonly RegExp[]) => {
+const clickWeapons = async (
+  user: UserEvent,
+  names: readonly RegExp[],
+  list = /^Weapons for Weapon 1/,
+) => {
   for (const name of names) {
-    await user.click(within(picker(/^Weapons for Weapon 1/)).getByRole('button', { name }));
+    await user.click(within(picker(list)).getByRole('button', { name }));
   }
 };
 
@@ -461,6 +465,27 @@ describe('App inventory', () => {
     expect(crimestopper).toHaveAttribute('aria-pressed', 'true');
     expect(comparedNames()).toEqual(['Crimestopper', 'A-22B Chao']);
     expect(within(comparison()).getByRole('button', { name: 'Equipped' })).toBeDisabled();
+  });
+
+  it('compares an iconic weapon another slot holds, with Equip disabled and the reason under it', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('crimestopper'));
+    const { user } = await openTab('Inventory', codec.encode(build));
+    await user.click(tile(/^Weapon 2: empty/));
+    await toggleIn(user, 'Weapon class', ['Pistol']);
+    const list = /^Weapons for Weapon 2/;
+    const greyed = within(picker(list))
+      .getByRole('button', { name: /^Crimestopper/ })
+      .querySelector('.inv-item-reason')?.textContent;
+
+    await user.click(compareBox());
+    await clickWeapons(user, [/^Crimestopper/, /^A-22B Chao/], list);
+
+    expect(comparedNames()).toEqual(['Crimestopper', 'A-22B Chao']);
+    expect(within(comparison()).getByRole('button', { name: 'Equip Crimestopper' })).toBeDisabled();
+    expect(greyed).toBeTruthy();
+    expect(comparison().querySelector('.cmp-reason')).toHaveTextContent(greyed ?? '');
+    expect(within(comparison()).getByRole('button', { name: 'Equip A-22B Chao' })).toBeEnabled();
   });
 
   it('equips a compared weapon with its Equip button, closes the list and changes the build code', async () => {

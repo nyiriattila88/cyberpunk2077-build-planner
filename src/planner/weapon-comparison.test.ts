@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { Weapon } from '../catalog/inventory-catalog';
+import type { ArmWeapon, CyberwareId } from '../data/cyberware';
 import type { WeaponId } from '../data/weapons';
 import { compareWeapons, markForComparison, type ComparisonRow } from './weapon-comparison';
 import type { WeaponStatKey } from './weapon-stats';
 
-const { inventory } = createGameCatalog();
+const { cyberware, inventory } = createGameCatalog();
 
 const weapon = (id: WeaponId): Weapon => inventory.weapon(id);
+
+const armWeapon = (id: CyberwareId): ArmWeapon => {
+  const found = cyberware.item(id).armWeapon;
+  if (found === null) throw new Error(`${id} is no arm weapon`);
+  return found;
+};
 
 const row = (rows: readonly ComparisonRow[], key: WeaponStatKey): ComparisonRow => {
   const found = rows.find((each) => each.key === key);
@@ -156,6 +163,22 @@ describe('compareWeapons', () => {
       better: 'first',
       differences: { first: '+25%', second: '-25%' },
     });
+  });
+
+  it('compares two arm weapons on the numbers they have, the status chance of each against 0%', () => {
+    const rows = compareWeapons(armWeapon('mantis-blades'), armWeapon('thermal-monowire'));
+
+    expect(
+      rows.map(({ label, first, second, better }) => [label, first?.value, second?.value, better]),
+    ).toEqual([
+      ['Damage per hit', '120', '96', 'first'],
+      ['Attacks per second', '2.7', '2.1', 'first'],
+      ['Effective range', '2', '10', 'second'],
+      ['Stamina cost', '5.6', '6.4', 'first'],
+      ['Armor penetration', '+25%', '+50%', 'second'],
+      ['Bleed chance', '20%', '0%', 'first'],
+      ['Burn chance', '0%', '20%', 'second'],
+    ]);
   });
 
   it('leaves out a status chance neither weapon has, after the infobox numbers', () => {

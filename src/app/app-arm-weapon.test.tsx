@@ -92,6 +92,19 @@ const armEntries = (): (string | null)[][] =>
 
 const armEntry = (name: RegExp): HTMLElement => within(armPicker()).getByRole('button', { name });
 
+const compareBox = (): HTMLElement =>
+  within(armPicker()).getByRole('checkbox', { name: 'Compare' });
+
+const comparison = (): HTMLElement => screen.getByRole('region', { name: 'Weapon comparison' });
+
+const comparedNames = (): (string | null)[] =>
+  [...comparison().querySelectorAll('.cmp-name')].map((name) => name.textContent);
+
+const comparedValues = (label: string): (string | null)[] =>
+  within(within(comparison()).getByRole('row', { name: new RegExp(`^${label}`) }))
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent);
+
 const decodedArms = (code: string | null | undefined) =>
   (code ? codec.decode(code) : null)?.installed(arms) ?? null;
 
@@ -384,6 +397,58 @@ describe('App arm cyberware in the weapon row', () => {
       'Grenade: empty',
     );
     expect(decodedArms(shown.at(-1))?.item.id).toBe('thermal-mantis-blades');
+  });
+
+  it('compares two arm weapons marked with Compare on, their numbers, effects and attunement', async () => {
+    const { user, shown } = await openTab('Inventory', new Build(catalog));
+    const before = [...shown];
+    await user.click(armTile());
+    await user.click(compareBox());
+    const hint = comparison().textContent;
+
+    await user.click(armEntry(/^Gorilla Arms/));
+    await user.click(armEntry(/^Toxic Monowire/));
+
+    expect(hint).toBe('Pick two weapons to compare them.');
+    expect(comparedNames()).toEqual(['Gorilla Arms', 'Toxic Monowire']);
+    expect(comparedValues('Damage per hit')).toEqual(['140(+44)', '96(-44)']);
+    expect(comparedValues('Attacks per second')).toEqual(['2.1', '2.1']);
+    expect(comparedValues('Bleed chance')).toEqual(['20%(+20%)', '0%(-20%)']);
+    expect(comparedValues('Poison chance')).toEqual(['0%(-20%)', '20%(+20%)']);
+    expect(comparison()).toHaveTextContent('+6 Body in attribute checks.');
+    expect(comparison()).toHaveTextContent('Technical Ability Attuned');
+    expect(shown).toEqual(before);
+  });
+
+  it('starts Compare with the installed arm weapon and installs the other one with its Equip button', async () => {
+    const { user, shown } = await openTab('Inventory', withArms('mantis-blades'));
+    await user.click(armTile());
+    await user.click(screen.getByRole('button', { name: 'Change arm weapon' }));
+    await user.click(compareBox());
+
+    await user.click(armEntry(/^Monowire/));
+    const names = comparedNames();
+    const held = within(comparison()).getByRole('button', { name: 'Equipped' });
+    await user.click(within(comparison()).getByRole('button', { name: 'Equip Monowire' }));
+
+    expect(names).toEqual(['Mantis Blades', 'Monowire']);
+    expect(held).toBeDisabled();
+    expect(armShown().label).toBe('Arm cyberware: Monowire, installed cyberware');
+    expect(decodedArms(shown.at(-1))?.item.id).toBe('monowire');
+    expect(screen.queryByRole('region', { name: 'Weapons for Arm cyberware' })).toBeNull();
+  });
+
+  it('compares arm weapons the build has no capacity for, with Equip disabled and the reason under it', async () => {
+    const { user } = await openTab('Inventory', crowded());
+    await user.click(armTile());
+    await user.click(compareBox());
+
+    await user.click(armEntry(/^Gorilla Arms/));
+    await user.click(armEntry(/^Mantis Blades/));
+
+    expect(comparedNames()).toEqual(['Gorilla Arms', 'Mantis Blades']);
+    expect(within(comparison()).getByRole('button', { name: 'Equip Gorilla Arms' })).toBeDisabled();
+    expect(within(comparison()).getAllByText('4 capacity short')).toHaveLength(2);
   });
 
   it("shows the arm weapon's card while the pointer is on its tile", async () => {

@@ -23,6 +23,10 @@ type InfoboxStatKey =
 // applies a status effect, such as burnChance.
 export type WeaponStatKey = InfoboxStatKey | WeaponModBonus | `${StatusEffect}Chance`;
 
+// What the numbers are read from: a weapon, or an arm weapon, which has fewer of them.
+export type StatBearer = Partial<Pick<Weapon, InfoboxStatKey>> &
+  Pick<Weapon, 'statusChances' | 'modBonuses'>;
+
 export type WeaponStat = {
   readonly key: WeaponStatKey;
   readonly label: string;
@@ -58,14 +62,14 @@ type StatRow = {
   readonly label: string;
   readonly unit: StatUnit;
   // The weapon's value, null when it has none.
-  readonly amountOf: (weapon: Weapon) => number | null;
+  readonly amountOf: (weapon: StatBearer) => number | null;
 };
 
 const infobox = (key: InfoboxStatKey, label: string, unit: StatUnit): StatRow => ({
   key,
   label,
   unit,
-  amountOf: (weapon) => weapon[key],
+  amountOf: (weapon) => weapon[key] ?? null,
 });
 
 const modBonus = (key: WeaponModBonus, label: string): StatRow => ({
@@ -143,7 +147,7 @@ export function statDifference(key: WeaponStatKey, difference: number): string {
 
 // What the weapon has of each number, leaving out what it has no value for: a melee weapon has no
 // magazine and a plain gun no Burn chance.
-export function weaponStats(weapon: Weapon): readonly WeaponStat[] {
+export function weaponStats(weapon: StatBearer): readonly WeaponStat[] {
   return ROWS.flatMap((row) => {
     const amount = row.amountOf(weapon);
     return amount === null ? [] : [statOf(row, amount)];
@@ -160,7 +164,9 @@ export function absentStat(key: WeaponStatKey): WeaponStat | null {
 
 // The highest of each number over the weapons, which a bar of that number is measured against. A
 // chance is measured against 100%, so its bar shows the chance itself, not how rare a higher one is.
-export function weaponStatMaxima(weapons: readonly Weapon[]): ReadonlyMap<WeaponStatKey, number> {
+export function weaponStatMaxima(
+  weapons: readonly StatBearer[],
+): ReadonlyMap<WeaponStatKey, number> {
   const maxima = new Map<WeaponStatKey, number>(
     ROWS.filter(({ unit }) => unit === 'chance').map(({ key }) => [key, 100]),
   );
