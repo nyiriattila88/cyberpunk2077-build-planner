@@ -647,6 +647,7 @@ describe('createBuildCodec', () => {
     }
   });
 
+  // Takes 2.5 s on its own, so the 5 s default failed it whenever the machine was busy.
   it('reads back every random build exactly', () => {
     let armQuickhacks = 0;
     for (let seed = 1; seed <= 300; seed++) {
@@ -659,7 +660,7 @@ describe('createBuildCodec', () => {
       if (code.startsWith('*')) armQuickhacks++;
     }
     expect(armQuickhacks).toBeGreaterThan(50);
-  });
+  }, 20_000);
 
   it('writes a build with every point spent in under a hundred characters', () => {
     const build = fullBuild();
