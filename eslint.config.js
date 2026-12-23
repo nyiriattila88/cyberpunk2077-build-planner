@@ -10,6 +10,8 @@ import tseslint from 'typescript-eslint';
 
 const LAYERS =
   'A layer imports only from the layers above it, see How the code is split in AGENTS.md.';
+const WORKER =
+  'A module shared with the page would leave an import in sw.js, which then fails to start.';
 
 export default defineConfig(
   // Agent worktrees under .claude/worktrees are other checkouts of this repository.
@@ -59,6 +61,16 @@ export default defineConfig(
             },
             { target: './src/build', from: ['./src/planner', './src/app'], message: LAYERS },
             { target: './src/planner', from: './src/app', message: LAYERS },
+            {
+              target: './src/worker',
+              from: ['./src/data', './src/catalog', './src/build', './src/planner', './src/app'],
+              message: WORKER,
+            },
+            {
+              target: ['./src/data', './src/catalog', './src/build', './src/planner', './src/app'],
+              from: './src/worker',
+              message: WORKER,
+            },
           ],
         },
       ],
