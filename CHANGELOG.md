@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.31 - 2026-12-23
+
+- One of Hackatomy, Severance, Wallpuncher and Firecracker goes into a build, and one of Erebus, Pariah
+  and Militech Canto. An earlier link that holds more still opens and keeps the first one.
+- Every number of a weapon says on a card what it means, on hover, on focus or on a tap.
+- A mod names its tier: in its details, on its card and on the card of the weapon it is on.
+- Hackatomy says which quickhack it uploads to which body part, Firecracker its burn chance, and
+  Parallax at T5 no longer lists the range and the sway of its lower tiers.
+- The browser keeps the site's files, so a new release downloads only what it changed.
+
 ## 0.7.30 - 2026-12-23
 
 - An arm weapon shows its numbers as bars on its own too: in its detail and its list on the Inventory
