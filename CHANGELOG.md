@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.30 - 2026-12-23
+
+- An arm weapon shows its numbers as bars on its own too: in its detail and its list on the Inventory
+  tab, and on the card that opens from its tile and from the Summary.
+
 ## 0.7.29 - 2026-12-23
 
 - Two arm weapons can be compared on the Inventory tab, as two weapons can: Compare in the list of
