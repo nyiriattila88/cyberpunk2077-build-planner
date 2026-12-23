@@ -616,6 +616,17 @@
   vertical-align: top;
 }
 
+/* The sign of a number before its label, which wraps beside it and not under it. */
+.cmp-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cmp-stat .stat-icon {
+  flex: none;
+}
+
 .cmp-table tbody td {
   padding: 6px 12px;
   vertical-align: top;
@@ -883,6 +894,16 @@
 
   .cmp-table tbody th {
     padding-right: 6px;
+    letter-spacing: 0;
+  }
+
+  .cmp-stat {
+    gap: 6px;
+  }
+
+  .cmp-stat .stat-icon {
+    width: 16px;
+    height: 16px;
   }
 
   .cmp-table thead button {

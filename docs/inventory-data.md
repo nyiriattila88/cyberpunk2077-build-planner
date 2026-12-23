@@ -77,12 +77,18 @@ The planner is a fan project, the same standing as the official planner's images
   `lock_on_time` and `weight`. Range and handling are the wiki's numbers without a unit, the wiki gives
   none, and the planner shows them the same way. A `null` is a blank field, a gun has no stamina cost
   and a blade no magazine.
-- `statusChances` holds the Bleed, Burn, Shock and Poison chance in percent that a hit always has,
-  read from the weapon pages on 2026-12-19 for 42 weapons. Where a page gives a lower base and a higher
+- `statusChances` holds the chance in percent that a hit always has to apply an effect: Bleed, Burn,
+  Shock and Poison, read from the weapon pages on 2026-12-19 for 42 weapons, and since 2026-12-23 Stun,
+  Blinding, an EMP and a quickhack upload, for ten. Where a page gives a lower base and a higher
   top-tier figure, the top-tier one is kept, since the planner shows a weapon at its top tier. A chance
   that needs a condition (low Health, a stack, a running Sandevistan, a quick melee attack) stays in
   the mod text. A weapon with no such chance has no field, and the comparison reads it as 0%
   ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md#amendment-2026-12-19-the-comparison-weighs-the-status-chances)).
+- `modBonuses` holds what the iconic or intrinsic mod adds in percent at all times to Crit Chance, Crit
+  Damage, the Knockdown and the Dismemberment chance, for 20 weapons. The wiki names no base for them,
+  so they stay bonuses, and the base DPS does not count them. The same rule as for a status chance
+  tells which ones go in
+  ([ADR 0035](adr/0035-a-weapons-bars-hold-what-its-own-mod-always-gives.md)).
 - `iconicMod` is the infobox's `iconic` text and `intrinsicMod` its `intrinsic` text, each as lines in our
   own words. `notes` are the facts of the page's Characteristics section that a build plan cares about,
   such as a bonus a family of weapons gets, in our words, every number kept. A fact names one effect:
@@ -127,12 +133,6 @@ The build keeps no mod tier. The Inventory tab shows what a mod does at its top 
 [ADR 0029](adr/0029-a-scope-muzzle-or-mod-shows-its-top-tier-only.md)). How each value
 was read, the corrections and the contradictions are in [data.md](data.md#scopes-muzzles-and-mods).
 
-### Mod slots
-
-An iconic weapon has none (`count: 0`), except the x-MOD2 series, which has 2 guaranteed slots, and
-Coronation, whose infobox says 4. A plain weapon is `{ count: 2, scalesWithTier: true }`: the wiki says
-slots unlock at tier 2 and that higher qualities have a better chance of one more, so the data reads it as
-none at tier 1, one from tier 2 and at most two. The maximum of two is our reading, the wiki gives no
 The owner said on 2026-12-23 that Severance fits throwing weapons, and the game's records agree
 ([Cyberpunk-Tweaks](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks), read that day).
 `MeleeMod` lists the blunt, the blade and the throwable sockets, those of the iconic weapons included
@@ -142,6 +142,12 @@ sockets from it. Severance's record even names a held throwing weapon beside a h
 and Haemocide fit a throwing knife or a Tomahawk, and not Claw x-MOD2, the one iconic throwing weapon
 with sockets (`items/weapons/melee/presets/preset_axe.tweak:278`). `accepts.except` names it.
 
+### Mod slots
+
+An iconic weapon has none (`count: 0`), except the x-MOD2 series, which has 2 guaranteed slots, and
+Coronation, whose infobox says 4. A plain weapon is `{ count: 2, scalesWithTier: true }`: the wiki says
+slots unlock at tier 2 and that higher qualities have a better chance of one more, so the data reads it as
+none at tier 1, one from tier 2 and at most two. The maximum of two is our reading, the wiki gives no
 number.
 
 An attachment slot is a `scope`, `sniper-scope` or `muzzle`. A weapon with a fixed scope or silencer
@@ -272,8 +278,9 @@ wiki's own and only the DPS and the mods are at that tier.
   data says 200% damage.
 - **Fields filled in by hand.** Three weapons (Fenrir, Problem Solver, Tsunami Kyubi) have their scope and
   muzzle written in the infobox field for the number of mod slots, which is how they are read here.
-- **Blank fields.** `headshotMultiplier` is `null` for 39 weapons: the Comrade's Hammer, the Mk.31 HMG,
-  O'Five, and 36 melee weapons that have no headshot. `armorPenetration` is `null` for 52 weapons, mostly melee, and
+- **Blank fields.** `headshotMultiplier` is `null` for 38 weapons: the Comrade's Hammer, the Mk.31 HMG,
+  O'Five, and 35 melee weapons that have no headshot. Cut-o-Matic x-MOD2's field is blank too, and its
+  0.5 is the +50% its Characteristics section gives the iconic mod. `armorPenetration` is `null` for 52 weapons, mostly melee, and
   `magazineSize` and `reloadSeconds` for the 53 melee and thrown weapons, which are also the 53 that carry
   a `staminaCost`. `manufacturer` is `null` for 59 weapons, `effectiveRange` for 38, `handling` for 53 and
   `weight` for 4.
@@ -302,8 +309,6 @@ wiki's own and only the DPS and the mods are at that tier.
   build code with its own ADR, a new pinned code and the pinned codes unchanged. Until then the tab shows
   every tier.
 - **Coronation's four mod slots** is a single infobox field and may be a typing error.
-- O'Five's intrinsic mod line names the +30% Burn chance it adds, while `statusChances` holds the
-  40% the weapon has in all.
 - **The mod tiers the wiki skips** hold gamestegy's numbers since 2026-12-14, for 67 value lists of 40
   entries. A list was filled only where every number the wiki gives equals gamestegy's at the same
   tier, and a number the wiki gives was never replaced. Cyclone's attack speed ceiling has no row at

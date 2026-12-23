@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import type { Weapon } from '../catalog/inventory-catalog';
 import { weaponIconUrl } from './asset-urls';
 import { weaponClassLabel, weaponKindLabel } from './inventory-wording';
+import { StatIcon } from './stat-icon';
 import { tierRarity } from './tile-rarity';
 import { compareWeapons, type ComparisonRow } from './weapon-comparison';
 import { WeaponModFacts } from './weapon-facts';
@@ -126,7 +127,12 @@ export function WeaponComparisonPanel({
         <tbody>
           {compareWeapons(first, second).map((row) => (
             <tr key={row.key}>
-              <th scope="row">{row.label}</th>
+              <th scope="row">
+                <span className="cmp-stat">
+                  <StatIcon stat={row.key} />
+                  {row.label}
+                </span>
+              </th>
               <ComparedValue
                 stat={row.first}
                 difference={row.differences?.first ?? null}

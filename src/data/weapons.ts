@@ -40,8 +40,14 @@ export type AttachmentSlot = 'scope' | 'sniper-scope' | 'muzzle';
 // A fact about a weapon in our words, or a lead with the effects it lists, one on each point.
 export type WeaponFact = string | { readonly text: string; readonly points: readonly string[] };
 
-// The status effects a weapon's hits can apply by chance.
-export type StatusEffect = 'bleed' | 'burn' | 'shock' | 'poison';
+// The effects a weapon's hits can apply by chance. An EMP and a quickhack upload are status effects in
+// the game too.
+export type StatusEffect =
+  'bleed' | 'burn' | 'shock' | 'poison' | 'stun' | 'blinding' | 'emp' | 'quickhack';
+
+// What a weapon's own mod can raise or lower beyond the infobox numbers.
+export type WeaponModBonus =
+  'critChance' | 'critDamage' | 'knockdownChance' | 'dismembermentChance';
 
 export type WeaponData = {
   readonly id: string;
@@ -61,7 +67,8 @@ export type WeaponData = {
   readonly attacksPerSecond: number;
   // The wiki does not say which tier the number belongs to, and a shotgun's is the whole shot.
   readonly damagePerHit: number;
-  // The weapon's own headshot multiplier as a ratio, 1.5 for 150%, or null when the wiki has none.
+  // The weapon's own headshot multiplier as a ratio, 1.5 for 150%, or null when the wiki has none in
+  // the infobox or in the iconic mod.
   readonly headshotMultiplier: number | null;
   readonly armorPenetration: number | null;
   readonly projectiles: number | null;
@@ -82,6 +89,9 @@ export type WeaponData = {
   // The chance in percent that a hit applies each status effect, at the top tier. Only a chance the
   // weapon always has: one that needs low Health, a stack or a running Sandevistan stays mod text.
   readonly statusChances?: Readonly<Partial<Record<StatusEffect, number>>>;
+  // What the iconic or intrinsic mod adds in percent at all times, such as Crit Damage +50%. The wiki
+  // names no base to add it to, so it stays a bonus. One that needs a condition stays mod text.
+  readonly modBonuses?: Readonly<Partial<Record<WeaponModBonus, number>>>;
   // The lines below are our own wording of the wiki's facts, with every number kept. An iconic weapon's
   // modifier, the built-in intrinsic mod, and what else the Characteristics section says about play.
   readonly iconicMod: readonly WeaponFact[];
@@ -183,6 +193,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
+    statusChances: { blinding: 15 },
     iconicMod: [
       'Has a unique Zetatech Scope that cannot be removed.',
       'Hits have a 15% chance to apply Blinding.',
@@ -344,6 +355,7 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.3,
     statusChances: { bleed: 10 },
+    modBonuses: { critDamage: 50 },
     iconicMod: [
       'Within 10 meters, Crit Chance and Bleeding chance rise the closer the target is, by up to 33%.',
       "Hits to an enemy's torso deal 122.5% more damage.",
@@ -376,6 +388,8 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: 0.9,
     weight: 4.3,
+    statusChances: { quickhack: 8 },
+    modBonuses: { critDamage: 50 },
     iconicMod: [
       'Crit Chance +33% for 10 seconds after switching from another weapon.',
       'Rounds can disable cyber-limbs, immobilizing the enemy and raising Crit Damage.',
@@ -726,6 +740,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
+    modBonuses: { critChance: 10 },
     iconicMod: [
       'Ricochet works even without the Ballistic Coprocessor cyberware.',
       'Projectiles ricochet one extra time, with a 25 degrees wider search angle.',
@@ -999,6 +1014,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: 1.2,
     weight: 4.3,
+    modBonuses: { critDamage: 50, dismembermentChance: 800 },
     iconicMod: [
       'Fires a burst of two explosive rounds.',
       'Hits have an 800% higher chance of dismemberment.',
@@ -1105,6 +1121,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
+    modBonuses: { critDamage: 100 },
     iconicMod: [
       'After an enemy is neutralized with the Prejudice power assault, no ammo is consumed for up to 5 seconds after swapping to Pride.',
       'The first shot from a new magazine is a guaranteed Crit Hit.',
@@ -1177,6 +1194,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.3,
+    modBonuses: { critDamage: 50 },
     iconicMod: [
       'Has a Mk.2x Grandstand Long Scope and an XC-10 Strix Muzzle that cannot be removed.',
       'Magazine capacity 30 rounds.',
@@ -1439,6 +1457,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.6,
+    modBonuses: { critDamage: 50 },
     iconicMod: [
       'Hip firing and landing a headshot within 2.5 seconds of drawing the weapon guarantees a Crit.',
       'An enemy hit this way takes 50% more Crit Damage.',
@@ -1544,6 +1563,7 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 4.6,
     statusChances: { burn: 30 },
+    modBonuses: { critDamage: 50 },
     iconicMod: [
       'The cylinder holds a single explosive round.',
       'Reloads automatically when you perform a Quick Melee Attack.',
@@ -1645,6 +1665,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.6,
+    modBonuses: { dismembermentChance: 300 },
     iconicMod: [
       'Fires 3 explosive rounds per shot.',
       'Dismemberment chance +300%, with more spread and recoil.',
@@ -1738,6 +1759,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.6,
+    statusChances: { quickhack: 2 },
     iconicMod: [
       'Hits upload a random quickhack to the enemy with a 2% chance, 0.5% against Bosses.',
       'The stronger the quickhack, the smaller the upload chance.',
@@ -1867,6 +1889,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.6,
+    modBonuses: { critDamage: 50 },
     iconicMod: [
       {
         text: 'For 10 seconds after swapping to it:',
@@ -1937,6 +1960,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 4.6,
+    modBonuses: { critDamage: 50 },
     iconicMod: [
       'Leg shots have an increased chance to knock the enemy down.',
       'Headshots against enemies on the ground always deal Crit Damage.',
@@ -2130,6 +2154,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5,
+    statusChances: { quickhack: 5 },
     iconicMod: [
       '+20% damage.',
       '+20% weapon spread.',
@@ -2165,7 +2190,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5,
-    statusChances: { shock: 20 },
+    statusChances: { shock: 20, quickhack: 10 },
     iconicMod: [
       'Rounds deal Electrical damage.',
       'Hits upload the Cyberware Malfunction quickhack with a 10% chance.',
@@ -2484,6 +2509,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5,
+    modBonuses: { critDamage: 33 },
     iconicMod: [
       '+33% Crit Damage.',
       'Headshots have +33% Crit Chance.',
@@ -2614,7 +2640,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: 1.15,
     weight: 5,
-    statusChances: { shock: 20 },
+    statusChances: { shock: 20, emp: 6.6 },
     iconicMod: [
       'Rounds deal Electrical damage.',
       'Each hit has a 6.6% chance to set off an EMP within 3 meters of the enemy, which deals Electrical damage and briefly disables cyberware.',
@@ -2760,6 +2786,7 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 9.6,
     statusChances: { bleed: 20 },
+    modBonuses: { knockdownChance: 10 },
     iconicMod: [
       'Dismemberment chance up to 36% when all 6 projectiles hit.',
       'Bleed chance 20%.',
@@ -3009,6 +3036,7 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 9.6,
     statusChances: { burn: 10 },
+    modBonuses: { dismembermentChance: 400 },
     iconicMod: [
       'Neutralizing an enemy with Health at 40% or higher applies a unique Burn to the user for 10 seconds.',
       {
@@ -3310,6 +3338,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 9.6,
+    modBonuses: { critChance: 25, critDamage: 50, knockdownChance: -20 },
     iconicMod: [
       'Fires a single slug instead of pellets, and a unique scope gives very high accuracy for its range.',
       {
@@ -3851,6 +3880,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 7.2,
+    modBonuses: { knockdownChance: 10, dismembermentChance: 400 },
     iconicMod: [
       'Dismemberment chance +400%.',
       'Knockdown chance +10%.',
@@ -3949,6 +3979,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 7.2,
+    modBonuses: { critDamage: 100 },
     iconicMod: [
       'After an enemy is neutralized with Pride, switching to Prejudice stops it consuming ammo for 5 seconds.',
       'The first shot fired is a guaranteed Critical Hit.',
@@ -4152,6 +4183,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 11.5,
+    modBonuses: { knockdownChance: 100 },
     iconicMod: [
       {
         text: 'Each enemy hit gives, for 12 seconds, stacking up to 50 times:',
@@ -4261,6 +4293,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 7.8,
+    modBonuses: { critDamage: 100 },
     iconicMod: [
       'Shots have a chance to knock down enemies.',
       'The final round in the magazine always deals Crit Damage.',
@@ -4601,6 +4634,7 @@ export const WEAPONS = [
     lockOnSeconds: null,
     weight: 16.6,
     statusChances: { burn: 40 },
+    modBonuses: { critDamage: 50 },
     iconicMod: [
       'Fires bullets packed with explosives that set enemies on fire.',
       {
@@ -5372,7 +5406,7 @@ export const WEAPONS = [
     modSlots: { count: 2, scalesWithTier: false },
     attacksPerSecond: 1.4,
     damagePerHit: 191,
-    headshotMultiplier: null,
+    headshotMultiplier: 0.5,
     armorPenetration: 50,
     projectiles: null,
     chargeSeconds: 1,
@@ -5744,6 +5778,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 3.4,
+    statusChances: { stun: 20 },
     iconicMod: [],
     intrinsicMod: [],
     notes: ['Has average attack speed and average blocking capability.', 'Stun chance 20%.'],
@@ -5807,6 +5842,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 3.4,
+    statusChances: { stun: 20 },
     iconicMod: [],
     intrinsicMod: [],
     notes: ['Has average attack speed and average blocking capability.', 'Stun chance 20%.'],
@@ -5894,7 +5930,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5.7,
-    statusChances: { bleed: 30 },
+    statusChances: { bleed: 30, stun: 20 },
     iconicMod: [
       'Allows installing up to two modifications and has improved handling.',
       'Stun chance 20%.',
@@ -5928,7 +5964,7 @@ export const WEAPONS = [
     returnSeconds: null,
     lockOnSeconds: null,
     weight: 5.7,
-    statusChances: { bleed: 80 },
+    statusChances: { bleed: 80, stun: 5 },
     iconicMod: ['Bleed chance 80%.', 'Stun chance 5%.'],
     intrinsicMod: [],
     notes: [],

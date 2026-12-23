@@ -25,19 +25,15 @@ import { WeaponModFacts } from './weapon-facts';
 import { WeaponStatBars } from './weapon-stat-bars';
 import type { WeaponStatKey } from './weapon-stats';
 
-// The numbers a weapon's popup draws as bars. The rest stay on the Inventory tab.
-const BAR_STATS: ReadonlySet<WeaponStatKey> = new Set([
-  'damagePerHit',
-  'attacksPerSecond',
-  'reloadSeconds',
-  'effectiveRange',
-  'handling',
-  'headshotMultiplier',
-  'armorPenetration',
-  'bleedChance',
-  'burnChance',
-  'shockChance',
-  'poisonChance',
+// The numbers a weapon's popup leaves to the Inventory tab, so it stays short.
+const DETAIL_ONLY_STATS: ReadonlySet<WeaponStatKey> = new Set([
+  'magazineSize',
+  'chargeSeconds',
+  'projectiles',
+  'lockOnSeconds',
+  'staminaCost',
+  'returnSeconds',
+  'weight',
 ]);
 
 export function PerkCard({
@@ -98,7 +94,11 @@ export function WeaponCard({
           </p>
         </div>
       </div>
-      <WeaponStatBars weapon={weapon} weapons={catalog.inventory.weapons} only={BAR_STATS} />
+      <WeaponStatBars
+        weapon={weapon}
+        weapons={catalog.inventory.weapons}
+        leaveOut={DETAIL_ONLY_STATS}
+      />
       <WeaponModFacts weapon={weapon} />
       {children}
     </div>

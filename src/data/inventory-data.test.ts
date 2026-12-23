@@ -6,6 +6,7 @@ import {
   WEAPON_TIERS,
   WEAPONS as WEAPON_ENTRIES,
   type StatusEffect,
+  type WeaponModBonus,
   type WeaponData,
   type WeaponTier,
 } from './weapons';
@@ -79,7 +80,7 @@ describe('weapons', () => {
     expect(ids(wrong)).toEqual([]);
   });
 
-  // The chances read on 2026-12-19, at the top tier, and no other weapon has one.
+  // The chances read on 2026-12-19 and 2026-12-23, at the top tier, and no other weapon has one.
   it.each<[StatusEffect, Readonly<Record<string, number>>]>([
     [
       'bleed',
@@ -145,6 +146,18 @@ describe('weapons', () => {
         'neurotoxin-knife': 50,
       },
     ],
+    [
+      'stun',
+      {
+        'steel-pipe': 20,
+        'tire-iron': 20,
+        'baseball-bat-x-mod2': 20,
+        'gold-plated-baseball-bat': 5,
+      },
+    ],
+    ['blinding', { ambition: 15 }],
+    ['emp', { yinglong: 6.6 }],
+    ['quickhack', { crimestopper: 8, 'gris-gris': 2, erebus: 5, fenrir: 10 }],
   ])('gives the %s chance to the weapons that always have it', (effect, expected) => {
     const chances = Object.fromEntries(
       WEAPONS.flatMap((weapon) => {
@@ -156,12 +169,51 @@ describe('weapons', () => {
     expect(chances).toEqual(expected);
   });
 
+  // The bonuses read on 2026-12-23, and no other weapon has one.
+  it.each<[WeaponModBonus, Readonly<Record<string, number>>]>([
+    ['critChance', { kongou: 10, 'the-headsman': 25 }],
+    [
+      'critDamage',
+      {
+        cheetah: 50,
+        crimestopper: 50,
+        ogou: 50,
+        pride: 100,
+        rook: 50,
+        amnesty: 50,
+        'comrades-hammer': 50,
+        'ol-reliable': 50,
+        rosco: 50,
+        raiju: 33,
+        'the-headsman': 50,
+        prejudice: 100,
+        hypercritical: 100,
+        ofive: 50,
+      },
+    ],
+    [
+      'knockdownChance',
+      { 'bloody-maria': 10, 'the-headsman': -20, 'moron-labe': 10, 'wild-dog': 100 },
+    ],
+    ['dismembermentChance', { ogou: 800, 'doom-doom': 300, dezerter: 400, 'moron-labe': 400 }],
+  ])('gives the %s bonus to the weapons whose mod always adds it', (bonus, expected) => {
+    const bonuses = Object.fromEntries(
+      WEAPONS.flatMap((weapon) => {
+        const percent = weapon.modBonuses?.[bonus];
+        return percent === undefined ? [] : [[weapon.id, percent]];
+      }),
+    );
+
+    expect(bonuses).toEqual(expected);
+  });
+
   it('writes the same status chance and magazine size in the text as on the bars', () => {
     const different = WEAPONS.flatMap((weapon) =>
       [...weapon.iconicMod, ...weapon.intrinsicMod, ...weapon.notes]
         .filter((line) => typeof line === 'string')
         .filter((line) => {
-          const [, effect, percent] = /^(Bleed|Burn|Shock|Poison) chance (\d+)%/.exec(line) ?? [];
+          const [, effect, percent] =
+            /^(Bleed|Burn|Shock|Poison|Stun) chance (\d+)%/.exec(line) ?? [];
           const [, rounds] = /^Magazine size (\d+)/.exec(line) ?? [];
           const chance = effect?.toLowerCase() as StatusEffect | undefined;
           return (

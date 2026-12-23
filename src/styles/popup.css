@@ -133,12 +133,24 @@
 
 .pop-bars li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: 8px;
   align-items: baseline;
 }
 
-.pop-bars li > span:first-child {
+/* The sign of a number, in front of its label and its bar. */
+.stat-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--cyan);
+}
+
+.pop-bars .stat-icon {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.pop-bars .stat-icon + span {
   color: var(--muted);
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -150,7 +162,7 @@
 }
 
 .pop-bar {
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
   height: 4px;
   margin-top: 2px;
   background: #1b2230;

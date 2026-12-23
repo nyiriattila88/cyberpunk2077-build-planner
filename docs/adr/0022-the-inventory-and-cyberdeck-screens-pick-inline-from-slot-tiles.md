@@ -225,6 +225,9 @@ Tested in jsdom only, not yet in a browser or on a phone.
 
 ## Amendment (2026-12-19): the comparison weighs the status chances
 
+Extended by [ADR 0035](0035-a-weapons-bars-hold-what-its-own-mod-always-gives.md) on 2026-12-23: every
+bonus or chance a weapon lacks reads 0%, and more of them are compared.
+
 The owner asked to compare the secondary effects too, such as whether one weapon has a smaller, a
 larger or no Burn chance at all next to the other. An effect only one weapon has in its own form
 cannot be set against another, so it stays in the mod text.

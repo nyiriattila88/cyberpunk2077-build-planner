@@ -29,8 +29,10 @@ describe('compareWeapons', () => {
       'Handling',
       'Lock-on time',
       'Headshot damage',
+      'Crit damage',
       'Armor penetration',
       'Weight',
+      'Quickhack upload',
     ]);
   });
 
@@ -124,6 +126,35 @@ describe('compareWeapons', () => {
       second: { value: '30%' },
       better: 'second',
       differences: { first: '-30%', second: '+30%' },
+    });
+  });
+
+  it("reads a mod's bonus only one weapon has as 0% for the other, which loses by the whole bonus", () => {
+    const rows = compareWeapons(weapon('hypercritical'), weapon('nekomata'));
+
+    expect(row(rows, 'critDamage')).toMatchObject({
+      first: { value: '+100%' },
+      second: { value: '+0%', amount: 0 },
+      better: 'first',
+      differences: { first: '+100%', second: '-100%' },
+    });
+  });
+
+  it('reads a headshot bonus and an armor penetration only one weapon has as 0% for the other', () => {
+    const rows = compareWeapons(weapon('cut-o-matic-x-mod2'), weapon('cut-o-matic'));
+    const penetration = compareWeapons(weapon('katana'), weapon('blue-fang'));
+
+    expect(row(rows, 'headshotMultiplier')).toMatchObject({
+      first: { value: '+50%' },
+      second: { value: '+0%' },
+      better: 'first',
+      differences: { first: '+50%', second: '-50%' },
+    });
+    expect(row(penetration, 'armorPenetration')).toMatchObject({
+      first: { value: '+25%' },
+      second: { value: '+0%' },
+      better: 'first',
+      differences: { first: '+25%', second: '-25%' },
     });
   });
 

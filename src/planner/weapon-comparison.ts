@@ -20,8 +20,8 @@ const LOWER_IS_BETTER: ReadonlySet<WeaponStatKey> = new Set([
 
 type ComparedSide = 'first' | 'second';
 
-// One number of the two weapons, each side null when its weapon has no value for it. A status chance
-// the weapon lacks is 0% instead, which loses to any chance.
+// One number of the two weapons, each side null when its weapon has no value for it. A bonus or a
+// chance the weapon lacks is 0% instead, which loses to any gain.
 export type ComparisonRow = {
   readonly key: WeaponStatKey;
   readonly label: string;
@@ -41,8 +41,8 @@ const betterSide = (key: WeaponStatKey, first: number, second: number): Compared
   return LOWER_IS_BETTER.has(key) ? lower : higher;
 };
 
-// Every number either weapon has, in the infobox's order and then the status chances, with the side
-// that is better at it and how far apart the two are.
+// Every number either weapon has, in the order of its stats, with the side that is better at it and
+// how far apart the two are.
 export function compareWeapons(first: Weapon, second: Weapon): readonly ComparisonRow[] {
   const firstStats = new Map(weaponStats(first).map((stat) => [stat.key, stat]));
   const secondStats = new Map(weaponStats(second).map((stat) => [stat.key, stat]));

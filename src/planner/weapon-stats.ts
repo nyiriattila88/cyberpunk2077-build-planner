@@ -1,6 +1,5 @@
 import type { Weapon } from '../catalog/inventory-catalog';
-import type { StatusEffect } from '../data/weapons';
-import { shownNumber } from './shown-number';
+import type { StatusEffect, WeaponModBonus } from '../data/weapons';
 import { signed } from './signed-number';
 
 // The weapon fields the wiki's infobox gives a number for.
@@ -20,8 +19,9 @@ type InfoboxStatKey =
   | 'armorPenetration'
   | 'weight';
 
-// A number of the infobox, or the chance that a hit applies a status effect, such as burnChance.
-export type WeaponStatKey = InfoboxStatKey | `${StatusEffect}Chance`;
+// A number of the infobox, what the weapon's own mod adds at all times, or the chance that a hit
+// applies a status effect, such as burnChance.
+export type WeaponStatKey = InfoboxStatKey | WeaponModBonus | `${StatusEffect}Chance`;
 
 export type WeaponStat = {
   readonly key: WeaponStatKey;
@@ -47,7 +47,7 @@ const worded = (unit: StatUnit, amount: number): string => {
       return `${String(amount)} s`;
     case 'percent':
     case 'ratio':
-      return `+${shownNumber(percentOf(unit, amount))}%`;
+      return `${signed(percentOf(unit, amount))}%`;
     case 'chance':
       return `${String(amount)}%`;
   }
@@ -68,6 +68,13 @@ const infobox = (key: InfoboxStatKey, label: string, unit: StatUnit): StatRow =>
   amountOf: (weapon) => weapon[key],
 });
 
+const modBonus = (key: WeaponModBonus, label: string): StatRow => ({
+  key,
+  label,
+  unit: 'percent',
+  amountOf: (weapon) => weapon.modBonuses?.[key] ?? null,
+});
+
 const chance = (effect: StatusEffect, label: string): StatRow => ({
   key: `${effect}Chance`,
   label,
@@ -75,7 +82,8 @@ const chance = (effect: StatusEffect, label: string): StatRow => ({
   amountOf: (weapon) => weapon.statusChances?.[effect] ?? null,
 });
 
-// The infobox's order, then the status chances.
+// The infobox's order, with the crit bonuses beside the headshot one, then what a hit can do to its
+// target.
 const ROWS: readonly StatRow[] = [
   infobox('damagePerHit', 'Damage per hit', 'plain'),
   infobox('attacksPerSecond', 'Attacks per second', 'plain'),
@@ -89,12 +97,20 @@ const ROWS: readonly StatRow[] = [
   infobox('staminaCost', 'Stamina cost', 'plain'),
   infobox('returnSeconds', 'Return time', 'seconds'),
   infobox('headshotMultiplier', 'Headshot damage', 'ratio'),
+  modBonus('critChance', 'Crit chance'),
+  modBonus('critDamage', 'Crit damage'),
   infobox('armorPenetration', 'Armor penetration', 'percent'),
   infobox('weight', 'Weight', 'plain'),
   chance('bleed', 'Bleed chance'),
   chance('burn', 'Burn chance'),
   chance('shock', 'Shock chance'),
   chance('poison', 'Poison chance'),
+  chance('stun', 'Stun chance'),
+  chance('blinding', 'Blinding chance'),
+  chance('emp', 'EMP chance'),
+  chance('quickhack', 'Quickhack upload'),
+  modBonus('knockdownChance', 'Knockdown chance'),
+  modBonus('dismembermentChance', 'Dismemberment'),
 ];
 
 const ROW_OF: ReadonlyMap<WeaponStatKey, StatRow> = new Map(ROWS.map((row) => [row.key, row]));
@@ -106,8 +122,7 @@ const statOf = (row: StatRow, amount: number): WeaponStat => ({
   amount,
 });
 
-// Every number in the infobox's order, then the status chances, those a given weapon has no value for
-// included.
+// Every number in the order the views list them, those a given weapon has no value for included.
 export const WEAPON_STAT_KEYS: readonly WeaponStatKey[] = ROWS.map(({ key }) => key);
 
 // The difference of two values of a number, signed and in its unit, such as +8, -0.3 s or +25%.
@@ -126,8 +141,8 @@ export function statDifference(key: WeaponStatKey, difference: number): string {
   }
 }
 
-// What the weapon has of each number, in the infobox's order and then its status chances, leaving out
-// what the weapon has no value for: a melee weapon has no magazine and a plain gun no Burn chance.
+// What the weapon has of each number, leaving out what it has no value for: a melee weapon has no
+// magazine and a plain gun no Burn chance.
 export function weaponStats(weapon: Weapon): readonly WeaponStat[] {
   return ROWS.flatMap((row) => {
     const amount = row.amountOf(weapon);
@@ -135,11 +150,12 @@ export function weaponStats(weapon: Weapon): readonly WeaponStat[] {
   });
 }
 
-// What a weapon without the number stands at beside one that has it: a status chance it lacks is a 0%
-// chance, while the magazine a melee weapon lacks is no number at all, so null.
+// What a weapon without the number stands at beside one that has it: a bonus or a chance it lacks is
+// 0%, while the magazine a melee weapon lacks is no number at all, so null.
 export function absentStat(key: WeaponStatKey): WeaponStat | null {
   const row = ROW_OF.get(key);
-  return row?.unit === 'chance' ? statOf(row, 0) : null;
+  if (row === undefined || row.unit === 'plain' || row.unit === 'seconds') return null;
+  return statOf(row, 0);
 }
 
 // The highest of each number over the weapons, which a bar of that number is measured against. A

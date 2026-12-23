@@ -52,20 +52,50 @@ describe('weapon stats', () => {
     ]);
   });
 
-  it('ends with the status chances the weapon always has, worded as a plain percent', () => {
+  it('gives the status chances the weapon always has, worded as a plain percent', () => {
     expect(rows('psalm-11-6').slice(-2)).toEqual(['Weight: 7.2', 'Burn chance: 30%']);
     expect(rows('cottonmouth').slice(-2)).toEqual(['Shock chance: 25%', 'Poison chance: 25%']);
+    expect(rows('baseball-bat-x-mod2').slice(-2)).toEqual([
+      'Bleed chance: 30%',
+      'Stun chance: 20%',
+    ]);
+    expect(rows('ambition').at(-1)).toBe('Blinding chance: 15%');
+    expect(rows('yinglong').slice(-2)).toEqual(['Shock chance: 20%', 'EMP chance: 6.6%']);
+    expect(rows('fenrir').slice(-2)).toEqual(['Shock chance: 20%', 'Quickhack upload: 10%']);
+  });
+
+  it("gives what the weapon's own mod adds at all times, the crit bonuses beside the headshot one", () => {
+    expect(rows('the-headsman').slice(-6)).toEqual([
+      'Headshot damage: +200%',
+      'Crit chance: +25%',
+      'Crit damage: +50%',
+      'Armor penetration: +25%',
+      'Weight: 9.6',
+      'Knockdown chance: -20%',
+    ]);
+    expect(rows('moron-labe').slice(-2)).toEqual([
+      'Knockdown chance: +10%',
+      'Dismemberment: +400%',
+    ]);
+  });
+
+  it('gives a melee weapon the headshot bonus only its iconic mod names', () => {
+    expect(rows('cut-o-matic-x-mod2')).toContain('Headshot damage: +50%');
+    expect(rows('cut-o-matic').join()).not.toContain('Headshot damage');
   });
 });
 
 describe('absentStat', () => {
-  it('reads a status chance the weapon lacks as 0% and any other missing number as none', () => {
+  it('reads a bonus or a chance the weapon lacks as 0% and any other missing number as none', () => {
     expect(absentStat('burnChance')).toEqual({
       key: 'burnChance',
       label: 'Burn chance',
       value: '0%',
       amount: 0,
     });
+    expect(absentStat('critDamage')).toMatchObject({ value: '+0%', amount: 0 });
+    expect(absentStat('headshotMultiplier')).toMatchObject({ value: '+0%', amount: 0 });
+    expect(absentStat('armorPenetration')).toMatchObject({ value: '+0%', amount: 0 });
     expect(absentStat('magazineSize')).toBeNull();
   });
 });
@@ -91,6 +121,8 @@ describe('statDifference', () => {
     ['armorPenetration', 10, '+10%'],
     ['burnChance', 66 - 30, '+36%'],
     ['shockChance', -20, '-20%'],
+    ['critDamage', 50, '+50%'],
+    ['dismembermentChance', 400 - 800, '-400%'],
   ])('words a %s difference of %d as %s', (key, difference, worded) => {
     const text = statDifference(key, difference);
 

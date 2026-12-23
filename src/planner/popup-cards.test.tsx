@@ -35,6 +35,28 @@ describe('popup cards', () => {
     expect(screen.queryByRole('list', { name: 'Characteristics' })).toBeNull();
   });
 
+  it('puts what the iconic mod gives at all times among the bars, each with its icon, and keeps the text', () => {
+    const build = new Build(catalog);
+    build.equipWeapon(slot, inventory.weapon('cut-o-matic-x-mod2'));
+
+    const { container } = render(
+      <EquippedWeaponCard catalog={catalog} build={build} slot={slot} />,
+    );
+
+    const rows = [...container.querySelectorAll('.pop-bars li')];
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'Damage per hit191',
+      'Attacks per second1.4',
+      'Headshot damage+50%',
+      'Armor penetration+50%',
+      'Burn chance30%',
+    ]);
+    expect(rows.map((row) => row.firstElementChild?.getAttribute('class'))).toEqual(
+      rows.map(() => 'stat-icon'),
+    );
+    expect(screen.getByText('Headshot Damage Multiplier +50%.')).toBeInTheDocument();
+  });
+
   it('sizes each bar against the highest value any weapon has', () => {
     const build = new Build(catalog);
     build.equipWeapon(slot, inventory.weapon('catahoula'));
