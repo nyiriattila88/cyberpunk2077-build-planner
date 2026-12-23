@@ -33,18 +33,14 @@ describe('cyberware wording', () => {
     ]);
   });
 
-  it('words what an attunement adds with its sign and unit, at its real precision', () => {
+  it('words what an attunement adds with its sign and unit, with two decimals at most', () => {
     const texts = [
       attunementAmountText('crit-chance', 0.1 * 3),
       attunementAmountText('cyberware-cooldown', -10),
       attunementAmountText('armor', 10 / 3),
     ];
 
-    expect(texts).toEqual([
-      '+0.3% crit chance',
-      '-10 s cooldown of this cyberware',
-      '+3.333333 armor',
-    ]);
+    expect(texts).toEqual(['+0.3% crit chance', '-10 s cooldown of this cyberware', '+3.33 armor']);
   });
 
   it('names a locked slot by its perk and the level a perk with levels needs', () => {

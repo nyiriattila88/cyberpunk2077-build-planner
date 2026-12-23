@@ -114,7 +114,7 @@ describe('statDifference', () => {
   it.each<[WeaponStatKey, number, string]>([
     ['damagePerHit', 22, '+22'],
     ['attacksPerSecond', 3.6 - 3.3, '+0.3'],
-    ['attacksPerSecond', 4.2976 - 3.3, '+0.9976'],
+    ['attacksPerSecond', 4.2976 - 3.3, '+1'],
     ['reloadSeconds', 0.8 - 1.1, '-0.3 s'],
     ['weight', -1.5, '-1.5'],
     ['headshotMultiplier', 1.5 - 1.25, '+25%'],

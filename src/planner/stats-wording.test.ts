@@ -14,8 +14,8 @@ import {
 const catalog = createGameCatalog();
 
 describe('statValue and signedValue', () => {
-  it('shows a total at its real precision and drops only a float tail', () => {
-    expect(statValue(381.20775, '')).toBe('381.20775');
+  it('shows a total with two decimals at most', () => {
+    expect(statValue(381.20775, '')).toBe('381.21');
     expect(statValue(1.8000000000000003, '%')).toBe('1.8%');
   });
 

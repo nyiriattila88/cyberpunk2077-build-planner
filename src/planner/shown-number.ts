@@ -1,6 +1,7 @@
-// Six decimals keep every digit the data and its products carry, and cut the tail float arithmetic
-// leaves, such as 0.30000000000000004. A negative zero reads as 0.
-const DECIMALS = 6;
+// The value in hundredths, without the tail float arithmetic leaves, so 14.405 rounds up as it reads.
+const hundredths = (value: number): number => Math.round(Number((value * 100).toFixed(4)));
 
-// A number as the planner shows it, at its real precision: 1.25 stays 1.25, never 1.3.
-export const shownNumber = (value: number): string => String(Number(value.toFixed(DECIMALS)) + 0);
+// A number as the planner shows it, with two decimals at most: 1.25 stays 1.25, and a negative zero
+// reads as 0.
+export const shownNumber = (value: number): string =>
+  String((Math.sign(value) * hundredths(Math.abs(value))) / 100 + 0);
