@@ -1316,6 +1316,70 @@ describe('createBuildCodec', () => {
     ).toEqual([null, 'liberty', null]);
   });
 
+  // Written by planner 0.7.34, which let any quickhack into every slot of the Militech Canto and
+  // Blackwall Gateway into any of them. The Contagion in them is at tier 3, so its tier shows too.
+  it.each([
+    {
+      holding: 'no quickhack',
+      code: 'BFxDF5pcnqDGXagAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      slots: [null, null, null, null],
+    },
+    {
+      holding: 'Blackwall Gateway in the first slot and four more, the fifth of which moves there',
+      code: 'BvDSRwXLdQJgsZhDBAAAAAAAAAAAAAAAAAAAAAAAAAAABFxDF5pcnqDGXagAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      slots: ['short-circuit iconic', 'ping iconic', 'overheat iconic', 'contagion 3'],
+    },
+    {
+      holding: 'five others, the fifth of which has no room left',
+      code: 'DdTI7TogTLzG23KOQgAAAAAAAAAAAAAAAAAAAAAAAAAABFxDF5pcnqDGXagAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      slots: ['ping iconic', 'overheat iconic', 'contagion 3', 'short-circuit iconic'],
+    },
+    {
+      holding: 'three others with gaps, the last of which moves to the first gap at its tier',
+      code: 'BESRTK2WHDTwAcGLowgAAAAAAAAAAAAAAAAAAAAAAAAAABFxDF5pcnqDGXagAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      slots: ['ping iconic', 'contagion 3', 'overheat iconic', null],
+    },
+    {
+      holding: 'Blackwall Gateway in the last slot',
+      code: 'MbLDsEORX-aHhXKOQgAAAAAAAAAAAAAAAAAAAAAAAAAABFxDF5pcnqDGXagAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+      slots: ['ping iconic', 'overheat iconic', 'contagion 3', 'short-circuit iconic'],
+    },
+  ])('opens an old Militech Canto code holding $holding', ({ code, slots }) => {
+    const decoded = codec.decode(code);
+
+    const held = Array.from({ length: 5 }, (_, index) => {
+      const slotted = decoded?.quickhack(index) ?? null;
+      return slotted === null ? null : `${slotted.quickhack.id} ${slotted.tier}`;
+    });
+    expect(held).toEqual([...slots, 'blackwall-gateway 5']);
+    expect(decoded && opened(codec.encode(decoded))).toBe(decoded && codec.encode(decoded));
+  });
+
+  it('writes nothing for the quickhack the Militech Canto holds for good', () => {
+    const build = new Build(catalog);
+    build.install(OS, item('militech-canto'));
+
+    expect(codec.encode(build)).toBe('BFxDF5pcnqDGXagAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+  });
+
+  it('refuses a Militech Canto code with a quickhack past its last slot or a tier it does not have', () => {
+    const build = new Build(catalog);
+    build.install(OS, item('militech-canto'));
+    const canto = valueOf(codec.encode(build));
+    const gateway = BigInt(
+      catalog.inventory.quickhacks.indexOf(catalog.inventory.quickhack('blackwall-gateway')) + 1,
+    );
+    const opens = (value: bigint): boolean => codec.decode(codeOf(canto + value)) !== null;
+
+    // Blackwall Gateway has three tiers, so its tier digit stops at 2.
+    expect([
+      opens(quickhackDigit(4)),
+      opens(quickhackDigit(5)),
+      opens(quickhackDigit(0) * (gateway + 2n * 32n)),
+      opens(quickhackDigit(0) * (gateway + 3n * 32n)),
+    ]).toEqual([true, false, true, false]);
+  });
+
   it('opens a code holding several Chimera mods with the first one kept and the rest of the mods', () => {
     const build = new Build(lenientCatalog);
     const { inventory } = lenientCatalog;

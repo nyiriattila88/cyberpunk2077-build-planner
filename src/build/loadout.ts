@@ -71,6 +71,8 @@ export type Cyberdeck =
       readonly os: Cyberware;
       readonly tier: Tier;
       readonly slots: number;
+      // The quickhack the deck holds for good, in its last slot.
+      readonly builtIn: Quickhack | null;
     };
 
 export type SlottedQuickhack = {
@@ -84,6 +86,8 @@ export type SlottedQuickhack = {
 export type QuickhackBlock =
   | { readonly kind: 'no-deck' }
   | { readonly kind: 'closed'; readonly slots: number }
+  // The slot holds the deck's own quickhack for good.
+  | { readonly kind: 'built-in' }
   | { readonly kind: 'needs-deck'; readonly deck: Cyberware }
   | { readonly kind: 'slotted'; readonly index: number };
 
@@ -120,6 +124,13 @@ export type LoadoutBuild = {
 const tierIndex = (tier: WeaponTier): number => WEAPON_TIERS.indexOf(tier);
 
 const highest = <T>(tierList: readonly T[], fallback: T): T => tierList.at(-1) ?? fallback;
+
+// A quickhack as it goes into a slot. A deck's own is at its highest tier too: its tier follows the
+// deck's, and a build keeps every deck at its top.
+const atHighestTier = (quickhack: Quickhack): Omit<SlottedQuickhack, 'ram'> => ({
+  quickhack,
+  tier: highest(quickhack.tierList, quickhack.minTier),
+});
 
 const dualWieldable = (weapon: Weapon): boolean =>
   weapon.kind === DUAL_WIELD.kind && DUAL_WIELD.classes.includes(weapon.class);
@@ -384,7 +395,13 @@ export class Loadout {
     const slots = os.item.quickhackSlots?.[os.item.tierList.indexOf(os.tier)];
     return slots === undefined
       ? { kind: 'no-quickhacks', os: os.item, tier: os.tier }
-      : { kind: 'cyberdeck', os: os.item, tier: os.tier, slots };
+      : {
+          kind: 'cyberdeck',
+          os: os.item,
+          tier: os.tier,
+          slots,
+          builtIn: this.#catalog.quickhacks.find((each) => each.builtInto === os.item) ?? null,
+        };
   }
 
   // The cyberdeck's slots at its tier, 0 without a cyberdeck.
@@ -393,21 +410,31 @@ export class Loadout {
     return deck.kind === 'cyberdeck' ? deck.slots : 0;
   }
 
+  // The deck's own quickhack where the slot is the one it holds for good, or null.
+  builtInQuickhack(index: number): Quickhack | null {
+    const deck = this.cyberdeck();
+    return deck.kind === 'cyberdeck' && index === deck.slots - 1 ? deck.builtIn : null;
+  }
+
   quickhack(index: number): SlottedQuickhack | null {
-    const slotted = this.#quickhacks.get(index);
+    const builtIn = this.builtInQuickhack(index);
+    const slotted = builtIn === null ? this.#quickhacks.get(index) : atHighestTier(builtIn);
     if (slotted === undefined) return null;
     return { ...slotted, ram: slotted.quickhack.ramCost[slotted.tier] ?? 0 };
   }
 
   // What keeps the quickhack out of the slot, or null when it can go in. The quickhack there now makes
-  // room for it.
+  // room for it, the deck's own never does.
   quickhackBlock(index: number, quickhack: Quickhack): QuickhackBlock | null {
     const slots = this.quickhackSlots();
     if (slots === 0) return { kind: 'no-deck' };
     if (index < 0 || index >= slots) return { kind: 'closed', slots };
-    const { needs } = quickhack;
-    if (needs !== null && this.#build.operatingSystem()?.item !== needs) {
-      return { kind: 'needs-deck', deck: needs };
+    if (this.builtInQuickhack(index) !== null) return { kind: 'built-in' };
+    const { builtInto } = quickhack;
+    if (builtInto !== null) {
+      return this.builtInQuickhack(slots - 1) === quickhack
+        ? { kind: 'slotted', index: slots - 1 }
+        : { kind: 'needs-deck', deck: builtInto };
     }
     for (const [other, slotted] of this.#quickhacks) {
       if (other !== index && slotted.quickhack === quickhack)
@@ -419,10 +446,7 @@ export class Loadout {
   // A new quickhack goes in at its highest tier, the iconic variant where there is one.
   slotQuickhack(index: number, quickhack: Quickhack): void {
     if (this.quickhackBlock(index, quickhack) !== null) return;
-    this.#quickhacks.set(index, {
-      quickhack,
-      tier: highest(quickhack.tierList, quickhack.minTier),
-    });
+    this.#quickhacks.set(index, atHighestTier(quickhack));
   }
 
   removeQuickhack(index: number): void {
@@ -462,7 +486,7 @@ export class Loadout {
   // A new quickhack goes in at its highest tier, as it does in a cyberdeck.
   slotArmQuickhack(quickhack: Quickhack): void {
     if (this.armQuickhackBlock(quickhack) !== null) return;
-    this.#armQuickhack = { quickhack, tier: highest(quickhack.tierList, quickhack.minTier) };
+    this.#armQuickhack = atHighestTier(quickhack);
   }
 
   removeArmQuickhack(): void {

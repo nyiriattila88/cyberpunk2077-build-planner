@@ -1,6 +1,7 @@
 # ADR 0041: The game's own records come before the wiki
 
-- Status: Accepted (2026-12-29)
+- Status: Accepted (2026-12-29). The point left open at the end was settled the same day by
+  [ADR 0042](0042-the-militech-canto-holds-blackwall-gateway-for-good.md).
 - Date: 2026-12-29
 - Amends: [ADR 0009](0009-game-texts-come-from-the-official-planner-and-the-wiki-gives-facts-only.md),
   [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md),

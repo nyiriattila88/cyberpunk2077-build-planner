@@ -660,7 +660,13 @@ describe('Build quickhacks', () => {
       { kind: 'no-os' },
       { kind: 'no-quickhacks', os: catalog.cyberware.item('dynalar-sandevistan'), tier: 'T5++' },
       { kind: 'no-quickhacks', os: catalog.cyberware.item('militech-berserk'), tier: 'T5++' },
-      { kind: 'cyberdeck', os: catalog.cyberware.item('arasaka-shadow'), tier: 'T5++', slots: 8 },
+      {
+        kind: 'cyberdeck',
+        os: catalog.cyberware.item('arasaka-shadow'),
+        tier: 'T5++',
+        slots: 8,
+        builtIn: null,
+      },
     ]);
   });
 
@@ -702,29 +708,64 @@ describe('Build quickhacks', () => {
     expect(build.quickhackBlock(0, quickhack('ping'))).toBeNull();
   });
 
-  it('slots Blackwall Gateway only with the Militech Canto', () => {
+  it('holds Blackwall Gateway in the last slot of the Militech Canto from the start, at its top tier', () => {
+    const gateway = quickhack('blackwall-gateway');
+
+    const canto = running('militech-canto');
+
+    expect(slottedIds(canto).slice(0, 5)).toEqual([null, null, null, null, 'blackwall-gateway']);
+    expect(canto.quickhack(4)).toEqual({ quickhack: gateway, tier: '5', ram: 12 });
+    expect(canto.cyberdeck()).toMatchObject({ kind: 'cyberdeck', slots: 5, builtIn: gateway });
+    expect([3, 4, 5].map((index) => canto.builtInQuickhack(index))).toEqual([null, gateway, null]);
+  });
+
+  it('gives Blackwall Gateway to no other cyberdeck and to no other slot of the Militech Canto', () => {
+    const gateway = quickhack('blackwall-gateway');
     const shadow = running('arasaka-shadow');
     const canto = running('militech-canto');
 
-    shadow.slotQuickhack(0, quickhack('blackwall-gateway'));
-    canto.slotQuickhack(0, quickhack('blackwall-gateway'));
+    for (const build of [shadow, canto]) build.slotQuickhack(0, gateway);
 
-    expect(shadow.quickhackBlock(0, quickhack('blackwall-gateway'))).toEqual({
-      kind: 'needs-deck',
-      deck: catalog.cyberware.item('militech-canto'),
-    });
-    expect([slottedIds(shadow)[0], slottedIds(canto)[0]]).toEqual([null, 'blackwall-gateway']);
+    expect([shadow, canto].map((build) => build.quickhackBlock(0, gateway))).toEqual([
+      { kind: 'needs-deck', deck: catalog.cyberware.item('militech-canto') },
+      { kind: 'slotted', index: 4 },
+    ]);
+    expect([shadow, canto].map((build) => slottedIds(build)[0])).toEqual([null, null]);
+  });
+
+  it('keeps Blackwall Gateway in its slot whatever is put there, taken out or set', () => {
+    const build = running('militech-canto');
+    build.slotQuickhack(0, quickhack('overheat'));
+
+    build.slotQuickhack(4, quickhack('ping'));
+    build.setQuickhackTier(4, '3');
+    build.removeQuickhack(4);
+    build.removeAllQuickhacks();
+
+    expect(build.quickhackBlock(4, quickhack('ping'))).toEqual({ kind: 'built-in' });
+    expect(build.canSetQuickhackTier(4, '3')).toBe(false);
+    expect(build.quickhack(4)).toMatchObject({ tier: '5' });
+    expect(slottedIds(build).slice(0, 5)).toEqual([null, null, null, null, 'blackwall-gateway']);
   });
 
   it('keeps the quickhacks that fit when another cyberdeck replaces the deck', () => {
     const build = running('militech-canto');
-    build.slotQuickhack(0, quickhack('blackwall-gateway'));
     build.slotQuickhack(1, quickhack('ping'));
     build.slotQuickhack(3, quickhack('overheat'));
 
     build.install(OS, catalog.cyberware.item('arasaka-shadow'));
 
     expect(slottedIds(build)).toEqual([null, 'ping', null, 'overheat', null, null, null, null]);
+  });
+
+  it('gives the slot back to Blackwall Gateway when the Militech Canto replaces the deck', () => {
+    const build = running('arasaka-shadow');
+    build.slotQuickhack(3, quickhack('ping'));
+    build.slotQuickhack(4, quickhack('overheat'));
+
+    build.install(OS, catalog.cyberware.item('militech-canto'));
+
+    expect(slottedIds(build).slice(0, 5)).toEqual([null, null, null, 'ping', 'blackwall-gateway']);
   });
 
   it('takes back every quickhack when the operating system is no cyberdeck or goes', () => {

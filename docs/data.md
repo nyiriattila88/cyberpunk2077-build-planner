@@ -178,9 +178,10 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   since 2026-12-29, the game's records.
 - **Quickhack slots** follow the game's records since 2026-12-29 (`CyberdeckBlueprint4Slots` to `8Slots`):
   a plus tier has one slot more than its tier, so Arasaka Shadow's T1 to T5++ are 4, 5, 5, 6, 6, 7, 7,
-  8, 8, 8, 8. gamestegy has the same. The Militech Canto has 5 at every tier, and Blackwall Gateway
-  comes in the first of them. The wiki counts 4 for it, which is what stays free beside Blackwall
-  Gateway, and the planner puts that quickhack into a slot like any other.
+  8, 8, 8, 8. gamestegy has the same. The Militech Canto has 5 at every tier, and the last one holds
+  Blackwall Gateway for good
+  ([ADR 0042](adr/0042-the-militech-canto-holds-blackwall-gateway-for-good.md)). The wiki counts 4 for
+  it, which is what stays free beside Blackwall Gateway.
 - **Not stored:** the stat modifiers a ripperdoc rolls.
 - **Pictures** are gamestegy's, as its CDN serves them, chosen by the owner on 2026-12-05
   (`assets/gamestegy/README.md`). Each of the 121 items has one: 113 files carry the item's id or its
@@ -213,7 +214,10 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
 - **Health item slot.** It holds a health item or the Blood Pump, whichever the player picks, and the
   game shows the cyberware in the slot that holds it. Sources: the owner's in-game checks, 2026-12-15
   for the Blood Pump in the slot and 2026-12-16 for a health item in its place.
-- **Blackwall Gateway** needs the Militech Canto.
+- **Blackwall Gateway** is built into the Militech Canto, in its last slot, and goes into no other
+  cyberdeck. Sources: the owner, 2026-12-29, the game's record of the deck and
+  [NukesDragons](https://nukesdragons.com/cyberpunk-2077/db/quickhacks/blackwall-gateway), see
+  [ADR 0042](adr/0042-the-militech-canto-holds-blackwall-gateway-for-good.md).
 - **Vehicle quickhacks take no deck slot.** [Carhacker](https://cyberpunk.fandom.com/wiki/Carhacker) (rev 280453) opens them, and
   each of their pages says it comes pre-installed on every cyberdeck: [Floor It](https://cyberpunk.fandom.com/wiki/Floor_It) (rev
   313600), [Take Control](https://cyberpunk.fandom.com/wiki/Take_Control) (rev 313602), [Self-destruct](https://cyberpunk.fandom.com/wiki/Self-destruct) (rev 313601) and [Emergency Brake](https://cyberpunk.fandom.com/wiki/Emergency_Brake) (rev 313603). They are the four quickhacks

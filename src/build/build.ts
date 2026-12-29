@@ -520,6 +520,10 @@ export class Build {
     return this.#loadout.quickhack(index);
   }
 
+  builtInQuickhack(index: number): Quickhack | null {
+    return this.#loadout.builtInQuickhack(index);
+  }
+
   quickhackBlock(index: number, quickhack: Quickhack): QuickhackBlock | null {
     return this.#loadout.quickhackBlock(index, quickhack);
   }

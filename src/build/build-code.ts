@@ -1,5 +1,10 @@
 import type { Catalog, Perk } from '../catalog/catalog';
-import type { QuickAccessSlot, WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
+import type {
+  QuickAccessSlot,
+  Quickhack,
+  WeaponMod,
+  WeaponSlot,
+} from '../catalog/inventory-catalog';
 import { ATTRIBUTE_RANGE, PERK_SHARDS } from '../data/character';
 import { TIERS } from '../data/cyberware';
 import { CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
@@ -14,7 +19,7 @@ import { SKILL_LEVELS, SKILLS } from '../data/skills';
 import { isAttribute, type AttributeId } from '../data/trees';
 import { WEAPON_TIERS } from '../data/weapons';
 import { Build, NAME_LENGTH, normalizeBuildName, type BuildView } from './build';
-import type { WeaponBlock } from './loadout';
+import type { SlottedQuickhack, WeaponBlock } from './loadout';
 
 export type BuildCodec = {
   readonly encode: (build: BuildView) => string;
@@ -354,14 +359,15 @@ function quickSlotField(slot: QuickAccessSlot): Field {
   };
 }
 
-// Per cyberdeck slot the quickhack and its tier, then the health item and the grenade slots, each its
-// item or chosen taker and, in the layouts that have one, the item's tier digit.
-function quickFields(catalog: Catalog, dialect: Dialect): readonly Field[] {
-  const { quickhacks, quickAccessSlots } = catalog.inventory;
-  const quickhackFields = Array.from({ length: QUICKHACK_SLOTS }, (_, index): readonly Field[] => [
+// One cyberdeck slot's quickhack and its tier as one field. The deck's own quickhack follows from the
+// deck, so its slot is written as an empty one.
+function quickhackSlotField(quickhacks: readonly Quickhack[], index: number): Field {
+  const chosen = (build: BuildView): SlottedQuickhack | null =>
+    build.builtInQuickhack(index) === null ? build.quickhack(index) : null;
+  return joinedField([
     itemField(
       { name: 'quickhack list', items: quickhacks, radix: ITEM_RADIX },
-      (build) => build.quickhack(index)?.quickhack ?? null,
+      (build) => chosen(build)?.quickhack ?? null,
       (build, quickhack) => {
         build.slotQuickhack(index, quickhack);
       },
@@ -369,19 +375,60 @@ function quickFields(catalog: Catalog, dialect: Dialect): readonly Field[] {
     tierField(
       QUICKHACK_TIERS.length,
       (build) => {
-        const slotted = build.quickhack(index);
+        const slotted = chosen(build);
         return slotted === null ? null : { ...slotted, tierList: slotted.quickhack.tierList };
       },
       (build, tier) => {
         build.setQuickhackTier(index, tier);
       },
     ),
-  ]).flat();
+  ]);
+}
+
+// The cyberdeck's slots in order. A link written up to 0.7.34 can hold a deck's own quickhack in any
+// slot, which is left out, and another one in the last slot, which the deck now keeps for its own: that
+// one moves to the first slot the link leaves free, or is left out when there is none.
+function quickhackFields(quickhacks: readonly Quickhack[]): readonly Field[] {
+  const slotFields = Array.from({ length: QUICKHACK_SLOTS }, (_, index) =>
+    quickhackSlotField(quickhacks, index),
+  );
+  return slotFields.map((field, index): Field => {
+    const isLast = (build: BuildView) => build.builtInQuickhack(index) !== null;
+    return {
+      ...field,
+      write: (build, digit) => {
+        const place = isLast(build)
+          ? slotFields.find((_, other) => build.quickhack(other) === null)
+          : field;
+        place?.write(build, digit);
+      },
+      accepts: (build, digit) => {
+        if (holds(build, { field, digit })) return true;
+        const deck = build.cyberdeck();
+        if (deck.kind !== 'cyberdeck' || deck.builtIn === null) return false;
+        // Only the last slot's quickhack can have filled a slot the link leaves empty.
+        if (digit === 0) return true;
+        const quickhack = quickhacks[(digit % ITEM_RADIX) - 1];
+        return (
+          quickhack !== undefined &&
+          (quickhack === deck.builtIn || isLast(build)) &&
+          index < deck.slots &&
+          Math.floor(digit / ITEM_RADIX) < quickhack.tierList.length
+        );
+      },
+    };
+  });
+}
+
+// Per cyberdeck slot the quickhack and its tier, then the health item and the grenade slots, each its
+// item or chosen taker and, in the layouts that have one, the item's tier digit.
+function quickFields(catalog: Catalog, dialect: Dialect): readonly Field[] {
+  const { quickhacks, quickAccessSlots } = catalog.inventory;
   const quickAccessFields = quickAccessSlots.flatMap((slot): readonly Field[] => [
     quickSlotField(slot),
     ...dialect.topTier((build) => build.quickItem(slot)?.item.tierList ?? null),
   ]);
-  return [...quickhackFields, ...quickAccessFields];
+  return [...quickhackFields(quickhacks), ...quickAccessFields];
 }
 
 // The quickhack in the arm weapon. Its layouts are for a build that has one, so a 0 is refused and a
@@ -605,7 +652,7 @@ const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
 // result holds. In every layout, a weapon or mod that a rule younger than the link turns away for
 // something earlier in the walk is left out with its digits: an iconic weapon in a second place, and
 // what a playthrough gives only in place of the earlier item. Such a code and the code without it open
-// the same build. A `~` or `.` code is read with its own layout and the same checks, but for the tier
+// the same build. The quickhacks of a deck that holds one for good open as `quickhackFields` says. A `~` or `.` code is read with its own layout and the same checks, but for the tier
 // digits of the cyberware, the weapons and the quick access items, which open a lower tier as the
 // top, a perk digit between two levels, which opens the level below, and a cyberware item an
 // earlier slot's item excludes, which is left out.

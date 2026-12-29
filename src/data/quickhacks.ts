@@ -20,8 +20,8 @@ export type QuickhackData = {
   readonly phantomLiberty: boolean;
   // The wiki lists a cost where it changes, the cost between two steps repeats the one before.
   readonly ramCost: Readonly<Partial<Record<QuickhackTier, number>>>;
-  // The cyberdeck the quickhack cannot be slotted without.
-  readonly needs?: CyberwareId;
+  // The cyberdeck that holds the quickhack for good, which is the only way to have it.
+  readonly builtInto?: CyberwareId;
 };
 
 // The quickhacks that go into a cyberdeck slot. Device and vehicle hacks are left out: every
@@ -189,7 +189,7 @@ export const QUICKHACKS = [
     iconicVariant: false,
     phantomLiberty: true,
     ramCost: { '3': 12, '4': 12, '5': 12 },
-    needs: 'militech-canto',
+    builtInto: 'militech-canto',
   },
 ] as const satisfies readonly QuickhackData[];
 

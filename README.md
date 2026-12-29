@@ -39,7 +39,7 @@ fits in a short code in the page address, so a link opens exactly the build it w
   Edgerunner's overrun at a cost in max health.
 - **Cyberdeck.** The operating system from the cyberware and its quickhack slots at its tier. Click a
   slot and then a quickhack to slot it at its highest tier, with its RAM cost and effect, and pick a
-  lower tier there. Blackwall Gateway needs the Militech Canto, and a Sandevistan or a Berserk leaves no
+  lower tier there. The Militech Canto always holds Blackwall Gateway in its last slot, and a Sandevistan or a Berserk leaves no
   slots, which the tab says.
 - **Inventory.** The three weapons of the weapon wheel, each at its highest tier with its scope,
   muzzle and mod slots, the Gorilla Arms, Mantis Blades or Monowire as a fourth weapon, installed in

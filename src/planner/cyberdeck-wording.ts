@@ -25,6 +25,9 @@ const slotWord = (count: number): string => (count === 1 ? 'slot' : 'slots');
 // The mark of an effect line the iconic variant raises above tier 5.
 export const ICONIC_MARK = 'Iconic';
 
+// Under the quickhack a deck holds for good.
+export const BUILT_IN = 'Built in';
+
 // The RAM the operating system adds as a cyberdeck, before perks and other cyberware.
 export const DECK_RAM = 'Max RAM';
 
@@ -48,7 +51,9 @@ export function cyberdeckText(deck: Cyberdeck): string {
     case 'no-quickhacks':
       return `${deck.os.name} is no cyberdeck, so there are no quickhack slots.`;
     case 'cyberdeck':
-      return `${deck.slots} quickhack ${slotWord(deck.slots)} at ${deck.tier}.`;
+      return deck.builtIn === null
+        ? `${deck.slots} quickhack ${slotWord(deck.slots)} at ${deck.tier}.`
+        : `${deck.slots} quickhack ${slotWord(deck.slots)} at ${deck.tier}, the last one always holds ${deck.builtIn.name}.`;
   }
 }
 
@@ -59,6 +64,8 @@ export function quickhackBlockReason(block: QuickhackBlock): string {
       return 'No cyberdeck';
     case 'closed':
       return `The deck has ${block.slots} ${slotWord(block.slots)}`;
+    case 'built-in':
+      return 'Built into the cyberdeck';
     case 'needs-deck':
       return `Needs ${block.deck.name}`;
     case 'slotted':

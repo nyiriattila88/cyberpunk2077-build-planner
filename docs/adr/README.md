@@ -46,6 +46,7 @@ file names read as a list of them.
 | [0039](0039-a-backend-would-hold-shared-builds-only.md)                                   | Proposed, not built: a backend would hold shared builds only              |
 | [0040](0040-a-stat-also-shows-its-total-with-each-equipped-weapon-in-hand.md)             | A stat also shows its total with each equipped weapon in hand             |
 | [0041](0041-the-games-own-records-come-before-the-wiki.md)                                | The game's own records come before the wiki                               |
+| [0042](0042-the-militech-canto-holds-blackwall-gateway-for-good.md)                       | The Militech Canto holds Blackwall Gateway for good                       |
 
 ## How to write one
 

@@ -112,7 +112,7 @@ export const CYBERWARE_EFFECTS: Readonly<Record<CyberwareId, readonly EffectLine
   ],
   'militech-canto': [
     { text: 'Quickhacks enemies and devices while you scan.' },
-    { text: 'Opens the Blackwall Gateway quickhack.' },
+    { text: 'Holds the Blackwall Gateway quickhack in its last slot for good.' },
   ],
   'militech-falcon': [
     { text: 'Starts at any charge.' },

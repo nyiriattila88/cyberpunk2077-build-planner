@@ -18,22 +18,32 @@ describe('cyberdeck wording', () => {
   it('says why there are no quickhack slots, or how many the deck has at its tier', () => {
     const sandevistan = catalog.cyberware.item('dynalar-sandevistan');
     const shadow = catalog.cyberware.item('arasaka-shadow');
+    const canto = catalog.cyberware.item('militech-canto');
+    const gateway = catalog.inventory.quickhack('blackwall-gateway');
 
     expect([
       cyberdeckText({ kind: 'no-os' }),
       cyberdeckText({ kind: 'no-quickhacks', os: sandevistan, tier: 'T5' }),
-      cyberdeckText({ kind: 'cyberdeck', os: shadow, tier: 'T3+', slots: 6 }),
+      cyberdeckText({ kind: 'cyberdeck', os: shadow, tier: 'T3+', slots: 6, builtIn: null }),
+      cyberdeckText({ kind: 'cyberdeck', os: canto, tier: 'T5++', slots: 5, builtIn: gateway }),
     ]).toEqual([
       'No operating system is installed, so there are no quickhack slots.',
       'Dynalar Sandevistan is no cyberdeck, so there are no quickhack slots.',
       '6 quickhack slots at T3+.',
+      '5 quickhack slots at T5++, the last one always holds Blackwall Gateway.',
     ]);
   });
 
   it('counts a deck with a single quickhack slot in the singular', () => {
     const shadow = catalog.cyberware.item('arasaka-shadow');
 
-    const text = cyberdeckText({ kind: 'cyberdeck', os: shadow, tier: 'T1', slots: 1 });
+    const text = cyberdeckText({
+      kind: 'cyberdeck',
+      os: shadow,
+      tier: 'T1',
+      slots: 1,
+      builtIn: null,
+    });
 
     expect(text).toBe('1 quickhack slot at T1.');
   });
@@ -52,12 +62,14 @@ describe('cyberdeck wording', () => {
       quickhackBlockReason({ kind: 'no-deck' }),
       quickhackBlockReason({ kind: 'closed', slots: 4 }),
       quickhackBlockReason({ kind: 'closed', slots: 1 }),
+      quickhackBlockReason({ kind: 'built-in' }),
       quickhackBlockReason({ kind: 'needs-deck', deck: canto }),
       quickhackBlockReason({ kind: 'slotted', index: 2 }),
     ]).toEqual([
       'No cyberdeck',
       'The deck has 4 slots',
       'The deck has 1 slot',
+      'Built into the cyberdeck',
       'Needs Militech Canto',
       'In slot 3',
     ]);

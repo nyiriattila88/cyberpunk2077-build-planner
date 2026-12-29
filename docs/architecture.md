@@ -75,8 +75,10 @@ socket holds among them. What a playthrough gives in place of each other, one of
 and one of Erebus, Pariah and Militech Canto, goes in once in the whole build
 ([ADR 0037](adr/0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md)). A weapon stays at its
 highest tier, where every mod slot it has is open. The quickhack slots are the cyberdeck's at its tier, and
-`quickhackBlock` refuses a quickhack without a deck, past its last slot, needing another deck or
-slotted already. The health item and grenade slots take their own items at their highest tier,
+`quickhackBlock` refuses a quickhack without a deck, past its last slot, built into another deck or
+slotted already. The last slot of the Militech Canto holds Blackwall Gateway for good: `builtInQuickhack`
+names it, and the code does not write it
+([ADR 0042](adr/0042-the-militech-canto-holds-blackwall-gateway-for-good.md)). The health item and grenade slots take their own items at their highest tier,
 where they stay, or in their place an installed cyberware of the slot's `takenBy` the player picks:
 the Blood Pump for the health item,
 Optical Camo or a Projectile Launch System for the grenade. A slot without an item or a pick shows the
@@ -188,7 +190,7 @@ the name.
 
 - **Summary:** the attributes, the skills, every tree in small, a square per perk where the official
   planner puts its tile and a bought perk's icon on it, with a button into the tree, the Cyberware
-  tab's screen in small, the quickhacks when one is slotted, and the three weapons as picture cards with their mods under them, a
+  tab's screen in small, the quickhacks when there is one, and the three weapons as picture cards with their mods under them, a
   dual wielded pair as its primary and secondary weapon, then the installed arm weapon with the
   quickhack in it.
 - **Attributes and Perks**, where an empty planner opens, as the game does (a loaded build opens on
@@ -213,8 +215,8 @@ the name.
   way into the tab.
 - **Cyberdeck:** the operating system of the build's cyberware with its effect, quickhack slots and
   RAM at its tier, then the deck's slots as tiles two to a row, as the game stacks them, an iconic
-  quickhack in a gold slot with no tier badge. A
-  slot opens the quickhacks beside it, filtered by the categories chosen, with their RAM
+  quickhack in a gold slot with no tier badge and the Militech Canto's own marked as built in, with
+  nothing to take out or set. A slot opens the quickhacks beside it, filtered by the categories chosen, with their RAM
   cost and the slotted one's tier chips, and a quickhack shows what it does at its tier with its
   category, RAM, upload time, duration and traceability, the line its iconic variant raises marked. Without a cyberdeck the tab is greyed out and says why on hover, or in a card on a tap on a touch screen, from
   `Loadout.cyberdeck()`. If the cyberdeck goes while the tab is open, the tab says why and points to

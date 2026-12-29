@@ -187,7 +187,7 @@ no slot.
   Request Backup (3) and Sonic Shock (2), and the iconic variant is bought in Dogtown.
 - Memory Wipe costs 32 at tier 5. The wiki lists it as a known bug that the cost makes the tier 5 variant
   useless, so 32 is the game's own number.
-- Blackwall Gateway needs the Militech Canto cyberdeck.
+- Blackwall Gateway is built into the Militech Canto cyberdeck and goes into no other (`builtInto`).
 - The wiki lists the ultimates with one RAM cost, which is used for tiers 4 and 5 and the iconic variant.
 
 ## Notes for the integrator

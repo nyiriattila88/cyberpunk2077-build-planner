@@ -122,12 +122,12 @@ describe('createGameCatalog inventory', () => {
     );
   });
 
-  it('lists a quickhack tier for every RAM cost and links Blackwall Gateway to Militech Canto', () => {
+  it('lists a quickhack tier for every RAM cost and builds Blackwall Gateway into Militech Canto', () => {
     const overheat = catalog.inventory.quickhack('overheat');
     const gateway = catalog.inventory.quickhack('blackwall-gateway');
 
     expect(overheat.tierList).toEqual(['1', '2', '3', '4', '5', 'iconic']);
-    expect([gateway.tierList, gateway.needs?.id]).toEqual([['3', '4', '5'], 'militech-canto']);
+    expect([gateway.tierList, gateway.builtInto?.id]).toEqual([['3', '4', '5'], 'militech-canto']);
   });
 
   it('gives every perk with an "Only affects" line its weapon limit', () => {
@@ -313,8 +313,8 @@ describe('createGameCatalog inventory', () => {
     expect(withChange({ inventory: { quickhacks } })).toThrow('RAM cost for other tiers');
   });
 
-  it('refuses a quickhack that needs cyberware that is no cyberdeck', () => {
-    const quickhacks = quickhacksWith('blackwall-gateway', { needs: 'chrome-compressor' });
+  it('refuses a quickhack built into cyberware that is no cyberdeck', () => {
+    const quickhacks = quickhacksWith('blackwall-gateway', { builtInto: 'chrome-compressor' });
 
     expect(withChange({ inventory: { quickhacks } })).toThrow('which is no cyberdeck');
   });

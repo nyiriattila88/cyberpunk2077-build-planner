@@ -27,6 +27,8 @@
   2026-12-19: a code of today has no tier digit after a weapon or a quick access item. Amended by
   [ADR 0037](0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md) on
   2026-12-23: one of the four Chimera mods in a build, and one of Erebus, Pariah and Militech Canto.
+  Amended by [ADR 0042](0042-the-militech-canto-holds-blackwall-gateway-for-good.md) on 2026-12-29: the
+  Militech Canto has 5 quickhack slots and holds Blackwall Gateway in the last one for good.
 - Date: 2026-12-05
 
 ## Context

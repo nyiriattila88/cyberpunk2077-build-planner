@@ -11,6 +11,7 @@ import {
 } from '../data/quickhacks';
 import { cyberwareIconUrl, quickhackIconUrl } from './asset-urls';
 import {
+  BUILT_IN,
   cyberdeckText,
   DECK_RAM,
   quickhackBlockReason,
@@ -125,6 +126,7 @@ function QuickhackTile({
   readonly onChange: Change;
 }): JSX.Element {
   const slotted = build.quickhack(index);
+  const builtIn = build.builtInQuickhack(index) !== null;
   const name = quickhackSlotName(index);
   const content: TileContent = slotted === null ? { kind: 'empty' } : quickhackTile(slotted);
   return (
@@ -134,7 +136,7 @@ function QuickhackTile({
         label={
           slotted === null
             ? `${name}: empty`
-            : `${name}: ${slotted.quickhack.name} ${quickhackTierLabel(slotted.tier)}`
+            : `${name}: ${slotted.quickhack.name} ${quickhackTierLabel(slotted.tier)}${builtIn ? `, ${BUILT_IN.toLowerCase()}` : ''}`
         }
         content={content}
         selected={selected}
@@ -142,7 +144,7 @@ function QuickhackTile({
         popup={slotted === null ? undefined : () => <QuickhackCard slotted={slotted} />}
         onOpen={onOpen}
         remove={
-          slotted === null
+          slotted === null || builtIn
             ? undefined
             : {
                 label: `Remove ${slotted.quickhack.name} from ${name}`,
@@ -157,6 +159,7 @@ function QuickhackTile({
       <span className="cd-slot-caption" aria-hidden="true">
         {slotted === null ? 'Empty' : slotted.quickhack.name}
         {slotted !== null && <small>{slotted.ram} RAM</small>}
+        {builtIn && <small>{BUILT_IN}</small>}
       </span>
     </li>
   );
@@ -164,7 +167,7 @@ function QuickhackTile({
 
 // Every quickhack for one deck slot, filtered by categories, with the slotted one's tier chips, each
 // with its RAM cost at the tier it has or would go in at, and the reason beside one that cannot go in.
-// The list stays open.
+// The list stays open. The slot of the deck's own quickhack lists that one alone, with nothing to set.
 function QuickhackPicker({
   catalog,
   build,
@@ -180,10 +183,12 @@ function QuickhackPicker({
 }): JSX.Element {
   const [categories, setCategories] = useState<readonly QuickhackCategory[]>([]);
   const slotted = build.quickhack(index);
-  const shown = filterQuickhacks(catalog.inventory.quickhacks, { categories });
+  const builtIn = build.builtInQuickhack(index);
+  const shown =
+    builtIn === null ? filterQuickhacks(catalog.inventory.quickhacks, { categories }) : [builtIn];
   const entries = shown.map((quickhack): PickerEntry => {
     const current = quickhack === slotted?.quickhack;
-    const block = current ? null : build.quickhackBlock(index, quickhack);
+    const block = build.quickhackBlock(index, quickhack);
     const tier = current ? slotted.tier : (quickhack.tierList.at(-1) ?? quickhack.minTier);
     return {
       key: quickhack.id,
@@ -211,7 +216,7 @@ function QuickhackPicker({
       entries={entries}
       onClose={onClose}
     >
-      {slotted !== null && (
+      {slotted !== null && builtIn === null && (
         <TierChips
           name={slotted.quickhack.name}
           tiers={slotted.quickhack.tierList}
@@ -225,24 +230,26 @@ function QuickhackPicker({
           }}
         />
       )}
-      <div className="inv-filters">
-        <MultiSelect
-          label="Category"
-          allText="All categories"
-          pluralText="categories"
-          groups={[
-            {
-              label: null,
-              options: QUICKHACK_CATEGORIES.map((id) => ({
-                value: id,
-                label: quickhackCategoryLabel(id),
-              })),
-            },
-          ]}
-          chosen={categories}
-          onChange={setCategories}
-        />
-      </div>
+      {builtIn === null && (
+        <div className="inv-filters">
+          <MultiSelect
+            label="Category"
+            allText="All categories"
+            pluralText="categories"
+            groups={[
+              {
+                label: null,
+                options: QUICKHACK_CATEGORIES.map((id) => ({
+                  value: id,
+                  label: quickhackCategoryLabel(id),
+                })),
+              },
+            ]}
+            chosen={categories}
+            onChange={setCategories}
+          />
+        </div>
+      )}
     </ListPicker>
   );
 }
@@ -263,8 +270,8 @@ export function CyberdeckTab({
     setSelected(null);
     document.getElementById(slotTileId(open))?.focus();
   };
-  const anySlotted = Array.from({ length: slots }, (_, index) => build.quickhack(index)).some(
-    (slotted) => slotted !== null,
+  const anyRemovable = Array.from({ length: slots }, (_, index) => index).some(
+    (index) => build.quickhack(index) !== null && build.builtInQuickhack(index) === null,
   );
   return (
     <div
@@ -315,7 +322,7 @@ export function CyberdeckTab({
         <div className="cw-foot">
           <button
             type="button"
-            disabled={!anySlotted}
+            disabled={!anyRemovable}
             onClick={() => {
               setSelected(null);
               onChange((draft) => {

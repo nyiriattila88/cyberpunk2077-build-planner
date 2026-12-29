@@ -58,11 +58,11 @@ type QuickhackTiming = {
   readonly duration: number | null;
 };
 
-export type Quickhack = Omit<QuickhackData, 'id' | 'needs'> & {
+export type Quickhack = Omit<QuickhackData, 'id' | 'builtInto'> & {
   readonly id: QuickhackId;
   // From the lowest tier to tier 5, then the iconic variant when there is one.
   readonly tierList: readonly QuickhackTier[];
-  readonly needs: Cyberware | null;
+  readonly builtInto: Cyberware | null;
   readonly effects: TierEffects<QuickhackTier>;
   readonly timing: ReadonlyMap<QuickhackTier, QuickhackTiming>;
   readonly traceability: number;
@@ -295,16 +295,16 @@ const quickhackOf = (
   if (costed.length !== tierList.length || tierList.some((tier) => !costed.includes(tier))) {
     throw new Error(`The ${owner} has a RAM cost for other tiers than it comes in`);
   }
-  const needs = data.needs === undefined ? null : cyberware.item(data.needs);
-  if (needs !== null && needs.quickhackSlots === undefined) {
-    throw new Error(`The ${owner} needs "${needs.id}", which is no cyberdeck`);
+  const builtInto = data.builtInto === undefined ? null : cyberware.item(data.builtInto);
+  if (builtInto !== null && builtInto.quickhackSlots === undefined) {
+    throw new Error(`The ${owner} is built into "${builtInto.id}", which is no cyberdeck`);
   }
   if (effects === undefined) throw new Error(`The ${owner} has no effect lines`);
   return {
     ...data,
     id: data.id as QuickhackId,
     tierList,
-    needs,
+    builtInto,
     effects: resolveEffects(tierList, effects.lines, `the ${owner}`),
     timing: timingOf(effects, tierList, owner),
     traceability: effects.traceability,
@@ -312,7 +312,7 @@ const quickhackOf = (
 };
 
 // Joins the weapons, mods, quickhacks and quick access items into lookups and checks every reference
-// once: tier ranges, mod slots a build code can hold, the cyberdeck a quickhack needs, the cyberware
+// once: tier ranges, mod slots a build code can hold, the cyberdeck a quickhack is built into, the cyberware
 // that takes a quick access slot and the items of each choice.
 export function createInventoryCatalog(
   sources: InventorySources,

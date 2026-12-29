@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Build } from '../build/build';
 import { createBuildCodec } from '../build/build-code';
 import { createGameCatalog } from '../catalog/game-catalog';
+import type { CyberwareId } from '../data/cyberware';
 import type { WeaponId } from '../data/weapons';
 import { App } from './app';
 import { pickUp, takesDrop } from './drag-onto';
@@ -124,12 +125,9 @@ const dualBuild = (first: WeaponId): Build => {
   return build;
 };
 
-const deckBuild = (): Build => {
+const deckBuild = (deck: CyberwareId = 'arasaka-shadow'): Build => {
   const build = new Build(catalog);
-  build.install(
-    catalog.cyberware.slot('operating-system-1'),
-    catalog.cyberware.item('arasaka-shadow'),
-  );
+  build.install(catalog.cyberware.slot('operating-system-1'), catalog.cyberware.item(deck));
   return build;
 };
 
@@ -1022,6 +1020,48 @@ describe('App cyberdeck', () => {
     await openTab('Summary', codec.encode(deckBuild()));
 
     expect(screen.queryByRole('heading', { name: 'Quickhacks' })).not.toBeInTheDocument();
+  });
+
+  it('shows Blackwall Gateway in the last slot of the Militech Canto with nothing to take out or set', async () => {
+    const { user } = await openTab('Cyberdeck', codec.encode(deckBuild('militech-canto')));
+
+    const builtIn = tile(/^Quickhack slot 5: Blackwall Gateway T5, built in$/);
+    await user.click(builtIn);
+    const list = within(picker(/^Quickhacks for Quickhack slot 5/));
+
+    expect(screen.getAllByRole('button', { name: /^Quickhack slot \d: empty/ })).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: /^Remove Blackwall/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove all quickhacks' })).toBeDisabled();
+    const only = list.getByRole('button', { name: /^Blackwall Gateway/ });
+    expect(only).toHaveAttribute('aria-disabled', 'true');
+    expect(only).toHaveTextContent('Built into the cyberdeck');
+    expect(list.queryByRole('button', { name: /^Ping/ })).not.toBeInTheDocument();
+    expect(list.queryByRole('group', { name: /tier/i })).not.toBeInTheDocument();
+  });
+
+  it('says in the other slots of the Militech Canto where Blackwall Gateway is, and takes the rest out', async () => {
+    const build = deckBuild('militech-canto');
+    build.slotQuickhack(0, inventory.quickhack('ping'));
+    const { user, shown } = await openTab('Cyberdeck', codec.encode(build));
+
+    await user.click(tile(/^Quickhack slot 2: empty/));
+    const gateway = within(picker(/^Quickhacks for Quickhack slot 2/)).getByRole('button', {
+      name: /^Blackwall Gateway/,
+    });
+    const reason = gateway.textContent;
+    await user.click(screen.getByRole('button', { name: 'Remove all quickhacks' }));
+
+    expect(reason).toContain('In slot 5');
+    expect(decoded(shown.at(-1))?.quickhack(0)).toBeNull();
+    expect(tile(/^Quickhack slot 5: Blackwall Gateway/)).toBeInTheDocument();
+  });
+
+  it('lists Blackwall Gateway on the Summary of a build with nothing but the Militech Canto', async () => {
+    await openTab('Summary', codec.encode(deckBuild('militech-canto')));
+
+    expect(screen.getByRole('list', { name: 'Quickhack slots' })).toHaveTextContent(
+      'Blackwall Gateway12 RAM',
+    );
   });
 
   it('opens the Cyberdeck tab from Edit quickhacks on the Summary with a quickhack', async () => {

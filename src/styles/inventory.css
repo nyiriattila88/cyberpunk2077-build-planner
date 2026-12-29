@@ -507,6 +507,15 @@
   opacity: 0.55;
 }
 
+/* The quickhack a deck holds for good is no item that cannot go in. */
+.cyberdeck .inv-item.current.blocked {
+  opacity: 1;
+}
+
+.cyberdeck .inv-item.current .inv-item-reason {
+  color: var(--muted);
+}
+
 /* A health item's or grenade's numbers before its Effects heading, in the picker and in its card. */
 .quick-facts {
   display: grid;

@@ -268,7 +268,7 @@ export const CYBERWARE = [
     ram: [7, 8, 8, 9, 9, 10, 11],
     buffer: [2, 3, 3, 4, 4, 4, 4],
     iconic: true,
-    effect: 'Cyberdeck that unlocks the Blackwall Gateway quickhack.',
+    effect: 'Cyberdeck with the Blackwall Gateway quickhack built in.',
   },
   {
     id: 'militech-falcon',
