@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.35 - 2026-12-29
+
+- The Militech Canto always holds Blackwall Gateway in its fifth quickhack slot, with nothing to take out
+  or set, and leaves four slots for other quickhacks. An earlier link still opens: a quickhack it has in
+  the fifth slot moves to a free one, and is left out when there is none.
+
 ## 0.7.34 - 2026-12-29
 
 - Shock-n-Awe gives 0.1% tech weapon damage for each point of Technical Ability, as Update 2.1 changed it.
