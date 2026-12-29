@@ -207,7 +207,7 @@ the name.
   armor and a deck's RAM. An item dragged onto another open slot of its system moves there at its
   tier and swaps with what that slot holds (`Build.canMoveCyberware`). Under the board, Attunements lists each installed item under its attribute,
   in the game's attribute order, with each bonus of its attunement under its name and no calculation, then every bonus in a total: one line per shared stat
-  and an item's own cooldown, damage, duration or trigger chance once per item
+  and an item's own cooldown, damage or duration once per item
   (`src/build/attunement-totals.ts`). Summary
   shows the same screen in small, the systems around the body with every slot as it stands, and a
   way into the tab.

@@ -55,8 +55,7 @@ export type AttunementStat =
   | 'ricochet-damage'
   | 'smart-weapon-damage'
   | 'stamina-cost'
-  | 'tech-weapon-damage'
-  | 'trigger-chance';
+  | 'tech-weapon-damage';
 
 // How an attunement stat reads after its signed value, in our own words. itemOnly marks a stat that
 // changes only the item carrying it, so two items with it never add up.
@@ -89,7 +88,6 @@ export const ATTUNEMENT_STATS: Readonly<
   'smart-weapon-damage': { unit: '%', label: 'Smart weapon damage' },
   'stamina-cost': { unit: '%', label: 'stamina costs' },
   'tech-weapon-damage': { unit: '%', label: 'tech weapon damage' },
-  'trigger-chance': { unit: '%', label: 'chance to trigger this cyberware', itemOnly: true },
 };
 
 type AttunementBonus = { readonly stat: AttunementStat; readonly perPoint: number };
@@ -153,7 +151,7 @@ export type CyberwareData = {
   readonly system: SystemId;
   // The item exists at every tier from its lowest to its highest.
   readonly tiers: { readonly lowest: Tier; readonly highest: Tier };
-  // The capacity it takes. The wiki and gamestegy give one figure for every tier.
+  // The capacity it takes, one figure for every tier.
   readonly capacity: number;
   // The capacity it adds, per tier from the lowest: Chrome Compressor.
   readonly capacityBonus?: readonly number[];
@@ -180,7 +178,7 @@ export type CyberwareData = {
   readonly exclusiveGroup?: string;
   // Set on an arm item the weapon wheel holds as a weapon.
   readonly armWeapon?: ArmWeapon;
-  // Our own short words, facts from the wiki.
+  // Our own short words.
   readonly effect: string;
 };
 
@@ -194,7 +192,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 14,
-    quickhackSlots: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8],
+    quickhackSlots: [4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8],
     ram: [5, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9],
     buffer: [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4],
     effect:
@@ -216,7 +214,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 16,
-    quickhackSlots: [5, 5, 6, 6, 7, 7, 8, 8, 8],
+    quickhackSlots: [5, 6, 6, 7, 7, 8, 8, 8, 8],
     ram: [6, 7, 7, 8, 8, 9, 9, 9, 9],
     buffer: [1, 2, 2, 3, 3, 4, 4, 4, 4],
     effect: 'Cyberdeck for damage over time: longer combat quickhacks, stronger DoT.',
@@ -266,9 +264,9 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 33,
-    quickhackSlots: [4, 4, 4, 4, 4, 4, 4],
-    ram: [10, 10, 10, 10, 10, 10, 10],
-    buffer: [4, 4, 4, 4, 4, 4, 4],
+    quickhackSlots: [5, 5, 5, 5, 5, 5, 5],
+    ram: [7, 8, 8, 9, 9, 10, 11],
+    buffer: [2, 3, 3, 4, 4, 4, 4],
     iconic: true,
     effect: 'Cyberdeck that unlocks the Blackwall Gateway quickhack.',
   },
@@ -288,7 +286,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 14,
-    quickhackSlots: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8],
+    quickhackSlots: [4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8],
     ram: [5, 6, 6, 7, 7, 8, 8, 9, 9, 9, 9],
     buffer: [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4],
     effect: 'Cyberdeck for quickhacks with Monowire and Smart weapon bonuses.',
@@ -329,7 +327,7 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 20,
-    quickhackSlots: [6, 6, 7, 7, 8, 8, 8],
+    quickhackSlots: [6, 7, 7, 8, 8, 8, 8],
     ram: [7, 8, 8, 9, 9, 9, 9],
     buffer: [2, 3, 3, 4, 4, 4, 4],
     effect: 'Cyberdeck for quickhacks that spread to more enemies.',
@@ -340,9 +338,9 @@ export const CYBERWARE = [
     system: 'operating-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 16,
-    quickhackSlots: [4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8],
+    quickhackSlots: [4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8],
     ram: [5, 6, 6, 7, 7, 8, 12, 13, 13, 16, 20],
-    buffer: [1, [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], [1, 4], 4, 4, 4],
+    buffer: [0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4],
     effect: 'Cyberdeck that mixes combat and control quickhacks, with extra RAM at high tiers.',
   },
   {
@@ -741,7 +739,7 @@ export const CYBERWARE = [
     system: 'skeleton',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 25,
-    armor: [30, 60, 60, 90, 150, 150, 150],
+    armor: [30, 60, 60, 90, 90, 120, 150],
     attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'More armor.',
   },
@@ -792,7 +790,7 @@ export const CYBERWARE = [
     system: 'skeleton',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 16,
-    armor: [18, 22, 22, 28, 28, 34, 34, 40, 46],
+    armor: [16, 22, 22, 28, 28, 34, 34, 40, 46],
     attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'More mitigation strength.',
   },
@@ -936,7 +934,7 @@ export const CYBERWARE = [
     system: 'integumentary-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 16,
-    armor: [38, 52, 52, 66, 66, 80, 94, 94, 94],
+    armor: [38, 52, 52, 66, 66, 80, 80, 94, 108],
     attunement: { attribute: 'technical-ability', bonuses: [{ stat: 'armor', perPoint: 0.5 }] },
     effect: 'Armor works better against hits from the side or behind.',
   },
@@ -946,7 +944,7 @@ export const CYBERWARE = [
     system: 'integumentary-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 10,
-    armor: [74, 82, 98, 106, 122, 130, 162, 162, 162],
+    armor: [74, 82, 98, 106, 122, 130, 146, 154, 162],
     attunement: {
       attribute: 'technical-ability',
       bonuses: [
@@ -998,7 +996,7 @@ export const CYBERWARE = [
     system: 'integumentary-system',
     tiers: { lowest: 'T3', highest: 'T5++' },
     capacity: 20,
-    armor: [24, 66, 66, 80, 80, 94, 108],
+    armor: [52, 66, 66, 80, 80, 94, 108],
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'More mitigation chance for a few seconds after Kerenzikov ends.',
   },
@@ -1008,8 +1006,8 @@ export const CYBERWARE = [
     system: 'integumentary-system',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 20,
-    armor: [38, 48, 48, 58, 58, 68, 78, 78, 78],
-    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.5 }] },
+    armor: [38, 48, 48, 58, 58, 68, 68, 78, 88],
+    attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'A chance to block incoming projectiles, higher after a dodge or dash.',
   },
   {
@@ -1048,7 +1046,7 @@ export const CYBERWARE = [
     system: 'integumentary-system',
     tiers: { lowest: 'T4', highest: 'T5++' },
     capacity: 30,
-    armor: [8, 22, 36, 36, 36],
+    armor: [45, 50, 50, 55, 60],
     attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     iconic: true,
     iconicOf: 'proxishield',
@@ -1060,7 +1058,7 @@ export const CYBERWARE = [
     system: 'integumentary-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 10,
-    armor: [8, 13, 13, 18, 18, 23, 23, 28, 36, 36, 36],
+    armor: [8, 13, 13, 18, 18, 23, 23, 28, 28, 33, 38],
     attunement: { attribute: 'body', bonuses: [{ stat: 'max-health', perPoint: 0.5 }] },
     effect: 'Enemies close to you deal less damage.',
   },
@@ -1080,10 +1078,10 @@ export const CYBERWARE = [
     system: 'integumentary-system',
     tiers: { lowest: 'T1', highest: 'T5++' },
     capacity: 25,
-    armor: [44, 44, 44, 60, 60, 76, 76, 92, 92, 108, 124],
+    armor: [28, 44, 44, 60, 60, 76, 76, 92, 92, 108, 124],
     attunement: {
       attribute: 'technical-ability',
-      bonuses: [{ stat: 'trigger-chance', perPoint: 0.25 }],
+      bonuses: [{ stat: 'tech-weapon-damage', perPoint: 0.1 }],
     },
     effect: 'A chance to release an electroshock around you when hit.',
   },
@@ -1413,8 +1411,8 @@ export const CYBERWARE = [
     name: 'Leeroy Ligament System',
     system: 'legs',
     tiers: { lowest: 'T2', highest: 'T5++' },
-    capacity: 8,
-    armor: [10, 18, 18, 22, 22, 26, 26, 26, 26],
+    capacity: 6,
+    armor: [14, 18, 18, 22, 22, 26, 26, 30, 34],
     iconic: true,
     iconicOf: 'jenkins-tendons',
     effect: 'Faster movement.',
@@ -1425,7 +1423,7 @@ export const CYBERWARE = [
     system: 'legs',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 5,
-    armor: [16, 22, 22, 28, 28, 34, 34, 34, 34],
+    armor: [16, 22, 22, 28, 28, 34, 34, 40, 46],
     attunement: { attribute: 'cool', bonuses: [{ stat: 'headshot-damage', perPoint: 0.2 }] },
     effect: 'Quieter and faster crouched movement, less fall damage.',
   },
@@ -1435,7 +1433,7 @@ export const CYBERWARE = [
     system: 'legs',
     tiers: { lowest: 'T2', highest: 'T5++' },
     capacity: 8,
-    armor: [20, 20, 28, 28, 36, 36, 44, 44, 44],
+    armor: [4, 5, 6, 7, 8, 9, 10, 11, 12],
     attunement: { attribute: 'reflexes', bonuses: [{ stat: 'crit-chance', perPoint: 0.1 }] },
     effect: 'Double jump.',
   },

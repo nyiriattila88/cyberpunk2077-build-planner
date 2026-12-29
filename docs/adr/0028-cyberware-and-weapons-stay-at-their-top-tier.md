@@ -10,7 +10,9 @@
   Amended by
   [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on
   2026-12-19: the code no longer keeps the tier digits of the cyberware, the weapons and the quick
-  access items, and only a `~` or `.` code holds them
+  access items, and only a `~` or `.` code holds them. Amended by
+  [ADR 0041](0041-the-games-own-records-come-before-the-wiki.md) on 2026-12-29: the top number and the
+  top armor are the game's own record, the skeleton items apart
 - Date: 2026-12-14
 - Amends: [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md),
   [ADR 0016](0016-the-loadout-lives-in-the-build-and-is-written-after-the-cyberware.md),

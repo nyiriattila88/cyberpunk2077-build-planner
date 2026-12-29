@@ -29,11 +29,13 @@ describe('mod effects', () => {
   });
 
   it('gives a tier no source has a number for the two numbers around it', () => {
-    const [zoom] = modEffectsAt(inventory.mod('os-1-gimleteye'), '3');
+    const ranges = modEffectsAt(inventory.mod('c-thru'), '3').flatMap((line) =>
+      line.parts.filter((part) => part.kind === 'range'),
+    );
 
-    expect(zoom?.parts).toEqual([
-      { kind: 'text', text: 'Zoom +' },
-      { kind: 'range', low: 0.2, high: 0.5 },
+    expect(ranges).toEqual([
+      { kind: 'range', low: 15, high: 25 },
+      { kind: 'range', low: 15, high: 25 },
     ]);
   });
 

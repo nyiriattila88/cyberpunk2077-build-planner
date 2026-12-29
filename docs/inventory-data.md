@@ -70,7 +70,8 @@ The planner is a fan project, the same standing as the official planner's images
 - `attacksPerSecond`, `damagePerHit`, `armorPenetration`, `projectiles`, `chargeSeconds`, `magazineSize`
   and `reloadSeconds` are the infobox's `attack_speed`, `damage_per_hit`, `armor_penetration`,
   `no_of_projectiles`, `charge_time`, `ammo_capacity` and `reload_speed`.
-- `headshotMultiplier` is `headshot_damage_multiplier` divided by 100, so the wiki's 150 is 1.5.
+- `headshotMultiplier` is `headshot_damage_multiplier` divided by 100, so the wiki's 150 is 1.5. Five
+  weapons take the game's record since 2026-12-29, see [data.md](data.md#the-games-own-records).
 - `attachments` from `type_of_mod_slots`, `modSlots` from the tier rule below and `no_of_mod_slots`.
 - `manufacturer`, `effectiveRange`, `handling`, `staminaCost`, `returnSeconds`, `lockOnSeconds` and `weight`
   are the infobox's `manufacturer`, `effective_range`, `weapon_handling`, `stamina_cost`, `return_time`,
@@ -207,8 +208,9 @@ and the highest (the steps in between are not listed):
 | Militech Canto (iconic)         | 5        | 4               | 10      | 4      | 33       |
 | NetWatch Netdriver (iconic)     | 5        | 8               | 13      | 4      | 25       |
 
-The Rippler's RAM of 20 at the top is as the wiki has it and looks high next to the others. The RAM at
-the tiers between is gamestegy's since 2026-12-14, see [data.md](data.md#cyberware). The RAM a
+The Rippler's RAM of 20 at the top is as the wiki has it and looks high next to the others. The planner
+holds the game's own numbers per tier since 2026-12-29, the Militech Canto's 5 slots among them, see
+[data.md](data.md#cyberware). The RAM a
 build has also comes from perks and the Stats tab, see the stage 5 notes. The wiki gives quickhack slots and
 RAM only for the cyberdecks, the Berserk and Sandevistan operating systems have none. A quickhack costs
 RAM when it is uploaded, so the planner can compare the costs in `ramCost` with the deck's RAM.
@@ -326,8 +328,8 @@ wiki's own and only the DPS and the mods are at that tier.
   tier, and a number the wiki gives was never replaced. Cyclone's attack speed ceiling has no row at
   gamestegy: its line gives +5% a stack, so each tier's ceiling is 5% times that tier's stacks, 10, 15,
   20, 25 and 35.
-- **Open: OS-1 Gimlet Eye and Add-Vantage** keep the pairs between T1 and T4. The wiki's T4 is zoom
-  0.5 and range +20%, gamestegy's T4 is 0.35 and +12.5%, for the owner to decide.
+- **OS-1 Gimlet Eye and Add-Vantage** are zoom 0.35 and range +12.5% at T4 since 2026-12-29, the game's
+  record and gamestegy alike. The wiki says 0.5 and 20%.
 - **Open: C-Thru** keeps its pairs: gamestegy has two lists that could each be the charge threshold or
   the cover penalty, and which is which cannot be told.
 - **Parallax at T5** drops its range and its 50% less sway for no drop-off and no sway. The game's record
@@ -338,11 +340,13 @@ wiki's own and only the DPS and the mods are at that tier.
   Malfunction on the torso, Weapon Glitch on the arms, Cripple Movement on the legs, each at T4 with a
   chance of 5%, while no other quickhack uploads to the target (the records of `ChimeraSmartMod`).
   Firecracker adds 5% to the burn chance and stops the ricochet (`ChimeraPowerMod`).
-- **Open: the top tier of four mods.** RC-7 Dybbuk, RC-7 Babaroga, RC-7 Strigoi and HPO Kanone MAX Mk.77
-  keep the wiki's T5 (recoil direction 100%, ricochet damage 20%, recoil 20%, zoom 5), and only their
-  tiers between are gamestegy's. gamestegy's own T5 is lower (45%, 25%, 17.5%, 3.75). Its data also has a separate legendary variant
-  of these mods, whose numbers are the wiki's T5 (Dybbuk 100%, Babaroga 20%, Strigoi 20%, and a higher
-  zoom for the HPO). Which one the game's T5 is was not checked.
+- **The top tier of four mods** is a record of its own in the game (`_legendary`), read on 2026-12-29: RC-7
+  Dybbuk cuts the recoil direction by 100%, RC-7 Babaroga gives 20% ricochet damage, RC-7 Strigoi cuts
+  recoil by 20% and HPO Kanone MAX Mk.77 has zoom 5 and no damage drop-off at long range. gamestegy's
+  lower T5 numbers (45%, 25%, 17.5%, 3.75) are not in the game.
+- **RC-7 Strigoi and RC-7 Varkolak at T5:** the record gives Strigoi +10% crit chance and 10% more bullet
+  spread, where the wiki reads both as a cut, and Varkolak the 3% crit chance penalty of its lower
+  tiers, where the wiki has 10%.
 - **Quick access.** MaxDoc and Bounce Back are the health items. Black Lace is an inhaler too but a
   damage booster, so it is left out, and the long-lasting boosters are not quick items. The
   tier range of an item comes from the labels of the wiki's value range (MaxDoc up to 5+, Bounce Back up

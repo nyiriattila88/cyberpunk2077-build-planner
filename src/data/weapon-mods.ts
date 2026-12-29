@@ -129,8 +129,8 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: [],
     lines: [
-      { text: 'Zoom +{zoom}', values: { zoom: [0.2, [0.2, 0.5], [0.2, 0.5], 0.5] } },
-      { text: 'Effective range +{range}%', values: { range: [5, [5, 20], [5, 20], 20] } },
+      { text: 'Zoom +{zoom}', values: { zoom: [0.2, 0.25, 0.3, 0.35] } },
+      { text: 'Effective range +{range}%', values: { range: [5, 7.5, 10, 12.5] } },
     ],
     stats: {},
   },
@@ -163,8 +163,8 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: ['ambition'],
     lines: [
-      { text: 'Zoom +{zoom}', values: { zoom: [0.2, [0.2, 0.5], [0.2, 0.5], 0.5] } },
-      { text: 'Effective range +{range}%', values: { range: [5, [5, 20], [5, 20], 20] } },
+      { text: 'Zoom +{zoom}', values: { zoom: [0.2, 0.25, 0.3, 0.35] } },
+      { text: 'Effective range +{range}%', values: { range: [5, 7.5, 10, 12.5] } },
     ],
     stats: {},
   },
@@ -371,6 +371,7 @@ export const WEAPON_MODS = [
     lines: [
       { text: 'Zoom +{zoom}', values: { zoom: [2.75, 3, 3.25, 3.5, 5] } },
       { text: 'Weapon sway -{sway}%', values: { sway: [10, 15, 20, 25, 30] } },
+      { text: 'No damage drop-off at long range', from: '5' },
     ],
     stats: {},
   },
@@ -603,15 +604,12 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: [],
     lines: [
-      { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3, 3, 3, 10] } },
+      { text: 'Crit Chance -{critChance}%', to: '4', values: { critChance: [3, 3, 3, 3] } },
+      { text: 'Crit Chance +{critChance}%', from: '5', values: { critChance: [10] } },
       { text: 'Recoil -{recoil}%', values: { recoil: [7.5, 10, 12.5, 15, 20] } },
-      {
-        text: 'Bullet spread -{spread}%, missing from the in-game tooltip',
-        from: '5',
-        values: { spread: [10] },
-      },
+      { text: 'Bullet spread +{spread}%', from: '5', values: { spread: [10] } },
     ],
-    stats: { critChance: [-10, -3] },
+    stats: { critChance: [-3, 10] },
   },
   {
     id: 'rc-7-zaar',
@@ -645,11 +643,11 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: [],
     lines: [
-      { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3, 10] } },
+      { text: 'Crit Chance -{critChance}%', values: { critChance: [3, 3, 3] } },
       { text: 'Ricochet chance +{ricochet}%', values: { ricochet: [30, 30, 50] } },
       { text: 'Ricochet angle +{angle} degrees', values: { angle: [7.5, 10, 15] } },
     ],
-    stats: { critChance: [-10, -3] },
+    stats: { critChance: [-3, -3] },
   },
   {
     id: 'rc-7-aswang',

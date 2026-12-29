@@ -12,7 +12,7 @@ import {
 
 // What the installed cyberware's attunements add: each item under its attribute, in the order of the
 // game's character screen, with each of its bonuses under its name, then every bonus they give: what the items that share a stat add together,
-// and a bonus to an item's own cooldown, damage, duration or trigger chance with the item's name.
+// and a bonus to an item's own cooldown, damage or duration with the item's name.
 export function AttunementSummary({
   catalog,
   build,

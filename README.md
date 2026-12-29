@@ -69,7 +69,8 @@ The weapons' damage per second on the Stats tab is planned next.
 
 The perk texts, icons and tree layout come from the official build planner, the requirements are
 checked against the [Cyberpunk Wiki](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills) and its
-changelogs, and where they disagree an in-game screenshot decides. The official planner
+changelogs, and where they disagree an in-game screenshot decides. The numbers of cyberware, weapons
+and mods are checked against the game's own item records. The official planner
 draws a line through Feline Footwork, Double Trouble and Ninjutsu, yet in the game neither of the
 upper two waits for the one below, so the planner opens them on their attribute level alone.
 [docs/data.md](docs/data.md) lists every source, every correction and the questions still open.

@@ -42,7 +42,7 @@ which the planner already requires.
 | Stats: base values, value per attribute point       | [Cyberpunk Wiki: stats](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Stats) and its attributes page             |
 | Stats: cyberware effects, lowest and highest tier   | Each item's wiki page, in our own words                                                                             |
 | Stats: gamestegy's figures, one input at a time     | [gamestegy's planner](https://gamestegy.com/cyberpunk-2077/build-planner), its numbers and breakdown layout         |
-| Skeleton items' tiers below the wiki's numbers      | The game's own records, see [Effects per tier](#effects-per-tier)                                                   |
+| What wins where the sources disagree                | The game's own records at v2.5, see [The game's own records](#the-games-own-records)                                |
 
 The wiki's text is under CC BY-SA, so the planner takes facts from it and none of its sentences.
 
@@ -125,43 +125,31 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   Johnny's Special and Together Forever, exist at T1 only. Three lowest tiers differ from the infobox,
   where the wiki's own base ids or armor and gamestegy agree: Fortified Ankles T2, RAM Reallocator T4,
   Militech Canto T3.
-- **Capacity cost** is one figure for every tier, on the wiki and on gamestegy alike. They differ on one
-  item: Leeroy Ligament System costs 8 on the wiki and 6 on gamestegy, the planner keeps 8.
+- **Capacity cost** is one figure for every tier. The game's records agree with the planner on every
+  item. Leeroy Ligament System costs 6 since 2026-12-29, as gamestegy has it too. The wiki says 8.
 - **All Things Cyber** at level 2 cuts the cost in the Skeleton and the Integumentary System by 20%,
   rounded to the nearest point as gamestegy rounds it. gamestegy's build of 352/356 is the planner's
   376 base cost less that cut.
-- **Armor per tier** comes from gamestegy's picker, since the wiki gives only the lowest and highest
-  value. Since 2026-12-21 the wiki's figure wins wherever the two disagree, the owner's call (2026-12-15
-  for the top, [ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)). A figure sits at
-  the tier the wiki names, a T5 figure on an item that reaches T5++ at T5, T5+ and T5++, and
-  gamestegy's list stays at the other tiers:
+- **Armor per tier** is the game's own record since 2026-12-29, which agrees with gamestegy's picker at
+  every tier. From 2026-12-21 the wiki's figure had won wherever the two disagreed. Two skeleton items
+  keep the wiki's higher top at T5++, the owner's call of 2026-12-21: Bionic Joints 130 and Kinetic
+  Frame 117, where the plain record has 95 and 77 and the one with License to Chrome's level 3 has the
+  wiki's. The lists that changed:
 
-  | Item                   | Wiki           | gamestegy      |
-  | ---------------------- | -------------- | -------------- |
-  | Bionic Joints          | T5++ 130       | T5++ 95        |
-  | Carapace               | T5 94          | T5 80          |
-  | Cellular Adapter       | T5 162         | T5 146         |
-  | Defenzikov             | T3 24          | T3 52          |
-  | Jenkins' Tendons       | 22, one value  | per tier       |
-  | Kinetic Frame          | T5++ 117       | T5++ 77        |
-  | Leeroy Ligament System | T2 10, T5++ 26 | T2 14, T5++ 34 |
-  | Lynx Paws              | T5++ 34        | T5++ 46        |
-  | Nano-plating           | T5 78          | T5 68          |
-  | Para Bellum            | T5 150         | T5 90          |
-  | Peripheral Inverse     | T4 8, T5 36    | T4 45, T5 50   |
-  | ProxiShield            | T5 36          | T5 28          |
-  | Reinforced Tendons     | 20, one value  | per tier       |
-  | Shock-n-Awe            | T1 44          | T1 28          |
-  | Spring Joints          | T2 18          | T2 16          |
-
-  So Bionic Joints has 130 and Kinetic Frame 117 at T5++, and from T5 on Carapace has 94, Cellular
-  Adapter 162, Nano-plating 78, Para Bellum 150, Peripheral Inverse 36 and ProxiShield 36. Leeroy
-  Ligament System and Lynx Paws stop at 26 and 34 from T5, where gamestegy's T5+ rose past them.
-  Defenzikov starts at 24, Leeroy Ligament System at 10, Shock-n-Awe at 44 and Spring Joints at 18.
-  Peripheral Inverse starts at 8 at T4, and its T4+ is 22, halfway to the 36 at T5, a guess. Reinforced
-  Tendons reads the wiki's 20 at T2 and 8 more a tier as 20, 28, 36 and 44 at T2 to T5, each plus tier
-  holding its tier's armor, a reading: the wiki names no plus tier there. Jenkins' Tendons keeps
-  gamestegy's list, whose T2 is the wiki's one figure, 22.
+  | Item                   | Before                            | Now                        |
+  | ---------------------- | --------------------------------- | -------------------------- |
+  | Carapace               | 94 from T5                        | 80, 94, 108 from T5        |
+  | Cellular Adapter       | 162 from T5                       | 146, 154, 162 from T5      |
+  | Defenzikov             | 24 at T3                          | 52 at T3                   |
+  | Leeroy Ligament System | 10 at T2, 26 from T4+             | 14 at T2, 34 at T5++       |
+  | Lynx Paws              | 34 from T4+                       | 46 at T5++                 |
+  | Nano-Plating           | 78 from T5                        | 68, 78, 88 from T5         |
+  | Para Bellum            | 150 from T5                       | 90, 120, 150 from T5       |
+  | Peripheral Inverse     | 8, 22, 36 at T4 to T5, 36 at T5++ | 45, 50, 50, 55, 60 from T4 |
+  | ProxiShield            | 36 from T5                        | 28, 33, 38 from T5         |
+  | Reinforced Tendons     | 20 at T2, 44 at T5++              | 4 at T2, 1 more a step, 12 |
+  | Shock-n-Awe            | 44 at T1                          | 28 at T1                   |
+  | Spring Joints          | 18 at T2                          | 16 at T2                   |
 
 - **Chrome Compressor's bonus** per tier is gamestegy's 40, 43, 47, 50, 54, 57, 61, 65 and 70, which
   matches the wiki's lowest and highest.
@@ -171,28 +159,28 @@ general Sandevistan and Berserk pages, which describe no single item, are left o
   Bones. An attunement names one attribute and one or more bonuses: Cellular Adapter's Technical
   Ability gives four, explosion resistance, tech weapon damage and the health item and grenade
   recharge speeds, each on its own line as the wiki lists them, and the item has no effect line
-  besides (the owner, 2026-12-16). The cooldown, damage, duration and
-  trigger chance an attunement gives belong to the item itself (`itemOnly` in `ATTUNEMENT_STATS`), so
+  besides (the owner, 2026-12-16). Shock-n-Awe gives 0.1% tech weapon damage a point since 2026-12-29:
+  Update 2.1 replaced its chance to trigger. Nano-Plating gives 0.1% crit chance a point, not 0.5%. The
+  cooldown, damage and duration an attunement gives belong to the item itself (`itemOnly` in `ATTUNEMENT_STATS`), so
   two items never add them up: the Attunements total lists them once per item, with its name.
 - **Cyberdeck RAM** per tier is in `ram`. A deck's infobox gives the RAM at the lowest and the highest
   tier only, and since 2026-12-14 the five decks with a range hold gamestegy's RAM at every tier (the
   `Memory` stat of its picker data), which agrees with both ends: Arasaka Shadow 5 to 9, Biotech Σ 6 to
   9 ([Biotech Σ](https://cyberpunk.fandom.com/wiki/Biotech_%CE%A3), rev 313398), Militech Paraline 5 to
-  9, Raven Microcyber 7 to 9 and Tetratronic Rippler 5 to 20. The Militech Canto (10) and the NetWatch
-  Netdriver (13) have one figure, kept at every tier as their quickhack slots are. The Rippler's 20
+  9, Raven Microcyber 7 to 9 and Tetratronic Rippler 5 to 20. The NetWatch Netdriver has 13 at
+  every tier. The Militech Canto goes from 7 at T3 to 11 at T5++ since 2026-12-29, the game's record. The Rippler's 20
   already counts its own bonus to max RAM, as a note on its page says: gamestegy has 12 at T4 (the +5
   arrives there), 13 at T5, 16 at T5+ and 20 at T5++, so the 20 is the T5++ figure. The wiki's page is
   unsure whether the top is at T5 or T5++, see the contradictions below.
 - **Cyberdeck Breach Protocol buffer** per tier is in `buffer` since 2026-12-15, the infobox's
-  `cd_buffer`. It was an effect line in `src/data/cyberware-effects.ts` before, and its values moved
-  unchanged, the Rippler's pairs included (see the table of pairs below). Every deck has it. The
-  Militech Canto's is 4 at every tier since 2026-12-21, its infobox's figure, as the deck table in
-  [inventory-data.md](inventory-data.md#cyberdecks-ram-and-quickhack-slots) has it. Its Overview says 12.
-- **Quickhack slots** of five decks (Arasaka Shadow, Biotech Σ, Militech Paraline, Raven Microcyber and
-  Tetratronic Rippler) are the wiki's, and gamestegy's differ: its plus tiers have one slot more than
-  ours, so Arasaka Shadow's T1 to T5++ are 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8 there and 4, 4, 5, 5, 6, 6,
-  7, 7, 8, 8, 8 here. The lowest and the top agree, the planner keeps the wiki's list, and which one the
-  game has is open.
+  `cd_buffer`. It was an effect line in `src/data/cyberware-effects.ts` before. Every deck has it. The
+  Militech Canto's goes from 2 at T3 to 4 at T4+ and the Tetratronic Rippler's from 0 at T1 to 4 at T4+
+  since 2026-12-29, the game's records.
+- **Quickhack slots** follow the game's records since 2026-12-29 (`CyberdeckBlueprint4Slots` to `8Slots`):
+  a plus tier has one slot more than its tier, so Arasaka Shadow's T1 to T5++ are 4, 5, 5, 6, 6, 7, 7,
+  8, 8, 8, 8. gamestegy has the same. The Militech Canto has 5 at every tier, and Blackwall Gateway
+  comes in the first of them. The wiki counts 4 for it, which is what stays free beside Blackwall
+  Gateway, and the planner puts that quickhack into a slot like any other.
 - **Not stored:** the stat modifiers a ripperdoc rolls.
 - **Pictures** are gamestegy's, as its CDN serves them, chosen by the owner on 2026-12-05
   (`assets/gamestegy/README.md`). Each of the 121 items has one: 113 files carry the item's id or its
@@ -216,10 +204,7 @@ The weapons, mods, quickhacks and quick access items, their sources and gaps are
 [inventory-data.md](inventory-data.md), and the perks of each weapon limit in
 [inventory-perk-classes.md](inventory-perk-classes.md). What the build model adds to them:
 
-- **Quickhack slots per cyberdeck tier.** The wiki gives a deck's slots at its lowest and highest tier
-  only. The planner reads the steps between from the tier number: 4 at T1 and T1+, 5 at T2, 6 at T3, 7
-  at T4 and 8 from T5. That fits every deck's two ends. The Militech Canto has 4 at every tier and the
-  NetWatch Netdriver 8, the one value the wiki gives each.
+- **Quickhack slots per cyberdeck tier** are the game's records', see [Cyberware](#cyberware).
 - **Mod slots of a plain weapon.** None at tier 1 and two from tier 2, the most the game can roll:
   the second slot comes by chance, see question 9.
 - **Combat gadget slot.** It holds a grenade, Optical Camo or one of the four Projectile Launch
@@ -332,20 +317,13 @@ is not a number the wiki gave, so gamestegy's number replaces it where gamestegy
 cells of 52 of the lists. Cogito Lattice's bonus is 240 at T5 and T5+ and 250 at T5++ now, where the
 reading held 240 at all three.
 
-**The top is the wiki's number since 2026-12-15**, the owner's call, as the build keeps every item at
-its top tier ([ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)). In 7 of those 52
-lists gamestegy's numbers rise past the wiki's top, so from the tier where gamestegy has the wiki's
-number the wiki's number holds to T5++, 11 cells: Bioconductor's crit chance 35 (gamestegy 40 at
-T5++), Kerenzikov Boost System's slow 15 (19), Memory Boost's RAM 1.25 (1.35), Adreno-Trigger's
-seconds 35 (40), Cogito Lattice's bonus 240 (250), Ballistic Coprocessor's damage 30 (35) and Second
-Heart's cooldown 220 (200). In the other 45 the wiki's number is already gamestegy's at T5++, and
-gamestegy's numbers below the top stay.
-
-**The wiki wins over gamestegy wherever the two disagree since 2026-12-21**, the owner's call. A number
-the wiki gives for T5, on an item that goes to T5++, sits at T5 as well and holds to T5++, so gamestegy's
-T5 and T5+ gave way in 46 lists of 36 items, 88 cells, such as Newton Module's 1.35, Kiroshi
-Clairvoyant Optics' 19.5 and QianT Warp Dancer's cooldown of 40 s. gamestegy's numbers below T5 stay.
-The shown top tier did not change.
+**The game's own records win since 2026-12-29**, over the wiki and gamestegy alike
+([ADR 0041](adr/0041-the-games-own-records-come-before-the-wiki.md)). From 2026-12-15 the wiki's top had
+held to T5++, and from 2026-12-21 the wiki had won wherever it disagreed with gamestegy. The records have
+a value for every tier, and they agreed with gamestegy, so over 50 lists rise on at T5+ and T5++ again:
+Bioconductor's crit chance ends at 40, Kerenzikov Boost System's slow at 19, Memory Boost's RAM at 1.35,
+Adreno-Trigger's seconds at 40, Cogito Lattice's bonus at 250 under 12 free RAM, Ballistic
+Coprocessor's damage at 35 and Second Heart's cooldown at 200.
 
 **The skeleton items take the wiki's numbers too since 2026-12-21**, the owner's call: what the wiki
 shows is the item's own value. The owner reads License to Chrome's +10% to all cyberware stat
@@ -356,25 +334,12 @@ Booster 10 and 30 at T5++, Scar Coalescer 22 from T5 and Rara Avis 30 at T3. The
 game's own records (`musculoskeletal_system_advanced.tweak` as
 [Cyberpunk-Tweaks](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks) mirrors it at
 v2.5), which agree with gamestegy's numbers. Where they start from another figure, the tiers between
-are pairs: Rara Avis between 30 and 40, and RAM Recoup's share between 0.2 and 0.3%, where the game's
-records have 2 to 2.8%.
+are pairs: Rara Avis between 30 and 40. The tops the wiki has are the ones the game shows with License
+to Chrome's level 3.
 
-22 lists of 21 items keep their pairs, because gamestegy's number at the wiki's own tier is not the
-wiki's. The wiki's ends are the infobox's, the planner keeps them, and the disagreement is for the
-owner to decide:
-
-| Item                                                                                                 | Line               | The wiki              | gamestegy                                                  |
-| ---------------------------------------------------------------------------------------------------- | ------------------ | --------------------- | ---------------------------------------------------------- |
-| Gorilla Arms, Mantis Blades, Monowire, and the Electrifying, Thermal and Toxic variants of each (12) | chance             | 10 at T2, 20 at T5    | 7 at T2, 11 at T3, 15 at T4, 20 at T5                      |
-| Rara Avis                                                                                            | armor              | 30 at T3, 40 from T5  | 26 at T3, 35 at T5, 40 at T5++                             |
-| Revulsor                                                                                             | seconds            | 3.5 at T3             | 3 at T3, 3.5 at T4                                         |
-| Camillo RAM Manager                                                                                  | threshold, recover | 15 to 20 and 20 to 23 | threshold 20 at every tier, recover 15 at T4 to 30 at T5++ |
-| RAM Reallocator                                                                                      | cooldown           | 95 to 85              | 95 at T4 to 75 at T5++                                     |
-| RAM Upgrade                                                                                          | rate               | 0.05 to 0.2           | 0.1 at T1 to 0.3 at T5++                                   |
-| RAM Recoup                                                                                           | share              | 0.2 to 0.3            | 2% at T1 to 2.8% at T5                                     |
-| Moore Tech Berserk                                                                                   | cooldown           | 60 to 25              | 60 at T2 to 35 at T5++                                     |
-| Tetratronic Rippler                                                                                  | buffer             | 1 at T1               | none at T1, 1 at T2                                        |
-| MaxTac Mantis Blades                                                                                 | health             | 6 to 7.5              | no such line                                               |
+13 lists keep pairs between the tiers the wiki names, and their top is a number: the status chance of
+the 12 arm weapons (10 at T2, 20 at T5), whose item records name the stat and no figure, and MaxTac
+Mantis Blades' health (6 to 7.5).
 
 Where the wiki is unclear or contradicts itself, and what the planner took:
 
@@ -382,9 +347,7 @@ Where the wiki is unclear or contradicts itself, and what the planner took:
 | ------------------- | ---------------------------------------------------------------------------------------------- | ------------------------ |
 | Arasaka Shadow      | Infobox: RAM 5 to 9 and buffer 0 to 4 up to T5++, the Overview says up to T5                   | The infobox              |
 | Biotech Σ           | The infobox's Combat duration bonus is garbled, the Overview gives 15%, 30% at T5+, 60% T5++   | The Overview             |
-| Camillo RAM Manager | Infobox: 20 to 23% back at 15 to 20% RAM, Overview: 20 to 30% back at 20%                      | The infobox              |
-| RAM Reallocator     | Infobox: 30 to 45% back from T3 (the planner's lowest is T4), Overview: 20 to 23% from T4      | The infobox's range      |
-| Moore-Tech Berserk  | Infobox: 30 to 50% reduction and cooldown 60 to 25 s, Overview: 35 to 50% from T3 and 60 to 35 | The infobox              |
+| Moore-Tech Berserk  | Infobox: 30 to 50% reduction and cooldown 60 to 25 s, Overview: 35 to 50% from T3 and 60 to 35 | Cooldown the Overview's  |
 | Kinetic Frame       | Infobox: 8 to 18% up to T5++, Overview: 8 to 16 up to T5                                       | Both, 16 at T5           |
 | Para Bellum         | Infobox: 8 to 12% armor, Overview: 8 to 13%                                                    | The infobox              |
 | QianT Warp Dancer   | Infobox: lasts 9 to 10 s, cooldown 70 to 40 s, Overview: 9 s and 70 s flat                     | The infobox              |
@@ -395,7 +358,6 @@ Where the wiki is unclear or contradicts itself, and what the planner took:
 | Kiroshi The Oracle  | Infobox ranges start at T1 for an item that starts at T4, the Overview starts them at T4       | The Overview             |
 | Immovable Force     | Bullet spread 25% at T2 in the infobox, at T2+ in the Overview                                 | 25% at every tier        |
 | Militech Canto      | Blackwall Gateway from T5 (the wiki's quality), the planner's Canto starts at T3               | At every tier            |
-| Reinforced Tendons  | Armor 20 at T2 and 8 more a tier, read as 20 to 44 (see above)                                 | Not an effect line       |
 
 Not settled by these pages, and not part of this work:
 
@@ -610,7 +572,7 @@ Where the wiki is unclear or contradicts itself, and what the planner took:
 | RC-7 Zaar                 | Infobox: recoil angle tops out at 15% at T4, the Overview: 15% at T5, and it has no `_legendary` base id | T4                     |
 | RC-7 Dybbuk               | Infobox: its crit chance penalty from T3, the Overview: from T1                                          | T1                     |
 | RC-7 Babaroga             | Infobox: its crit chance from T1, the Overview: from T3                                                  | T1, the infobox        |
-| RC-7 Varkolak             | Infobox: its crit chance from T1, though the mod starts at T3                                            | T3                     |
+| RC-7 Varkolak             | Infobox: its crit chance penalty 10% at T5, the game's record: 3% at every tier                          | 3%, the record         |
 | XC-10 Strix               | Infobox: "20 to 10% damage reduction", the Overview: lowers base damage                                  | -20 to -10%            |
 | SO-21 Saika               | Infobox: ADS time at every tier, the Overview: replaced by +5% crit damage at T5                         | The Overview           |
 | TSX Tocororo, XC-10 Cetus | Crit chance only at T4, in both                                                                          | T4 only                |
@@ -620,7 +582,7 @@ Where the wiki is unclear or contradicts itself, and what the planner took:
 | Cyclone                   | The Overview gives an attack speed ceiling of 10 to 35%                                                  | A value of its line    |
 | Barbarian, Parallax       | Infobox: no percent sign, the Overview: percent                                                          | Percent                |
 | Gambiteer                 | Infobox: homing -20%, the Overview: homing raised by 20%                                                 | -20%, the infobox      |
-| RC-7 Strigoi              | The Overview: a hidden 10% spread cut at T5 the tooltip does not show                                    | A T5 line              |
+| RC-7 Strigoi              | -10% crit chance and 10% less spread at T5, the game's record: +10% crit chance and 10% more spread      | The record             |
 | E305 Prospecta, Gaki      | Only the Overview: 25% less charge at T5, and the charge time halved at T5                               | T5 lines               |
 | Supercharger              | Bugs section: the tooltip says reload speed                                                              | A `note`               |
 | Kneel!                    | Bugs section: the chance rolls per pellet                                                                | A `note`               |
@@ -742,6 +704,35 @@ and [Modifications](https://cyberpunk.fandom.com/wiki/Category:Cyberpunk_2077_Mo
 through `list=categorymembers` the same day. The 198 weapon pages of the Weapons tables were read for the
 attachments each comes with, the 13 above gave a fact.
 
+## The game's own records
+
+Since 2026-12-29 the game's own item records decide where the sources disagree
+([ADR 0041](adr/0041-the-games-own-records-come-before-the-wiki.md)). They are the TweakDB files of v2.5 as
+[Cyberpunk-Tweaks](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks) mirrors them, under
+`tweaks/base` and `tweaks/ep1`, `gameplay/static_data/database/items`, read on 2026-12-29. The check followed
+the owner's report that Shock-n-Awe's bonus was out of date. The official notes were read beside them:
+[2.1](https://www.cyberpunk.net/en/news/49597/update-2-1-patch-notes),
+[2.11](https://www.cyberpunk.net/en/news/49831/patch-2-11),
+[2.2](https://www.cyberpunk.net/en/news/51028/update-2-2-is-live),
+[2.3](https://www.cyberpunk.net/en/news/51674/update-2-3-patch-notes) and
+[2.31](https://www.cyberpunk.net/en/news/51794/patch-2-31). Update 2.21's notes were not found.
+
+What was compared, and what changed besides the armor and the effect values above:
+
+| Compared                                             | Changed                                                                                            |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Attunements of every item                            | Shock-n-Awe 0.1% tech weapon damage a point, Nano-Plating 0.1% crit chance a point (was 0.5)       |
+| Capacity of every item                               | Leeroy Ligament System 6 (was 8)                                                                   |
+| Cyberdecks: RAM, buffer, slots, bonuses              | Militech Canto's RAM, buffer and slots, the Rippler's buffer, the slots of the plus tiers          |
+| Berserk and Sandevistan: durations, cooldowns        | Moore-Tech Berserk, Dynalar, Zetatech and QianT, at several tiers                                  |
+| Quickhacks: RAM cost per tier                        | nothing                                                                                            |
+| Ranged weapons: base DPS, headshots, speeds, reloads | Headshot multiplier of Omaha, Kenshin and Ticon 1.5 (was 1.7), Kolac 2 (2.2) and Kappa 0.85 (1.05) |
+| Muzzles, scopes and mods at their top tier           | RC-7 Strigoi, RC-7 Varkolak, OS-1 Gimlet Eye, Add-Vantage, HPO Kanone MAX Mk.77's far range        |
+| Grenades and health items                            | nothing                                                                                            |
+
+The base DPS of a Smart weapon is 0.8 times and of a Tech weapon 0.9 times the record's own, as gamestegy
+counts them. Melee weapons and the perk texts were not compared with the records.
+
 ## Stats
 
 `src/data/stats.ts` holds what feeds each stat of the Stats tab, every value with how sure it is:
@@ -774,8 +765,7 @@ combining is not verified shows as estimated
 - **Cyberware** adds its attunement (the attribute level times the item's value per point), its armor
   per tier, and the effects in `CYBERWARE_STATS`, which the wiki gives for the lowest and highest tier.
   A tier between them is read off a straight line and marked guessed. The cyberdecks' RAM is the base
-  of RAM: Arasaka Shadow 5 to 9, Militech Canto 10, Militech Paraline 5 to 9 (gamestegy shows 9 at
-  T5++), NetWatch Netdriver 13, Raven Microcyber 7 to 9, Tetratronic Rippler 5 to 20.
+  of RAM: Arasaka Shadow 5 to 9, Biotech Σ 6 to 9, Militech Canto 7 to 11, Militech Paraline 5 to 9, NetWatch Netdriver 13, Raven Microcyber 7 to 9, Tetratronic Rippler 5 to 20.
 - **Percentages** (Epimorphic Skeleton's health, Edgerunner's overrun, Titanium Bones, Para Bellum and
   Rara Avis) apply in turn to the sum of the flat rows, the overrun last, as gamestegy counts them
   ([ADR 0019](adr/0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)).
@@ -938,24 +928,20 @@ Cyberware, settled by an in-game check:
    Deep-field Visual Interface T3 / T5++ only (313443), Para Bellum T3 / T1 (313427), Rara Avis T3 / T4
    (313428), Spring Joints T2 / T1 (313426), Universal Booster T3 / T1 (313429). Synaptic Accelerator
    is settled: its infobox and its first base id both say T2, as the data has (312503).
-7. The armor figures in the table above, and the rounding of All Things Cyber's cut. The item pages
-   give armor at the lowest and the highest tier only, so they cannot settle a figure between.
+7. The rounding of All Things Cyber's cut.
 8. Can one item sit in two slots of a system? gamestegy refuses it and so does the planner. The wiki
    does not say: neither the Cyberware page (rev 312397) nor the 17 item pages of the three-slot
    systems and the Skeleton read on 2026-12-05 mention it.
 
 Inventory, settled by an in-game check:
 
-10. How many quickhack slots does a cyberdeck have at its plus tiers, and the Militech Canto at its
-    lower tiers? The wiki does not say: each deck's infobox gives the slots at its lowest and highest
-    tier, the Canto's only at T5 (4), while its base ids start at Rare, which is T3 (rev 313401).
 11. Can one quickhack sit in two cyberdeck slots? The planner refuses it. Can one weapon carry two of
     the same mod? The planner allows it. The wiki does not say: the Attachments and Modifications page
     (rev 314468) only says two identical mods of one quality craft into one of the next, and the
     Quickhacks (rev 310840) and Cyberdeck (rev 301139) pages and eight mod and four quickhack pages
     read on 2026-12-05 are silent on a second copy.
 
-Questions 12 and 13 are settled.
+Questions 10, 12 and 13 are settled.
 
 22. Does a Monowire upload its quickhack without a cyberdeck, and can the deck hold the same quickhack?
     The planner allows both. The game's records and scripts name neither as a condition, read on

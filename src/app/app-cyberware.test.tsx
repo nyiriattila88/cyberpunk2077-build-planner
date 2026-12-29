@@ -151,7 +151,7 @@ describe('App cyberware', () => {
     const heading = within(picker()).getByRole('heading', { name: 'Effects' });
 
     expect(heading.nextElementSibling).toHaveTextContent(
-      'Quickhacks can crit, with +35% crit chance.',
+      'Quickhacks can crit, with +40% crit chance.',
     );
     expect(within(picker()).getByText('Cyberware capacity').nextElementSibling).toHaveTextContent(
       /^\d+$/,

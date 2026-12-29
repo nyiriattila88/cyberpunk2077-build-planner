@@ -274,7 +274,7 @@ describe('createCatalog effect checks', () => {
   });
 });
 
-describe('effectsAt, pinned from the wiki', () => {
+describe('effectsAt, pinned numbers', () => {
   it('words Axolotl at its lowest, a tier only gamestegy gives and its highest tier', () => {
     expect([
       cyberware('axolotl', 'T4'),
@@ -311,6 +311,18 @@ describe('effectsAt, pinned from the wiki', () => {
     ]);
   });
 
+  it('gives a cyberdeck a quickhack slot more on a plus tier, and the Militech Canto five', () => {
+    const slots = (['arasaka-shadow', 'militech-canto'] as const).map((id) => {
+      const deck = catalog.cyberware.item(id);
+      return deck.tierList.map((tier) => atTier(deck.quickhackSlots, deck, tier));
+    });
+
+    expect(slots).toEqual([
+      [4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8],
+      [5, 5, 5, 5, 5, 5, 5],
+    ]);
+  });
+
   it('gives every cyberdeck its buffer as a field and in no effect line', () => {
     const decks = catalog.cyberware.items.filter((item) => item.quickhackSlots !== undefined);
     const shadow = catalog.cyberware.item('arasaka-shadow');
@@ -330,21 +342,21 @@ describe('effectsAt, pinned from the wiki', () => {
     expect(bufferLines).toEqual([]);
   });
 
-  it('keeps the wiki top up to T5++ where gamestegy rises past it, such as Bioconductor 35%', () => {
+  it('raises the top on to T5++ where the game does, such as Bioconductor 40%', () => {
     const tops = [
-      ['bioconductor', 'Quickhacks can crit, with +35% crit chance.'],
+      ['bioconductor', 'Quickhacks can crit, with +40% crit chance.'],
       [
         'kerenzikov-boost-system',
-        'While Kerenzikov runs: shooting costs no Stamina and time runs 15% slower.',
+        'While Kerenzikov runs: shooting costs no Stamina and time runs 19% slower.',
       ],
-      ['memory-boost', 'Every neutralized enemy gives back 1.25 RAM.'],
-      ['adreno-trigger', 'Entering combat: 30% faster movement for 35 s.'],
+      ['memory-boost', 'Every neutralized enemy gives back 1.35 RAM.'],
+      ['adreno-trigger', 'Entering combat: 30% faster movement for 40 s.'],
       [
         'cogito-lattice',
-        "This implant's own armor rises 240% while free RAM is under 10. Needs a cyberdeck.",
+        "This implant's own armor rises 250% while free RAM is under 12. Needs a cyberdeck.",
       ],
-      ['ballistic-coprocessor', 'Ricochets deal 30% more damage.'],
-      ['second-heart', 'Cooldown 220 s.'],
+      ['ballistic-coprocessor', 'Ricochets deal 35% more damage.'],
+      ['second-heart', 'Cooldown 200 s.'],
     ] as const;
 
     const missing = tops.filter(([id, line]) => !cyberware(id, 'T5++').includes(line));
@@ -352,16 +364,16 @@ describe('effectsAt, pinned from the wiki', () => {
     expect(missing).toEqual([]);
   });
 
-  it("gives the wiki's highest armor at T5++ where gamestegy's per-tier armor differs", () => {
+  it("gives the game's armor at T5++, and the two skeleton items the higher one", () => {
     const tops = {
       'bionic-joints': 130,
-      carapace: 94,
+      carapace: 108,
       'kinetic-frame': 117,
-      'leeroy-ligament-system': 26,
-      'lynx-paws': 34,
-      'nano-plating': 78,
-      'peripheral-inverse': 36,
-      proxishield: 36,
+      'leeroy-ligament-system': 34,
+      'lynx-paws': 46,
+      'nano-plating': 88,
+      'peripheral-inverse': 60,
+      proxishield: 38,
     } as const;
 
     const armor = Object.keys(tops).map((id) => {
@@ -389,7 +401,7 @@ describe('effectsAt, pinned from the wiki', () => {
       '+12% mitigation strength, up to the 90% cap.',
       '+18% mitigation strength, up to the 90% cap.',
       '30% more armor.',
-      'Taking damage gives back RAM worth 0.3% of the damage.',
+      'Taking damage gives back RAM worth 3% of the damage.',
       'For 5 s after a health item, stacking: / 10% more armor / 30% lower Stamina costs',
     ]);
     expect(armor).toEqual([130, 117]);

@@ -114,8 +114,9 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   to stay readable or hit by a finger grows back inside the canvas through `--fit-scale`, as the
   attribute screen's labels and steps do, so the steps need the empty gap beside their card.
 - **A cyberware rule goes into `Build` with a test** in `src/build/build-cyberware.test.ts`, like a
-  perk rule. A cyberware data correction goes into docs/data.md with its source, the per-tier armor
-  especially, since the wiki and gamestegy disagree on it.
+  perk rule. A data correction goes into docs/data.md with its source. The game's own records and the
+  official patch notes come before the wiki and gamestegy
+  ([ADR 0041](docs/adr/0041-the-games-own-records-come-before-the-wiki.md)).
 - **A weapon, mod, quickhack or quick access rule goes into `Loadout`** (`src/build/loadout.ts`), which
   `Build` owns and passes through, with a test in `src/build/build-inventory.test.ts`. A cyberware
   change ends in `Loadout.normalize`, which takes out the quickhacks the new cyberware leaves no place

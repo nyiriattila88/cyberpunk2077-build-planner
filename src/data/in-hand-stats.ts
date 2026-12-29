@@ -253,9 +253,9 @@ export const WEAPON_MOD_STATS: readonly WeaponModStatData[] = [
   { mod: 'rc-7-babaroga', stat: 'crit-chance', amounts: { 1: -3, 2: -3, 3: -3, 4: -3 } },
   { mod: 'rc-7-babaroga', stat: 'crit-chance', amounts: { 5: 10 }, when: 'on ricochets' },
   { mod: 'rc-7-liger', stat: 'crit-chance', amounts: { 4: -3 } },
-  { mod: 'rc-7-strigoi', stat: 'crit-chance', amounts: { 1: -3, 2: -3, 3: -3, 4: -3, 5: -10 } },
+  { mod: 'rc-7-strigoi', stat: 'crit-chance', amounts: { 1: -3, 2: -3, 3: -3, 4: -3, 5: 10 } },
   { mod: 'rc-7-zaar', stat: 'crit-chance', amounts: { 1: -3, 2: -3, 3: -3, 4: -3 } },
-  { mod: 'rc-7-varkolak', stat: 'crit-chance', amounts: { 3: -3, 4: -3, 5: -10 } },
+  { mod: 'rc-7-varkolak', stat: 'crit-chance', amounts: { 3: -3, 4: -3, 5: -3 } },
   { mod: 'rc-7-aswang', stat: 'crit-chance', amounts: { 4: -3 } },
   { mod: 'rc-7-ifrit', stat: 'crit-chance', amounts: { 3: -3, 4: -3 } },
   {

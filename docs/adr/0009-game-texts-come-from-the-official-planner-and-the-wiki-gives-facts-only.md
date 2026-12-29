@@ -1,6 +1,8 @@
 # ADR 0009: Game texts come from the official planner, the wiki gives facts only
 
-- Status: Accepted (2026-12-05)
+- Status: Accepted (2026-12-05). Amended by
+  [ADR 0041](0041-the-games-own-records-come-before-the-wiki.md) on 2026-12-29: the wiki's facts stand
+  behind the game's own records and the official patch notes
 - Date: 2026-12-05
 
 ## Context

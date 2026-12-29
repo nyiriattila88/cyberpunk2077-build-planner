@@ -22,7 +22,9 @@
   Amended on 2026-12-15: a cyberdeck's Breach Protocol buffer is a field like its RAM, not an effect
   line, and the Cyberware picker's details list an item's numbers before its effects, see
   Consequences. Amended on 2026-12-16: a line names one bonus, several go on points under a line,
-  the owner's call, see [the amendment](#amendment-2026-12-16-one-bonus-a-point)
+  the owner's call, see [the amendment](#amendment-2026-12-16-one-bonus-a-point). Amended by
+  [ADR 0041](0041-the-games-own-records-come-before-the-wiki.md) on 2026-12-29: the values are the
+  game's own records', no longer the wiki's
 - Date: 2026-12-05
 
 ## Context

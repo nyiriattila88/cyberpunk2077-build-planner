@@ -121,14 +121,17 @@ describe('inHandStats', () => {
     expect(chance.total).toBeCloseTo(26.8, 10);
   });
 
-  it('holds a crit chance below nothing at 0', () => {
+  it.each([
+    ['rc-7-varkolak', -3, 3.5],
+    ['rc-7-strigoi', 10, 16.5],
+  ] as const)("adds the crit chance %s changes, %d%%, to V's", (muzzle, change, total) => {
     const build = armed('d5-copperhead');
-    fit(build, 'weapon-1', 'muzzle', 'rc-7-strigoi');
+    fit(build, 'weapon-1', 'muzzle', muzzle);
 
     const chance = first(build, 'crit-chance');
 
-    expect(chance.rows.map(words)).toEqual([['rc-7-strigoi on d5-copperhead', -10]]);
-    expect(chance.total).toBe(0);
+    expect(chance.rows.map(words)).toEqual([[`${muzzle} on d5-copperhead`, change]]);
+    expect(chance.total).toBeCloseTo(total, 10);
   });
 
   it('lists two of the same weapon once, and twice when their mods differ', () => {

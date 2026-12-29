@@ -45,6 +45,7 @@ file names read as a list of them.
 | [0038](0038-a-service-worker-keeps-the-sites-files-through-a-release.md)                  | A service worker keeps the site's files through a release                 |
 | [0039](0039-a-backend-would-hold-shared-builds-only.md)                                   | Proposed, not built: a backend would hold shared builds only              |
 | [0040](0040-a-stat-also-shows-its-total-with-each-equipped-weapon-in-hand.md)             | A stat also shows its total with each equipped weapon in hand             |
+| [0041](0041-the-games-own-records-come-before-the-wiki.md)                                | The game's own records come before the wiki                               |
 
 ## How to write one
 

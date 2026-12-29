@@ -669,7 +669,7 @@ describe('Build quickhacks', () => {
       build.quickhackSlots(),
     );
 
-    expect(slots).toEqual([8, 4]);
+    expect(slots).toEqual([8, 5]);
   });
 
   it('slots a quickhack at its highest tier with that tier RAM cost', () => {
@@ -698,7 +698,7 @@ describe('Build quickhacks', () => {
     build.slotQuickhack(0, quickhack('ping'));
 
     expect(build.quickhackBlock(2, quickhack('ping'))).toEqual({ kind: 'slotted', index: 0 });
-    expect(build.quickhackBlock(4, quickhack('overheat'))).toEqual({ kind: 'closed', slots: 4 });
+    expect(build.quickhackBlock(5, quickhack('overheat'))).toEqual({ kind: 'closed', slots: 5 });
     expect(build.quickhackBlock(0, quickhack('ping'))).toBeNull();
   });
 
