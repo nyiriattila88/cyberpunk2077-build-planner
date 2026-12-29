@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.34 - 2026-12-29
+
+- Shock-n-Awe gives 0.1% tech weapon damage for each point of Technical Ability, as Update 2.1 changed it.
+- The numbers of cyberware, weapons, muzzles and scopes are checked against the game's own, and corrected:
+  the armor of 12 items, over 50 effect values, the RAM, buffer and quickhack slots of cyberdecks, the
+  crit chance of Nano-plating, the capacity cost of Leeroy Ligament System, five headshot multipliers,
+  RC-7 Strigoi, RC-7 Varkolak and three scopes. The totals of a saved build can change, its link does not.
+
 ## 0.7.33 - 2026-12-23
 
 - While comparing, the Blade filter also brings the Mantis Blades and the Blunt filter the Gorilla Arms.
