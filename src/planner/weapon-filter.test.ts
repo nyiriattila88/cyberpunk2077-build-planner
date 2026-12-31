@@ -80,6 +80,12 @@ describe('filterWeapons', () => {
 
     expect(ids(shown)).toEqual(['crimestopper']);
   });
+
+  it('finds the iconic versions of a weapon by its name too', () => {
+    const shown = filterWeapons(weapons, { ...NO_FILTER, query: 'neurotoxin' });
+
+    expect(ids(shown)).toEqual(['blue-fang', 'neurotoxin-knife']);
+  });
 });
 
 describe('filterArmWeapons', () => {

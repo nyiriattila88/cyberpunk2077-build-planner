@@ -46,6 +46,41 @@ describe("the data against the game's own records", () => {
     expect(weapon(id)?.headshotMultiplier).toBe(multiplier);
   });
 
+  it('gives Blue Fang what it inherits from Neurotoxin Knife', () => {
+    const [original, iconic] = [weapon('neurotoxin-knife'), weapon('blue-fang')];
+
+    expect(iconic?.iconicOf).toBe('neurotoxin-knife');
+    expect(iconic?.statusChances).toEqual({ bleed: 20, poison: 50 });
+    expect(iconic?.statusChances).toEqual(original?.statusChances);
+    expect(original?.notes).toEqual(expect.arrayContaining([...(iconic?.notes ?? ['none'])]));
+  });
+
+  // 20% at the top tier for a blade, 20% to stun for a blunt weapon and 10% for a gun, then the mod's.
+  it.each([
+    ['byakko', { bleed: 20 + 10 }],
+    ['tsumetogi', { shock: 20 + 5 }],
+    ['gold-plated-baseball-bat', { bleed: 20 + 80, stun: 20 + 5 }],
+    ['cheetah', { bleed: 10 + 10 }],
+    ['comrades-hammer', { burn: 10 + 30 }],
+  ])("adds the iconic mod's chance of %s to the one its type has", (id, chances) => {
+    expect(weapon(id)?.statusChances).toEqual(chances);
+  });
+
+  it('slows V by the same 15% with every heavy weapon', () => {
+    const heavy = (WEAPONS as readonly WeaponData[]).flatMap(({ id, intrinsicMod }) =>
+      intrinsicMod.flatMap((line) =>
+        typeof line !== 'string' && /heavy weapon/i.test(line.text) ? [{ id, line }] : [],
+      ),
+    );
+    const other = heavy.filter(
+      ({ line }) =>
+        line.points[0] !== 'Movement speed -15%' || line.points[1] !== 'Jump height -15%',
+    );
+
+    expect(heavy.length).toBeGreaterThan(10);
+    expect(other).toEqual([]);
+  });
+
   it('turns the crit chance penalty of RC-7 Strigoi into a bonus at T5 and keeps that of Varkolak', () => {
     const crit = (id: string) =>
       mod(id)

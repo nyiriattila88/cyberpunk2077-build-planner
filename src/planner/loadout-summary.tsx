@@ -26,10 +26,9 @@ import {
   PRIMARY_WEAPON,
   SECONDARY_WEAPON,
   socketLabel,
-  weaponClassLabel,
-  weaponKindLabel,
   weaponSlotName,
   weaponTierLabel,
+  weaponTypeText,
   wheelSlotName,
 } from './inventory-wording';
 import { ModDetails } from './mod-details';
@@ -65,10 +64,7 @@ function WeaponSummary({
       >
         <img src={weaponIconUrl(weapon.id)} alt="" width="240" height="120" />
         <span className={`summary-weapon-name ${tierRarity(tier)}`}>{weapon.name}</span>
-        <small className="summary-weapon-kind">
-          {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
-          {weapon.iconic && ' · Iconic'}
-        </small>
+        <small className="summary-weapon-kind">{weaponTypeText(weapon)}</small>
       </SummaryEntry>
       {fitted.length > 0 && (
         <ul className="summary-mods" aria-label={`Mods on ${weapon.name}`}>

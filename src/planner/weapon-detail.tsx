@@ -9,9 +9,8 @@ import {
   socketLabel,
   socketOpensText,
   weaponBlockReason,
-  weaponClassLabel,
-  weaponKindLabel,
   weaponSlotName,
+  weaponTypeText,
 } from './inventory-wording';
 import { PICK_WEAPON_ID, socketTileId } from './inventory-ids';
 import { ModDetails } from './mod-details';
@@ -140,10 +139,7 @@ export function WeaponDetail({
         <img src={weaponIconUrl(weapon.id)} alt="" width="320" height="160" />
         <div className="inv-detail-title">
           <h4 className={`inv-detail-name ${tierRarity(tier)}`}>{weapon.name}</h4>
-          <p className="inv-detail-class">
-            {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
-            {weapon.iconic && ' · Iconic'}
-          </p>
+          <p className="inv-detail-class">{weaponTypeText(weapon)}</p>
           <WeaponStatBars weapon={weapon} weapons={weapons} />
           <div className="inv-detail-actions">
             <button id={PICK_WEAPON_ID} type="button" onClick={onPickWeapon}>

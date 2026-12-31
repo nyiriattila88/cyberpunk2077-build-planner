@@ -759,7 +759,29 @@ What was compared, and what changed besides the armor and the effect values abov
 | Grenades and health items                            | nothing                                                                                            |
 
 The base DPS of a Smart weapon is 0.8 times and of a Tech weapon 0.9 times the record's own, as gamestegy
-counts them. Melee weapons and the perk texts were not compared with the records.
+counts them. The perk texts were not compared with the records.
+
+**What a weapon inherits was read on 2026-12-31**, for every weapon, after the owner found that Blue Fang
+lacked what it has from the Neurotoxin Knife
+([ADR 0044](adr/0044-an-iconic-weapon-names-its-original-and-has-what-it-inherits.md)). A record names the one it builds on, which
+gives an iconic weapon's original, and keeps all it does not override.
+
+- **A status chance is a sum:** the type's own for the effect of its damage type (Physical bleeds, Thermal
+  burns, Electrical shocks, Chemical poisons), 20% at the top tier for a melee weapon and 10% for a gun
+  that has one, 20% to stun for a blunt weapon, then what the preset and the iconic mod add. The sum is
+  the wiki's own number where a page names a total: Cottonmouth 20 + 5, Genjiroh 10 + 10, Psalm 11:6
+  10 + 20, O'Five 10 + 30, Baseball Bat x-MOD2 20 + 10.
+- **52 weapons changed.** 15 had the mod's part alone, such as Cheetah 10 (now 20), Byakko 10 (30),
+  Butcher's Cleaver 20 (40), Tinker Bell 10 (30) and Gold-Plated Baseball Bat 80 (100). The rest had no
+  number for a chance they have, such as the katanas' Bleed, Scorch's Burn and the blunt weapons' Stun.
+- **Left out:** Chaos, whose effect changes at each reload, Seraph, whose chance grows with hits, and the
+  part that grows with the charge of a Tech weapon, a baton or a chainsword.
+- **Other effects an iconic weapon has from its original:** Blue Fang's Chemical Resistance debuff and
+  Poison, Nehan's 20% melee damage from the Kaiken, and the burst of a fully charged Kenshin on Ambition,
+  Apparition and Chaos. Blue Fang has no slot for the cartridge battery the Neurotoxin Knife takes.
+- **The heavy weapons' penalty is -15%** to movement speed and jump height on all of them, the hammers and
+  the Caretaker's Spade too, where the wiki says slightly, lower or much lower. Borzaya has it as well,
+  and Overwatch and Sparky do not have the Grad's.
 
 ## Stats
 

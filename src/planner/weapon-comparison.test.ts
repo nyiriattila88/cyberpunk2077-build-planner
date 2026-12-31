@@ -117,12 +117,12 @@ describe('compareWeapons', () => {
       better: 'second',
       differences: { first: '-36%', second: '+36%' },
     });
-    expect(
-      row(compareWeapons(weapon('psalm-11-6'), weapon('comrades-hammer')), 'burnChance'),
-    ).toMatchObject({
-      better: null,
-      differences: null,
-    });
+    expect(row(compareWeapons(weapon('psalm-11-6'), weapon('errata')), 'burnChance')).toMatchObject(
+      {
+        better: null,
+        differences: null,
+      },
+    );
   });
 
   it('reads a status chance only one weapon has as 0% for the other, which loses by the whole chance', () => {

@@ -28,8 +28,10 @@ import { WEAPON_TIERS, type WeaponData, type WeaponId, type WeaponTier } from '.
 import type { Cyberware, CyberwareCatalog } from './cyberware-catalog';
 import { resolveEffects, type TierEffects } from './effect-lines';
 
-export type Weapon = Omit<WeaponData, 'id'> & {
+export type Weapon = Omit<WeaponData, 'id' | 'iconicOf'> & {
   readonly id: WeaponId;
+  // The plain weapon an iconic one is a version of, null for a plain weapon and for one of a kind.
+  readonly iconicOf: Weapon | null;
   // Every quality the weapon comes in, lowest first.
   readonly tierList: readonly WeaponTier[];
   // The weapons and cyberware that a playthrough gives in place of this one.
@@ -156,7 +158,11 @@ const choicesById = <C, K extends string>(
   return byId;
 };
 
-const weaponOf = (data: WeaponData, choice: WeaponChoiceData | undefined): Weapon => {
+const weaponOf = (
+  data: WeaponData,
+  choice: WeaponChoiceData | undefined,
+  iconicOf: Weapon | null,
+): Weapon => {
   const owner = `weapon "${data.id}"`;
   if (data.modSlots.count > MOD_SLOT_SOCKETS.length) {
     throw new Error(`The ${owner} has more mod slots than a build code holds`);
@@ -176,12 +182,44 @@ const weaponOf = (data: WeaponData, choice: WeaponChoiceData | undefined): Weapo
   return {
     ...data,
     id: data.id as WeaponId,
+    iconicOf,
     tierList: range(WEAPON_TIERS, data.tiers.min, data.tiers.max, owner),
     excludes: {
       weapons: choice?.weapons.filter((id) => id !== data.id) ?? [],
       cyberware: choice?.cyberware ?? [],
     },
   };
+};
+
+// The weapons in the data's order, each iconic one joined to the plain weapon it is a version of,
+// refusing a plain weapon with an original and an original that is iconic or of another class or type.
+const weaponsOf = (
+  weapons: readonly WeaponData[],
+  choices: ReadonlyMap<string, WeaponChoiceData>,
+): readonly Weapon[] => {
+  const plain = new Map(
+    weapons
+      .filter((data) => !data.iconic)
+      .map((data) => {
+        if (data.iconicOf !== undefined) {
+          throw new Error(`The weapon "${data.id}" has an original but is not iconic`);
+        }
+        return [data.id, weaponOf(data, choices.get(data.id), null)];
+      }),
+  );
+  const originalOf = (data: WeaponData): Weapon | null => {
+    if (data.iconicOf === undefined) return null;
+    const original = plain.get(data.iconicOf);
+    if (original?.class !== data.class || original.kind !== data.kind) {
+      throw new Error(
+        `The weapon "${data.id}" is iconic of "${data.iconicOf}", no plain weapon of its class and type`,
+      );
+    }
+    return original;
+  };
+  return weapons.map(
+    (data) => plain.get(data.id) ?? weaponOf(data, choices.get(data.id), originalOf(data)),
+  );
 };
 
 // The upload time and duration at each tier, refusing a list that misses or adds a tier.
@@ -322,9 +360,7 @@ export function createInventoryCatalog(
     ...choice.weapons,
     ...choice.cyberware,
   ]);
-  const weapons = sources.weapons.map((data) =>
-    weaponOf(data, weaponChoices.get(data.id as WeaponId)),
-  );
+  const weapons = weaponsOf(sources.weapons, weaponChoices);
   const weapon = lookup(weapons, 'weapon');
   for (const choice of sources.weaponChoices) {
     choice.weapons.forEach(weapon);

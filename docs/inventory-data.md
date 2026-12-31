@@ -65,6 +65,9 @@ The planner is a fan project, the same standing as the official planner's images
 - `kind` from the infobox `technology`: Power, Smart, Tech, Blade, Blunt, and Thrown as `throwable`.
 - `iconic` from the infobox quality, which the wiki marks Iconic. Pizdets is the one whose quality is
   blank: its page calls it an iconic variant and the Iconic weapons category lists it.
+- `iconicOf` is the plain weapon an iconic one is a version of, by what its record inherits from in the
+  game's files, for 102 of the 116. The other 14 are one of a kind
+  ([ADR 0044](adr/0044-an-iconic-weapon-names-its-original-and-has-what-it-inherits.md)).
 - `phantomLiberty` is true when the weapon page's `appears_games` names Phantom Liberty and not the base
   game. 56 weapons.
 - `attacksPerSecond`, `damagePerHit`, `armorPenetration`, `projectiles`, `chargeSeconds`, `magazineSize`
@@ -79,9 +82,10 @@ The planner is a fan project, the same standing as the official planner's images
   none, and the planner shows them the same way. A `null` is a blank field, a gun has no stamina cost
   and a blade no magazine.
 - `statusChances` holds the chance in percent that a hit always has to apply an effect: Bleed, Burn,
-  Shock and Poison, read from the weapon pages on 2026-12-19 for 42 weapons, and since 2026-12-23 Stun,
-  Blinding, an EMP and a quickhack upload, for ten. Where a page gives a lower base and a higher
-  top-tier figure, the top-tier one is kept, since the planner shows a weapon at its top tier. A chance
+  Shock, Poison, Stun, Blinding, an EMP and a quickhack upload. It was read from the weapon pages on
+  2026-12-19 and 2026-12-23, and since 2026-12-31 it is the total of the game's records: what the
+  weapon's type has at the top tier and what its iconic mod adds
+  ([data.md](data.md#the-games-own-records)). A chance
   that needs a condition (low Health, a stack, a running Sandevistan, a quick melee attack) stays in
   the mod text. A weapon with no such chance has no field, and the comparison reads it as 0%
   ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md#amendment-2026-12-19-the-comparison-weighs-the-status-chances)).

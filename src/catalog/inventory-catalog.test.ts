@@ -172,6 +172,26 @@ describe('createGameCatalog inventory', () => {
     expect(withChange({ inventory: { weapons } })).not.toThrow();
   });
 
+  it('joins an iconic weapon to the plain one it is a version of, and leaves the others alone', () => {
+    const { weapon } = catalog.inventory;
+
+    expect(weapon('blue-fang').iconicOf).toBe(weapon('neurotoxin-knife'));
+    expect(weapon('neurotoxin-knife').iconicOf).toBeNull();
+    expect(weapon('cottonmouth')).toMatchObject({ iconic: true, iconicOf: null });
+  });
+
+  it.each([
+    ['liberty', 'overture', 'has an original but is not iconic'],
+    ['pride', 'plan-b', 'is iconic of "plan-b", no plain weapon'],
+    ['pride', 'overture', 'is iconic of "overture", no plain weapon of its class and type'],
+    ['pride', 'ticon', 'is iconic of "ticon", no plain weapon of its class and type'],
+    ['pride', 'no-such-gun', 'is iconic of "no-such-gun", no plain weapon'],
+  ])('refuses %s as a version of %s', (id, iconicOf, reason) => {
+    const weapons = weaponsWith(id, { iconicOf });
+
+    expect(withChange({ inventory: { weapons } })).toThrow(`The weapon "${id}" ${reason}`);
+  });
+
   it('gives a mod its tiers, its lines at each tier and the weapons it comes installed on', () => {
     const kanetsugu = catalog.inventory.mod('kanetsugu');
     const lines = (tier: '4' | '5') => effectsAt(kanetsugu, tier).map(lineText);

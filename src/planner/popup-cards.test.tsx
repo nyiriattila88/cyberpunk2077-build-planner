@@ -20,7 +20,7 @@ describe('popup cards', () => {
     const bars = [...container.querySelectorAll('.pop-bars li')].map((row) => row.textContent);
     expect(screen.getByRole('heading', { name: 'Catahoula' })).toBeInTheDocument();
     expect(container.querySelector('.pop-kind')?.textContent).not.toMatch(/T\d/);
-    expect(container.querySelector('.pop-kind')).toHaveTextContent(/Iconic$/);
+    expect(container.querySelector('.pop-kind')).toHaveTextContent(/Iconic version of HA-4 Grit$/);
     expect(bars).toEqual([
       'Damage per hit61',
       'Attacks per second5',
@@ -50,6 +50,7 @@ describe('popup cards', () => {
       'Stamina cost9.6',
       'Headshot damage+50%',
       'Armor penetration+50%',
+      'Bleed chance20%',
       'Burn chance30%',
     ]);
     expect(rows.map((row) => row.firstElementChild?.getAttribute('class'))).toEqual(
@@ -74,6 +75,7 @@ describe('popup cards', () => {
       'Stamina cost4.8',
       'Return time4.9 s',
       'Headshot damage+50%',
+      'Bleed chance30%',
     ]);
   });
 

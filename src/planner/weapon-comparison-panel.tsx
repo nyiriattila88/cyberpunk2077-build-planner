@@ -20,7 +20,7 @@ export type ComparedWeapon = {
   readonly picture: string;
   // Of the top tier, the one equipping gives it.
   readonly rarity: TileRarity;
-  // Its class and type.
+  // Its class and type, and which weapon it is the iconic version of.
   readonly kind: string;
   readonly stats: StatBearer;
   // What it does beyond its numbers.

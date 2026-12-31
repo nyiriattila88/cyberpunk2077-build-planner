@@ -51,6 +51,10 @@ export function withGroups(
   return { ...filter, groups, kinds: filter.kinds.filter((kind) => offered.includes(kind)) };
 }
 
+// The search finds an iconic weapon by the name of the weapon it is a version of too.
+const nameFound = ({ name, iconicOf }: Weapon, query: string): boolean =>
+  nameMatches(name, query) || (iconicOf !== null && nameMatches(iconicOf.name, query));
+
 // The weapons of any chosen group whose kind is any chosen kind, iconic when asked and with the search
 // in their name, in list order. The kinds are gun kinds, so a melee weapon stays in only when its group
 // was chosen: with no group chosen, a chosen kind shows guns alone.
@@ -62,7 +66,7 @@ export function filterWeapons(weapons: readonly Weapon[], filter: WeaponFilter):
       (kinds.length === 0 ||
         (isGunKind(weapon.kind) ? kinds.includes(weapon.kind) : groups.length > 0)) &&
       (!iconicOnly || weapon.iconic) &&
-      nameMatches(weapon.name, query),
+      nameFound(weapon, query),
   );
 }
 

@@ -6,7 +6,14 @@ import type { Weapon } from '../catalog/inventory-catalog';
 import type { ArmWeapon } from '../data/cyberware';
 import { ArmWeaponDescription, ArmWeaponFacts } from './arm-weapon';
 import { armWeaponIconUrl, weaponIconUrl } from './asset-urls';
-import { ARM_WEAPON, weaponClassLabel, weaponKindLabel } from './inventory-wording';
+import { ICONIC } from './cyberware-wording';
+import {
+  ARM_WEAPON,
+  weaponClassLabel,
+  weaponIconicNote,
+  weaponKindLabel,
+  weaponTypeText,
+} from './inventory-wording';
 import type { PickerEntry } from './list-picker';
 import { WeaponCard } from './popup-cards';
 import { tierRarity } from './tile-rarity';
@@ -42,13 +49,6 @@ type WeaponComparisonOptions = {
 const armKindText = ({ kind }: ArmWeapon): string =>
   [ARM_WEAPON.slot, ...(kind === null ? [] : [weaponKindLabel(kind)])].join(' · ');
 
-const weaponKindText = (weapon: Weapon): string =>
-  [
-    weaponClassLabel(weapon.class),
-    weaponKindLabel(weapon.kind),
-    ...(weapon.iconic ? ['Iconic'] : []),
-  ].join(' · ');
-
 // The Compare box of the weapon list and of the arm weapon list. While it is on, either list holds
 // every arm weapon and every weapon, so any two can be marked, and the panel under it compares them.
 // An arm weapon comes first, where it is seen. Comparing puts nothing in, so nothing is greyed.
@@ -68,7 +68,6 @@ export function useWeaponComparison({
   const markable = (item: Weapon | Cyberware) => ({
     key: item.id,
     name: item.name,
-    iconic: item.iconic === true,
     reason: null,
     current: marked.includes(item.id),
     onPick: () => {
@@ -80,6 +79,7 @@ export function useWeaponComparison({
       ...markable(item),
       picture: armWeaponIconUrl(item.id),
       note: ARM_WEAPON.slot,
+      iconic: item.iconic === true ? ICONIC : null,
       details: (
         <ArmWeaponDescription
           catalog={catalog}
@@ -93,6 +93,7 @@ export function useWeaponComparison({
       ...markable(weapon),
       picture: weaponIconUrl(weapon.id),
       note: weaponClassLabel(weapon.class),
+      iconic: weaponIconicNote(weapon),
       details: <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,
     })),
   ];
@@ -116,7 +117,7 @@ export function useWeaponComparison({
     name: weapon.name,
     picture: weaponIconUrl(weapon.id),
     rarity: tierRarity(weapon.tiers.max),
-    kind: weaponKindText(weapon),
+    kind: weaponTypeText(weapon),
     stats: weapon,
     facts: <WeaponModFacts weapon={weapon} />,
     offer: offerWeapon(weapon),

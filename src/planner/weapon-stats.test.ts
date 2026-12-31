@@ -37,6 +37,7 @@ describe('weapon stats', () => {
       'Stamina cost: 6.4',
       'Armor penetration: +25%',
       'Weight: 4.5',
+      'Bleed chance: 20%',
     ]);
   });
 
@@ -49,12 +50,18 @@ describe('weapon stats', () => {
       'Return time: 7 s',
       'Headshot damage: +150%',
       'Weight: 2.3',
+      'Bleed chance: 20%',
+      'Poison chance: 50%',
     ]);
   });
 
   it('gives the status chances the weapon always has, worded as a plain percent', () => {
     expect(rows('psalm-11-6').slice(-2)).toEqual(['Weight: 7.2', 'Burn chance: 30%']);
-    expect(rows('cottonmouth').slice(-2)).toEqual(['Shock chance: 25%', 'Poison chance: 25%']);
+    expect(rows('cottonmouth').slice(-3)).toEqual([
+      'Shock chance: 25%',
+      'Poison chance: 25%',
+      'Stun chance: 20%',
+    ]);
     expect(rows('baseball-bat-x-mod2').slice(-2)).toEqual([
       'Bleed chance: 30%',
       'Stun chance: 20%',

@@ -323,7 +323,7 @@ describe('App inventory', () => {
     expect(filterButton('Weapon class')).toHaveTextContent('All classes');
   });
 
-  it('names the class of an iconic weapon in the list and marks it Iconic under its name', async () => {
+  it('names the class of an iconic weapon in the list and its original under its name', async () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
     const list = picker(/^Weapons for Weapon 1/);
@@ -333,7 +333,7 @@ describe('App inventory', () => {
     const chao = within(list).getByRole('button', { name: /^A-22B Chao/ });
 
     expect(crimestopper.querySelector('.inv-item-note')).toHaveTextContent('Pistol');
-    expect(crimestopper.querySelector('.inv-item-iconic')).toHaveTextContent('Iconic');
+    expect(crimestopper.querySelector('.inv-item-iconic')).toHaveTextContent('Iconic · Kappa');
     expect(chao.querySelector('.inv-item-note')).toHaveTextContent('Pistol');
     expect(chao.querySelector('.inv-item-iconic')).toBeNull();
   });
@@ -604,7 +604,9 @@ describe('App inventory', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent);
 
-    expect(within(detail).getByText('Pistol · Tech · Iconic')).toBeInTheDocument();
+    expect(
+      within(detail).getByText('Pistol · Tech · Iconic version of HA-4 Grit'),
+    ).toBeInTheDocument();
     expect(within(detail).getByText('Charge time').nextElementSibling).toHaveTextContent('1 s');
     expect(within(detail).getByText('Armor penetration').nextElementSibling).toHaveTextContent(
       '+75%',

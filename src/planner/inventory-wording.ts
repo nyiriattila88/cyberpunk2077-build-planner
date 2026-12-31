@@ -19,7 +19,7 @@ import type { ModSocketId } from '../data/inventory-slots';
 import type { QuickhackTier } from '../data/quickhacks';
 import type { ModSlotType, ModType } from '../data/weapon-mods';
 import type { WeaponClass, WeaponKind, WeaponTier } from '../data/weapons';
-import { quickhackTierLabel } from './cyberdeck-wording';
+import { ICONIC_MARK, quickhackTierLabel } from './cyberdeck-wording';
 
 const CLASS_LABELS: Readonly<Record<WeaponClass, string>> = {
   pistol: 'Pistol',
@@ -94,6 +94,25 @@ const MOD_KIND_LABELS: Readonly<Record<ModType, string>> = {
 export const weaponClassLabel = (id: WeaponClass): string => CLASS_LABELS[id];
 
 export const weaponKindLabel = (id: WeaponKind): string => KIND_LABELS[id];
+
+// Under an iconic weapon's name in a list, short enough for one line: "Iconic · Neurotoxin Knife", the
+// weapon it is a version of, or "Iconic" for one of a kind. A plain weapon has none.
+export const weaponIconicNote = ({ iconic, iconicOf }: Weapon): string | null => {
+  if (!iconic) return null;
+  return iconicOf === null ? ICONIC_MARK : `${ICONIC_MARK} · ${iconicOf.name}`;
+};
+
+const iconicVersionText = ({ iconicOf }: Weapon): string =>
+  iconicOf === null ? ICONIC_MARK : `${ICONIC_MARK} version of ${iconicOf.name}`;
+
+// A weapon's class and type, and which weapon an iconic one is a version of: "Pistol · Power · Iconic
+// version of Unity".
+export const weaponTypeText = (weapon: Weapon): string =>
+  [
+    weaponClassLabel(weapon.class),
+    weaponKindLabel(weapon.kind),
+    ...(weapon.iconic ? [iconicVersionText(weapon)] : []),
+  ].join(' · ');
 
 export const socketLabel = (id: ModSocketId): string => SOCKET_LABELS[id];
 

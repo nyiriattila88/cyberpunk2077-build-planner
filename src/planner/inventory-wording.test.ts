@@ -3,6 +3,7 @@ import { Build } from '../build/build';
 import { raiseToRow } from '../build/build-fixtures';
 import { createGameCatalog } from '../catalog/game-catalog';
 import type { WeaponSlotId } from '../data/inventory-slots';
+import type { WeaponId } from '../data/weapons';
 import {
   armQuickhackBlockReason,
   armQuickhackNote,
@@ -25,9 +26,11 @@ import {
   socketOpensText,
   weaponBlockReason,
   weaponClassLabel,
+  weaponIconicNote,
   weaponKindLabel,
   weaponSlotName,
   weaponTierLabel,
+  weaponTypeText,
   wheelSlotName,
 } from './inventory-wording';
 
@@ -288,6 +291,22 @@ describe('inventory wording', () => {
       'One-handed club',
       'Throwable',
     ]);
+  });
+
+  it.each([
+    ['blue-fang', 'Throwing knife · Throwable · Iconic version of Neurotoxin Knife'],
+    ['cottonmouth', 'One-handed club · Blunt · Iconic'],
+    ['unity', 'Pistol · Power'],
+  ])('writes the type of %s with the weapon it is the iconic version of', (id, text) => {
+    expect(weaponTypeText(catalog.inventory.weapon(id as WeaponId))).toBe(text);
+  });
+
+  it.each([
+    ['blue-fang', 'Iconic · Neurotoxin Knife'],
+    ['cottonmouth', 'Iconic'],
+    ['unity', null],
+  ])('notes under the name of %s in a list which weapon it is a version of', (id, text) => {
+    expect(weaponIconicNote(catalog.inventory.weapon(id as WeaponId))).toBe(text);
   });
 
   it('writes tiers with their T, and when a socket opens', () => {

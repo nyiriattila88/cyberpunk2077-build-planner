@@ -11,13 +11,7 @@ import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { quickhackRamText } from './cyberdeck-wording';
 import { EffectLineList } from './effect-line-list';
 import { PerkDescription } from './info-panel';
-import {
-  MOD_LABELS,
-  socketLabel,
-  weaponClassLabel,
-  weaponKindLabel,
-  weaponTierLabel,
-} from './inventory-wording';
+import { MOD_LABELS, socketLabel, weaponTierLabel, weaponTypeText } from './inventory-wording';
 import { ModTierName } from './mod-tier-name';
 import { QuickItemDetails } from './quick-item-details';
 import { QuickhackDetails } from './quickhack-details';
@@ -80,10 +74,7 @@ export function WeaponCard({
         <img src={weaponIconUrl(weapon.id)} alt="" width="96" height="48" />
         <div>
           <h4 className={tierRarity(tier)}>{weapon.name}</h4>
-          <p className="pop-kind">
-            {weaponClassLabel(weapon.class)} · {weaponKindLabel(weapon.kind)}
-            {weapon.iconic && ' · Iconic'}
-          </p>
+          <p className="pop-kind">{weaponTypeText(weapon)}</p>
         </div>
       </div>
       <WeaponStatBars weapon={weapon} weapons={barScale(catalog)} leaveOut={DETAIL_ONLY_STATS} />
