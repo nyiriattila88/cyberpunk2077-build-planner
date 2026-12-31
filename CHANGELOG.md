@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.39 - 2026-12-31
+
+- An iconic weapon tells which weapon it is the iconic version of, on its detail, its card, in the weapon
+  list, the comparison and the Summary. The search finds it by that weapon's name too.
+- What an iconic weapon has from its original: Blue Fang's Poison and Chemical Resistance debuff from the
+  Neurotoxin Knife, Nehan's melee damage, and the charged burst of Ambition, Apparition and Chaos.
+- The status chances are totals: what the weapon's type has and what its iconic mod adds, for 52 weapons,
+  such as Byakko's Bleed at 30% and the plain Katana's at 20%.
+- Every heavy weapon names its penalty: movement speed and jump height -15%.
+
 ## 0.7.38 - 2026-12-31
 
 - A lifepath's card tells what life V comes from in general, in place of the opening scene and the side
