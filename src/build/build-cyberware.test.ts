@@ -476,7 +476,7 @@ describe('Build cyberware capacity', () => {
     expect(installed(build, 'skeleton-2')).toBeNull();
   });
 
-  it('lets Edgerunner go 50 over the capacity at half a percent of max health a point', () => {
+  it('lets Edgerunner go 50 over the capacity at half a percent of max health and a tenth of Fury chance a point', () => {
     const build = technician('edgerunner');
     build.setShardCapacity(0);
     const withoutOverrun = build.capacity() - 50;
@@ -495,6 +495,7 @@ describe('Build cyberware capacity', () => {
     expect([build.capacityUsed(), withoutOverrun]).toEqual([255, 216]);
     expect(build.capacityOverrun()).toBe(39);
     expect(build.maxHealthPenalty()).toBe(19.5);
+    expect(build.furyChance()).toBeCloseTo(3.9);
   });
 
   it('adds Chrome Compressor at its tier and takes back what no longer fits when it goes', () => {

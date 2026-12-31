@@ -1,10 +1,12 @@
 import type { JSX } from 'react';
 import type { BuildView, Lock } from '../build/build';
 import type { Catalog, Perk, Tree } from '../catalog/catalog';
+import { CAPACITY_PERKS } from '../data/cyberware-capacity';
 import type { PerkKind } from '../data/perks';
 import { isAttribute } from '../data/trees';
 import { plannerArtUrl, treeIconUrl } from './asset-urls';
 import type { InfoTarget } from './info-target';
+import { overrunText } from './overrun-wording';
 import { PerkGlyph } from './perk-glyph';
 import { tileArt } from './tile-art';
 import { tileState } from './tile-state';
@@ -49,6 +51,7 @@ export function PerkDescription({ perk, build, catalog }: PerkProps): JSX.Elemen
   const gap = build.weaponGap(perk);
   const state = tileState(build, perk);
   const tree = catalog.tree(perk.tree);
+  const overrun = perk.id === CAPACITY_PERKS.edgerunner.perk ? overrunText(build) : null;
   return (
     <>
       <header className={`info-head tree-${perk.tree}`}>
@@ -72,6 +75,7 @@ export function PerkDescription({ perk, build, catalog }: PerkProps): JSX.Elemen
       {perk.affects !== null && <p className="info-affects">{perk.affects}</p>}
       {gap !== null && <p className="info-warning">{weaponGapText(gap)}</p>}
       <p className="info-text">{perk.description}</p>
+      {overrun !== null && <p className="info-now">{overrun}</p>}
     </>
   );
 }

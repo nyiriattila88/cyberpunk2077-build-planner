@@ -52,7 +52,7 @@ export const CAPACITY_SOURCES: readonly (readonly [keyof CapacitySources, Source
     'edgerunner',
     {
       label: 'Edgerunner perk',
-      note: `${edgerunner.bonus} over the capacity once the perk is bought, at ${edgerunner.healthPenaltyPerPoint}% max health for each point used over it`,
+      note: `${edgerunner.bonus} over the capacity once the perk is bought. Each point used over it costs ${edgerunner.healthPenaltyPerPoint}% max health and adds ${edgerunner.furyChancePerPoint}% to the chance of Fury on each kill`,
     },
   ],
 ];

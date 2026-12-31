@@ -327,7 +327,8 @@
   font-size: 14px;
 }
 
-.cw-left {
+.cw-left,
+.cw-fury {
   color: var(--yellow);
 }
 

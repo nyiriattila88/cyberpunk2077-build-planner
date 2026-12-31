@@ -47,6 +47,7 @@ describe('popup cards', () => {
     expect(rows.map((row) => row.textContent)).toEqual([
       'Damage per hit191',
       'Attacks per second1.4',
+      'Stamina cost9.6',
       'Headshot damage+50%',
       'Armor penetration+50%',
       'Burn chance30%',
@@ -55,6 +56,25 @@ describe('popup cards', () => {
       rows.map(() => 'stat-icon'),
     );
     expect(screen.getByText('Headshot Damage Multiplier +50%.')).toBeInTheDocument();
+  });
+
+  it('shows what a throw costs and how long the knife takes to return, but not its weight', () => {
+    const build = new Build(catalog);
+    build.equipWeapon(slot, inventory.weapon('fang'));
+
+    const { container } = render(
+      <EquippedWeaponCard catalog={catalog} build={build} slot={slot} />,
+    );
+
+    const bars = [...container.querySelectorAll('.pop-bars li')].map((row) => row.textContent);
+    expect(bars).toEqual([
+      'Damage per hit138',
+      'Attacks per second3.1',
+      'Effective range26',
+      'Stamina cost4.8',
+      'Return time4.9 s',
+      'Headshot damage+50%',
+    ]);
   });
 
   it('sizes each bar against the highest value any weapon has', () => {

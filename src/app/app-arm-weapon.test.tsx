@@ -559,7 +559,7 @@ describe('App arm cyberware in the weapon row', () => {
     expect(lengths).toEqual([7, 11, 11, 40, 50, 20]);
   });
 
-  it("shows the arm weapon's card while the pointer is on its tile, without the stamina cost", async () => {
+  it("shows the arm weapon's card with all its numbers while the pointer is on its tile", async () => {
     const { user } = await openTab('Inventory', withArms('monowire'));
 
     await user.hover(armTile());
@@ -571,6 +571,7 @@ describe('App arm cyberware in the weapon row', () => {
       ['Damage per hit', '96'],
       ['Attacks per second', '2.1'],
       ['Effective range', '10'],
+      ['Stamina cost', '6.4'],
       ['Armor penetration', '+50%'],
       ['Bleed chance', '20%'],
     ]);

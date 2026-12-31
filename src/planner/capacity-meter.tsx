@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties, type JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import { CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
+import { furyChanceText, healthPenaltyText } from './overrun-wording';
 
 type CapacityProps = {
   readonly build: BuildView;
@@ -120,8 +121,8 @@ function ShardField({ build, onChange }: CapacityProps): JSX.Element {
   );
 }
 
-// The capacity the cyberware uses of what the build has, Edgerunner's overrun and what it costs, and
-// the capacity shards.
+// The capacity the cyberware uses of what the build has, Edgerunner's overrun with what it costs and
+// gives, and the capacity shards.
 export function CapacityColumn({ build, onChange }: CapacityProps): JSX.Element {
   const max = build.capacity();
   const used = build.capacityUsed();
@@ -149,9 +150,12 @@ export function CapacityColumn({ build, onChange }: CapacityProps): JSX.Element 
       />
       <div className="cw-col-notes">
         {overrun > 0 ? (
-          <p className="cw-overrun">
-            {overrun} over with Edgerunner: -{build.maxHealthPenalty()}% max health
-          </p>
+          <>
+            <p className="cw-overrun">
+              {overrun} over with Edgerunner: {healthPenaltyText(build)}
+            </p>
+            <p className="cw-fury">{furyChanceText(build.furyChance())}</p>
+          </>
         ) : (
           <p className="cw-left">{max - used} left</p>
         )}

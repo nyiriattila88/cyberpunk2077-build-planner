@@ -17,6 +17,7 @@ import { weakest } from './confidence';
 import { inHandStat, lastingModRows, limitedParts, reaches } from './in-hand-stat';
 import type { EquippedWeapon } from './loadout';
 import {
+  startChanceOf,
   statBreakdowns,
   statConfidence,
   statOf,
@@ -68,6 +69,8 @@ export type DpsSituation =
       readonly stat: DpsStat;
       readonly amount: number | null;
       readonly when: string | null;
+      // As on a stat's situational row.
+      readonly startChance?: number | undefined;
       readonly confidence: Confidence;
     };
 
@@ -91,6 +94,7 @@ type OwnedBonus = {
   readonly amount: number;
   readonly weapons: WeaponLimitData | null;
   readonly condition: string | null;
+  readonly startChance?: number | undefined;
   readonly confidence: Confidence;
 };
 
@@ -140,7 +144,11 @@ const ownedBonus = (build: BuildView, bonus: WeaponDamageBonus): OwnedBonus | nu
     const level = build.level(bonus.perk);
     if (level < bonus.level) return null;
     const rule = { kind: 'level', needs: bonus.level, amount } as const;
-    return { ...kept, source: { kind: 'perk', perk: bonus.perk, level, rule } };
+    return {
+      ...kept,
+      startChance: startChanceOf(build, bonus.perk),
+      source: { kind: 'perk', perk: bonus.perk, level, rule },
+    };
   }
   const level = build.skill(bonus.skill);
   if (level < bonus.level) return null;
@@ -215,8 +223,8 @@ const situationalParts = (
     ...inHandStat(breakdown, equipped).situational,
     ...limitedParts(breakdown, equipped.weapon).filter((row) => row.when !== null),
   ].map(
-    ({ source, amount, when, confidence }) =>
-      ({ kind: 'bonus', source, stat, amount, when, confidence }) as const,
+    ({ source, amount, when, startChance, confidence }) =>
+      ({ kind: 'bonus', source, stat, amount, when, startChance, confidence }) as const,
   );
 };
 

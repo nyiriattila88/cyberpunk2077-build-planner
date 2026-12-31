@@ -38,7 +38,7 @@ fits in a short code in the page address, so a link opens exactly the build it w
   the left and the armor bar on the right. Click a tile to see what it takes in place of the body,
   click an item to install it at its highest tier, where it stays, or take it out. The
   slots that perks open and the capacity are checked, with Chrome Compressor, All Things Cyber and
-  Edgerunner's overrun at a cost in max health.
+  Edgerunner's overrun at a cost in max health, with the chance of Fury it gives on each kill.
 - **Cyberdeck.** The operating system from the cyberware and its quickhack slots at its tier. Click a
   slot and then a quickhack to slot it at its highest tier, with its RAM cost and effect, and pick a
   lower tier there. The Militech Canto always holds Blackwall Gateway in its last slot, and a Sandevistan or a Berserk leaves no

@@ -5,6 +5,7 @@ import { SKILLS } from '../data/skills';
 import type { StatGroup, StatId } from '../data/stats';
 import type { WeaponLimitData } from '../data/weapon-limits';
 import type { WeaponTier } from '../data/weapons';
+import { furyChanceText } from './overrun-wording';
 import { shownNumber } from './shown-number';
 import { signed } from './signed-number';
 import { weaponNames } from './weapon-limit-wording';
@@ -131,7 +132,7 @@ export function sourceRule(catalog: Catalog, source: StatSource, unit: Unit): st
         const each = signedValue(-rule.perPoint, '%');
         return source.level === 0
           ? `${perkLevel(source)}, ${each} for each point over capacity`
-          : `Perk, ${rule.points} over capacity, ${each} each`;
+          : `Perk, ${rule.points} over capacity, ${each} each, for a ${furyChanceText(rule.furyChance)}`;
       }
       const amount = signedValue(rule.amount, unit);
       return source.perk.levels > 1
@@ -161,13 +162,25 @@ export function situationText(when: string | null, weapons: WeaponLimitData | nu
   return [when, only].filter((part) => part !== null).join(', ');
 }
 
+// The situation of a row, with how likely a kill is to start one that is left to chance.
+const startedSituation = ({
+  when,
+  startChance,
+}: Pick<SituationalRow, 'when' | 'startChance'>): string | null => {
+  if (when === null || startChance === undefined) return when;
+  return startChance === 0
+    ? `${when}, which a kill over capacity can start`
+    : `${when}, a ${shownNumber(startChance)}% chance on each kill`;
+};
+
 // The second line of a row that waits for its situation, a mod's with the weapon it is on.
 export function situationRule({
   source,
   when,
+  startChance,
   weapons,
-}: Pick<SituationalRow, 'source' | 'when' | 'weapons'>): string {
-  const situation = situationText(when, weapons);
+}: Pick<SituationalRow, 'source' | 'when' | 'startChance' | 'weapons'>): string {
+  const situation = situationText(startedSituation({ when, startChance }), weapons);
   return source.kind === 'weapon-mod' ? `Mod on ${source.weapon.name}, ${situation}` : situation;
 }
 
@@ -216,7 +229,9 @@ export function dpsSituationWords(catalog: Catalog, row: DpsSituation): readonly
     case 'bonus':
       return [
         sourceName(catalog, row.source),
-        [DPS_STAT_NAMES[row.stat], row.when].filter((part) => part !== null).join(', '),
+        [DPS_STAT_NAMES[row.stat], startedSituation(row)]
+          .filter((part) => part !== null)
+          .join(', '),
       ];
   }
 }

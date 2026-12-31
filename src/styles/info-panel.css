@@ -87,6 +87,12 @@
   white-space: pre-line;
 }
 
+/* What the perk comes to in the build as it stands. */
+.info-now {
+  margin: 10px 0 0;
+  color: var(--yellow);
+}
+
 .info-notes {
   margin: 16px 0 0;
   padding: 10px 0 0 18px;

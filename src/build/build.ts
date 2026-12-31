@@ -449,6 +449,11 @@ export class Build {
     return this.capacityOverrun() * CAPACITY_PERKS.edgerunner.healthPenaltyPerPoint;
   }
 
+  // The chance that a kill in combat starts Fury, in percent, unrounded.
+  furyChance(): number {
+    return this.capacityOverrun() * CAPACITY_PERKS.edgerunner.furyChancePerPoint;
+  }
+
   // The armor the installed cyberware gives at its tiers.
   cyberwareArmor(): number {
     let armor = 0;

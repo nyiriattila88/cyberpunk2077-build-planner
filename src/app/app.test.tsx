@@ -250,7 +250,7 @@ describe('App', () => {
       ['Capacity shardsUp to 74 from the shards found, set on the Cyberware tab', '+74'],
       ['Chrome CompressorOnly while it is the installed operating system', '+0'],
       [
-        'Edgerunner perk50 over the capacity once the perk is bought, at 0.5% max health for each point used over it',
+        'Edgerunner perk50 over the capacity once the perk is bought. Each point used over it costs 0.5% max health and adds 0.1% to the chance of Fury on each kill',
         '+0',
       ],
       ['Cyberware capacity', '290'],

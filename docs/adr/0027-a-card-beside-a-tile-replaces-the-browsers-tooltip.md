@@ -13,7 +13,8 @@
   the focus opens no card. Amended a fifth time on 2026-12-23, see the last amendment below: a
   weapon's number says on a card what it means. Amended by
   [ADR 0043](0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md) on 2026-12-31: a lifepath's
-  card opens below its button.
+  card opens below its button. Amended a sixth time on 2026-12-31, see the last amendment below: a
+  weapon's card has its stamina cost and return time.
 - Date: 2026-12-14
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md),
@@ -184,6 +185,15 @@ script, not on a real phone.
 
 Checked on 2026-12-23 in a desktop browser at 1500 x 900, and at 375 x 812 with the touch events sent by
 script.
+
+## Amendment (2026-12-31): the card has the stamina cost and the return time
+
+- **A weapon's card shows its stamina cost and return time.** The owner missed both on a throwing knife's
+  card on 2026-12-31. They are to a blade and a thrown weapon what the reload is to a gun, and the card had
+  only the gun's.
+- **The magazine, charge time, projectiles, lock-on time and weight stay in the detail**
+  (`DETAIL_ONLY_STATS` in `src/planner/weapon-stats.ts`), so the card of a gun is as long as before.
+- **An arm weapon's card shows every number it has**, as the stamina cost was the only one left out of it.
 
 ## Sources
 

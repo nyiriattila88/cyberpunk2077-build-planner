@@ -19,29 +19,26 @@ import {
 } from './inventory-wording';
 import { SlotTile, type TileContent } from './slot-tile';
 import { WeaponStatBars } from './weapon-stat-bars';
-import { barScale, DETAIL_ONLY_STATS, type WeaponStatKey } from './weapon-stats';
+import { barScale } from './weapon-stats';
 
 type Change = (change: (draft: Build) => void) => void;
 
-// An arm weapon as the Cyberware tab describes it, with its numbers as a weapon's bars, those in
-// `leaveOut` aside.
+// An arm weapon as the Cyberware tab describes it, with its numbers as a weapon's bars.
 export function ArmWeaponDescription({
   catalog,
   build,
   item,
   tier,
-  leaveOut,
 }: {
   readonly catalog: Catalog;
   readonly build: BuildView;
   readonly item: Cyberware;
   readonly tier: Tier;
-  readonly leaveOut?: ReadonlySet<WeaponStatKey>;
 }): JSX.Element {
   return (
     <CyberwareDetails catalog={catalog} build={build} item={item} tier={tier}>
       {item.armWeapon !== null && (
-        <WeaponStatBars weapon={item.armWeapon} weapons={barScale(catalog)} leaveOut={leaveOut} />
+        <WeaponStatBars weapon={item.armWeapon} weapons={barScale(catalog)} />
       )}
     </CyberwareDetails>
   );
@@ -61,13 +58,7 @@ export function InstalledArmWeaponCard({
   const slotted = build.armQuickhack();
   return (
     <>
-      <ArmWeaponDescription
-        catalog={catalog}
-        build={build}
-        item={armed.item}
-        tier={armed.tier}
-        leaveOut={DETAIL_ONLY_STATS}
-      />
+      <ArmWeaponDescription catalog={catalog} build={build} item={armed.item} tier={armed.tier} />
       {slotted !== null && <ArmQuickhackFacts slotted={slotted} />}
     </>
   );

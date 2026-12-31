@@ -1,6 +1,6 @@
 # ADR 0014: Cyberware is installed per slot in the build and written after the shards
 
-- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them. Amended by [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: an item stays at its highest tier, `setTier` and the tier chips are gone, and a lower tier digit opens as the highest. Amended on 2026-12-16: an item and its iconic variant are never installed together, see [the amendment](#amendment-2026-12-16-an-item-and-its-iconic-variant). Amended on 2026-12-19: no two smart links are installed together either, both cases are one rule, and a code holding two such items opens without the later one instead of being refused, see [the amendment](#amendment-2026-12-19-items-that-do-the-same-job). Amended by [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on 2026-12-19: a code of today has one item digit per slot and no tier digit, and only a `~` or `.` code opens with an excluded item left out. Amended on 2026-12-21: Summary shows the cyberware screen in small instead of a list, see [the amendment](#amendment-2026-12-21-the-summary-shows-the-screen-in-small). Amended by [ADR 0037](0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md) on 2026-12-23: Militech Canto stays out while a weapon slot holds Erebus or Pariah.
+- Status: Accepted (2026-12-05). Amended by [ADR 0021](0021-the-cyberware-screen-is-slot-tiles-around-the-games-body-render.md) on 2026-12-05: the slots are tiles around the game's body render, with the capacity and armor bars beside them. Amended by [ADR 0028](0028-cyberware-and-weapons-stay-at-their-top-tier.md) on 2026-12-14: an item stays at its highest tier, `setTier` and the tier chips are gone, and a lower tier digit opens as the highest. Amended on 2026-12-16: an item and its iconic variant are never installed together, see [the amendment](#amendment-2026-12-16-an-item-and-its-iconic-variant). Amended on 2026-12-19: no two smart links are installed together either, both cases are one rule, and a code holding two such items opens without the later one instead of being refused, see [the amendment](#amendment-2026-12-19-items-that-do-the-same-job). Amended by [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on 2026-12-19: a code of today has one item digit per slot and no tier digit, and only a `~` or `.` code opens with an excluded item left out. Amended on 2026-12-21: Summary shows the cyberware screen in small instead of a list, see [the amendment](#amendment-2026-12-21-the-summary-shows-the-screen-in-small). Amended by [ADR 0037](0037-items-a-playthrough-gives-in-place-of-each-other-exclude-each-other.md) on 2026-12-23: Militech Canto stays out while a weapon slot holds Erebus or Pariah. Amended on 2026-12-31: the overrun also gives a chance of Fury, see [the amendment](#amendment-2026-12-31-the-overruns-chance-of-fury).
 - Date: 2026-12-05
 - Amends: [ADR 0012](0012-skills-and-shards-are-part-of-the-build-and-count-down-from-their-top.md),
   Edgerunner's 50 is now an overrun that costs max health, and
@@ -148,6 +148,19 @@ tree there is drawn in small, rather than a list of names. Summary now draws the
 sides of the body render in the tab's places, every slot as a tile without its button: locked,
 empty, or the item with its tier's rarity and its card on hover, focus or a tap. The capacity and
 armor stay one line above it, the bars are the tab's own.
+
+## Amendment 2026-12-31: the overrun's chance of Fury
+
+The owner asked for the chance of Fury next to the max health the overrun costs, and wherever else it
+helps. The two are the sides of one trade, and the page showed only the cost.
+
+`furyChance` in the build is 0.1% for each point of `capacityOverrun`, beside `maxHealthPenalty`. The
+capacity column shows it under the health cost, the Capacity total's sum says what a point does, the
+card and panel of Edgerunner say what the build comes to, and on the Stats tab the health row of the
+overrun and every bonus that waits for Fury carry the chance. A situational row has an optional
+`startChance` for it, so the wording stays in the page. What Fury adds still never joins a total
+([ADR 0019](0019-percentages-apply-in-turn-and-situational-effects-stay-out-of-the-total.md)): the chance
+is per kill, and how many kills a fight gives is not the planner's to guess.
 
 ## Sources
 

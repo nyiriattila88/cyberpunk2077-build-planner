@@ -184,7 +184,7 @@ export const WEAPON_DAMAGE_BONUSES = [
     stat: 'damage',
     amount: 10,
     weapons: null,
-    condition: 'in Fury, which a kill over capacity can start',
+    condition: 'in Fury',
     confidence: 'verified',
   },
   // Intelligence

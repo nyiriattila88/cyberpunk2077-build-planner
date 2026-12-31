@@ -308,7 +308,7 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'crit-chance',
     amount: 30,
     confidence: 'verified',
-    when: 'in Fury, which a kill over capacity can start',
+    when: 'in Fury',
   },
   {
     perk: 'vulnerability-analytics',
@@ -351,7 +351,7 @@ export const PERK_STATS: readonly PerkStatData[] = [
     stat: 'crit-damage',
     amount: 50,
     confidence: 'verified',
-    when: 'in Fury, which a kill over capacity can start',
+    when: 'in Fury',
   },
   {
     perk: 'sleight-of-hand',

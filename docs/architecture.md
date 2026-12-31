@@ -53,7 +53,8 @@ The cyberware follows the same pattern
 `installBlock(slot, item)` names what keeps an item out (a locked slot, another system or slot, a
 missing perk, another slot holding it, its iconic twin or another item of its exclusive group, too little capacity), `install` puts it in at its highest tier,
 where it stays ([ADR 0028](adr/0028-cyberware-and-weapons-stay-at-their-top-tier.md)). The capacity is a hard limit with Edgerunner's 50 counted in,
-and what goes beyond the capacity without Edgerunner costs max health. When a perk, a shard or Chrome
+and what goes beyond the capacity without Edgerunner costs max health and gives a chance of Fury
+(`maxHealthPenalty`, `furyChance`). When a perk, a shard or Chrome
 Compressor lowers the capacity, `#normalize` also takes back the cyberware in the last slots first.
 
 The loadout follows it too
@@ -208,7 +209,7 @@ the name.
 - **Skills:** what the skills add to the perk points and the capacity, Max all, and a row per skill
   with its level, a bar of its rewards and the full list when the row is opened.
 - **Cyberware:** laid out like the game's cyberware screen: the capacity bar with the Edgerunner
-  overrun and the capacity shards on the far left, the systems as rows of slot tiles on both sides of
+  overrun, the max health it costs and the chance of Fury it gives, and the capacity shards on the far left, the systems as rows of slot tiles on both sides of
   the game's body render, and the armor bar on the far right. A tile opens its system's items in place
   of the body, or under the system on a narrow screen, where one click installs or removes an item. Under
   the list the item shows what it does at its highest tier, where the build keeps it, with that tier's

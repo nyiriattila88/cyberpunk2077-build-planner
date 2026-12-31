@@ -326,7 +326,7 @@ describe('statBreakdown rules', () => {
     expect(crit.situational.map((row) => [label(row.source), row.amount, row.when])).toEqual([
       ['shinobi', 40, 'while Sandevistan is active'],
       ['solo', 10, 'against enemies within 5 m'],
-      ['edgerunner', 30, 'in Fury, which a kill over capacity can start'],
+      ['edgerunner', 30, 'in Fury'],
     ]);
   });
 

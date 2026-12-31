@@ -133,14 +133,14 @@ describe('sourceRule', () => {
         kind: 'perk',
         perk: edgerunner,
         level: 1,
-        rule: { kind: 'overrun', points: 46, perPoint: 0.5 },
+        rule: { kind: 'overrun', points: 46, perPoint: 0.5, furyChance: 4.6 },
       },
       '',
     );
 
     expect([notTaken, overrun]).toEqual([
       'Perk, not taken, +35 from level 1',
-      'Perk, 46 over capacity, -0.5% each',
+      'Perk, 46 over capacity, -0.5% each, for a 4.6% chance of Fury on each kill',
     ]);
   });
 
@@ -174,7 +174,7 @@ describe('sourceRule', () => {
       kind: 'perk',
       perk: catalog.perk('edgerunner'),
       level: 0,
-      rule: { kind: 'overrun', points: 0, perPoint: 0.5 },
+      rule: { kind: 'overrun', points: 0, perPoint: 0.5, furyChance: 0 },
     } as const;
 
     expect(sourceRule(catalog, source, '')).toBe(
@@ -405,6 +405,27 @@ describe('weapon DPS wording', () => {
     } as const;
 
     expect(dpsSituationWords(catalog, row)).toEqual(['Ballistic vest', 'Crit Damage']);
+  });
+
+  it('gives the chance that a kill starts Fury, and without one what it waits for', () => {
+    const perk = catalog.perk('edgerunner');
+    const row = {
+      kind: 'bonus',
+      source: { kind: 'perk', perk, level: 1, rule: { kind: 'level', needs: 1, amount: 10 } },
+      stat: 'damage',
+      amount: 10,
+      when: 'in Fury',
+      confidence: 'verified',
+    } as const;
+
+    expect(dpsSituationWords(catalog, { ...row, startChance: 0.1 * 3 })).toEqual([
+      'Edgerunner',
+      'Damage, in Fury, a 0.3% chance on each kill',
+    ]);
+    expect(dpsSituationWords(catalog, { ...row, startChance: 0 })).toEqual([
+      'Edgerunner',
+      'Damage, in Fury, which a kill over capacity can start',
+    ]);
   });
 
   it('words a bonus that waits for its situation with its stat and the situation', () => {

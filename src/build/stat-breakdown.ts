@@ -29,7 +29,13 @@ type SkillStep = { readonly level: number; readonly amount: number };
 // How a perk's amount follows from the build: a level to reach, or the points over capacity.
 type PerkRule =
   | { readonly kind: 'level'; readonly needs: number; readonly amount: number }
-  | { readonly kind: 'overrun'; readonly points: number; readonly perPoint: number };
+  | {
+      readonly kind: 'overrun';
+      readonly points: number;
+      readonly perPoint: number;
+      // What the health buys, in percent.
+      readonly furyChance: number;
+    };
 
 // What part of an installed item a row counts.
 type CyberwareRule =
@@ -94,6 +100,8 @@ export type SituationalRow = {
   readonly percent: boolean;
   // null for a source whose only limit is the weapons.
   readonly when: string | null;
+  // The chance in percent that a kill starts the situation, for Fury alone.
+  readonly startChance?: number | undefined;
   readonly weapons: WeaponLimitData | null;
   readonly confidence: Confidence;
 };
@@ -207,6 +215,11 @@ const skillParts = (stat: StatData, { build }: StatContext): Partial<StatParts> 
   );
 };
 
+// What Edgerunner adds waits for Fury, which its overrun starts by chance. No other perk leaves its
+// situation to a chance the build decides.
+export const startChanceOf = (build: BuildView, perk: Perk): number | undefined =>
+  perk.id === CAPACITY_PERKS.edgerunner.perk ? build.furyChance() : undefined;
+
 // A perk that always counts gets its row even before it is bought, so the reader sees it. One that
 // counts only in a situation joins once it has the level.
 const perkParts = (stat: StatData, { build, catalog }: StatContext): Partial<StatParts> => {
@@ -230,6 +243,7 @@ const perkParts = (stat: StatData, { build, catalog }: StatContext): Partial<Sta
         amount: data.amount,
         percent: false,
         ...situationOf(data),
+        startChance: startChanceOf(build, perk),
         confidence: data.confidence,
       });
     }
@@ -319,7 +333,12 @@ const overrunParts = (stat: StatData, { build, catalog }: StatContext): Partial<
           kind: 'perk',
           perk,
           level: build.level(perk),
-          rule: { kind: 'overrun', points, perPoint: healthPenaltyPerPoint },
+          rule: {
+            kind: 'overrun',
+            points,
+            perPoint: healthPenaltyPerPoint,
+            furyChance: build.furyChance(),
+          },
         },
         amount: -points * healthPenaltyPerPoint,
         confidence: 'verified',

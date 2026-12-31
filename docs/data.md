@@ -99,6 +99,11 @@ The cyberware capacity before cyberware:
   capacity at 450.
 - Edgerunner's 50 is an overrun: each point used beyond the capacity without it costs half a percent of
   max health, as the perk's text says.
+- Each of those points also adds 0.1% to the chance that a kill or takedown in combat starts Fury, 5% at
+  the full 50. The perk's text and its record agree (`Tech_Master_Perk_3` in
+  [`tech_new_perks.tweak`](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks) at `0f39f78`, an
+  effect chance of 0.001 times `HumanityOverallocated`), read on 2026-12-31. The planner shows the chance
+  the build comes to, and what Fury adds stays out of the totals.
 
 Each skill's rewards, one every five levels, are in `src/data/skills.ts` in our own short words. The
 perk points and the capacity count in the build, the rewards that feed a stat in `src/data/stats.ts`.

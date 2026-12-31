@@ -21,12 +21,19 @@ export const CAPACITY_PERKS: {
     readonly perk: PerkId;
     readonly bonus: number;
     readonly healthPenaltyPerPoint: number;
+    readonly furyChancePerPoint: number;
   };
 } = {
   // +4 for each attribute at 9 or higher.
   renaissancePunk: { perk: 'renaissance-punk', perAttribute: 4, atLevel: 9 },
-  // Lets the cyberware go 50 over the capacity, at -0.5% max health for each point over it.
-  edgerunner: { perk: 'edgerunner', bonus: 50, healthPenaltyPerPoint: 0.5 },
+  // Lets the cyberware go 50 over the capacity. Each point over it costs 0.5% max health and adds 0.1%
+  // to the chance that a kill or takedown in combat starts Fury.
+  edgerunner: {
+    perk: 'edgerunner',
+    bonus: 50,
+    healthPenaltyPerPoint: 0.5,
+    furyChancePerPoint: 0.1,
+  },
 };
 
 // All Things Cyber at its second level: -20% capacity cost in two systems. gamestegy rounds the cost
