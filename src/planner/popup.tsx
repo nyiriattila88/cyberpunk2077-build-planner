@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { placePopup } from './popup-placement';
+import { placePopup, type PopupSide } from './popup-placement';
 
 // How long a popup stays after the pointer leaves its element, long enough to cross the gap to it.
 const HIDE_DELAY_MS = 150;
@@ -45,7 +45,10 @@ const touchOnly = (): boolean => window.matchMedia('(hover: none)').matches;
 // touch screen, and closed by leaving it, moving the focus away, Escape or a tap elsewhere. It never
 // takes the focus, and the element names it as its description while it is open. The caller spreads
 // `trigger` onto the element and renders `popup` beside it. Without `content` it never opens.
-export function usePopup(content: (() => ReactNode) | undefined): {
+export function usePopup(
+  content: (() => ReactNode) | undefined,
+  side: PopupSide = 'beside',
+): {
   readonly trigger: PopupTrigger;
   readonly popup: ReactNode;
   // Closes the popup at once, as when its element is picked up for a drag.
@@ -92,6 +95,7 @@ export function usePopup(content: (() => ReactNode) | undefined): {
           anchor.current.getBoundingClientRect(),
           { width: card.current.offsetWidth, height: card.current.offsetHeight },
           { width: document.documentElement.clientWidth, height: window.innerHeight },
+          side,
         ),
       );
     };
@@ -102,7 +106,7 @@ export function usePopup(content: (() => ReactNode) | undefined): {
       window.removeEventListener('scroll', measure, true);
       window.removeEventListener('resize', measure);
     };
-  }, [open]);
+  }, [open, side]);
 
   useEffect(() => {
     if (!open) return;

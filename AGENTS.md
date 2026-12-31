@@ -84,7 +84,11 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   `.` code. The pinned inventory codes in
   `src/build/build-code.test.ts` guard this. A `.` code has three alternative weapon slots of the same
   digits after the weapon slots, which decoding reads past.
-- **A build name is a second segment of the code**, `<number>.<name>` (`~<number>.<name>` and
+- **A lifepath is one letter after the number**, `<number>.<letter>` and `<number>.<letter>.<name>`, the
+  `letter` in `src/data/lifepaths.ts`. A letter never changes and stays one character, which a name's
+  segment never is
+  ([ADR 0043](docs/adr/0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md)).
+- **A build name is the last segment of the code**, `<number>.<name>` (`~<number>.<name>` and
   `.<number>.<name>` in an older code), the name's UTF-8 bytes in base64url. The number part must stay byte for byte what it is for an unnamed build. The decoder
   refuses a name segment that is empty, not canonical base64url, not UTF-8 or not in the one spelling
   of `normalizeBuildName`, and a change to that function can turn shared named links away.
@@ -141,8 +145,9 @@ ESLint checks both, so a wrong import fails `pnpm check`.
   `/cyberpunk2077-build-planner/`. Icons are named after the ids in `src/data/`, so renaming an id
   loses its icon. Each address carries the hash of all pictures, which the service worker relies on. A cyberware item needs its picture in `public/images/cyberware/<id>.webp`, a weapon in
   `public/images/weapons/`, a scope, muzzle or mod in `public/images/mods/`, a quickhack in
-  `public/images/quickhacks/` and a quick access item in `public/images/items/`.
-  `src/data/inventory-data.test.ts` fails on a missing or extra picture.
+  `public/images/quickhacks/`, a quick access item in `public/images/items/` and a lifepath in
+  `public/images/lifepaths/`.
+  `src/data/inventory-data.test.ts` and `src/data/lifepaths.test.ts` fail on a missing or extra picture.
 - **A perk's "Only affects" line needs its row in `src/data/weapon-limits.ts`.** The catalog stops on a
   line it does not know, so a new or reworded perk text from the official planner fails the tests
   until its weapon classes are added.

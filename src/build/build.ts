@@ -13,6 +13,7 @@ import type { Tier } from '../data/cyberware';
 import { CAPACITY_COST_PERK, CAPACITY_PERKS, CYBERWARE_CAPACITY } from '../data/cyberware-capacity';
 import type { SlotId } from '../data/cyberware-slots';
 import type { ModSocketId } from '../data/inventory-slots';
+import type { LifepathId } from '../data/lifepaths';
 import type { PerkId } from '../data/perks';
 import type { QuickhackTier } from '../data/quickhacks';
 import { SKILL_LEVELS, SKILLS, type SkillId, type SkillReward } from '../data/skills';
@@ -119,8 +120,8 @@ const valueAtTier = (installed: InstalledCyberware, key: 'armor' | 'capacityBonu
 const clamp = (value: number, range: { readonly min: number; readonly max: number }): number =>
   Math.min(range.max, Math.max(range.min, Math.trunc(value)));
 
-// A planned character at the level cap: attribute levels, perk levels, skill levels, shards, cyberware
-// and the loadout. Every command leaves it valid, so the rules live here and in its Loadout only.
+// A planned character at the level cap: lifepath, attribute levels, perk levels, skill levels, shards,
+// cyberware and the loadout. Every command leaves it valid, so the rules live here and in its Loadout only.
 export class Build {
   readonly #catalog: Catalog;
   readonly #attributes = new Map<AttributeId, number>();
@@ -133,6 +134,7 @@ export class Build {
   #perkShards: number = PERK_SHARDS.max;
   #shardCapacity: number = CYBERWARE_CAPACITY.shards.max;
   #name = '';
+  #lifepath: LifepathId | null = null;
 
   constructor(catalog: Catalog) {
     this.#catalog = catalog;
@@ -158,6 +160,7 @@ export class Build {
     copy.#perkShards = this.#perkShards;
     copy.#shardCapacity = this.#shardCapacity;
     copy.#name = this.#name;
+    copy.#lifepath = this.#lifepath;
     this.#loadout.copyInto(copy.#loadout);
     return copy;
   }
@@ -171,6 +174,17 @@ export class Build {
 
   rename(name: string): void {
     this.#name = normalizeBuildName(name);
+  }
+
+  // --- Lifepath
+
+  // The chosen lifepath, or null. It changes the story alone, so no other rule reads it.
+  lifepath(): LifepathId | null {
+    return this.#lifepath;
+  }
+
+  chooseLifepath(id: LifepathId | null): void {
+    this.#lifepath = id;
   }
 
   // --- Attributes
@@ -709,6 +723,7 @@ export class Build {
   isEmpty(): boolean {
     return (
       this.#name === '' &&
+      this.#lifepath === null &&
       this.#attributes.size === 0 &&
       this.#levels.size === 0 &&
       this.#skills.size === 0 &&

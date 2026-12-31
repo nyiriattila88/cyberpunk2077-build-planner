@@ -11,7 +11,9 @@
   time on 2026-12-15, see the attribute screen's amendment below: its cards open a card too.
   Amended a fourth time on 2026-12-21, see the amendment below: on a screen that cannot hover,
   the focus opens no card. Amended a fifth time on 2026-12-23, see the last amendment below: a
-  weapon's number says on a card what it means.
+  weapon's number says on a card what it means. Amended by
+  [ADR 0043](0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md) on 2026-12-31: a lifepath's
+  card opens below its button.
 - Date: 2026-12-14
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0023](0023-effects-are-lines-in-our-words-with-a-value-per-tier.md),

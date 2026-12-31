@@ -14,6 +14,7 @@ import {
   QUICKHACK_SLOTS,
   type ModSocketId,
 } from '../data/inventory-slots';
+import { LIFEPATHS, type LifepathId } from '../data/lifepaths';
 import { QUICKHACK_TIERS } from '../data/quickhacks';
 import { SKILL_LEVELS, SKILLS } from '../data/skills';
 import { isAttribute, type AttributeId } from '../data/trees';
@@ -41,8 +42,8 @@ const LEGACY_MARK = '.';
 const ARM_QUICKHACK_MARK = '*';
 const TOP_ARM_QUICKHACK_MARK = '..';
 const LEGACY_ALTERNATIVE_SLOTS = 3;
-// Separates the name from the number, in every layout.
-const NAME_MARK = '.';
+// Comes before the lifepath's letter and before the name, which follow the number in this order.
+const SEGMENT_MARK = '.';
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const BASE = BigInt(ALPHABET.length);
 // The base64url of the longest name: four UTF-8 bytes for every code point at most.
@@ -78,6 +79,8 @@ const holds = (build: BuildView, { field, digit }: Written): boolean =>
 // radices, so pasted junk is turned away before any arithmetic.
 type Layout = {
   readonly mark: string;
+  // Whether the planner still writes it. No code of the others names a lifepath.
+  readonly written: boolean;
   readonly walk: readonly (Field | Skipped)[];
   readonly longest: number;
 };
@@ -639,32 +642,56 @@ const nameFromText = (text: string): string | null => {
     : null;
 };
 
-const layout = (mark: string, walk: readonly (Field | Skipped)[]): Layout => ({
+// What follows a code's number: the letter of the lifepath and the name, each only when the build has
+// it. No name is a single base64url digit, so one letter is never a name (ADR 0043).
+type Tail = { readonly lifepath: LifepathId | null; readonly name: string };
+
+const tailToText = ({ lifepath, name }: Tail): string =>
+  [LIFEPATHS.find(({ id }) => id === lifepath)?.letter ?? '', nameToText(name)]
+    .filter((segment) => segment !== '')
+    .map((segment) => SEGMENT_MARK + segment)
+    .join('');
+
+// The tail the segments spell, or null unless they are written the one way.
+const tailFromSegments = (segments: readonly string[]): Tail | null => {
+  const lifepath = LIFEPATHS.find(({ letter }) => letter === segments[0])?.id ?? null;
+  const [nameText, ...more] = lifepath === null ? segments : segments.slice(1);
+  const name = nameText === undefined ? '' : nameFromText(nameText);
+  return name === null || more.length > 0 ? null : { lifepath, name };
+};
+
+const layout = (
+  mark: string,
+  walk: readonly (Field | Skipped)[],
+  { written }: { readonly written: boolean },
+): Layout => ({
   mark,
+  written,
   walk,
   longest: toText(walk.reduce((weight, field) => weight * BigInt(field.radix), 1n) - 1n).length,
 });
 
 // Writes a build as one mixed-radix number in base64url with no mark, or behind `*` with a
-// quickhack in its arm weapon, and a named build adds a `.` and the name's UTF-8 in base64url. A
-// build has exactly one code it is written as, and a code exactly one build: decoding rebuilds
-// through the commands of Build and accepts only a code in its one spelling whose every digit the
-// result holds. In every layout, a weapon or mod that a rule younger than the link turns away for
-// something earlier in the walk is left out with its digits: an iconic weapon in a second place, and
-// what a playthrough gives only in place of the earlier item. Such a code and the code without it open
-// the same build. The quickhacks of a deck that holds one for good open as `quickhackFields` says. A `~` or `.` code is read with its own layout and the same checks, but for the tier
-// digits of the cyberware, the weapons and the quick access items, which open a lower tier as the
+// quickhack in its arm weapon. A build with a lifepath adds a `.` and its letter, and a named one a
+// `.` and the name's UTF-8 in base64url. A build has exactly one code it is written as, and a code
+// exactly one build: decoding rebuilds through the commands of Build and accepts only a code in its one
+// spelling whose every digit the result holds. In every layout, a weapon or mod that a rule younger than
+// the link turns away for something earlier in the walk is left out with its digits: an iconic weapon in
+// a second place, and what a playthrough gives only in place of the earlier item. Such a code and the
+// code without it open the same build. The quickhacks of a deck that holds one for good open as
+// `quickhackFields` says. A `~` or `.` code is read with its own layout and the same checks, but for the
+// tier digits of the cyberware, the weapons and the quick access items, which open a lower tier as the
 // top, a perk digit between two levels, which opens the level below, and a cyberware item an
 // earlier slot's item excludes, which is left out.
 export function createBuildCodec(catalog: Catalog): BuildCodec {
   const walk = walks(catalog);
-  const current = layout('', walk.current);
+  const current = layout('', walk.current, { written: true });
   // The `..` codes start with the `.` mark too, so theirs is tried first.
   const marked = [
-    layout(ARM_QUICKHACK_MARK, walk.armQuickhack),
-    layout(TOP_ARM_QUICKHACK_MARK, walk.topArmQuickhack),
-    layout(TILDE_MARK, walk.tilde),
-    layout(LEGACY_MARK, walk.legacy),
+    layout(ARM_QUICKHACK_MARK, walk.armQuickhack, { written: true }),
+    layout(TOP_ARM_QUICKHACK_MARK, walk.topArmQuickhack, { written: false }),
+    layout(TILDE_MARK, walk.tilde, { written: false }),
+    layout(LEGACY_MARK, walk.legacy, { written: false }),
   ];
 
   const encode = (build: BuildView): string => {
@@ -676,26 +703,26 @@ export function createBuildCodec(catalog: Catalog): BuildCodec {
       value += BigInt(field.read(build)) * weight;
       weight *= BigInt(field.radix);
     }
-    const name = build.name();
-    return mark + toText(value) + (name === '' ? '' : NAME_MARK + nameToText(name));
+    return mark + toText(value) + tailToText({ lifepath: build.lifepath(), name: build.name() });
   };
 
   const decode = (code: string): Build | null => {
     // A code without a mark starts with a base64url digit, which no mark does.
     const read = marked.find((each) => code.startsWith(each.mark)) ?? current;
-    const [text, nameText, ...more] = code.slice(read.mark.length).split(NAME_MARK);
-    if (text === undefined || more.length > 0 || text.length > read.longest) return null;
+    const [text, ...segments] = code.slice(read.mark.length).split(SEGMENT_MARK);
+    if (text === undefined || text.length > read.longest) return null;
     const value = fromText(text);
     if (text === '' || value === null || toText(value) !== text) return null;
-    const name = nameText === undefined ? '' : nameFromText(nameText);
-    if (name === null) return null;
+    const tail = tailFromSegments(segments);
+    if (tail === null || (tail.lifepath !== null && !read.written)) return null;
     let rest = value;
     const build = new Build(catalog);
     // The perks come before the skill digits, so they go in with every skill at its top and every
     // perk point. A skill digit then lowers its skill, and a code whose perks need more points than
     // its skills give reads back differently and is refused.
     build.maxSkills();
-    build.rename(name);
+    build.rename(tail.name);
+    build.chooseLifepath(tail.lifepath);
     const digits: Written[] = [];
     for (const field of read.walk) {
       const radix = BigInt(field.radix);

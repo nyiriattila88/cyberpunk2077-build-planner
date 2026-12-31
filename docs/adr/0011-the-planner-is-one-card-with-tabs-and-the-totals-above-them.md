@@ -3,7 +3,9 @@
 - Status: Accepted (2026-12-05). Amended by
   [ADR 0014](0014-cyberware-is-installed-per-slot-in-the-build-and-written-after-the-shards.md) on
   2026-12-05: the Cyberware tab joins after Skills, and Capacity shows used of max. Amended on
-  2026-12-16: a loaded build opens on Summary, see [the amendment](#amendment-2026-12-16-a-loaded-build-opens-on-summary)
+  2026-12-16: a loaded build opens on Summary, see [the amendment](#amendment-2026-12-16-a-loaded-build-opens-on-summary).
+  Amended by [ADR 0043](0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md) on 2026-12-31:
+  the lifepath stands beside the build name
 - Date: 2026-12-05
 
 ## Context

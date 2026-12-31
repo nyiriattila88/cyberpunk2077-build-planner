@@ -18,7 +18,7 @@ export function BuildNameField({ name, onChange }: BuildNameFieldProps): JSX.Ele
   }
   return (
     <label className="build-name">
-      <span className="build-name-label">Build name</span>
+      <span className="field-label">Build name</span>
       <input
         type="text"
         value={text}

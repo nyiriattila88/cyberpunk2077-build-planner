@@ -502,6 +502,32 @@ describe('Build capacity', () => {
   });
 });
 
+describe('Build lifepath', () => {
+  it('starts without a lifepath, and an empty build stays empty only without one', () => {
+    const build = new Build(catalog);
+    const before = [build.lifepath(), build.isEmpty()];
+
+    build.chooseLifepath('corpo');
+    const chosen = [build.lifepath(), build.isEmpty()];
+    build.chooseLifepath(null);
+
+    expect(before).toEqual([null, true]);
+    expect(chosen).toEqual(['corpo', false]);
+    expect([build.lifepath(), build.isEmpty()]).toEqual([null, true]);
+  });
+
+  it('takes the lifepath along into a clone, which then changes on its own', () => {
+    const build = new Build(catalog);
+    build.chooseLifepath('nomad');
+
+    const copy = build.clone();
+    const copied = copy.lifepath();
+    copy.chooseLifepath('streetkid');
+
+    expect([copied, build.lifepath(), copy.lifepath()]).toEqual(['nomad', 'nomad', 'streetkid']);
+  });
+});
+
 describe('Build name', () => {
   it('starts without a name, and an empty build stays empty only without one', () => {
     const build = new Build(catalog);

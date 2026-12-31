@@ -79,6 +79,29 @@
   color: var(--yellow);
 }
 
+/* A lifepath's whole picture beside its text. */
+.pop-lifepath {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.pop-lifepath img {
+  width: 136px;
+  height: 180px;
+}
+
+.pop-lifepath b {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.popup .pop-lifepath-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 /* The picker's details, without the rule and the fixed share they have under a list. */
 .popup .cw-details {
   flex: none;

@@ -21,6 +21,8 @@ fits in a short code in the page address, so a link opens exactly the build it w
   them: level, attributes, perk points, Relic points and cyberware capacity, each with where its maximum
   comes from.
 - **A name.** Name the build, and the name travels in the link and shows in the browser tab.
+- **A lifepath.** Nomad, Streetkid or Corpo, each with the game's own picture and where its story starts.
+  It travels in the link too and changes no number.
 - **Attributes.** Each of Body, Reflexes, Technical Ability, Intelligence and Cool runs from 3 to 20,
   with 66 attribute points to spend at level 60.
 - **Perks.** Click a perk to buy a level, right-click to take it back. A row opens at its attribute

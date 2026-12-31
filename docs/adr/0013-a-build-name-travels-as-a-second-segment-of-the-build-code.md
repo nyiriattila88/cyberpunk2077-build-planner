@@ -5,7 +5,9 @@
   2026-12-14: a `~` code carries the name as `~<number>.<name>`, with the same name segment rules.
   Amended by
   [ADR 0032](0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md) on
-  2026-12-19: a code of today carries it as `<number>.<name>`, with the same name segment rules
+  2026-12-19: a code of today carries it as `<number>.<name>`, with the same name segment rules.
+  Amended by [ADR 0043](0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md) on 2026-12-31:
+  the lifepath's letter comes between the number and the name
 - Date: 2026-12-05
 - Amends: [ADR 0003](0003-a-build-is-written-as-one-mixed-radix-number-with-a-leading-mark.md)
 

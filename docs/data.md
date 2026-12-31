@@ -51,6 +51,24 @@ The card beside an attribute's card on the attribute screen shows a `summary` fr
 The tree's panel beside the perks keeps the official text, the `description`. What a point adds is
 worded from `ATTRIBUTE_STATS` in `src/data/stats.ts`, the numbers the Stats tab counts.
 
+## Lifepaths
+
+`src/data/lifepaths.ts` holds the three lifepaths in the order of the game's own screen, with the letter
+that stands for each in a build link
+([ADR 0043](adr/0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md)). They change no number:
+the game's records give each only starting items and equipment of its own.
+
+- **The texts** are ours. Where the story starts and the side job of each are from the wiki's
+  [Lifepath](https://cyberpunk.fandom.com/wiki/Lifepath),
+  [Nomad](<https://cyberpunk.fandom.com/wiki/Nomad_(Lifepath)>),
+  [Streetkid](<https://cyberpunk.fandom.com/wiki/Streetkid_(Lifepath)>) and
+  [Corpo](<https://cyberpunk.fandom.com/wiki/Corpo_(Lifepath)>) pages, read on 2026-12-31.
+- **The pictures** are the art of the game's lifepath screen, from the captures of it in
+  [Le-Xandre/essaibis](https://github.com/Le-Xandre/essaibis) at `553666c`
+  (`assets/Cyberpunk_2077_Lifepath_*.png`). Each is cut to 488 x 646 inside the screen's red frame, scaled
+  to 400 x 530 and saved as `public/images/lifepaths/<id>.webp`. They are the game's art, used on the same
+  terms as the official planner art in ADR 0010.
+
 ## Budgets
 
 | Level cap                | Attribute points | Perk points | Relic points |

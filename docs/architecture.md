@@ -37,7 +37,7 @@ gives the number, the two values the wiki gives around a tier it skips. A line t
 
 ## The rules live in `Build`
 
-`Build` holds the name, the attribute levels, the perk levels, the skill levels, the shards, the
+`Build` holds the name, the lifepath, the attribute levels, the perk levels, the skill levels, the shards, the
 cyberware installed in each slot with its tier, and a `Loadout` with the weapons, quickhacks and quick
 access items.
 Commands change it and return nothing, queries read it and change nothing. The perk points and the
@@ -168,6 +168,11 @@ holds is left out. A weapon goes with its tier and mod digits, which must be wha
 ([ADR 0030](adr/0030-a-weapon-slot-holds-a-second-pistol-or-revolver-with-double-trouble.md#amendment-2026-12-19-one-copy-of-an-iconic-weapon),
 [ADR 0032](adr/0032-the-build-code-drops-its-mark-and-the-tiers-the-build-keeps-at-the-top.md#amendment-2026-12-19-an-iconic-weapon-in-two-places)).
 
+A build with a lifepath adds a `.` and one letter, `n`, `s` or `c`: `<number>.n`, before the name when it
+has one, `<number>.n.<name>`. A name's segment is never one character long, so the two cannot be mixed
+up, and the older codes never have a letter
+([ADR 0043](adr/0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md)).
+
 A named build adds a `.` and its name, the UTF-8 bytes in base64url: `<number>.<name>`,
 `..<number>.<name>` with a quickhack in the arm weapon, or
 `~<number>.<name>` and `.<number>.<name>` in an older code. The name is stored in one spelling (NFC, one space for any
@@ -184,7 +189,8 @@ let in. The layout of such a link is in [data.md](data.md).
 
 The header shows the planner's and the game's version and a Share build button that copies the link
 of the whole build. Below it the planner is one card
-([ADR 0011](adr/0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md)): the build name,
+([ADR 0011](adr/0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md)): the build name
+and the lifepath ([ADR 0043](adr/0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md)),
 the tabs with Reset All, the totals of the build, and the selected tab. The browser tab's title carries
 the name.
 
@@ -249,7 +255,8 @@ the name.
 A slot tile that holds something opens a card beside it on hover and focus: a weapon's main numbers
 as bars and its fitted mods, a mod's rows, a quickhack's lines and RAM, a cyberware item's lines. So
 does every entry on the Summary, a bought perk with its description among them, and every weapon in
-the weapon list, which has no details under it
+the weapon list, which has no details under it. A lifepath's card opens below its button, where it
+leaves the other two in sight
 (`usePopup` in `src/planner/popup.tsx`,
 [ADR 0027](adr/0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)).
 

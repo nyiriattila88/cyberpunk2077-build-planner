@@ -22,8 +22,8 @@ export function buildCodeIn(text: string): string {
   }
 }
 
-// The page address that opens a build code, or an empty build for null. A code is base64url and its
-// name's `.`, which URLSearchParams writes as they are.
+// The page address that opens a build code, or an empty build for null. A code is base64url, a `*` and
+// the `.` of its lifepath and name, which URLSearchParams writes as they are.
 export function linkToBuild(page: string, code: string | null): string {
   const url = new URL(page);
   url.hash = '';

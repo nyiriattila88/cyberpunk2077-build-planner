@@ -55,6 +55,22 @@ describe('popup placement', () => {
     expect(place).toEqual({ left: 20, top: 292 });
   });
 
+  it('puts the popup below an element that asks for it, so its neighbours in the row stay free', () => {
+    const anchor = { left: 100, top: 200, width: 80, height: 80 };
+
+    const place = placePopup(anchor, popup, viewport, 'below');
+
+    expect(place).toEqual({ left: 100, top: 288 });
+  });
+
+  it('puts the popup above an element that asks for below but has no room there', () => {
+    const anchor = { left: 900, top: 600, width: 80, height: 80 };
+
+    const place = placePopup(anchor, popup, viewport, 'below');
+
+    expect(place).toEqual({ left: 652, top: 292 });
+  });
+
   it('keeps a popup taller than the window at the top margin', () => {
     const phone = { width: 416, height: 200 };
     const anchor = { left: 20, top: 100, width: 80, height: 40 };

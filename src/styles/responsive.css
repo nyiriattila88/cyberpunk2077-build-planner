@@ -36,10 +36,22 @@
     padding: 10px;
   }
 
-  .build-name {
+  .identity,
+  .build-name,
+  .lifepaths {
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
+  }
+
+  .identity {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  /* The row's basis is a width, which a column would take as a height. */
+  .build-name {
+    flex: none;
   }
 
   .tab-bar {

@@ -1,4 +1,4 @@
-/* The planner card: the build name, the tabs, the totals above every tab, and the tab's content. */
+/* The planner card: the build name and lifepath, the tabs, the totals above every tab, and the tab's content. */
 .planner {
   display: flex;
   flex-direction: column;
@@ -9,13 +9,22 @@
   background: rgba(9, 11, 16, 0.72);
 }
 
+/* The build name and the lifepath in one row, or under each other when both do not fit. */
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 28px;
+}
+
 .build-name {
   display: flex;
+  flex: 1 1 380px;
   align-items: center;
   gap: 12px;
 }
 
-.build-name-label {
+.field-label {
   color: #29ffff;
   font-size: 14px;
   letter-spacing: 1px;
@@ -38,6 +47,73 @@
 .build-name input:focus-visible {
   outline: 2px solid var(--yellow);
   outline-offset: 1px;
+}
+
+.lifepaths {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lifepath-choices {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 8px;
+}
+
+/* A band of the picture with the faces on it, grey until it is chosen or pointed at. */
+.lifepath {
+  position: relative;
+  flex: 1 1 0;
+  width: 148px;
+  min-width: 0;
+  height: 54px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--field-border);
+  background: var(--field);
+  cursor: pointer;
+}
+
+.lifepath img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 14%;
+  filter: grayscale(1) brightness(0.75);
+}
+
+.lifepath span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 10px 8px 3px;
+  background: linear-gradient(transparent, rgba(7, 9, 13, 0.92));
+  color: var(--text);
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.lifepath:hover img,
+.lifepath[aria-pressed='true'] img {
+  filter: none;
+}
+
+.lifepath[aria-pressed='true'] {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 1px var(--yellow);
+}
+
+.lifepath[aria-pressed='true'] span {
+  color: var(--yellow);
+}
+
+.lifepath:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
 }
 
 .tab-bar {

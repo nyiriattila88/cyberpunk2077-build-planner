@@ -10,6 +10,9 @@ export const perkIconUrl = (id: string): string => assetUrl(`images/perks/${id}.
 // The game's attribute emblems and the Relic's sign, in their own colours.
 export const treeIconUrl = (id: string): string => assetUrl(`images/attributes/${id}.png`);
 
+// The pictures of the game's lifepath screen at 400 x 530, without its frame.
+export const lifepathImageUrl = (id: string): string => assetUrl(`images/lifepaths/${id}.webp`);
+
 // The official planner's tile, cable, hub and background art, by its path under images/planner/.
 export const plannerArtUrl = (path: string): string => assetUrl(`images/planner/${path}`);
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CYBERWARE } from './cyberware';
 import { CYBERWARE_EFFECTS } from './cyberware-effects';
+import { LIFEPATHS } from './lifepaths';
 import { QUICK_ACCESS_ITEMS } from './quick-access';
 import { QUICKHACK_EFFECTS } from './quickhack-effects';
 import { QUICKHACKS } from './quickhacks';
@@ -24,6 +25,7 @@ describe('shown texts', () => {
     const data = [
       CYBERWARE,
       CYBERWARE_EFFECTS,
+      LIFEPATHS,
       QUICK_ACCESS_ITEMS,
       QUICKHACK_EFFECTS,
       QUICKHACKS,

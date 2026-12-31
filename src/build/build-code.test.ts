@@ -1544,6 +1544,87 @@ describe('createBuildCodec', () => {
     expect(decoded && codec.encode(decoded)).toBe(code);
   });
 
+  it.each([
+    ['nomad', 'n'],
+    ['streetkid', 's'],
+    ['corpo', 'c'],
+  ] as const)('writes the lifepath %s as .%s after the number and reads it back', (id, letter) => {
+    const build = smallBuild();
+    build.chooseLifepath(id);
+
+    const code = codec.encode(build);
+
+    expect(code).toBe(`${WRITTEN.small}.${letter}`);
+    expect(codec.decode(code)?.lifepath()).toBe(id);
+    expect(opened(code)).toBe(code);
+  });
+
+  it('writes the lifepath before the name, with a quickhack in the arm weapon too', () => {
+    const builds = [smallBuild(), monowireBuild()];
+    for (const build of builds) {
+      build.chooseLifepath('corpo');
+      build.rename('Solo');
+    }
+
+    const codes = builds.map((build) => codec.encode(build));
+
+    expect(codes).toEqual([
+      `${WRITTEN.small}.c.U29sbw`,
+      `${WRITTEN_ARM_QUICKHACK.iconic}.c.U29sbw`,
+    ]);
+    expect(codes.map(opened)).toEqual(codes);
+    expect(codes.map((code) => codec.decode(code)?.lifepath())).toEqual(['corpo', 'corpo']);
+    expect(codes.map((code) => codec.decode(code)?.name())).toEqual(['Solo', 'Solo']);
+  });
+
+  it('opens every code written before the lifepath without one', () => {
+    const codes = [
+      ...Object.values(WRITTEN),
+      ...Object.values(WRITTEN_ARM_QUICKHACK),
+      WRITTEN_TOP_ARM_QUICKHACK,
+      WRITTEN_LOADED,
+      ...Object.values(LOWERED_TIERS),
+      ...Object.values(LEGACY),
+    ];
+
+    expect(codes.map((code) => codec.decode(code)?.lifepath())).toEqual(codes.map(() => null));
+  });
+
+  // The shortest name is two characters of base64url, so a letter cannot be read as one.
+  it('keeps a name of the same single letter apart from the lifepath', () => {
+    const build = smallBuild();
+    build.rename('n');
+
+    const code = codec.encode(build);
+
+    expect(code).toBe(`${WRITTEN.small}.bg`);
+    expect([codec.decode(code)?.name(), codec.decode(code)?.lifepath()]).toEqual(['n', null]);
+  });
+
+  it('rejects a lifepath that is not one known letter right after the number', () => {
+    const { small } = WRITTEN;
+    const inputs = [
+      // a letter of no lifepath, and one in the other case
+      `${small}.x`,
+      `${small}.N`,
+      // twice, behind the name, and with an empty name
+      `${small}.n.n`,
+      `${small}.U29sbw.n`,
+      `${small}.n.`,
+      // behind an empty segment
+      `${small}..n`,
+      // two names after it
+      `${small}.n.U29sbw.U29sbw`,
+      // in the layouts that are read and never written
+      `~${small}.n`,
+      `${LEGACY.small}.n`,
+      `${WRITTEN_TOP_ARM_QUICKHACK}.n`,
+    ];
+
+    expect(codec.decode(`${small}.n`)).not.toBeNull();
+    expect(inputs.map((input) => codec.decode(input))).toEqual(inputs.map(() => null));
+  });
+
   it('reads a code without a name segment as a build without a name', () => {
     const codes = [LEGACY.small, codec.encode(smallBuild())];
 

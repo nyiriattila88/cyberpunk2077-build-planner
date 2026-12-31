@@ -8,6 +8,7 @@ import { CyberdeckTab } from '../planner/cyberdeck-tab';
 import { cyberdeckText } from '../planner/cyberdeck-wording';
 import { CyberwareTab } from '../planner/cyberware-tab';
 import { InventoryTab } from '../planner/inventory-tab';
+import { LifepathPicker } from '../planner/lifepath-picker';
 import { PerksTab } from '../planner/perks-tab';
 import { ExpansionNote } from '../planner/points-summary';
 import { ShareButton } from '../planner/share-button';
@@ -101,7 +102,10 @@ export function App({ catalog, codec, address }: AppProps): JSX.Element {
         </header>
 
         <main className="planner">
-          <BuildNameField name={name} onChange={apply} />
+          <div className="identity">
+            <BuildNameField name={name} onChange={apply} />
+            <LifepathPicker lifepath={build.lifepath()} onChange={apply} />
+          </div>
           <TabBar
             tabs={tabs}
             current={tab}
