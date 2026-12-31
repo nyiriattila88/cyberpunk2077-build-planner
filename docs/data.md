@@ -58,11 +58,12 @@ that stands for each in a build link
 ([ADR 0043](adr/0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md)). They change no number:
 the game's records give each only starting items and equipment of its own.
 
-- **The texts** are ours. Where the story starts and the side job of each are from the wiki's
+- **The texts** are ours. They say what the game's own screen says of each life in general, never its
+  sentences, which these wiki pages quote:
   [Lifepath](https://cyberpunk.fandom.com/wiki/Lifepath),
   [Nomad](<https://cyberpunk.fandom.com/wiki/Nomad_(Lifepath)>),
   [Streetkid](<https://cyberpunk.fandom.com/wiki/Streetkid_(Lifepath)>) and
-  [Corpo](<https://cyberpunk.fandom.com/wiki/Corpo_(Lifepath)>) pages, read on 2026-12-31.
+  [Corpo](<https://cyberpunk.fandom.com/wiki/Corpo_(Lifepath)>), read on 2026-12-31.
 - **The pictures** are the art of the game's lifepath screen, from the captures of it in
   [Le-Xandre/essaibis](https://github.com/Le-Xandre/essaibis) at `553666c`
   (`assets/Cyberpunk_2077_Lifepath_*.png`). Each is cut to 488 x 646 inside the screen's red frame, scaled

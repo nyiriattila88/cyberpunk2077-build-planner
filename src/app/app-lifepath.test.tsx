@@ -98,15 +98,15 @@ describe('Lifepath', () => {
     expect(shown.at(-1)).toBeNull();
   });
 
-  it('says on hover where the story starts, its side job and that no stat changes', async () => {
+  it('says on hover what life V comes from and that no stat changes, with no side job', async () => {
     const { user } = openPlanner();
 
     await user.hover(button('Corpo'));
 
     const card = screen.getByRole('tooltip');
     expect(within(card).getByRole('heading', { name: 'Corpo' })).toBeInTheDocument();
-    expect(card).toHaveTextContent('V works in counterintelligence at Arasaka');
-    expect(card).toHaveTextContent('Side job: War Pigs');
+    expect(card).toHaveTextContent('Made a career in a megacorporation');
+    expect(card).not.toHaveTextContent(/side job/i);
     expect(card).toHaveTextContent('It changes no attribute, perk or stat.');
   });
 });

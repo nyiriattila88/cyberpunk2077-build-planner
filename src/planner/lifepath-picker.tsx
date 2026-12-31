@@ -15,10 +15,7 @@ function LifepathCard({ lifepath }: { readonly lifepath: Lifepath }): JSX.Elemen
       <img src={lifepathImageUrl(lifepath.id)} alt="" />
       <div>
         <h4>{lifepath.name}</h4>
-        <p>{lifepath.start}</p>
-        <p>
-          Side job: <b>{lifepath.sideJob}</b>
-        </p>
+        <p>{lifepath.description}</p>
         <p className="pop-lifepath-note">
           Decides how the story starts and adds its own dialogue options. It changes no attribute,
           perk or stat.

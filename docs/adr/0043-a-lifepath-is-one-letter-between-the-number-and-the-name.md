@@ -1,6 +1,7 @@
 # ADR 0043: A lifepath is one letter between the number and the name
 
-- Status: Accepted (2026-12-31)
+- Status: Accepted (2026-12-31). Amended on 2026-12-31: the card tells what life V comes from, see
+  [the amendment](#amendment-2026-12-31-the-card-tells-the-life-not-the-story)
 - Date: 2026-12-31
 - Amends: [ADR 0011](0011-the-planner-is-one-card-with-tabs-and-the-totals-above-them.md),
   [ADR 0013](0013-a-build-name-travels-as-a-second-segment-of-the-build-code.md),
@@ -59,6 +60,13 @@ the code. The owner has asked for short links more than once.
 - A name segment must never become one character long, so a shorter spelling of the name needs a mark.
 - A planner older than this release refuses a link with a lifepath. The site serves only the newest one.
 - The band crops the picture at the faces, so a new picture has to keep them in its upper half.
+
+## Amendment 2026-12-31: the card tells the life, not the story
+
+The card had said where the story starts and named the side job. The owner asked for what the game says
+of each lifepath in general instead, and has no interest in the side job. The card now sums up the life
+V comes from, in our words after the game's own screen, and keeps the line that no stat changes. The
+`start` and `sideJob` of `src/data/lifepaths.ts` became one `description`.
 
 ## Sources
 
