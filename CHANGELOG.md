@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.38 - 2026-12-31
+
+- A lifepath's card tells what life V comes from in general, in place of the opening scene and the side
+  job.
+
 ## 0.7.37 - 2026-12-31
 
 - The chance of Fury that Edgerunner's overrun gives on each kill, beside the max health it costs, on
