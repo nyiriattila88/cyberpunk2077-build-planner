@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.37 - 2026-12-31
+
+- The chance of Fury that Edgerunner's overrun gives on each kill, beside the max health it costs, on
+  Edgerunner's card, in the Capacity total and on the Stats tab.
+- A weapon's hover card also shows its stamina cost and, for a throwing weapon, its return time.
+
 ## 0.7.36 - 2026-12-31
 
 - The lifepath beside the build name: Nomad, Streetkid or Corpo, each with the game's own picture and a
