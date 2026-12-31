@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.36 - 2026-12-31
+
+- The lifepath beside the build name: Nomad, Streetkid or Corpo, each with the game's own picture and a
+  card with where its story starts and its side job. It travels in the link as one letter, and every
+  earlier link opens as before, without a lifepath.
+
 ## 0.7.35 - 2026-12-29
 
 - The Militech Canto always holds Blackwall Gateway in its fifth quickhack slot, with nothing to take out
