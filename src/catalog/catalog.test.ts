@@ -17,7 +17,7 @@ const perk = (id: string, overrides: Partial<PerkData> = {}): PerkData => ({
   kind: 'milestone',
   attributeLevel: 4,
   levels: 1,
-  description: '',
+  description: [],
   affects: null,
   requires: [],
   position: [0, 0],

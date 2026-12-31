@@ -99,9 +99,7 @@ describe('App stats', () => {
     const chance = within(screen.getByRole('region', { name: 'Where Crit Chance comes from' }));
 
     expect(chance.getByText('+33%')).toBeInTheDocument();
-    expect(
-      chance.getByText('up to this within 10 m, more the closer the target'),
-    ).toBeInTheDocument();
+    expect(chance.getByText('for 1 s after a hit within 10 m')).toBeInTheDocument();
   });
 
   // Every skill at 60, so Shinobi 60 is there.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CYBERWARE, type CyberwareData } from './cyberware';
+import { PERKS, type PerkData } from './perks';
 import { WEAPON_MODS, type WeaponModData } from './weapon-mods';
 import { WEAPONS, type WeaponData } from './weapons';
 
@@ -9,6 +10,12 @@ const cyberware = (id: string) =>
   (CYBERWARE as readonly CyberwareData[]).find((it) => it.id === id);
 const weapon = (id: string) => (WEAPONS as readonly WeaponData[]).find((it) => it.id === id);
 const mod = (id: string) => (WEAPON_MODS as readonly WeaponModData[]).find((it) => it.id === id);
+
+const perk = (id: string) => (PERKS as readonly PerkData[]).find((it) => it.id === id);
+const firesExplosives = ({ iconicMod, intrinsicMod, notes }: WeaponData): boolean =>
+  /explosive (round|projectile|charge)|packed with explosives/.test(
+    JSON.stringify([iconicMod, intrinsicMod, notes]),
+  );
 
 describe("the data against the game's own records", () => {
   it('attunes Shock-n-Awe to Tech weapon damage, as Update 2.1 changed it', () => {
@@ -55,6 +62,14 @@ describe("the data against the game's own records", () => {
     expect(original?.notes).toEqual(expect.arrayContaining([...(iconic?.notes ?? ['none'])]));
   });
 
+  it('gives the shorter draw and holster time to the three weapons whose records have it', () => {
+    const quick = (WEAPONS as readonly WeaponData[]).filter(({ notes }) =>
+      notes.includes('Draw and holster time -15%.'),
+    );
+
+    expect(quick.map(({ id }) => id).toSorted()).toEqual(['headhunter', 'punknife', 'sovereign']);
+  });
+
   // 20% at the top tier for a blade, 20% to stun for a blunt weapon and 10% for a gun, then the mod's.
   it.each([
     ['byakko', { bleed: 20 + 10 }],
@@ -79,6 +94,46 @@ describe("the data against the game's own records", () => {
 
     expect(heavy.length).toBeGreaterThan(10);
     expect(other).toEqual([]);
+  });
+
+  it('says of every weapon with explosive rounds that they cannot ricochet, and of Firecracker', () => {
+    const explosive = (WEAPONS as readonly WeaponData[]).filter(firesExplosives);
+
+    const silent = explosive.filter(({ notes }) => !notes.includes('Rounds cannot ricochet.'));
+
+    expect(explosive.length).toBeGreaterThan(15);
+    expect(silent.map(({ id }) => id)).toEqual([]);
+    expect(mod('firecracker')?.lines).toContainEqual({ text: 'Rounds no longer ricochet' });
+  });
+
+  it.each<[string, string]>([
+    ['neurotoxin', 'Applies Blinding'],
+    ['keep-em-comin', '+40 Stamina'],
+    ['deadeye', '+20% headshot damage'],
+    ['quick-draw', '+50% Stamina when swapping during combat.'],
+  ])('gives the perk %s what its record does, not what the official planner says', (id, line) => {
+    expect(JSON.stringify(perk(id)?.description)).toContain(line);
+  });
+
+  it.each<[string, string]>([
+    ['bald-eagle', 'reload time -22.5%'],
+    ['problem-solver', 'Attack speed +33.3%'],
+    ['mox', 'Reload time -20%'],
+    ['sasquatchs-hammer', 'Attack speed -34%'],
+    ['comrades-hammer', 'Damage +160%'],
+    ['pariah', '100% more damage'],
+    ['mancinella', '150% more damage'],
+    ['pizdets', '+121.5% damage'],
+    ['tsumetogi', 'Damage +50%'],
+    ['sovereign', 'for 5 seconds, stacking up to 6 times'],
+    ['cheetah', '22.5% more damage'],
+    ['ambition', '25% more headshot damage'],
+    ['order', 'Charging above 65%'],
+    ['3516', '700% more Quick Melee Damage'],
+  ])('gives %s the number of its record', (id, text) => {
+    const { iconicMod, intrinsicMod, notes } = weapon(id) ?? {};
+
+    expect(JSON.stringify([iconicMod, intrinsicMod, notes])).toContain(text);
   });
 
   it('turns the crit chance penalty of RC-7 Strigoi into a bonus at T5 and keeps that of Varkolak', () => {

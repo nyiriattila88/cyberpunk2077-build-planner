@@ -6,14 +6,7 @@ import type { Weapon } from '../catalog/inventory-catalog';
 import type { ArmWeapon } from '../data/cyberware';
 import { ArmWeaponDescription, ArmWeaponFacts } from './arm-weapon';
 import { armWeaponIconUrl, weaponIconUrl } from './asset-urls';
-import { ICONIC } from './cyberware-wording';
-import {
-  ARM_WEAPON,
-  weaponClassLabel,
-  weaponIconicNote,
-  weaponKindLabel,
-  weaponTypeText,
-} from './inventory-wording';
+import { ARM_WEAPON, weaponClassLabel, weaponKindLabel, weaponTypeText } from './inventory-wording';
 import type { PickerEntry } from './list-picker';
 import { WeaponCard } from './popup-cards';
 import { tierRarity } from './tile-rarity';
@@ -68,6 +61,7 @@ export function useWeaponComparison({
   const markable = (item: Weapon | Cyberware) => ({
     key: item.id,
     name: item.name,
+    iconic: item.iconic === true,
     reason: null,
     current: marked.includes(item.id),
     onPick: () => {
@@ -79,7 +73,6 @@ export function useWeaponComparison({
       ...markable(item),
       picture: armWeaponIconUrl(item.id),
       note: ARM_WEAPON.slot,
-      iconic: item.iconic === true ? ICONIC : null,
       details: (
         <ArmWeaponDescription
           catalog={catalog}
@@ -93,7 +86,6 @@ export function useWeaponComparison({
       ...markable(weapon),
       picture: weaponIconUrl(weapon.id),
       note: weaponClassLabel(weapon.class),
-      iconic: weaponIconicNote(weapon),
       details: <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,
     })),
   ];

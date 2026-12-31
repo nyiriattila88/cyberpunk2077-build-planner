@@ -23,7 +23,7 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
     weapon: 'cheetah',
     stat: 'crit-chance',
     amount: 33,
-    when: 'up to this within 10 m, more the closer the target',
+    when: 'for 1 s after a hit within 10 m',
   },
   {
     weapon: 'crimestopper',
@@ -32,7 +32,13 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
     when: 'for 10 s after switching to it',
   },
   { weapon: 'chaos', stat: 'crit-chance', amount: null, when: 'random on every reload' },
-  { weapon: 'her-majesty', stat: 'crit-chance', amount: 100, when: 'while Optical Camo is active' },
+  { weapon: 'her-majesty', stat: 'crit-chance', amount: 25, when: 'on headshots' },
+  {
+    weapon: 'her-majesty',
+    stat: 'crit-chance',
+    amount: 100,
+    when: 'on headshots while Optical Camo is active',
+  },
   {
     weapon: 'la-chingona-dorada',
     stat: 'crit-chance',
@@ -68,8 +74,8 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
   {
     weapon: 'ol-reliable',
     stat: 'crit-chance',
-    amount: 35,
-    when: 'on headshots, +1% per meter up to 35 m',
+    amount: 100,
+    when: 'on headshots, up to this at 35 m, more the farther the target',
   },
   {
     weapon: 'rosco',
@@ -100,11 +106,12 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
     when: 'at 5 stacks, one from each kill, each for 15 s',
   },
   { weapon: 'sovereign', stat: 'crit-chance', amount: 100, when: 'within 2.5 m' },
+  { weapon: 'the-headsman', stat: 'crit-chance', amount: 25, when: 'on headshots' },
   {
     weapon: 'the-headsman',
     stat: 'crit-chance',
     amount: 100,
-    when: 'on the next headshot after a headshot',
+    when: 'on headshots for 5 s after a headshot',
   },
   { weapon: 'carmen', stat: 'crit-chance', amount: 20, when: 'on shots to limbs' },
   {
@@ -118,7 +125,7 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
     weapon: 'wild-dog',
     stat: 'crit-chance',
     amount: 25,
-    when: 'up to 50 stacks of +0.5% from enemies hit, each for 12 s',
+    when: 'up to 50 stacks of +0.5% from hits, fading quickly without a new one',
   },
   {
     weapon: 'hypercritical',
@@ -130,8 +137,8 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
   {
     weapon: 'ofive',
     stat: 'crit-chance',
-    amount: 49.8,
-    when: 'up to 3 stacks of +16.6% from Burning enemies, each for 5 s',
+    amount: 49.98,
+    when: 'up to 3 stacks of +16.66% from Burning enemies, each for 5 s',
   },
   { weapon: 'errata', stat: 'crit-chance', amount: 100, when: 'against Burning enemies' },
   {
@@ -148,11 +155,11 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
     when: 'after 2 kills within 5 s, or below 25% health',
   },
   { weapon: 'volkodav', stat: 'crit-chance', amount: 100, when: 'against an enemy under its burn' },
-  { weapon: 'bfc-9000', stat: 'crit-chance', amount: null, when: 'above 50% stamina' },
+  { weapon: 'bfc-9000', stat: 'crit-chance', amount: 69, when: 'above 50% stamina' },
   {
     weapon: 'sir-john-phallustiff',
     stat: 'crit-chance',
-    amount: null,
+    amount: 69,
     when: 'on hits to the face',
   },
   {
@@ -162,11 +169,13 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
     when: 'up to 2 stacks of +50% from hits in a combo',
   },
   { weapon: 'agaou', stat: 'crit-chance', amount: 15, when: 'on thrown attacks' },
+  { weapon: 'fang', stat: 'crit-chance', amount: 33, when: 'on hits to limbs' },
+  { weapon: 'hercules-3ax', stat: 'crit-chance', amount: 20, when: 'against Poisoned enemies' },
   {
     weapon: 'crimestopper',
     stat: 'crit-damage',
-    amount: null,
-    when: 'once a round disables a cyber-limb',
+    amount: 100,
+    when: 'against an enemy that stands still or is under Cripple Movement',
   },
   {
     weapon: 'amnesty',
@@ -192,7 +201,6 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
     amount: null,
     when: 'more with each enemy burning at once',
   },
-  { weapon: 'hercules-3ax', stat: 'crit-damage', amount: null, when: 'against Poisoned enemies' },
   {
     weapon: 'borzaya',
     stat: 'crit-damage',
@@ -205,8 +213,8 @@ export const WEAPON_SITUATIONS: readonly WeaponSituationData[] = [
     amount: null,
     when: 'more with each enemy burning at once',
   },
-  { weapon: 'ambition', stat: 'headshot-damage', amount: 125, when: 'against Blinded enemies' },
-  { weapon: 'pride', stat: 'headshot-damage', amount: 400, when: 'above 75% health' },
+  { weapon: 'ambition', stat: 'headshot-damage', amount: 25, when: 'against Blinded enemies' },
+  { weapon: 'pride', stat: 'headshot-damage', amount: 250, when: 'above 75% health' },
   { weapon: 'pride', stat: 'headshot-damage', amount: null, when: 'against Elite enemies' },
   { weapon: 'riskit', stat: 'headshot-damage', amount: 50, when: 'below 40% health' },
   { weapon: 'amnesty', stat: 'headshot-damage', amount: 50, when: 'without aiming down sights' },

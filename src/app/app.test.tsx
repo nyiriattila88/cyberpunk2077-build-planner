@@ -291,9 +291,11 @@ describe('App', () => {
     const { user } = openPlanner();
     await openTab(user, 'Skills');
 
-    await user.click(screen.getByRole('button', { name: /^Engineer/, expanded: false }));
+    const row = screen.getByRole('button', { name: /^Engineer/, expanded: false });
+    await user.click(row);
 
-    expect(screen.getByText('+10 cyberware capacity')).toBeInTheDocument();
+    const rewards = document.getElementById(row.getAttribute('aria-controls') ?? '');
+    expect(rewards).toHaveTextContent('+10 cyberware capacity');
   });
 
   it('shows a bought perk with its icon on the summary tree and its card on hover', async () => {

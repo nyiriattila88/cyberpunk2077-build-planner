@@ -27,6 +27,7 @@ describe('weapon stats', () => {
       'Headshot damage: +150%',
       'Armor penetration: +75%',
       'Weight: 4.3',
+      'Dismemberment: +100%',
     ]);
   });
 
@@ -68,13 +69,16 @@ describe('weapon stats', () => {
     ]);
     expect(rows('ambition').at(-1)).toBe('Blinding chance: 15%');
     expect(rows('yinglong').slice(-2)).toEqual(['Shock chance: 20%', 'EMP chance: 6.6%']);
-    expect(rows('fenrir').slice(-2)).toEqual(['Shock chance: 20%', 'Quickhack upload: 10%']);
+    expect(rows('fenrir').slice(-3)).toEqual([
+      'Shock chance: 20%',
+      'Quickhack upload: 10%',
+      'Dismemberment: +200%',
+    ]);
   });
 
   it("gives what the weapon's own mod adds at all times, the crit bonuses beside the headshot one", () => {
-    expect(rows('the-headsman').slice(-6)).toEqual([
+    expect(rows('the-headsman').slice(-5)).toEqual([
       'Headshot damage: +200%',
-      'Crit chance: +25%',
       'Crit damage: +50%',
       'Armor penetration: +25%',
       'Weight: 9.6',
@@ -82,7 +86,7 @@ describe('weapon stats', () => {
     ]);
     expect(rows('moron-labe').slice(-2)).toEqual([
       'Knockdown chance: +10%',
-      'Dismemberment: +400%',
+      'Dismemberment: +300%',
     ]);
   });
 

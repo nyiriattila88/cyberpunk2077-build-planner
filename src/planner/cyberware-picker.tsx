@@ -24,6 +24,7 @@ import { EffectLineList } from './effect-line-list';
 import { tierValueText } from './effect-line-text';
 import { MultiSelect } from './multi-select';
 import { SearchField } from './search-field';
+import { StressedText } from './stressed-text';
 
 type CyberwarePickerProps = {
   readonly catalog: Catalog;
@@ -59,7 +60,9 @@ export function CyberwareDetails({
     <div className="cw-details" aria-live="polite">
       <h4>{item.name}</h4>
       {item.iconic === true && <p className="cw-iconic">{ICONIC}</p>}
-      <p>{item.effect}</p>
+      <p>
+        <StressedText text={item.effect} />
+      </p>
       <dl>
         <div>
           <dt>Cyberware capacity</dt>
@@ -111,7 +114,7 @@ export function CyberwareDetails({
             {attunementTexts(item).map((text) => (
               <Fragment key={text}>
                 <br />
-                {text}
+                <StressedText text={text} />
               </Fragment>
             ))}
           </p>

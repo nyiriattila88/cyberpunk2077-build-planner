@@ -29,13 +29,13 @@ import {
   type EquippedItem,
   type EquippedWeapon,
   type ModBlock,
-  type ModSocket,
   type QuickhackBlock,
   type QuickItemBlock,
   type SecondHandLock,
   type SlottedQuickhack,
   type WeaponBlock,
 } from './loadout';
+import type { ModSocket } from './mod-sockets';
 import type { QueryView } from './query-view';
 
 export type BuildView = Omit<QueryView<Build>, 'clone'>;

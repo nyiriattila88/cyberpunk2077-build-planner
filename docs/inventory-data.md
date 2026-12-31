@@ -90,7 +90,7 @@ The planner is a fan project, the same standing as the official planner's images
   the mod text. A weapon with no such chance has no field, and the comparison reads it as 0%
   ([ADR 0022](adr/0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md#amendment-2026-12-19-the-comparison-weighs-the-status-chances)).
 - `modBonuses` holds what the iconic or intrinsic mod adds in percent at all times to Crit Chance, Crit
-  Damage, the Knockdown and the Dismemberment chance, for 20 weapons. The wiki names no base for them,
+  Damage, the Knockdown and the Dismemberment chance, for 36 weapons. The wiki names no base for them,
   so they stay bonuses, and the base DPS does not count them. The same rule as for a status chance
   tells which ones go in
   ([ADR 0035](adr/0035-a-weapons-bars-hold-what-its-own-mod-always-gives.md)).

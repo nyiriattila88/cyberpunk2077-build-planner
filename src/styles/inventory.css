@@ -276,13 +276,13 @@
   padding-left: 0;
 }
 
-/* The effects a fact lists, one under the other, as the wiki lists them. */
-.inv-facts .inv-fact-points {
+/* The effects a fact lists, one under the other. */
+.inv-facts .fact-points {
   margin-top: 2px;
   list-style: square;
 }
 
-.inv-facts .inv-fact-points li {
+.inv-facts .fact-points li {
   margin-top: 0;
 }
 

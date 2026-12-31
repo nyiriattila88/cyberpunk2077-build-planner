@@ -2,7 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Build } from '../build/build';
 import { createGameCatalog } from '../catalog/game-catalog';
-import { EquippedWeaponCard, PerkCard, QuickhackCard } from './popup-cards';
+import type { WeaponId } from '../data/weapons';
+import { EquippedWeaponCard, PerkCard, QuickhackCard, WeaponCard } from './popup-cards';
 
 const catalog = createGameCatalog();
 const { inventory } = catalog;
@@ -29,6 +30,7 @@ describe('popup cards', () => {
       'Handling6.2',
       'Headshot damage+150%',
       'Armor penetration+75%',
+      'Dismemberment+100%',
     ]);
     expect(screen.getByRole('list', { name: 'Iconic mod' })).toBeInTheDocument();
     expect(screen.getByRole('list', { name: 'Intrinsic mod' })).toBeInTheDocument();
@@ -56,7 +58,9 @@ describe('popup cards', () => {
     expect(rows.map((row) => row.firstElementChild?.getAttribute('class'))).toEqual(
       rows.map(() => 'stat-icon'),
     );
-    expect(screen.getByText('Headshot Damage Multiplier +50%.')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Iconic mod' })).toHaveTextContent(
+      'Headshot Damage Multiplier +50%.',
+    );
   });
 
   it('shows what a throw costs and how long the knife takes to return, but not its weight', () => {
@@ -77,6 +81,28 @@ describe('popup cards', () => {
       'Headshot damage+50%',
       'Bleed chance30%',
     ]);
+  });
+
+  it.each<[WeaponId, string[]]>([
+    ['m251s-ajax', ['Scope', 'Muzzle', '2 mod slots']],
+    ['nekomata', ['Sniper scope', '2 mod slots']],
+    ['coronation', ['4 mod slots']],
+  ])('says which mods %s can hold', (id, takes) => {
+    const weapon = inventory.weapon(id);
+
+    render(<WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />);
+
+    const marks = within(screen.getByRole('list', { name: 'Takes' })).getAllByRole('listitem');
+    expect(marks.map((mark) => mark.textContent)).toEqual(takes);
+  });
+
+  it('says that a weapon takes no mods', () => {
+    const weapon = inventory.weapon('guts');
+
+    render(<WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />);
+
+    expect(screen.getByText('Takes no mods')).toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Takes' })).toBeNull();
   });
 
   it('sizes each bar against the highest value any weapon has', () => {
@@ -126,6 +152,51 @@ describe('popup cards', () => {
 
     expect(screen.getByRole('heading', { name: perk.name })).toBeInTheDocument();
     expect(screen.getByText(`Level 0/${String(perk.levels)}`)).toBeInTheDocument();
-    expect(container.querySelector('.info-text')?.textContent).toBe(perk.description);
+    expect(container.querySelector('.info-text')?.textContent).toBe(
+      perk.description
+        .flatMap((fact) => (typeof fact === 'string' ? [fact] : [fact.text, ...fact.points]))
+        .join(''),
+    );
+  });
+
+  it('lists what each level of a perk gives, the effects of a level as points under it', () => {
+    const build = new Build(catalog);
+
+    render(<PerkCard perk={catalog.perk('deadeye')} build={build} catalog={catalog} />);
+
+    const [first, second, third] = [...screen.getByRole('list', { name: 'What it does' }).children];
+    expect(first).toHaveTextContent(/^Level 1: \+10% headshot and weak spot damage\.$/);
+    expect(second).toHaveTextContent(/^Level 2: -25% Stamina cost for shooting\.$/);
+    expect(third).toHaveTextContent(/^Level 3: unlocks Deadeye mode/);
+    expect([...(third?.querySelectorAll('li') ?? [])].map((point) => point.textContent)).toEqual([
+      '+20% headshot damage',
+      '+20% weak spot damage',
+      'No bullet spread',
+    ]);
+  });
+
+  it('writes a perk of one line with points without a bullet of its own', () => {
+    const build = new Build(catalog);
+    const perk = catalog.perk('dont-stop-me-now');
+
+    const { container } = render(<PerkCard perk={perk} build={build} catalog={catalog} />);
+
+    const text = container.querySelector('.info-text');
+    expect(screen.queryByRole('list', { name: 'What it does' })).toBeNull();
+    expect(text?.firstChild?.textContent).toBe('When below ');
+    expect([...(text?.querySelectorAll('li') ?? [])].map((point) => point.textContent)).toEqual([
+      '+15% Mitigation Chance',
+      '+5% Mitigation Strength',
+    ]);
+  });
+
+  it('stresses the numbers of a perk with their sign and percent sign', () => {
+    const build = new Build(catalog);
+    const perk = catalog.perk('dont-stop-me-now');
+
+    const { container } = render(<PerkCard perk={perk} build={build} catalog={catalog} />);
+
+    const stressed = [...container.querySelectorAll('.info-text .effect-value')];
+    expect(stressed.map((number) => number.textContent)).toEqual(['33%', '+15%', '+5%']);
   });
 });

@@ -4,6 +4,7 @@ import type { WeaponMod } from '../catalog/inventory-catalog';
 import { EffectLineList } from './effect-line-list';
 import { MOD_LABELS, modFitsText, modKindLabel, preinstalledText } from './inventory-wording';
 import { ModTierName } from './mod-tier-name';
+import { StressedText } from './stressed-text';
 
 // What a scope, muzzle or mod does at its top tier, the one every weapon takes it at, and the weapons
 // it fits. The tier is written, since a mod tops out at 4 or 5.
@@ -34,7 +35,9 @@ export function ModDetails({ mod }: { readonly mod: WeaponMod }): JSX.Element {
         {mod.note !== undefined && (
           <div>
             <dt>{MOD_LABELS.note}</dt>
-            <dd>{mod.note}</dd>
+            <dd>
+              <StressedText text={mod.note} />
+            </dd>
           </div>
         )}
       </dl>

@@ -1,33 +1,6 @@
 import type { JSX } from 'react';
-import type { EffectPart, EffectLine } from '../catalog/effect-lines';
-import { effectPartText } from './effect-line-text';
-
-// The parts of a line, the numbers stressed.
-function EffectParts({
-  parts,
-  rangeNote,
-}: {
-  readonly parts: readonly EffectPart[];
-  readonly rangeNote: string | undefined;
-}): JSX.Element {
-  return (
-    <>
-      {parts.map((part, at) =>
-        part.kind === 'text' ? (
-          part.text
-        ) : (
-          <b
-            key={at}
-            className={part.kind === 'range' ? 'effect-value range' : 'effect-value'}
-            title={part.kind === 'range' ? rangeNote : undefined}
-          >
-            {effectPartText(part)}
-          </b>
-        ),
-      )}
-    </>
-  );
-}
+import type { EffectLine } from '../catalog/effect-lines';
+import { StressedParts } from './stressed-text';
 
 // The points of a line, each bonus on a line of its own under it.
 function EffectPoints({
@@ -42,7 +15,7 @@ function EffectPoints({
     <ul className="effect-points">
       {points.map((point, index) => (
         <li key={index}>
-          <EffectParts parts={point.parts} rangeNote={rangeNote} />
+          <StressedParts parts={point.parts} rangeNote={rangeNote} />
           <EffectPoints points={point.points} rangeNote={rangeNote} />
         </li>
       ))}
@@ -68,7 +41,7 @@ export function EffectLineList({
       {lines.map((line, index) => (
         <li key={index}>
           {marked?.has(index) === true && <span className="effect-mark">{markLabel}</span>}
-          <EffectParts parts={line.parts} rangeNote={rangeNote} />
+          <StressedParts parts={line.parts} rangeNote={rangeNote} />
           <EffectPoints points={line.points} rangeNote={rangeNote} />
         </li>
       ))}

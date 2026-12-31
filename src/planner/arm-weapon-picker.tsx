@@ -5,7 +5,7 @@ import type { Cyberware, CyberwareSlot } from '../catalog/cyberware-catalog';
 import type { Weapon } from '../catalog/inventory-catalog';
 import { ArmWeaponDescription } from './arm-weapon';
 import { cyberwareIconUrl } from './asset-urls';
-import { blockReason, ICONIC } from './cyberware-wording';
+import { blockReason } from './cyberware-wording';
 import { ARM_WEAPON, capacityNote, OTHER_SLOT } from './inventory-wording';
 import { ListPicker, type PickerEntry } from './list-picker';
 import { useWeaponComparison } from './use-weapon-comparison';
@@ -69,7 +69,7 @@ export function ArmWeaponPicker({
       name: item.name,
       picture: cyberwareIconUrl(item.id),
       note: capacityNote(build.cyberwareCost(item)),
-      iconic: item.iconic === true ? ICONIC : null,
+      iconic: item.iconic === true,
       reason: offer.kind === 'refused' ? offer.reason : null,
       current: offer.kind === 'equipped',
       details: (

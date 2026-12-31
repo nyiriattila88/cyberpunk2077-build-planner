@@ -26,7 +26,7 @@ const smallCatalog = (perks: readonly Partial<PerkData>[]): Catalog =>
       kind: 'perk',
       attributeLevel: 0,
       levels: 1,
-      description: '',
+      description: [],
       affects: null,
       requires: [],
       cables: [],

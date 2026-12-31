@@ -51,14 +51,14 @@ describe('inHandStats', () => {
     expect(damage.total).toBe(103.75);
   });
 
-  it("keeps the Crit Chance that grows as Cheetah's target comes closer out of the total", () => {
+  it('keeps the Crit Chance a hit from within 10 meters gives Cheetah out of the total', () => {
     const chance = first(armed('cheetah'), 'crit-chance');
 
     expect([chance.total, chance.rows]).toEqual([6.5, []]);
     expect(chance.situational).toEqual([
       expect.objectContaining({
         amount: 33,
-        when: 'up to this within 10 m, more the closer the target',
+        when: 'for 1 s after a hit within 10 m',
       }),
     ]);
   });

@@ -3,6 +3,7 @@ import type { Build, BuildView } from '../build/build';
 import type { Catalog } from '../catalog/catalog';
 import { SKILLS, type SkillData, type SkillReward } from '../data/skills';
 import { Stepper } from './stepper';
+import { StressedText } from './stressed-text';
 
 type SkillsPanelProps = {
   readonly catalog: Catalog;
@@ -89,7 +90,10 @@ function SkillRow({
         <ol id={`skill-rewards-${skill.id}`} className="skill-rewards">
           {skill.rewards.map((reward) => (
             <li key={reward.level} className={reward.level <= level ? 'reached' : undefined}>
-              <b>{reward.level}</b> {reward.text}
+              <b>{reward.level}</b>{' '}
+              <span>
+                <StressedText text={reward.text} />
+              </span>
             </li>
           ))}
         </ol>

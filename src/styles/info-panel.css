@@ -84,7 +84,29 @@
 
 .info-text {
   margin: 12px 0 0;
-  white-space: pre-line;
+}
+
+/* What a perk does: its lines, and the points under a line. */
+.info-text ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.info-text li + li {
+  margin-top: 4px;
+}
+
+.info-text .fact-points {
+  margin-top: 2px;
+  list-style: square;
+}
+
+.info-text .fact-points li {
+  margin-top: 0;
+}
+
+.info-text li::marker {
+  color: var(--cyan-dim);
 }
 
 /* What the perk comes to in the build as it stands. */

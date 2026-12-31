@@ -6,7 +6,6 @@ import type { QuickAccessSlot, Weapon, WeaponSlot } from '../catalog/inventory-c
 import type { ModSocketId } from '../data/inventory-slots';
 import { cyberwareIconUrl, modIconUrl, quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { CyberwareDetails } from './cyberware-picker';
-import { ICONIC } from './cyberware-wording';
 import {
   modBlockReason,
   modIconicText,
@@ -17,7 +16,6 @@ import {
   socketLabel,
   weaponBlockReason,
   weaponClassLabel,
-  weaponIconicNote,
   weaponSlotName,
   weaponTierLabel,
 } from './inventory-wording';
@@ -101,7 +99,7 @@ export function WeaponPicker({
       name: weapon.name,
       picture: weaponIconUrl(weapon.id),
       note: weaponClassLabel(weapon.class),
-      iconic: weaponIconicNote(weapon),
+      iconic: weapon.iconic,
       reason: offer.kind === 'refused' ? offer.reason : null,
       current: offer.kind === 'equipped',
       // The top tier, the one equipping gives it, so the name has the colour the tile will have.
@@ -234,7 +232,7 @@ export function QuickItemPicker({
       name: item.name,
       picture: cyberwareIconUrl(item.id),
       note: INSTALLED_CYBERWARE_NOTE,
-      iconic: item.iconic === true ? ICONIC : null,
+      iconic: item.iconic === true,
       reason: null,
       current,
       removable: false,

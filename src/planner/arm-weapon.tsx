@@ -18,6 +18,7 @@ import {
   INSTALLED_CYBERWARE_NOTE,
 } from './inventory-wording';
 import { SlotTile, type TileContent } from './slot-tile';
+import { StressedText } from './stressed-text';
 import { WeaponStatBars } from './weapon-stat-bars';
 import { barScale } from './weapon-stats';
 
@@ -144,7 +145,9 @@ export function ArmWeaponFacts({
           </p>
           <ul>
             {attunementTexts(item).map((text) => (
-              <li key={text}>{text}</li>
+              <li key={text}>
+                <StressedText text={text} />
+              </li>
             ))}
           </ul>
         </div>

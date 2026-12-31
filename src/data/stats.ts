@@ -390,7 +390,7 @@ export const PERK_STATS: readonly PerkStatData[] = [
     perk: 'deadeye',
     level: 3,
     stat: 'headshot-damage',
-    amount: 25,
+    amount: 20,
     confidence: 'verified',
     when: 'in Deadeye mode above 85% stamina',
     weapons: PRECISION,

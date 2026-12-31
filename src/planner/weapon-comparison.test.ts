@@ -40,6 +40,7 @@ describe('compareWeapons', () => {
       'Armor penetration',
       'Weight',
       'Quickhack upload',
+      'Dismemberment',
     ]);
   });
 

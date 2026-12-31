@@ -11,7 +11,14 @@ import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { quickhackRamText } from './cyberdeck-wording';
 import { EffectLineList } from './effect-line-list';
 import { PerkDescription } from './info-panel';
-import { MOD_LABELS, socketLabel, weaponTierLabel, weaponTypeText } from './inventory-wording';
+import {
+  MOD_LABELS,
+  modSocketTexts,
+  NO_MODS,
+  socketLabel,
+  weaponTierLabel,
+  weaponTypeText,
+} from './inventory-wording';
 import { ModTierName } from './mod-tier-name';
 import { QuickItemDetails } from './quick-item-details';
 import { QuickhackDetails } from './quickhack-details';
@@ -55,8 +62,28 @@ function FittedMod({
   );
 }
 
-// A weapon: its picture, its name in its tier's colour, class, the wiki's main numbers as bars and
-// its iconic and intrinsic mods, then `children`, such as the mods fitted on it in a slot.
+// Which mods the weapon can hold at the tier, a mark for each kind.
+function ModSockets({
+  weapon,
+  tier,
+}: {
+  readonly weapon: Weapon;
+  readonly tier: WeaponTier;
+}): JSX.Element {
+  const texts = modSocketTexts(weapon, tier);
+  if (texts.length === 0) return <p className="pop-no-mods">{NO_MODS}</p>;
+  return (
+    <ul className="pop-sockets" aria-label={MOD_LABELS.takes}>
+      {texts.map((text) => (
+        <li key={text}>{text}</li>
+      ))}
+    </ul>
+  );
+}
+
+// A weapon: its picture, its name in its tier's colour, class, the mods it can hold, the wiki's main
+// numbers as bars and its iconic and intrinsic mods, then `children`, such as the mods fitted on it in
+// a slot.
 export function WeaponCard({
   catalog,
   weapon,
@@ -77,6 +104,7 @@ export function WeaponCard({
           <p className="pop-kind">{weaponTypeText(weapon)}</p>
         </div>
       </div>
+      <ModSockets weapon={weapon} tier={tier} />
       <WeaponStatBars weapon={weapon} weapons={barScale(catalog)} leaveOut={DETAIL_ONLY_STATS} />
       <WeaponModFacts weapon={weapon} />
       {children}

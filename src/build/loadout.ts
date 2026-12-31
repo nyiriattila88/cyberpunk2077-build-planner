@@ -13,19 +13,17 @@ import type { ArmWeapon, Tier } from '../data/cyberware';
 import {
   ARM_QUICKHACK,
   DUAL_WIELD,
-  MOD_SLOT_SOCKETS,
-  MOD_SOCKETS,
-  SCALING_MOD_SLOTS,
   type ModSocketId,
   type QuickAccessType,
   type WeaponSlotId,
 } from '../data/inventory-slots';
 import type { PerkId } from '../data/perks';
 import type { QuickhackTier } from '../data/quickhacks';
-import type { ModSlotType, ModTier } from '../data/weapon-mods';
+import type { ModTier } from '../data/weapon-mods';
 import type { WeaponLimitData } from '../data/weapon-limits';
 import { WEAPON_TIERS, type WeaponTier } from '../data/weapons';
 import { topModTier } from './mod-effects';
+import { modSocketsOf, socketType, type ModSocket } from './mod-sockets';
 
 export type EquippedWeapon = {
   readonly weapon: Weapon;
@@ -46,9 +44,6 @@ export type WeaponBlock =
   | { readonly kind: 'in-use'; readonly slot: WeaponSlot }
   | { readonly kind: 'excluded'; readonly by: Weapon; readonly slot: WeaponSlot }
   | { readonly kind: 'excluded-by-cyberware'; readonly by: Cyberware };
-
-// A place on the equipped weapon that is open at its tier, and the kind of mod it takes.
-export type ModSocket = { readonly id: ModSocketId; readonly type: ModSlotType };
 
 // Why a mod cannot go into a socket of the weapon in a slot.
 export type ModBlock =
@@ -308,23 +303,17 @@ export class Loadout {
   // The sockets the weapon has at its tier, in code order.
   modSockets(slot: WeaponSlot): readonly ModSocket[] {
     const equipped = this.weapon(slot);
-    if (equipped === null) return [];
-    return MOD_SOCKETS.flatMap((id) => {
-      const type = this.#socketType(equipped, id);
-      return type === null ? [] : [{ id, type }];
-    });
+    return equipped === null ? [] : modSocketsOf(equipped.weapon, equipped.tier);
   }
 
   // The lowest of the weapon's tiers that opens a socket closed at its tier now, or null when the
   // socket is open already or no tier of the weapon has it.
   modSocketOpensAt(slot: WeaponSlot, socket: ModSocketId): WeaponTier | null {
     const equipped = this.weapon(slot);
-    if (equipped === null || this.#socketType(equipped, socket) !== null) return null;
-    return (
-      equipped.weapon.tierList.find(
-        (tier) => this.#socketType({ ...equipped, tier }, socket) !== null,
-      ) ?? null
-    );
+    if (equipped === null) return null;
+    const { weapon, tier } = equipped;
+    if (socketType(weapon, tier, socket) !== null) return null;
+    return weapon.tierList.find((other) => socketType(weapon, other, socket) !== null) ?? null;
   }
 
   // What keeps the mod out of the socket, or null when it fits. The game has one of each iconic mod, and
@@ -332,7 +321,7 @@ export class Loadout {
   modBlock(slot: WeaponSlot, socket: ModSocketId, mod: WeaponMod): ModBlock | null {
     const equipped = this.weapon(slot);
     if (equipped === null) return { kind: 'no-weapon' };
-    const type = this.#socketType(equipped, socket);
+    const type = socketType(equipped.weapon, equipped.tier, socket);
     if (type === null) return { kind: 'closed' };
     if (mod.slot !== type) return { kind: 'wrong-socket' };
     if (!fits(mod, equipped.weapon)) return { kind: 'wrong-weapon' };
@@ -590,14 +579,5 @@ export class Loadout {
         this.#weapons.delete(slot.id);
       }
     }
-  }
-
-  #socketType(equipped: EquippedWeapon, socket: ModSocketId): ModSlotType | null {
-    const { weapon, tier } = equipped;
-    if (socket === 'scope') return weapon.attachments.find((slot) => slot !== 'muzzle') ?? null;
-    if (socket === 'muzzle') return weapon.attachments.includes('muzzle') ? 'muzzle' : null;
-    const { count, scalesWithTier } = weapon.modSlots;
-    const open = scalesWithTier ? Math.min(count, SCALING_MOD_SLOTS[tier]) : count;
-    return MOD_SLOT_SOCKETS.indexOf(socket) < open ? 'weapon-mod' : null;
   }
 }

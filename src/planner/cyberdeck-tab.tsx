@@ -26,6 +26,7 @@ import { QuickhackDetails } from './quickhack-details';
 import { quickhackTile } from './quickhack-tile';
 import { filterQuickhacks } from './quickhack-filter';
 import { SlotTile, type TileContent } from './slot-tile';
+import { StressedText } from './stressed-text';
 import { TierChips } from './tier-chips';
 import { tierRarity } from './tile-rarity';
 
@@ -90,7 +91,9 @@ function OperatingSystemCard({
             <h4 className="cd-os-name">
               {deck.os.name} <span className="cd-os-tier">{deck.tier}</span>
             </h4>
-            <p className="cd-os-effect">{deck.os.effect}</p>
+            <p className="cd-os-effect">
+              <StressedText text={deck.os.effect} />
+            </p>
             <p className={deck.kind === 'cyberdeck' ? 'cd-os-slots' : 'cd-os-none'}>
               {cyberdeckText(deck)}
             </p>

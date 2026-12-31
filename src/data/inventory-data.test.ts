@@ -240,9 +240,9 @@ describe('weapons', () => {
     expect(chances).toEqual(expected);
   });
 
-  // The bonuses read on 2026-12-23, and no other weapon has one.
+  // The bonuses read on 2026-12-31, and no other weapon has one.
   it.each<[WeaponModBonus, Readonly<Record<string, number>>]>([
-    ['critChance', { kongou: 10, 'the-headsman': 25 }],
+    ['critChance', { kongou: 10 }],
     [
       'critDamage',
       {
@@ -266,7 +266,37 @@ describe('weapons', () => {
       'knockdownChance',
       { 'bloody-maria': 10, 'the-headsman': -20, 'moron-labe': 10, 'wild-dog': 100 },
     ],
-    ['dismembermentChance', { ogou: 800, 'doom-doom': 300, dezerter: 400, 'moron-labe': 400 }],
+    [
+      'dismembermentChance',
+      {
+        catahoula: 100,
+        chesapeake: 100,
+        amstaff: 100,
+        chinook: 100,
+        'pit-bull': 100,
+        foxhound: 100,
+        rosco: 100,
+        rasetsu: 100,
+        cheetah: 50,
+        'dying-night': 200,
+        'bald-eagle': 200,
+        'doom-doom': 200,
+        fenrir: 200,
+        'wild-dog': 200,
+        buzzsaw: 300,
+        'ba-xing-chong': 300,
+        dezerter: 300,
+        'moron-labe': 300,
+        osprey: 300,
+        sovereign: 400,
+        'bloody-maria': 500,
+        guts: 500,
+        order: 500,
+        hypercritical: 500,
+        ofive: 500,
+        ogou: 800,
+      },
+    ],
   ])('gives the %s bonus to the weapons whose mod always adds it', (bonus, expected) => {
     const bonuses = Object.fromEntries(
       WEAPONS.flatMap((weapon) => {

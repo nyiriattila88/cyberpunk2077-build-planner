@@ -15,7 +15,7 @@ which the planner already requires.
 
 | What                                                | Source                                                                                                              |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Perk names, texts, levels, rows and tree layout     | The official [build planner](https://www.cyberpunk.net/en/build-planner) at cyberpunk.net                           |
+| Perk names, texts, levels, rows and tree layout     | The official [build planner](https://www.cyberpunk.net/en/build-planner), four texts corrected from the records     |
 | Attribute summaries on the attribute screen's cards | The official build planner's attribute texts, summed up in our own words                                            |
 | Perk icons and attribute emblems                    | The official build planner's images, recoloured to a white glyph that the page tints per state                      |
 | Tile faces, cables, attribute screen and backdrop   | The official build planner's images, kept as they are                                                               |
@@ -759,7 +759,21 @@ What was compared, and what changed besides the armor and the effect values abov
 | Grenades and health items                            | nothing                                                                                            |
 
 The base DPS of a Smart weapon is 0.8 times and of a Tech weapon 0.9 times the record's own, as gamestegy
-counts them. The perk texts were not compared with the records.
+counts them.
+
+**All 193 perk texts were compared on 2026-12-31**, the numbers with the `new_perks` records of the same
+mirror and the effects with the wiki, after the owner found that Neurotoxin blinds. The official planner
+itself has these four wrong, and no patch notes name a change, so they are errors of its texts or
+left from before the release of 2.0:
+
+- **Neurotoxin** applies Blinding and disables sprinting for 6 seconds. The official text says bleeding.
+- **Deadeye** gives 20% at its last level, not 25%.
+- **Keep 'Em Comin'** gives 40 Stamina and 20 more a stack.
+- **Quick Draw** gives 50% Stamina, not 30%.
+
+A perk's `description` is a list of lines since then, and a line that lists effects has them as points
+([ADR 0045](adr/0045-a-description-lists-its-effects-and-stresses-every-number.md)). The words are the
+official planner's, shortened where a list says it, with the percent signs it leaves out.
 
 **What a weapon inherits was read on 2026-12-31**, for every weapon, after the owner found that Blue Fang
 lacked what it has from the Neurotoxin Knife
@@ -779,9 +793,33 @@ gives an iconic weapon's original, and keeps all it does not override.
 - **Other effects an iconic weapon has from its original:** Blue Fang's Chemical Resistance debuff and
   Poison, Nehan's 20% melee damage from the Kaiken, and the burst of a fully charged Kenshin on Ambition,
   Apparition and Chaos. Blue Fang has no slot for the cartridge battery the Neurotoxin Knife takes.
+- **Three weapons are drawn and put away in 15% less time:** the Punknife, Headhunter, which keeps the
+  Punknife's numbers, and Sovereign, from its own mod. No other weapon's record shortens that time.
 - **The heavy weapons' penalty is -15%** to movement speed and jump height on all of them, the hammers and
   the Caretaker's Spade too, where the wiki says slightly, lower or much lower. Borzaya has it as well,
   and Overwatch and Sparky do not have the Grad's.
+
+**The text of every iconic weapon was compared with its records on 2026-12-31**, the ability its mod gives
+and the buffs that ability starts. The text of 52 iconic mods changed, 47 of them in a number. The
+readings that matter for the next check:
+
+- **A stealth, velocity or distance bonus is a factor.** `StealthHitDamageMultiplier` 2.0 is 100% more
+  damage, so Pariah has 100%, Mancinella 150% and Pizdets 121.5%. `ModifyDamageWithVelocity` 0.25 is 25%
+  more at 10 m/s with no cap, and Ol' Reliable's distance bonus is full at 35 m.
+- **`CycleTimeBonus` and `ReloadTimeBonus` shorten a time.** -0.4 is 40% less time between two shots, not a
+  fire rate 40% higher, so the texts say "Time between shots" and "Reload time".
+- **Corrected the most:** The Headsman, Sovereign (5 seconds and 6 stacks, the two were swapped),
+  Tsumetogi 50% (was 5), Cheetah, Guts (per stack), the BARGHEST weapons, Bald Eagle (its reload is
+  shorter), Comrade's Hammer 160% (was 260), Osprey, Pride 250% (was 400) and Ambition 25% (was 125).
+- **Explosive rounds cannot ricochet:** the records set the count to 0 on the Power weapons that fire them and
+  in Firecracker, and Smart and Tech rounds do not ricochet. Each such weapon says so.
+- **What a type gives is written on the plain and the iconic weapon:** the vehicle damage where it differs
+  from the class, the throw's armor part and stealth bonus, a longer Bleeding, a shorter aim time.
+- **Left out on purpose:** the stagger, wounding and knockdown impulse points, the smart miss chance,
+  the penetration of a Tech round, the first-equip animation and the factors for damage to V. A build
+  plan does not weigh them, and the game shows none.
+- **Where the wiki stands against the record:** Sihil's 25% counts for enemies under a quickhack in the 2.5
+  records and for enemies crippled by Boar Carver in Patch 2.51's notes, so the text names both.
 
 ## Stats
 

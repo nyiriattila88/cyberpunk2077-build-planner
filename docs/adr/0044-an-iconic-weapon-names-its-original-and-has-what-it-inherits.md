@@ -28,12 +28,14 @@ part alone: 10% to bleed for Byakko, whose total is 30%.
   and Sihil build on the katana's preset, but the game counts swords as a class of their own, so the
   planner does not call them katanas. What they inherit from it, the Bleed chance, they do have.
 - **The planner says "Iconic version of Neurotoxin Knife"** where it said "Iconic" of a weapon: the detail,
-  the hover card, the comparison and the Summary. The weapon list says it in one line, "Iconic ·
-  Neurotoxin Knife", as the whole sentence broke into two on most rows. One of a kind stays "Iconic". The
+  the hover card, the comparison and the Summary. One of a kind stays "Iconic". The weapon list says
+  "Iconic" alone, the owner's call: its rows are crowded, and the card beside a row tells the rest. The
   list's search finds an iconic weapon by its original's name too.
-- **`statusChances` is the total**, the type's chance and the mod's in one number, for every weapon. A text that names a chance
-  names the total as well, as the owner asked on 2026-12-23.
-- **An inherited effect is written on the iconic weapon too**, when its record does not override it.
+- **`statusChances` is the total**, the type's chance and the mod's in one number, for every weapon. A text
+  that names a chance names the total as well, as the owner asked on 2026-12-23.
+- **An inherited effect is written on the iconic weapon too**, when its record does not override it. Headhunter
+  has the Punknife's 15% shorter draw and holster time, though not its return time, which its own record
+  sets longer.
 
 ## Considered
 

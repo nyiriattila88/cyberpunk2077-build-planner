@@ -323,7 +323,7 @@ describe('App inventory', () => {
     expect(filterButton('Weapon class')).toHaveTextContent('All classes');
   });
 
-  it('names the class of an iconic weapon in the list and its original under its name', async () => {
+  it('marks an iconic weapon in the list Iconic alone, and names its original on its card', async () => {
     const { user } = await openTab('Inventory');
     await user.click(tile(/^Weapon 1: empty/));
     const list = picker(/^Weapons for Weapon 1/);
@@ -333,9 +333,12 @@ describe('App inventory', () => {
     const chao = within(list).getByRole('button', { name: /^A-22B Chao/ });
 
     expect(crimestopper.querySelector('.inv-item-note')).toHaveTextContent('Pistol');
-    expect(crimestopper.querySelector('.inv-item-iconic')).toHaveTextContent('Iconic · Kappa');
+    expect(crimestopper.querySelector('.inv-item-iconic')?.textContent).toBe('Iconic');
     expect(chao.querySelector('.inv-item-note')).toHaveTextContent('Pistol');
     expect(chao.querySelector('.inv-item-iconic')).toBeNull();
+
+    await user.hover(crimestopper);
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Iconic version of Kappa');
   });
 
   it('shows the card of a weapon hovered in the weapon list beside it, with no details panel under the list', async () => {
@@ -611,12 +614,13 @@ describe('App inventory', () => {
     expect(within(detail).getByText('Armor penetration').nextElementSibling).toHaveTextContent(
       '+75%',
     );
-    expect(list('Iconic mod')).toHaveLength(2);
-    expect(list('Iconic mod')[0]).toContain('+4% Movement Speed');
-    expect(list('Intrinsic mod')).toEqual(['Fires in full auto when fully charged.']);
-    expect(list('Characteristics')).toEqual([
-      'BARGHEST family weapons get +25% Armor Penetration.',
+    expect(list('Iconic mod').slice(1)).toEqual([
+      'Movement Speed +4%',
+      'Armor Penetration +5%',
+      'Damage rises with Movement Speed, by 25% at 10 m/s.',
     ]);
+    expect(list('Intrinsic mod')).toEqual(['Fires in full auto when fully charged.']);
+    expect(list('Characteristics')).toEqual(['Armor Penetration +25% at all times.']);
   });
 
   it('lists each effect a weapon fact names on a point of its own under it', async () => {
@@ -629,8 +633,8 @@ describe('App inventory', () => {
     const [lowHealth] = iconic.querySelectorAll(':scope > li');
     const points = [...(lowHealth?.querySelectorAll('ul > li') ?? [])].map((li) => li.textContent);
 
-    expect(lowHealth?.firstChild?.textContent).toBe('Below 25% Health:');
-    expect(points).toEqual(['Attack speed +40%', 'Damage +50%', 'Reload time -15%']);
+    expect(lowHealth).toHaveTextContent(/^Below 25% Health:/);
+    expect(points).toEqual(['Time between shots -40%', 'Damage +50%', 'Reload time -15%']);
   });
 
   it('shows a popup with the weapon while the pointer is on its slot, and hides it on Escape', async () => {

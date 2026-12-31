@@ -69,7 +69,8 @@ The weapons' damage per second on the Stats tab is planned next.
 
 ## How sure the data is
 
-The perk texts, icons and tree layout come from the official build planner, the requirements are
+The perk texts, icons and tree layout come from the official build planner, the numbers of the texts
+are checked against the game's own records, the requirements are
 checked against the [Cyberpunk Wiki](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Skills) and its
 changelogs, and where they disagree an in-game screenshot decides. The numbers of cyberware, weapons
 and mods are checked against the game's own item records. The official planner

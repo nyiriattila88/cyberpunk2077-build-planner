@@ -659,7 +659,7 @@
   margin: 0;
 }
 
-.cw-attunement b {
+.cw-attunement b:first-child {
   color: var(--yellow);
   font-weight: 600;
 }

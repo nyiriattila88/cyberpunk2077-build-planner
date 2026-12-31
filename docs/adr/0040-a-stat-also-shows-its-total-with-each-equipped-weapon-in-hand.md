@@ -26,8 +26,8 @@ that weapon is in hand. Adding all of them to one total would show a number no s
   always gives (`modBonuses`), its headshot multiplier, what its fitted mods always give at their tier,
   and the skills, perks and cyberware limited to its class or kind. The total stays between 0 and the
   stat's cap.
-- **What waits for a situation is listed apart, never added:** the weapon's (Cheetah's up to +33% within
-  10 m) and its fitted mods' come first among the situations, before V's own. A guaranteed crit is +100%.
+- **What waits for a situation is listed apart, never added:** the weapon's (Cheetah's +33% after a
+  hit within 10 m) and its fitted mods' come first among the situations, before V's own. A guaranteed crit is +100%.
 - **The numbers are data in `src/data/in-hand-stats.ts`:** `WEAPON_SITUATIONS` for the weapons and
   `WEAPON_MOD_STATS` for the mods, by mod tier. A test reads the mods' numbers back out of the texts of
   `src/data/weapon-mods.ts`, so the two cannot drift apart, and another names every weapon whose text

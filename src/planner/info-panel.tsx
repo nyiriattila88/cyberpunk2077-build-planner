@@ -2,12 +2,15 @@ import type { JSX } from 'react';
 import type { BuildView, Lock } from '../build/build';
 import type { Catalog, Perk, Tree } from '../catalog/catalog';
 import { CAPACITY_PERKS } from '../data/cyberware-capacity';
+import type { Fact } from '../data/facts';
 import type { PerkKind } from '../data/perks';
 import { isAttribute } from '../data/trees';
 import { plannerArtUrl, treeIconUrl } from './asset-urls';
+import { FactList, FactText } from './fact-list';
 import type { InfoTarget } from './info-target';
 import { overrunText } from './overrun-wording';
 import { PerkGlyph } from './perk-glyph';
+import { StressedText } from './stressed-text';
 import { tileArt } from './tile-art';
 import { tileState } from './tile-state';
 import { weaponGapText } from './weapon-limit-wording';
@@ -23,6 +26,8 @@ const KIND_TEXT: Readonly<Record<PerkKind, string>> = {
   perk: 'Perk',
   master: 'Master perk',
 };
+
+const PERK_EFFECTS = 'What it does';
 
 const lockText = (lock: Lock, catalog: Catalog): string =>
   lock.kind === 'attribute'
@@ -43,6 +48,20 @@ type PerkProps = {
   readonly build: BuildView;
   readonly catalog: Catalog;
 };
+
+// What the perk does. A lone fact needs no bullet of its own.
+function PerkFacts({ facts }: { readonly facts: readonly Fact[] }): JSX.Element {
+  const [only, ...rest] = facts;
+  return (
+    <div className="info-text">
+      {only !== undefined && rest.length === 0 ? (
+        <FactText fact={only} />
+      ) : (
+        <FactList facts={facts} label={PERK_EFFECTS} />
+      )}
+    </div>
+  );
+}
 
 // The perk as the game's tooltip shows it: its tile, kind, tree, level, the weapons it is limited to
 // and what it does.
@@ -74,7 +93,7 @@ export function PerkDescription({ perk, build, catalog }: PerkProps): JSX.Elemen
       </header>
       {perk.affects !== null && <p className="info-affects">{perk.affects}</p>}
       {gap !== null && <p className="info-warning">{weaponGapText(gap)}</p>}
-      <p className="info-text">{perk.description}</p>
+      <PerkFacts facts={perk.description} />
       {overrun !== null && <p className="info-now">{overrun}</p>}
     </>
   );
@@ -114,7 +133,9 @@ function TreeInfo({
           <span className="info-level">Level {build.attribute(tree.id)}</span>
         )}
       </header>
-      <p className="info-text">{tree.description}</p>
+      <p className="info-text">
+        <StressedText text={tree.description} />
+      </p>
       <p className="info-text">
         Spent in this tree: {build.spentIn(tree.id)} {tree.id === 'relic' ? 'Relic' : 'perk'} points
       </p>

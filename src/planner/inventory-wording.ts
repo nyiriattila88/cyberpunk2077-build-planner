@@ -15,6 +15,7 @@ import type {
   SlottedQuickhack,
   WeaponBlock,
 } from '../build/loadout';
+import { modSocketsOf } from '../build/mod-sockets';
 import type { ModSocketId } from '../data/inventory-slots';
 import type { QuickhackTier } from '../data/quickhacks';
 import type { ModSlotType, ModType } from '../data/weapon-mods';
@@ -95,13 +96,6 @@ export const weaponClassLabel = (id: WeaponClass): string => CLASS_LABELS[id];
 
 export const weaponKindLabel = (id: WeaponKind): string => KIND_LABELS[id];
 
-// Under an iconic weapon's name in a list, short enough for one line: "Iconic · Neurotoxin Knife", the
-// weapon it is a version of, or "Iconic" for one of a kind. A plain weapon has none.
-export const weaponIconicNote = ({ iconic, iconicOf }: Weapon): string | null => {
-  if (!iconic) return null;
-  return iconicOf === null ? ICONIC_MARK : `${ICONIC_MARK} · ${iconicOf.name}`;
-};
-
 const iconicVersionText = ({ iconicOf }: Weapon): string =>
   iconicOf === null ? ICONIC_MARK : `${ICONIC_MARK} version of ${iconicOf.name}`;
 
@@ -117,6 +111,19 @@ export const weaponTypeText = (weapon: Weapon): string =>
 export const socketLabel = (id: ModSocketId): string => SOCKET_LABELS[id];
 
 export const modTypeLabel = (type: ModSlotType): string => MOD_TYPE_LABELS[type];
+
+export const NO_MODS = 'Takes no mods';
+
+// What a weapon can be fitted with at a tier, its mod slots as one count: "Scope", "Muzzle", "2 mod
+// slots". Empty for a weapon that takes no mods.
+export function modSocketTexts(weapon: Weapon, tier: WeaponTier): readonly string[] {
+  const types = modSocketsOf(weapon, tier).map(({ type }) => type);
+  const slots = types.filter((type) => type === 'weapon-mod').length;
+  return [
+    ...types.filter((type) => type !== 'weapon-mod').map(modTypeLabel),
+    ...(slots === 0 ? [] : [`${String(slots)} mod ${slots === 1 ? 'slot' : 'slots'}`]),
+  ];
+}
 
 // A weapon or quick access item tier as the game writes it, such as T5++.
 export const weaponTierLabel = (tier: WeaponTier): string => `T${tier}`;
@@ -313,6 +320,7 @@ export const MOD_LABELS = {
   note: 'Note',
   phantomLiberty: 'Phantom Liberty',
   fitted: 'Fitted mods',
+  takes: 'Takes',
 } as const;
 
 // Beside a mod's name in a list: only an iconic mod, which is a named piece, has a word for it.
