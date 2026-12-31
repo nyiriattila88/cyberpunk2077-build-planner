@@ -1,8 +1,8 @@
 import type { JSX } from 'react';
 import type { BuildView, InstalledCyberware } from '../build/build';
+import { weaponParts } from '../build/weapon-parts';
 import type { Catalog } from '../catalog/catalog';
 import type { QuickAccessSlot, WeaponSlot } from '../catalog/inventory-catalog';
-import { MOD_SOCKETS } from '../data/inventory-slots';
 import { ArmQuickhackDetails } from './arm-quickhack';
 import { InstalledArmWeaponCard } from './arm-weapon';
 import {
@@ -23,22 +23,22 @@ import {
   armWeaponSummaryLabel,
   INSTALLED_CYBERWARE_NOTE,
   isPrimaryWeapon,
+  partSocketText,
   PRIMARY_WEAPON,
   SECONDARY_WEAPON,
-  socketLabel,
   weaponSlotName,
   weaponTierLabel,
   weaponTypeText,
   wheelSlotName,
 } from './inventory-wording';
-import { ModDetails } from './mod-details';
+import { WeaponPartDetails } from './mod-details';
 import { EquippedWeaponCard, QuickhackCard, QuickItemCard } from './popup-cards';
 import { quickhackTile } from './quickhack-tile';
 import { SlotFace } from './slot-tile';
 import { SummaryEntry } from './summary-entry';
 import { tierRarity } from './tile-rarity';
 
-// A weapon slot as a picture card with the weapon's name and type, its fitted mods under it.
+// A weapon slot as a picture card with the weapon's name and type, the mods on it under it.
 function WeaponSummary({
   catalog,
   build,
@@ -51,10 +51,7 @@ function WeaponSummary({
   const equipped = build.weapon(slot);
   if (equipped === null) return <p className="summary-weapon-empty">Empty</p>;
   const { weapon, tier } = equipped;
-  const fitted = MOD_SOCKETS.flatMap((socket) => {
-    const mod = equipped.mods[socket];
-    return mod === undefined ? [] : [{ socket, mod }];
-  });
+  const parts = weaponParts(equipped, catalog.inventory.mods);
   return (
     <>
       <SummaryEntry
@@ -66,18 +63,18 @@ function WeaponSummary({
         <span className={`summary-weapon-name ${tierRarity(tier)}`}>{weapon.name}</span>
         <small className="summary-weapon-kind">{weaponTypeText(weapon)}</small>
       </SummaryEntry>
-      {fitted.length > 0 && (
+      {parts.length > 0 && (
         <ul className="summary-mods" aria-label={`Mods on ${weapon.name}`}>
-          {fitted.map(({ socket, mod }) => (
-            <li key={socket}>
+          {parts.map((part) => (
+            <li key={part.socket}>
               <SummaryEntry
-                label={`${socketLabel(socket)}: ${mod.name}`}
+                label={`${partSocketText(part)}: ${part.mod.name}`}
                 className="summary-item"
-                popup={() => <ModDetails mod={mod} />}
+                popup={() => <WeaponPartDetails part={part} />}
               >
-                <img src={modIconUrl(mod.id)} alt="" width="40" height="40" />
-                <span className="summary-name">{mod.name}</span>
-                <small>{socketLabel(socket)}</small>
+                <img src={modIconUrl(part.mod.id)} alt="" width="40" height="40" />
+                <span className="summary-name">{part.mod.name}</span>
+                <small>{partSocketText(part)}</small>
               </SummaryEntry>
             </li>
           ))}

@@ -15,6 +15,12 @@ body {
     sans-serif;
 }
 
+/* Bold marks a number in every text and list, and a described value is mostly one. */
+b,
+dd {
+  font-family: var(--number);
+}
+
 /* The official planner's backdrop, its images set by App. */
 .backdrop {
   min-height: 100vh;

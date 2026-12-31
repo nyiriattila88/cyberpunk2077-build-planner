@@ -1,7 +1,8 @@
-/* The period of both typefaces is so small that 2.5 reads as 25. These faces give the same families a
-   larger one from their own files, for the period alone, wherever the page writes a number. */
+/* The period of both typefaces is so small that 2.5 reads as 25. These families hold a larger one from
+   the typefaces' own files and nothing else. A number names its family first (--number, --number-head),
+   while a sentence keeps the period of its typeface. */
 @font-face {
-  font-family: 'Barlow Semi Condensed';
+  font-family: 'Barlow Decimal Point';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -12,7 +13,7 @@
 }
 
 @font-face {
-  font-family: 'Barlow Semi Condensed';
+  font-family: 'Barlow Decimal Point';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
@@ -23,7 +24,7 @@
 }
 
 @font-face {
-  font-family: 'Rajdhani';
+  font-family: 'Rajdhani Decimal Point';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
@@ -33,7 +34,7 @@
 }
 
 @font-face {
-  font-family: 'Rajdhani';
+  font-family: 'Rajdhani Decimal Point';
   font-style: normal;
   font-weight: 700;
   font-display: swap;

@@ -14,6 +14,9 @@
   --panel-border: #2a3140;
   --field: #07090d;
   --field-border: #3a4352;
+  /* The typefaces of a number, with the larger decimal point of fonts.css. */
+  --number: 'Barlow Decimal Point', 'Barlow Semi Condensed', 'Segoe UI', Roboto, Arial, sans-serif;
+  --number-head: 'Rajdhani Decimal Point', Rajdhani, sans-serif;
   /* The glyph colours of the official planner's icon sheets, by tile state. */
   --glyph-not-connected: #9d2f32;
   --glyph-available: #9cd5f0;

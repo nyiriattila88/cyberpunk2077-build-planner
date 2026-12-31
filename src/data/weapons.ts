@@ -199,7 +199,6 @@ export const WEAPONS = [
     weight: 4.3,
     statusChances: { blinding: 15 },
     iconicMod: [
-      'Has a unique Zetatech Scope that cannot be removed.',
       'Hits have a 15% chance to apply Blinding.',
       'Blinded enemies take 25% more headshot damage.',
     ],
@@ -842,10 +841,7 @@ export const WEAPONS = [
     weight: 4.3,
     iconicMod: ['Can take up to 2 mods.', 'Improved weapon handling.'],
     intrinsicMod: [],
-    notes: [
-      'Headshot Damage Multiplier +50% at all times.',
-      'Comes with a ClearVue Mk.8 Long Scope that cannot be removed.',
-    ],
+    notes: ['Headshot Damage Multiplier +50% at all times.'],
   },
   {
     id: 'liberty',
@@ -1232,7 +1228,6 @@ export const WEAPONS = [
     weight: 4.3,
     modBonuses: { critDamage: 50 },
     iconicMod: [
-      'Has a Mk.2x Grandstand Long Scope and an XC-10 Strix Muzzle that cannot be removed.',
       'Magazine capacity 30 rounds.',
       'Crit Damage +50%.',
       "Each successful hit grants 'Definition of Madness' for 0.3 seconds: Crit Chance +10%, but Recoil Angle and Recoil Direction +10% per stack.",
@@ -1959,7 +1954,7 @@ export const WEAPONS = [
       },
     ],
     intrinsicMod: ['+50% Crit Damage.', 'Effective range +10 at all times.'],
-    notes: ['Comes with a Type 2067 Short Scope that cannot be removed.', 'Aim time -10%.'],
+    notes: ['Aim time -10%.'],
   },
   {
     id: 'overture',
@@ -4281,11 +4276,7 @@ export const WEAPONS = [
       },
       'Fires explosive rounds.',
     ],
-    notes: [
-      'Comes with an SO-21 Saika Long Scope installed.',
-      'Rounds cannot ricochet.',
-      'Vehicle damage +25%.',
-    ],
+    notes: ['Rounds cannot ricochet.', 'Vehicle damage +25%.'],
   },
   {
     id: 'wild-dog',
@@ -4639,11 +4630,7 @@ export const WEAPONS = [
       'Fires explosive rounds.',
       'Burn chance 50%.',
     ],
-    notes: [
-      'Comes with an Arasaka SO-21 Saika pre-installed.',
-      'Rounds cannot ricochet.',
-      'Vehicle damage +50%.',
-    ],
+    notes: ['Rounds cannot ricochet.', 'Vehicle damage +50%.'],
   },
   {
     id: 'breakthrough',
@@ -4747,7 +4734,6 @@ export const WEAPONS = [
     notes: [
       'Sniper rifle with moderate fire rate and moderate damage.',
       'Charging adds damage and lets shots penetrate surfaces that hide opponents.',
-      'Ships with a fixed E305 Prospecta Sniper Scope: swappable, but the slot cannot be emptied.',
       'No Muzzle can be installed because of its Tech system.',
       {
         text: 'BARGHEST variant:',
@@ -4890,7 +4876,6 @@ export const WEAPONS = [
       'Reload time -15%.',
       'Damage -30%.',
       'Comes with a custom silencer.',
-      'Comes with an HPO Kanone MAX Mk.77 Sniper Scope that cannot be removed.',
     ],
     intrinsicMod: [],
     notes: [],
@@ -5001,7 +4986,6 @@ export const WEAPONS = [
     ],
     notes: [
       'Bolt-action sniper rifle with devastating damage, slow fire rate, low ammo capacity and long reload time.',
-      'Ships with a fixed Militech HPO Kanone MAX Mk.77 Sniper Scope: swappable, but the slot cannot be emptied.',
       'No Muzzle attachment can be installed.',
     ],
   },

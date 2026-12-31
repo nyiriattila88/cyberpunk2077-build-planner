@@ -284,18 +284,6 @@ describe('Build weapons', () => {
     expect(modsOf(build, 'weapon-1')).toEqual({ 'mod-1': 'big-mag', 'mod-2': 'big-mag' });
   });
 
-  it('gives the highest mod tier the weapon takes, capped by the mod', () => {
-    const build = armed('m251s-ajax');
-    const slot = weaponSlot('weapon-1');
-
-    const tiers = [mod('handyman'), mod('jue'), mod('mk-2x-grandstand'), mod('firecracker')].map(
-      (each) => build.modTier(slot, each),
-    );
-
-    expect(tiers).toEqual(['5', '5', '4', null]);
-    expect(new Build(catalog).modTier(slot, mod('jue'))).toBeNull();
-  });
-
   it('refuses a mod that does not fit and takes one out on request', () => {
     const build = armed('m251s-ajax');
     const slot = weaponSlot('weapon-1');
@@ -447,7 +435,6 @@ describe('Build second hands', () => {
     expect(build.modSockets(second)).toEqual(build.modSockets(first));
     expect(fitted).toEqual({ muzzle: 'cs-1-taipan', 'mod-1': 'pinpoint' });
     expect(build.modBlock(second, 'scope', mod('cs-1-taipan'))).toEqual({ kind: 'wrong-socket' });
-    expect(build.modTier(second, mod('pinpoint'))).toBe(build.modTier(first, mod('pinpoint')));
     expect([modsOf(build, 'weapon-1-second'), modsOf(build, 'weapon-1')]).toEqual([
       { muzzle: 'cs-1-taipan' },
       {},

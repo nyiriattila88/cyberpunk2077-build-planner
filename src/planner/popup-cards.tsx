@@ -1,11 +1,10 @@
-import type { JSX, ReactNode } from 'react';
+import type { JSX } from 'react';
 import type { BuildView } from '../build/build';
-import type { EquippedItem, SlottedQuickhack } from '../build/loadout';
+import type { EquippedItem, EquippedWeapon, SlottedQuickhack } from '../build/loadout';
 import { highestModTier, modEffectsAt } from '../build/mod-effects';
+import { weaponParts, type WeaponPart } from '../build/weapon-parts';
 import type { Catalog, Perk } from '../catalog/catalog';
-import type { Weapon, WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
-import { MOD_SOCKETS } from '../data/inventory-slots';
-import type { ModTier } from '../data/weapon-mods';
+import type { Weapon, WeaponSlot } from '../catalog/inventory-catalog';
 import type { WeaponTier } from '../data/weapons';
 import { quickItemIconUrl, weaponIconUrl } from './asset-urls';
 import { quickhackRamText } from './cyberdeck-wording';
@@ -14,8 +13,8 @@ import { PerkDescription } from './info-panel';
 import {
   MOD_LABELS,
   modSocketTexts,
-  NO_MODS,
-  socketLabel,
+  noModsText,
+  partSocketText,
   weaponTierLabel,
   weaponTypeText,
 } from './inventory-wording';
@@ -43,19 +42,16 @@ export function PerkCard({
   );
 }
 
-// A fitted mod with its lines at the tier the weapon takes it at, or an iconic mod's lines.
-function FittedMod({
-  mod,
-  tier,
-}: {
-  readonly mod: WeaponMod;
-  readonly tier: ModTier | null;
-}): JSX.Element {
-  const lines = mod.iconic || tier !== null ? modEffectsAt(mod, tier) : [];
+// A mod on the weapon with its lines at the tier it has there, or an iconic mod's lines. A built-in one
+// is a name alone, since it adds nothing.
+function PartOnWeapon({ part }: { readonly part: WeaponPart }): JSX.Element {
+  const { mod } = part;
+  if (part.origin === 'built-in') return <p className="pop-mod-name">{mod.name}</p>;
+  const lines = mod.iconic || part.tier !== null ? modEffectsAt(mod, part.tier) : [];
   return (
     <>
       <p className="pop-mod-name">
-        {mod.name} <ModTierName tier={tier ?? highestModTier(mod)} />
+        {mod.name} <ModTierName tier={part.tier ?? highestModTier(mod)} />
       </p>
       {lines.length > 0 && <EffectLineList lines={lines} />}
     </>
@@ -66,12 +62,14 @@ function FittedMod({
 function ModSockets({
   weapon,
   tier,
+  parts,
 }: {
   readonly weapon: Weapon;
   readonly tier: WeaponTier;
+  readonly parts: readonly WeaponPart[];
 }): JSX.Element {
   const texts = modSocketTexts(weapon, tier);
-  if (texts.length === 0) return <p className="pop-no-mods">{NO_MODS}</p>;
+  if (texts.length === 0) return <p className="pop-no-mods">{noModsText(parts)}</p>;
   return (
     <ul className="pop-sockets" aria-label={MOD_LABELS.takes}>
       {texts.map((text) => (
@@ -82,19 +80,20 @@ function ModSockets({
 }
 
 // A weapon: its picture, its name in its tier's colour, class, the mods it can hold, the wiki's main
-// numbers as bars and its iconic and intrinsic mods, then `children`, such as the mods fitted on it in
-// a slot.
+// numbers as bars, its iconic and intrinsic mods and the mods on it: those it comes with and, in a slot,
+// those fitted there.
 export function WeaponCard({
   catalog,
   weapon,
   tier,
-  children,
+  mods = {},
 }: {
   readonly catalog: Catalog;
   readonly weapon: Weapon;
   readonly tier: WeaponTier;
-  readonly children?: ReactNode;
+  readonly mods?: EquippedWeapon['mods'];
 }): JSX.Element {
+  const parts = weaponParts({ weapon, tier, mods }, catalog.inventory.mods);
   return (
     <div className="pop-weapon">
       <div className="pop-head">
@@ -104,10 +103,22 @@ export function WeaponCard({
           <p className="pop-kind">{weaponTypeText(weapon)}</p>
         </div>
       </div>
-      <ModSockets weapon={weapon} tier={tier} />
+      <ModSockets weapon={weapon} tier={tier} parts={parts} />
       <WeaponStatBars weapon={weapon} weapons={barScale(catalog)} leaveOut={DETAIL_ONLY_STATS} />
       <WeaponModFacts weapon={weapon} />
-      {children}
+      {parts.length > 0 && (
+        <div className="pop-mods">
+          <p className="inv-facts-head">{MOD_LABELS.fitted}</p>
+          <ul aria-label={MOD_LABELS.fitted}>
+            {parts.map((part) => (
+              <li key={part.socket}>
+                <span className="pop-socket">{partSocketText(part)}</span>
+                <PartOnWeapon part={part} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -124,27 +135,7 @@ export function EquippedWeaponCard({
 }): JSX.Element | null {
   const equipped = build.weapon(slot);
   if (equipped === null) return null;
-  const fitted = MOD_SOCKETS.flatMap((socket) => {
-    const mod = equipped.mods[socket];
-    return mod === undefined ? [] : [{ socket, mod }];
-  });
-  return (
-    <WeaponCard catalog={catalog} weapon={equipped.weapon} tier={equipped.tier}>
-      {fitted.length > 0 && (
-        <div className="pop-mods">
-          <p className="inv-facts-head">{MOD_LABELS.fitted}</p>
-          <ul aria-label={MOD_LABELS.fitted}>
-            {fitted.map(({ socket, mod }) => (
-              <li key={socket}>
-                <span className="pop-socket">{socketLabel(socket)}</span>
-                <FittedMod mod={mod} tier={build.modTier(slot, mod)} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </WeaponCard>
-  );
+  return <WeaponCard catalog={catalog} {...equipped} />;
 }
 
 // A slotted quickhack at its tier, with its RAM cost at every tier.

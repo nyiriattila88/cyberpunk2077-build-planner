@@ -16,6 +16,7 @@ import type {
   WeaponBlock,
 } from '../build/loadout';
 import { modSocketsOf } from '../build/mod-sockets';
+import type { WeaponPart } from '../build/weapon-parts';
 import type { ModSocketId } from '../data/inventory-slots';
 import type { QuickhackTier } from '../data/quickhacks';
 import type { ModSlotType, ModType } from '../data/weapon-mods';
@@ -112,7 +113,9 @@ export const socketLabel = (id: ModSocketId): string => SOCKET_LABELS[id];
 
 export const modTypeLabel = (type: ModSlotType): string => MOD_TYPE_LABELS[type];
 
-export const NO_MODS = 'Takes no mods';
+// What stands for the open sockets of a weapon that has none, with or without a mod built into it.
+export const noModsText = (parts: readonly WeaponPart[]): string =>
+  parts.length === 0 ? 'Takes no mods' : 'Takes no other mods';
 
 // What a weapon can be fitted with at a tier, its mod slots as one count: "Scope", "Muzzle", "2 mod
 // slots". Empty for a weapon that takes no mods.
@@ -316,16 +319,30 @@ export const MOD_LABELS = {
   effect: 'Effects',
   iconic: 'Iconic',
   fits: 'Fits',
-  installedOn: 'Installed on',
   note: 'Note',
   phantomLiberty: 'Phantom Liberty',
   fitted: 'Fitted mods',
   takes: 'Takes',
+  builtIn: 'Built in',
+  stock: 'Default',
 } as const;
 
 // Beside a mod's name in a list: only an iconic mod, which is a named piece, has a word for it.
 export const modIconicText = (mod: WeaponMod): string => (mod.iconic ? MOD_LABELS.iconic : '');
 
-// The weapons whose wiki page says they come with the mod installed.
-export const preinstalledText = (mod: WeaponMod): string =>
-  mod.preinstalledOn.map((weapon) => weapon.name).join(', ');
+// The socket of a mod on a weapon, with a word for one that came with the weapon.
+export function partSocketText({ socket, origin }: WeaponPart): string {
+  if (origin === 'fitted') return socketLabel(socket);
+  const word = origin === 'stock' ? MOD_LABELS.stock : MOD_LABELS.builtIn;
+  return `${socketLabel(socket)} \u00b7 ${word}`;
+}
+
+// What to know about a mod that is part of its weapon.
+export const builtInFacts = (mod: WeaponMod): readonly string[] => [
+  'Part of the weapon, so it cannot be removed.',
+  `Adds none of the bonuses it has as a ${modTypeLabel(mod.slot).toLowerCase()} fitted by hand.`,
+];
+
+// Why the slot of a stock mod cannot be emptied.
+export const stockModNote = (mod: WeaponMod): string =>
+  `Stays until another ${modTypeLabel(mod.slot).toLowerCase()} takes its place.`;

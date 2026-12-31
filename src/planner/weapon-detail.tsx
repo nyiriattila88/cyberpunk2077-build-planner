@@ -1,11 +1,14 @@
 import type { JSX } from 'react';
 import type { Build, BuildView } from '../build/build';
-import type { WeaponSlot } from '../catalog/inventory-catalog';
+import { weaponParts, type WeaponPart } from '../build/weapon-parts';
+import type { WeaponMod, WeaponSlot } from '../catalog/inventory-catalog';
 import { MOD_SOCKETS, type ModSocketId } from '../data/inventory-slots';
 import type { WeaponTier } from '../data/weapons';
 import { modIconUrl, weaponIconUrl } from './asset-urls';
 import {
   MOD_LABELS,
+  noModsText,
+  partSocketText,
   socketLabel,
   socketOpensText,
   weaponBlockReason,
@@ -13,7 +16,7 @@ import {
   weaponTypeText,
 } from './inventory-wording';
 import { PICK_WEAPON_ID, socketTileId } from './inventory-ids';
-import { ModDetails } from './mod-details';
+import { WeaponPartDetails } from './mod-details';
 import { SlotTile, type TileContent } from './slot-tile';
 import { modRarity, tierRarity } from './tile-rarity';
 import { WeaponFacts } from './weapon-facts';
@@ -25,45 +28,53 @@ type WeaponDetailProps = {
   readonly slot: WeaponSlot;
   // The weapons the bars are measured against.
   readonly weapons: readonly StatBearer[];
+  // Every mod, for those the weapon comes with.
+  readonly mods: readonly WeaponMod[];
   readonly onChange: (change: (draft: Build) => void) => void;
   readonly onPickWeapon: () => void;
   readonly onPickMod: (socket: ModSocketId) => void;
 };
 
-// A socket of the weapon as a tile: open and empty or holding a mod, or closed until a higher tier.
+// What the corner of a mod's tile offers: a fitted mod comes off, one the weapon came with stays.
+const removeLabel = ({ socket, mod, origin }: WeaponPart): string =>
+  origin === 'fitted'
+    ? `Remove ${mod.name} from ${socketLabel(socket)}`
+    : `${mod.name} cannot be removed`;
+
+// A socket of the weapon as a tile: open and empty or holding a mod, or closed until a higher tier. A
+// built-in mod opens no list, since nothing can take its place.
 function SocketTile({
-  build,
   slot,
   socket,
+  part,
   opensAt,
   onPick,
   onChange,
 }: {
-  readonly build: BuildView;
   readonly slot: WeaponSlot;
   readonly socket: ModSocketId;
+  readonly part: WeaponPart | undefined;
   readonly opensAt: WeaponTier | null;
   readonly onPick: () => void;
   readonly onChange: WeaponDetailProps['onChange'];
 }): JSX.Element {
-  const mod = build.weapon(slot)?.mods[socket];
-  const name = socketLabel(socket);
+  const name = part === undefined ? socketLabel(socket) : partSocketText(part);
   let content: TileContent;
   let label: string;
   if (opensAt !== null) {
     content = { kind: 'locked' };
     label = `${name}: ${socketOpensText(opensAt)}`;
-  } else if (mod === undefined) {
+  } else if (part === undefined) {
     content = { kind: 'empty' };
     label = `${name}: empty`;
   } else {
     content = {
       kind: 'filled',
-      picture: modIconUrl(mod.id),
-      rarity: modRarity(mod),
+      picture: modIconUrl(part.mod.id),
+      rarity: modRarity(part.mod),
       badge: '',
     };
-    label = `${name}: ${mod.name}`;
+    label = `${name}: ${part.mod.name}`;
   }
   return (
     <li className="inv-socket">
@@ -71,18 +82,21 @@ function SocketTile({
         id={socketTileId(socket)}
         label={label}
         content={content}
-        popup={mod === undefined ? undefined : () => <ModDetails mod={mod} />}
-        onOpen={onPick}
+        popup={part === undefined ? undefined : () => <WeaponPartDetails part={part} />}
+        onOpen={part?.origin === 'built-in' ? null : onPick}
         remove={
-          mod === undefined
+          part === undefined
             ? undefined
             : {
-                label: `Remove ${mod.name} from ${name}`,
-                run: () => {
-                  onChange((draft) => {
-                    draft.removeMod(slot, socket);
-                  });
-                },
+                label: removeLabel(part),
+                run:
+                  part.origin === 'fitted'
+                    ? () => {
+                        onChange((draft) => {
+                          draft.removeMod(slot, socket);
+                        });
+                      }
+                    : null,
               }
         }
       />
@@ -97,6 +111,7 @@ export function WeaponDetail({
   build,
   slot,
   weapons,
+  mods,
   onChange,
   onPickWeapon,
   onPickMod,
@@ -122,15 +137,16 @@ export function WeaponDetail({
     );
   }
   const { weapon, tier } = equipped;
-  // The open sockets and those a higher tier opens. A socket no tier of the weapon has is left out.
+  const parts = weaponParts(equipped, mods);
+  // The open sockets, those a higher tier opens and those of a built-in mod. Any other socket the weapon
+  // lacks is left out.
   const open = new Set(build.modSockets(slot).map((socket) => socket.id));
   const sockets = MOD_SOCKETS.flatMap((socket) => {
     const opensAt = build.modSocketOpensAt(slot, socket);
-    return open.has(socket) || opensAt !== null ? [{ socket, opensAt }] : [];
-  });
-  const fitted = MOD_SOCKETS.flatMap((socket) => {
-    const mod = equipped.mods[socket];
-    return mod === undefined ? [] : [mod];
+    const part = parts.find((found) => found.socket === socket);
+    return open.has(socket) || opensAt !== null || part !== undefined
+      ? [{ socket, opensAt, part }]
+      : [];
   });
   return (
     <section id="inv-detail" className="inv-detail" aria-label={`${slotName} detail`}>
@@ -150,14 +166,14 @@ export function WeaponDetail({
       </div>
       <WeaponFacts weapon={weapon} />
       <h4 className="inv-detail-head">Mods</h4>
-      {sockets.length > 0 ? (
+      {sockets.length > 0 && (
         <ul className="inv-sockets">
-          {sockets.map(({ socket, opensAt }) => (
+          {sockets.map(({ socket, opensAt, part }) => (
             <SocketTile
               key={socket}
-              build={build}
               slot={slot}
               socket={socket}
+              part={part}
               opensAt={opensAt}
               onPick={() => {
                 onPickMod(socket);
@@ -166,15 +182,16 @@ export function WeaponDetail({
             />
           ))}
         </ul>
-      ) : (
-        <p className="hint">This weapon takes no mods.</p>
       )}
-      {fitted.length > 0 && (
+      {sockets.every(({ part }) => part?.origin === 'built-in') && (
+        <p className="hint">{noModsText(parts)}</p>
+      )}
+      {parts.length > 0 && (
         <>
           <h4 className="inv-detail-head">{MOD_LABELS.fitted}</h4>
           <div className="inv-fitted">
-            {fitted.map((mod, index) => (
-              <ModDetails key={`${String(index)}-${mod.id}-${tier}`} mod={mod} />
+            {parts.map((part) => (
+              <WeaponPartDetails key={`${part.socket}-${part.mod.id}-${tier}`} part={part} />
             ))}
           </div>
         </>

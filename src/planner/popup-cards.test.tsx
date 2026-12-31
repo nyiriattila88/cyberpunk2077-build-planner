@@ -103,6 +103,18 @@ describe('popup cards', () => {
 
     expect(screen.getByText('Takes no mods')).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Takes' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Fitted mods' })).toBeNull();
+  });
+
+  it('names the scope built into a weapon, without an effect', () => {
+    const weapon = inventory.weapon('the-headsman');
+
+    render(<WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />);
+
+    expect(screen.getByText('Takes no other mods')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Fitted mods' })).toHaveTextContent(
+      /^Scope \u00b7 Built inKanetsugu$/,
+    );
   });
 
   it('sizes each bar against the highest value any weapon has', () => {

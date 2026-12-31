@@ -710,7 +710,37 @@ describe('App inventory', () => {
 
     expect(within(detail).getByText('Fitted mods')).toBeInTheDocument();
     expect(detail).toHaveTextContent('Base damage -10%');
-    expect(detail).toHaveTextContent('Installed on');
+  });
+
+  it('shows the scope built into a weapon as a tile that opens no list and cannot be emptied', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('the-headsman'));
+    const { user } = await openTab('Inventory', codec.encode(build));
+
+    const scope = tile(/^Scope \u00b7 Built in: Kanetsugu$/);
+    await user.click(scope);
+
+    expect(scope).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('region', { name: /^Mods for / })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Kanetsugu cannot be removed' })).toBeDisabled();
+    expect(screen.getByRole('region', { name: 'Weapon 1 detail' })).toHaveTextContent(
+      'Takes no other mods',
+    );
+  });
+
+  it('puts the scope a sniper rifle comes with back when the one fitted in its place is removed', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('nekomata'));
+    const { user, shown } = await openTab('Inventory', codec.encode(build));
+
+    await user.click(tile(/^Scope \u00b7 Default: E305 Prospecta$/));
+    await user.click(within(picker(/^Mods for /)).getByRole('button', { name: /^Gaki/ }));
+    const fitted = decoded(shown.at(-1))?.weapon(inventory.weaponSlot('weapon-1'))?.mods.scope?.id;
+    await user.click(screen.getByRole('button', { name: 'Remove Gaki from Scope' }));
+
+    expect(fitted).toBe('gaki');
+    expect(tile(/^Scope \u00b7 Default: E305 Prospecta$/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'E305 Prospecta cannot be removed' })).toBeDisabled();
   });
 
   it('equips both quick access items at their top tier with no tier to choose, and a reload of the link restores them', async () => {
@@ -1238,5 +1268,18 @@ describe('App cyberdeck', () => {
     expect(screen.getAllByText('Empty')).toHaveLength(2);
     await user.click(screen.getByRole('button', { name: 'Edit inventory' }));
     expect(screen.getByRole('tab', { name: 'Inventory' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('lists the scope and muzzle built into a weapon under it on the summary', async () => {
+    const build = new Build(catalog);
+    build.equipWeapon(inventory.weaponSlot('weapon-1'), inventory.weapon('rook'));
+    await openTab('Summary', codec.encode(build));
+
+    const mods = within(screen.getByRole('list', { name: 'Mods on Rook' })).getAllByRole('group');
+
+    expect(mods.map((mod) => mod.textContent)).toEqual([
+      'Mk.2x GrandstandScope \u00b7 Built in',
+      'XC-10 StrixMuzzle \u00b7 Built in',
+    ]);
   });
 });

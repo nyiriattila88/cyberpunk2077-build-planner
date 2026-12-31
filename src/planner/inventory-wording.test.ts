@@ -12,18 +12,21 @@ import {
   armWeaponRemoveLabel,
   armWeaponSummaryLabel,
   armWeaponTileLabel,
+  builtInFacts,
   capacityNote,
   isPrimaryWeapon,
   modFitsText,
   modIconicText,
   modKindLabel,
-  preinstalledText,
   modBlockReason,
   modTypeLabel,
+  noModsText,
+  partSocketText,
   quickItemBlockReason,
   quickTakerLabel,
   socketLabel,
   socketOpensText,
+  stockModNote,
   weaponBlockReason,
   weaponClassLabel,
   weaponKindLabel,
@@ -253,7 +256,6 @@ describe('inventory wording', () => {
       modFitsText(mod('handyman')),
       modFitsText(mod('pax')),
       modFitsText(mod('bleedout')),
-      preinstalledText(mod('kanetsugu')),
     ]).toEqual([
       'Tech sniper scope',
       '',
@@ -262,7 +264,6 @@ describe('inventory wording', () => {
       'Pistol, Revolver, SMG, Shotgun',
       'Any weapon',
       'Blade or Throwable weapons, except Claw x-MOD2',
-      'Achilles x-MOD2, The Headsman',
     ]);
   });
 
@@ -272,8 +273,38 @@ describe('inventory wording', () => {
     );
   });
 
-  it('words no weapon for a mod that no weapon comes with', () => {
-    expect(preinstalledText(catalog.inventory.mod('hyakume'))).toBe('');
+  it('marks the socket of a mod that came with the weapon', () => {
+    const mod = catalog.inventory.mod('kanetsugu');
+    const socket = 'scope';
+
+    expect([
+      partSocketText({ socket, mod, origin: 'fitted', tier: '5' }),
+      partSocketText({ socket, mod, origin: 'stock', tier: '4' }),
+      partSocketText({ socket, mod, origin: 'built-in' }),
+    ]).toEqual(['Scope', 'Scope \u00b7 Default', 'Scope \u00b7 Built in']);
+  });
+
+  it('says of a weapon without sockets whether a mod is built into it', () => {
+    const mod = catalog.inventory.mod('kanetsugu');
+
+    expect([noModsText([]), noModsText([{ socket: 'scope', mod, origin: 'built-in' }])]).toEqual([
+      'Takes no mods',
+      'Takes no other mods',
+    ]);
+  });
+
+  it('names the kind of a mod that stays on its weapon', () => {
+    const { mod } = catalog.inventory;
+
+    expect([
+      builtInFacts(mod('kanetsugu'))[1],
+      builtInFacts(mod('xc-10-strix'))[1],
+      stockModNote(mod('e305-prospecta')),
+    ]).toEqual([
+      'Adds none of the bonuses it has as a scope fitted by hand.',
+      'Adds none of the bonuses it has as a muzzle fitted by hand.',
+      'Stays until another sniper scope takes its place.',
+    ]);
   });
 
   it('labels a mod socket and the type of mod it takes', () => {

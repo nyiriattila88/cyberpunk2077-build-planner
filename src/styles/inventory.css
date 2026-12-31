@@ -661,6 +661,7 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
+  font-family: var(--number);
 }
 
 .cmp-value b {
@@ -717,6 +718,11 @@
   margin: 0 0 4px;
 }
 
+.inv-mod > ul:not(.effect-lines) {
+  margin: 0;
+  padding-left: 18px;
+}
+
 .inv-mod h5 {
   margin: 0 0 4px;
   color: var(--red);
@@ -742,6 +748,7 @@
 
 .inv-mod dd {
   margin: 0;
+  font-family: inherit;
 }
 
 .inv-fitted {

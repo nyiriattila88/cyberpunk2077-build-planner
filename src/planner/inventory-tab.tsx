@@ -408,6 +408,7 @@ export function InventoryTab({ catalog, build, onChange }: InventoryTabProps): J
               build={build}
               slot={place.slot}
               weapons={barScale(catalog)}
+              mods={catalog.inventory.mods}
               onChange={onChange}
               onPickWeapon={() => {
                 setPicking({ kind: 'weapon' });

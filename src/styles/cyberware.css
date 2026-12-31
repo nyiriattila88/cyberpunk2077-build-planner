@@ -146,11 +146,11 @@
   --tile-fill: linear-gradient(160deg, #1d0d11, #100609 70%);
 }
 
-.slot-tile.locked .slot-tile-button {
+.slot-tile-button[aria-disabled='true'] {
   cursor: default;
 }
 
-.slot-tile.locked .slot-tile-button:hover .slot-tile-frame {
+.slot-tile-button[aria-disabled='true']:hover .slot-tile-frame {
   --tile-edge: #3b1d22;
 }
 
@@ -191,6 +191,14 @@
   color: var(--red);
   font-size: 15px;
   line-height: 1;
+}
+
+/* An item that stays: the button is there, so its place says why nothing happens. */
+.slot-tile-remove:disabled {
+  border-color: var(--panel-border);
+  color: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
 }
 
 /* The Cyberware tab: capacity, the systems around the body and armor, as on the game's screen. */
@@ -796,6 +804,7 @@
 
 .cw-attunement-amount {
   color: var(--cyan);
+  font-family: var(--number);
   font-weight: 600;
 }
 

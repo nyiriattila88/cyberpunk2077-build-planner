@@ -50,6 +50,7 @@ file names read as a list of them.
 | [0043](0043-a-lifepath-is-one-letter-between-the-number-and-the-name.md)                  | A lifepath is one letter between the number and the name                  |
 | [0044](0044-an-iconic-weapon-names-its-original-and-has-what-it-inherits.md)              | An iconic weapon names its original and has what it inherits              |
 | [0045](0045-a-description-lists-its-effects-and-stresses-every-number.md)                 | A description lists its effects and stresses every number                 |
+| [0046](0046-a-weapon-shows-the-mods-it-comes-with.md)                                     | A weapon shows the mods it comes with                                     | Accepted (2026-12-31) |
 
 ## How to write one
 

@@ -130,7 +130,9 @@ Beyond its name, slot, `accepts` and `stats`, each entry of `WEAPON_MODS` has:
 - `lines`: what it does, by tier, in the shape of
   [ADR 0023](adr/0023-effects-are-lines-in-our-words-with-a-value-per-tier.md), with the penalties as
   lines of their own.
-- `preinstalledOn`: the weapons whose page says they come with it, checked against `WEAPONS`.
+- `preinstalledOn`: the weapons whose page says they come with it, checked against `WEAPONS`. The weapon
+  shows the mod as built in, or as its default where another can replace it, and the mod's own details do
+  not name the weapon ([ADR 0046](adr/0046-a-weapon-shows-the-mods-it-comes-with.md)).
 - `note`: what a line cannot hold, such as a wiki Bugs entry or how the mod is obtained.
 
 The build keeps no mod tier. The Inventory tab shows what a mod does at its top tier and names that tier
@@ -156,7 +158,8 @@ none at tier 1, one from tier 2 and at most two. The maximum of two is our readi
 number.
 
 An attachment slot is a `scope`, `sniper-scope` or `muzzle`. A weapon with a fixed scope or silencer
-(Ambition, Her Majesty, Rook) lists no slot for it.
+(Ambition, Her Majesty, Rook) lists no slot for it. The records hold these as parts of the weapon without
+the bonuses of the scope or silencer on sale.
 
 ### What accepts what
 

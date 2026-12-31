@@ -41,8 +41,10 @@ type SlotTileProps = {
   readonly controls?: string | undefined;
   // What the popup beside the tile shows on hover and focus.
   readonly popup?: (() => ReactNode) | undefined;
-  readonly onOpen: () => void;
-  readonly remove?: { readonly label: string; readonly run: () => void } | undefined;
+  // Null for a tile that opens nothing.
+  readonly onOpen: (() => void) | null;
+  // The corner's button, greyed out without a `run` for an item that stays.
+  readonly remove?: { readonly label: string; readonly run: (() => void) | null } | undefined;
   readonly drag?: TileDrag | undefined;
 };
 
@@ -110,7 +112,7 @@ export function SlotTile({
   remove,
   drag,
 }: SlotTileProps): JSX.Element {
-  const locked = content.kind === 'locked';
+  const opens = content.kind !== 'locked' && onOpen !== null;
   const { trigger, popup: card, hide } = usePopup(popup);
   const [over, setOver] = useState(false);
   const target = drag?.target === true;
@@ -154,12 +156,12 @@ export function SlotTile({
         type="button"
         className="slot-tile-button"
         aria-label={label}
-        aria-disabled={locked || undefined}
-        aria-expanded={locked ? undefined : selected}
+        aria-disabled={!opens || undefined}
+        aria-expanded={opens ? selected : undefined}
         aria-controls={controls}
         // The tile's click opens the slot, so a tap on a touch screen does that alone.
         onClick={() => {
-          if (!locked) onOpen();
+          if (opens) onOpen();
         }}
       >
         <span className="slot-tile-frame" aria-hidden="true">
@@ -179,7 +181,9 @@ export function SlotTile({
           type="button"
           className="slot-tile-remove"
           aria-label={remove.label}
-          onClick={remove.run}
+          title={remove.run === null ? remove.label : undefined}
+          disabled={remove.run === null}
+          onClick={remove.run ?? undefined}
         >
           ×
         </button>

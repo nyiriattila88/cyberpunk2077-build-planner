@@ -73,7 +73,7 @@
   align-items: baseline;
   gap: 8px;
   color: var(--yellow);
-  font-family: Rajdhani, sans-serif;
+  font-family: var(--number-head);
   font-size: 24px;
   letter-spacing: 0;
 }
@@ -92,7 +92,7 @@
 
 .st-in-hand b {
   color: var(--yellow);
-  font-family: Rajdhani, sans-serif;
+  font-family: var(--number-head);
   font-size: 20px;
 }
 
@@ -152,7 +152,7 @@
   justify-content: flex-end;
   gap: 8px;
   color: var(--bright);
-  font-family: Rajdhani, sans-serif;
+  font-family: var(--number-head);
   font-size: 18px;
   text-align: right;
 }
