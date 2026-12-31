@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.0 - 2026-12-31
+
+- The first full version: lifepath, attributes, perks, skills, cyberware, cyberdeck, weapons and stats in
+  one planner, with the whole build in the link.
+- The weapon list marks an iconic weapon Iconic alone again. Which weapon it is the iconic version of is
+  on its card, its detail, in the comparison and on the Summary.
+- Punknife, Headhunter and Sovereign are drawn and put away 15% quicker, and say so.
+- Four perks do what the game does: Neurotoxin applies Blinding and stops sprinting for 6 seconds, Quick
+  Draw gives 50% Stamina, Keep 'Em Comin' 40 and 20 more a stack, Deadeye 20% at its last level.
+- Every perk lists its effects under each other, a line for each level.
+- Every number in a description is highlighted, with its sign and its percent sign.
+- The text of every iconic weapon was compared with the game's records, and 52 were corrected, such
+  as Sovereign, The Headsman, Tsumetogi, Bald Eagle, Pariah and the BARGHEST weapons. 26 weapons show the
+  Dismemberment chance they always have.
+- A weapon with explosive rounds says that they cannot ricochet.
+- A weapon shows the scope or silencer it comes with, on its detail, its card and the Summary. One that is
+  built in cannot be removed, and its card says that it adds none of the bonuses of the one on sale. The
+  SPT32 Grad and the Nekomata have their own sniper scope until another takes its place.
+- A weapon's card says whether it takes a scope, a muzzle or mods.
+- The decimal point of a number is larger, so 2.5 no longer reads as 25.
+
 ## 0.7.39 - 2026-12-31
 
 - An iconic weapon tells which weapon it is the iconic version of, on its detail, its card, in the weapon
