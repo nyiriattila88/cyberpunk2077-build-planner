@@ -800,6 +800,33 @@ gives an iconic weapon's original, and keeps all it does not override.
   the Caretaker's Spade too, where the wiki says slightly, lower or much lower. Borzaya has it as well,
   and Overwatch and Sparky do not have the Grad's.
 
+**How many targets a Smart weapon locks on to was read on 2027-01-01**, for all 23, at the owner's request.
+The records are `SmartGunHipMaxLockedTargets` and `SmartGunAdsMaxLockedTargets` in each weapon's
+`*_SmartGun_Stats` group:
+
+| Weapon                                  | Hip fire | Aiming |
+| --------------------------------------- | -------- | ------ |
+| Ba Xing Chong                           | 6        | 6      |
+| Divided We Stand                        | 5        | 5      |
+| Genjiroh                                | 4        | 4      |
+| Crimestopper, Prototype: Shingen Mark V | 3        | 3      |
+| Kappa                                   | 3        | 2      |
+| Ashura, Yasha                           | 1        | 1      |
+| Hercules 3AX                            | 0        | 1      |
+| Every other one                         | 3        | 1      |
+
+- **The wiki agrees where it has a number:** Ba Xing Chong 6, Divided We Stand 5, Genjiroh 4 and the
+  Shingen Mark V 3, whose records are 1 and 2 more from its iconic mod. The lock-on times of the same
+  records are the ones the data already had from the wiki.
+- **Hercules 3AX says 1 from the hip, and locks on to none.** The angle it looks for targets in is there
+  only while it is aimed (`IsAimingDependentStatModifier`), and its game text says the same.
+- **The Targeting Prism perk adds 1 to both**, with a Smart weapon that is no sniper rifle
+  (`SniperRifleHeldPrereq`, inverted). The official text says all Smart weapons.
+- **The Headhopper mod adds its 1 or 2 while aiming only.** An Ashura or a Yasha keeps to one target with
+  it, as both multiply `SmartGunTrackMultipleEntitiesInADS` by 0.
+- **The L-69 Zhuo's note** said that each of its projectiles can lock on to its own target. Its records
+  allow 3 targets, so that half is gone.
+
 **The text of every iconic weapon was compared with its records on 2026-12-31**, the ability its mod gives
 and the buffs that ability starts. The text of 52 iconic mods changed, 47 of them in a number. The
 readings that matter for the next check:

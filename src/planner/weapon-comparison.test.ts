@@ -35,6 +35,8 @@ describe('compareWeapons', () => {
       'Effective range',
       'Handling',
       'Lock-on time',
+      'Hip fire targets',
+      'Aiming targets',
       'Headshot damage',
       'Crit damage',
       'Armor penetration',
@@ -55,6 +57,11 @@ describe('compareWeapons', () => {
     });
     expect(row(rows, 'effectiveRange').better).toBe('second');
     expect(row(rows, 'handling').better).toBe('first');
+    expect(row(rows, 'aimingTargets')).toMatchObject({
+      better: 'first',
+      differences: { first: '+2', second: '-2' },
+    });
+    expect(row(rows, 'hipTargets').better).toBeNull();
   });
 
   it('marks the lower value better for reload, lock-on time and weight', () => {

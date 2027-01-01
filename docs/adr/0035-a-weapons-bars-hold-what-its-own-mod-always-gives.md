@@ -2,7 +2,8 @@
 
 - Status: Accepted (2026-12-23). Amended by
   [ADR 0040](0040-a-stat-also-shows-its-total-with-each-equipped-weapon-in-hand.md) on the same day: the
-  weapon's own crit counts into the DPS
+  weapon's own crit counts into the DPS. Amended on 2027-01-01: a Smart weapon has its
+  [targets](#amendment-2027-01-01-a-smart-weapon-shows-how-many-targets-it-locks-on-to) among the bars
 - Date: 2026-12-23
 - Amends: [ADR 0022](0022-the-inventory-and-cyberdeck-screens-pick-inline-from-slot-tiles.md),
   [ADR 0027](0027-a-card-beside-a-tile-replaces-the-browsers-tooltip.md)
@@ -65,10 +66,24 @@ Checked on 2026-12-23 in a desktop browser at 1500 x 900: the Cut-o-Matic x-MOD2
 detail, The Headsman on the card, and Hypercritical against the Baseball Bat x-MOD2 in the comparison.
 At a phone's 375 x 812: Fenrir in the detail and the same comparison. Not verified: a screen reader.
 
+## Amendment (2027-01-01): a Smart weapon shows how many targets it locks on to
+
+- **Two bars, "Hip fire targets" and "Aiming targets",** follow the lock-on time, in the detail, on the card
+  and in the comparison. The owner asked for both numbers on 2027-01-01. Most Smart weapons lock on to 3
+  from the hip and 1 while aiming, so one number would hide what sets the iconic ones apart.
+- **`lockedTargets` holds what the weapon does, not the bare record.** Hercules 3AX has a 1 from the hip in
+  the game's records and no angle to find a target in, so the data has 0
+  ([data.md](../data.md#the-games-own-records)).
+- **The Targeting Prism perk and the Headhopper mod stay out of the bars,** as every fitted mod does. The
+  explanation of the two numbers names both and what they add.
+- **A weapon that is not Smart has a dash in the comparison,** as for its lock-on time.
+
 ## Sources
 
 - The weapon pages of [the wiki](https://cyberpunk.fandom.com/wiki/Cyberpunk_2077_Weapons), read on
   2026-12-23, and the icons of [Catahoula](https://cyberpunk.fandom.com/wiki/Catahoula)'s infobox
 - `src/planner/weapon-stats.ts:79@10a693a` and `src/planner/popup-cards.tsx:29@10a693a` for the bars
   before
-- The owner's requests, given in chat on 2026-12-23
+- The owner's requests, given in chat on 2026-12-23 and 2027-01-01
+- The `smart_gun_stats.tweak`, `intelligence_new_perks.tweak`, `mods.tweak` and weapon records of
+  [Cyberpunk-Tweaks](https://github.com/CDPR-Modding-Documentation/Cyberpunk-Tweaks), read on 2027-01-01

@@ -107,6 +107,29 @@ describe('weapons', () => {
     ]);
   });
 
+  it('gives every Smart weapon, and no other, its targets from the hip and while aiming', () => {
+    const targets = Object.fromEntries(
+      WEAPONS.flatMap(({ id, lockedTargets }) =>
+        lockedTargets === undefined ? [] : [[id, [lockedTargets.hip, lockedTargets.aiming]]],
+      ),
+    );
+    const smart = WEAPONS.filter(({ kind }) => kind === 'smart');
+
+    expect(targets).toEqual({
+      ...Object.fromEntries(smart.map(({ id }) => [id, [3, 1]])),
+      kappa: [3, 2],
+      crimestopper: [3, 3],
+      'prototype-shingen-mark-v': [3, 3],
+      genjiroh: [4, 4],
+      'divided-we-stand': [5, 5],
+      'ba-xing-chong': [6, 6],
+      ashura: [1, 1],
+      yasha: [1, 1],
+      // Its rounds track a target only while it is aimed.
+      'hercules-3ax': [0, 1],
+    });
+  });
+
   // The chances at the top tier, what the weapon type has and what the weapon's own mod adds, and no
   // other weapon has one.
   it.each<[StatusEffect, Readonly<Record<string, number>>]>([

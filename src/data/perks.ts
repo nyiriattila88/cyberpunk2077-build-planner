@@ -2375,7 +2375,7 @@ export const PERKS = [
     levels: 1,
     description: [
       'Enables multiple target locks when aiming.',
-      '+1 simultaneous target for all Smart weapons.',
+      '+1 simultaneous target for all Smart weapons except sniper rifles.',
     ],
     affects: 'Only affects Smart weapons',
     requires: ['target-lock-transfer'],

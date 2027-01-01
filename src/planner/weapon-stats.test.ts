@@ -56,6 +56,18 @@ describe('weapon stats', () => {
     ]);
   });
 
+  it('gives a Smart weapon its targets beside the lock-on time, a 0 from the hip included', () => {
+    expect(rows('kappa').slice(6, 9)).toEqual([
+      'Lock-on time: 1 s',
+      'Hip fire targets: 3',
+      'Aiming targets: 2',
+    ]);
+    expect(rows('hercules-3ax')).toEqual(
+      expect.arrayContaining(['Hip fire targets: 0', 'Aiming targets: 1']),
+    );
+    expect(rows('catahoula').join()).not.toContain('targets');
+  });
+
   it('gives the status chances the weapon always has, worded as a plain percent', () => {
     expect(rows('psalm-11-6').slice(-2)).toEqual(['Weight: 7.2', 'Burn chance: 30%']);
     expect(rows('cottonmouth').slice(-3)).toEqual([
@@ -108,6 +120,7 @@ describe('absentStat', () => {
     expect(absentStat('headshotMultiplier')).toMatchObject({ value: '+0%', amount: 0 });
     expect(absentStat('armorPenetration')).toMatchObject({ value: '+0%', amount: 0 });
     expect(absentStat('magazineSize')).toBeNull();
+    expect(absentStat('hipTargets')).toBeNull();
   });
 });
 

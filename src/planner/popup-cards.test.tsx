@@ -83,6 +83,17 @@ describe('popup cards', () => {
     ]);
   });
 
+  it('shows how many targets a Smart weapon locks on to, from the hip and while aiming', () => {
+    const weapon = inventory.weapon('genjiroh');
+
+    const { container } = render(
+      <WeaponCard catalog={catalog} weapon={weapon} tier={weapon.tiers.max} />,
+    );
+
+    const bars = [...container.querySelectorAll('.pop-bars li')].map((row) => row.textContent);
+    expect(bars).toEqual(expect.arrayContaining(['Hip fire targets4', 'Aiming targets4']));
+  });
+
   it.each<[WeaponId, string[]]>([
     ['m251s-ajax', ['Scope', 'Muzzle', '2 mod slots']],
     ['nekomata', ['Sniper scope', '2 mod slots']],

@@ -980,10 +980,11 @@ export const WEAPON_MODS = [
     phantomLiberty: false,
     preinstalledOn: [],
     lines: [
-      { text: 'Locks on to +{targets} more targets', values: { targets: [1, 2] } },
+      { text: 'Locks on to +{targets} more targets when aiming', values: { targets: [1, 2] } },
       { text: 'Lock-on speed +{lockOn}%', values: { lockOn: [20, 30] } },
       { text: 'Headshot damage multiplier +{headshot}%', values: { headshot: [10, 20] } },
     ],
+    note: 'A Smart sniper rifle still locks on to one target.',
     stats: {},
   },
   {

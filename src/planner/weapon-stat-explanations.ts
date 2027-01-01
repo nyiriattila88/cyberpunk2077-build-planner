@@ -14,6 +14,10 @@ export const WEAPON_STAT_EXPLANATIONS: Readonly<Record<WeaponStatKey, string>> =
   projectiles: 'Bullets or pellets one shot fires at once.',
   lockOnSeconds:
     'Seconds the weapon takes to lock on to a target, which its rounds then follow. Lower is better.',
+  hipTargets:
+    'How many targets the weapon locks on to at once when you fire from the hip. The Targeting Prism perk adds one, except on a sniper rifle.',
+  aimingTargets:
+    'How many targets the weapon locks on to at once while you aim. The Targeting Prism perk adds one and the Headhopper mod up to two, except on a sniper rifle.',
   staminaCost: 'Stamina one attack takes. Lower is better.',
   returnSeconds: 'Seconds until a thrown weapon is back in your hand. Lower is better.',
   headshotMultiplier: 'What a headshot adds to the damage. +100% doubles it.',

@@ -20,13 +20,17 @@ type InfoboxStatKey =
   | 'armorPenetration'
   | 'weight';
 
-// A number of the infobox, what the weapon's own mod adds at all times, or the chance that a hit
-// applies a status effect, such as burnChance.
-export type WeaponStatKey = InfoboxStatKey | WeaponModBonus | `${StatusEffect}Chance`;
+// How many targets a Smart weapon locks on to, fired from the hip and while aiming.
+type LockedTargetsKey = 'hipTargets' | 'aimingTargets';
+
+// A number of the infobox, the targets a lock takes in, what the weapon's own mod adds at all times, or
+// the chance that a hit applies a status effect, such as burnChance.
+export type WeaponStatKey =
+  InfoboxStatKey | LockedTargetsKey | WeaponModBonus | `${StatusEffect}Chance`;
 
 // What the numbers are read from: a weapon, or an arm weapon, which has fewer of them.
 export type StatBearer = Partial<Pick<Weapon, InfoboxStatKey>> &
-  Pick<Weapon, 'statusChances' | 'modBonuses'>;
+  Pick<Weapon, 'lockedTargets' | 'statusChances' | 'modBonuses'>;
 
 // The numbers a weapon's card leaves to the Inventory tab's detail, so it stays short.
 export const DETAIL_ONLY_STATS: ReadonlySet<WeaponStatKey> = new Set([
@@ -82,6 +86,17 @@ const infobox = (key: InfoboxStatKey, label: string, unit: StatUnit): StatRow =>
   amountOf: (weapon) => weapon[key] ?? null,
 });
 
+const lockedTargets = (
+  key: LockedTargetsKey,
+  label: string,
+  stance: keyof NonNullable<Weapon['lockedTargets']>,
+): StatRow => ({
+  key,
+  label,
+  unit: 'plain',
+  amountOf: (weapon) => weapon.lockedTargets?.[stance] ?? null,
+});
+
 const modBonus = (key: WeaponModBonus, label: string): StatRow => ({
   key,
   label,
@@ -96,8 +111,8 @@ const chance = (effect: StatusEffect, label: string): StatRow => ({
   amountOf: (weapon) => weapon.statusChances?.[effect] ?? null,
 });
 
-// The infobox's order, with the crit bonuses beside the headshot one, then what a hit can do to its
-// target.
+// The infobox's order, with the targets beside the lock-on time and the crit bonuses beside the headshot
+// one, then what a hit can do to its target.
 const ROWS: readonly StatRow[] = [
   infobox('damagePerHit', 'Damage per hit', 'plain'),
   infobox('attacksPerSecond', 'Attacks per second', 'plain'),
@@ -108,6 +123,8 @@ const ROWS: readonly StatRow[] = [
   infobox('handling', 'Handling', 'plain'),
   infobox('projectiles', 'Projectiles', 'plain'),
   infobox('lockOnSeconds', 'Lock-on time', 'seconds'),
+  lockedTargets('hipTargets', 'Hip fire targets', 'hip'),
+  lockedTargets('aimingTargets', 'Aiming targets', 'aiming'),
   infobox('staminaCost', 'Stamina cost', 'plain'),
   infobox('returnSeconds', 'Return time', 'seconds'),
   infobox('headshotMultiplier', 'Headshot damage', 'ratio'),

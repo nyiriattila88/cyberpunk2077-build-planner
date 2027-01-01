@@ -81,6 +81,8 @@ The planner is a fan project, the same standing as the official planner's images
   `lock_on_time` and `weight`. Range and handling are the wiki's numbers without a unit, the wiki gives
   none, and the planner shows them the same way. A `null` is a blank field, a gun has no stamina cost
   and a blade no magazine.
+- `lockedTargets` holds how many targets a Smart weapon locks on to at once, `hip` and `aiming`, from the
+  game's records since 2027-01-01 ([data.md](data.md#the-games-own-records)). The wiki has no field for it.
 - `statusChances` holds the chance in percent that a hit always has to apply an effect: Bleed, Burn,
   Shock, Poison, Stun, Blinding, an EMP and a quickhack upload. It was read from the weapon pages on
   2026-12-19 and 2026-12-23, and since 2026-12-31 it is the total of the game's records: what the

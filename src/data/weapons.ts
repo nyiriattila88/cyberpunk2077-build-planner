@@ -87,6 +87,8 @@ export type WeaponData = {
   readonly returnSeconds: number | null;
   // Smart weapons only: the time a target lock takes.
   readonly lockOnSeconds: number | null;
+  // Smart weapons only: how many targets it locks on to at once, fired from the hip and while aiming.
+  readonly lockedTargets?: { readonly hip: number; readonly aiming: number };
   readonly weight: number | null;
   // The chance in percent that a hit applies each status effect, at the top tier, what the weapon's type
   // has and what its iconic mod adds in one number. Only a chance the weapon always has: one that needs
@@ -162,6 +164,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.25,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 4.3,
     iconicMod: [],
     intrinsicMod: [],
@@ -402,6 +405,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 0.9,
+    lockedTargets: { hip: 3, aiming: 3 },
     weight: 4.3,
     statusChances: { quickhack: 8 },
     modBonuses: { critDamage: 50 },
@@ -410,7 +414,7 @@ export const WEAPONS = [
       'Crit Damage +100% against an enemy that stands still or is under Cripple Movement.',
       '8% chance to upload the Cripple Movement quickhack to enemies, 1% against Boss enemies.',
     ],
-    intrinsicMod: ['Can lock onto one additional enemy when aiming.'],
+    intrinsicMod: ['Can lock onto 3 targets at the same time when aiming.'],
     notes: ['Crit Damage +50%.', 'Reload time and aim time are reduced by 20%.'],
   },
   {
@@ -511,6 +515,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1,
+    lockedTargets: { hip: 4, aiming: 4 },
     weight: 4.3,
     statusChances: { shock: 20 },
     iconicMod: [
@@ -629,6 +634,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.2,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 4.3,
     iconicMod: [],
     intrinsicMod: [],
@@ -696,12 +702,10 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1,
+    lockedTargets: { hip: 3, aiming: 2 },
     weight: 4.3,
     iconicMod: [],
-    intrinsicMod: [
-      'Can lock onto one additional enemy when aiming.',
-      'Can track and fire at two targets simultaneously.',
-    ],
+    intrinsicMod: ['Can lock onto 2 targets at the same time when aiming.'],
     notes: [
       'Fully automatic Smart weapon with a 30-round magazine.',
       'No Scope or Muzzle attachment can be installed.',
@@ -732,6 +736,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 4.3,
     iconicMod: [
       'Allows installing up to 2 Modifications.',
@@ -1040,6 +1045,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.2,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 4.3,
     modBonuses: { critDamage: 50, dismembermentChance: 800 },
     iconicMod: [
@@ -1328,6 +1334,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.2,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 4.3,
     iconicMod: [],
     intrinsicMod: [],
@@ -2146,6 +2153,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 5,
     modBonuses: { dismembermentChance: 100 },
     iconicMod: [
@@ -2286,6 +2294,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.15,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 5,
     iconicMod: [],
     intrinsicMod: [],
@@ -2385,6 +2394,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.15,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 5,
     iconicMod: [],
     intrinsicMod: ['Time between shots -1.25% with every consecutive shot, up to -30%.'],
@@ -2466,6 +2476,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.2,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 5,
     iconicMod: [
       {
@@ -2547,6 +2558,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.1,
+    lockedTargets: { hip: 3, aiming: 3 },
     weight: 5,
     statusChances: { burn: 30 },
     iconicMod: [
@@ -2683,6 +2695,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.1,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 5,
     iconicMod: [],
     intrinsicMod: [],
@@ -2713,6 +2726,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.15,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 5,
     statusChances: { shock: 20, emp: 6.6 },
     iconicMod: [
@@ -2822,6 +2836,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.2,
+    lockedTargets: { hip: 6, aiming: 6 },
     weight: 9.6,
     modBonuses: { dismembermentChance: 300 },
     iconicMod: [
@@ -3094,6 +3109,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.1,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 9.6,
     iconicMod: [],
     intrinsicMod: ['Rounds deal increased damage but can lose target-lock and miss.'],
@@ -3217,11 +3233,12 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.15,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: null,
     iconicMod: [],
     intrinsicMod: [{ text: 'Heavy weapon:', points: ['Movement speed -15%', 'Jump height -15%'] }],
     notes: [
-      'Four cartridges with 8 Smart projectiles each fire simultaneously in a rectangular pattern, each projectile can lock on to its own target.',
+      'Four cartridges with 8 Smart projectiles each fire simultaneously in a rectangular pattern.',
       'Full Smart capabilities need a Smart Link cyberware implant.',
       'No Scope or Muzzle attachment can be installed.',
     ],
@@ -3635,6 +3652,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.2,
+    lockedTargets: { hip: 3, aiming: 1 },
     weight: 7.2,
     iconicMod: [],
     intrinsicMod: [
@@ -3703,6 +3721,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.2,
+    lockedTargets: { hip: 5, aiming: 5 },
     weight: 7.2,
     statusChances: { poison: 20 },
     iconicMod: [
@@ -3787,6 +3806,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1,
+    lockedTargets: { hip: 0, aiming: 1 },
     weight: 7.2,
     statusChances: { poison: 20 },
     iconicMod: [
@@ -4581,6 +4601,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.35,
+    lockedTargets: { hip: 1, aiming: 1 },
     weight: 11.7,
     iconicMod: [],
     intrinsicMod: ['Smart lock-on is limited to one enemy at a time.'],
@@ -5014,6 +5035,7 @@ export const WEAPONS = [
     staminaCost: null,
     returnSeconds: null,
     lockOnSeconds: 1.25,
+    lockedTargets: { hip: 1, aiming: 1 },
     weight: 11.7,
     iconicMod: ['Allows additional modification of the weapon and improves its handling.'],
     intrinsicMod: ['Smart lock-on is limited to one enemy at a time.'],
