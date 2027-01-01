@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 - 2027-01-01
+
+- A Smart weapon shows how many targets it locks on to at once, from the hip and while aiming: on its
+  detail, its card and in the comparison, for all 23 from the game's own records.
+- Crimestopper says that it locks on to 3 targets while aiming, and the L-69 Zhuo no longer says that each
+  of its projectiles has a target of its own.
+- Headhopper adds its targets while aiming only, and a Smart sniper rifle keeps to one. Targeting Prism
+  leaves sniper rifles out.
+
 ## 1.0.0 - 2026-12-31
 
 - The first full version: lifepath, attributes, perks, skills, cyberware, cyberdeck, weapons and stats in
